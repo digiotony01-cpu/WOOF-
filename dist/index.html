@@ -5,8 +5,8 @@
 <meta name="theme-color" content="#f6f7f1"><meta name="description" content="WOOF, la carte et le carnet de vos aventures avec votre chien.">
 <title>WOOF — Explorer avec son chien</title>
 <link rel="icon" href="woof-192.png"><link rel="apple-touch-icon" href="woof-192.png"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=2">
-<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=2" type="module"></script>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="outings.css?v=3"><link rel="stylesheet" href="walk.css?v=3">
+<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=3" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#content">Aller au contenu</a>
@@ -29,14 +29,25 @@
     <header class="top">
       <button class="brand brand-mobile" data-page="map" aria-label="WOOF, explorer la carte"><img src="woof-192.png" alt="" width="35" height="35"><strong>woof<span>.</span></strong></button>
       <div id="crumb"><i data-icon="compass" aria-hidden="true"></i><span>Explorer</span></div>
-      <div class="top-actions"><button class="icon-button" data-page="settings" aria-label="Paramètres"><i data-icon="settings" aria-hidden="true"></i></button><button class="account" data-action="account"><i data-icon="user-round" aria-hidden="true"></i><span id="account-label">Démo privée</span></button></div>
+      <div class="top-actions"><button class="icon-button" data-page="settings" aria-label="Paramètres"><i data-icon="settings" aria-hidden="true"></i></button><button class="account" data-action="account"><i data-icon="user-round" aria-hidden="true"></i><span id="account-label">Démo</span></button></div>
     </header>
     <section id="map-page" class="page">
       <div class="heading">
-        <div><h1>Explorer la carte<span>.</span></h1><p class="subtitle">Repérez les parcs et les territoires avant votre prochaine sortie.</p></div>
+        <div><h1>Explorer la carte<span>.</span></h1><p class="subtitle">Trouvez une sortie et explorez les environs avec votre chien.</p></div>
         <button class="button city-button" data-action="city-picker" aria-haspopup="dialog"><i data-icon="map-pin" aria-hidden="true"></i><span id="area">Genève</span><i data-icon="chevron-down" aria-hidden="true"></i></button>
       </div>
       <div id="active-walk" class="active-walk"></div>
+      <section id="outing-panel" class="outings" aria-labelledby="outings-title">
+        <div class="outings-intro">
+          <h2 id="outings-title">On sort où&nbsp;?</h2>
+          <p>Une idée de balade selon le temps et l’envie du jour.</p>
+        </div>
+        <div class="outings-choices">
+          <button type="button" data-outing-filter="short" aria-haspopup="dialog"><i data-icon="timer" aria-hidden="true"></i><span>15 min</span></button>
+          <button type="button" data-outing-filter="quiet" aria-haspopup="dialog"><i data-icon="trees" aria-hidden="true"></i><span>Au calme</span></button>
+          <button type="button" data-outing-filter="discover" aria-haspopup="dialog"><i data-icon="compass" aria-hidden="true"></i><span>À découvrir</span></button>
+        </div>
+      </section>
       <div class="map-grid">
         <section class="map-card" aria-label="Carte interactive">
           <div class="map-toolbar">
@@ -65,7 +76,7 @@
             </div>
           </section>
           <section class="panel demo">
-            <div><h2 id="welcome-title">Découvrir WOOF</h2><p id="welcome-text">Essayez une promenade simulée. Vos sorties sont enregistrées dans ce navigateur.</p></div>
+            <div><h2 id="welcome-title">Découvrir WOOF</h2><p id="welcome-text">Essayez une promenade simulée. Les sorties simulées sont enregistrées dans ce navigateur.</p></div>
             <button class="button outline" data-action="demo" id="demo-button">Essayer la démo</button>
           </section>
         </aside>
@@ -76,6 +87,15 @@
 </div>
 <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
 <dialog id="city-dialog"></dialog>
+<dialog id="outings-dialog" aria-labelledby="outings-dialog-title">
+  <div class="dialog-head">
+    <h2 id="outings-dialog-title">On sort où&nbsp;?</h2>
+    <button type="button" class="icon-button outings-close" aria-label="Fermer les idées de sortie"><i data-icon="x" aria-hidden="true"></i></button>
+  </div>
+  <div class="outings-dialog-filters" aria-label="Type de sortie"></div>
+  <p class="outings-scope" role="status"></p>
+  <div class="outings-results"></div>
+</dialog>
 <div id="notice" role="status" aria-live="polite"></div>
 </body>
 </html>
