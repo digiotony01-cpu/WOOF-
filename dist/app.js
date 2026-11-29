@@ -1,20 +1,15 @@
-import {demoApi} from './demo.js';
+import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=2';
+const hosted = document.documentElement.dataset.mode === 'hosted';
+const demoApi = hosted ? (await import('./demo.js?v=2')).demoApi : null;
 const $ = selector => document.querySelector(selector);
 const L = window.L;
-const geneva = [46.2056, 6.1508];
+const defaultCity = cityPresets[0];
+const walkCities = cityPresets.filter(city=>city.samplePath?.length>1);
+const routeCity = id => walkCities.find(city=>city.id===id) || walkCities[0];
 const examples = [
   [46.2124,6.1584,'owned'],[46.2144,6.1595,'owned'],[46.2103,6.1573,'owned'],
   [46.2127,6.1551,'contested'],[46.2106,6.1537,'other'],[46.2085,6.1524,'other'],
   [46.2061,6.1617,'other'],[46.2082,6.1627,'other'],[46.2017,6.1373,'owned']
-];
-const landmarks = [
-  [46.2172,6.1508,'Parc Mon Repos'],[46.2082,6.164,'Parc La Grange'],
-  [46.2042,6.1601,'Jet d’eau'],[46.1987,6.1436,'Parc des Bastions']
-];
-const demoRoute = [
-  [46.21625,6.1534],[46.21648,6.15367],[46.21665,6.15401],[46.21679,6.15435],
-  [46.21702,6.15463],[46.21726,6.15482],[46.21755,6.15495],[46.2178,6.1551],
-  [46.21806,6.15536],[46.21821,6.15568],[46.21833,6.15601],[46.21847,6.15632]
 ];
 const pages={map:'Explorer',community:'Communauté',walk:'Promenade',sos:'SOS et entraide',dogs:'Mon chien',settings:'Paramètres'};
 const icon = name => '<i data-icon="'+name+'" aria-hidden="true"></i>';
@@ -30,12 +25,22 @@ const escape = value => String(value??'').replace(/[&<>"']/g, c=>({ '&':'&amp;',
 const id = () => crypto.randomUUID();
 const fmt = (n, max=1) => new Intl.NumberFormat('fr-FR',{maximumFractionDigits:max}).format(n);
 const date = n => new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'short'}).format(n);
-const timer = ms => Math.floor(ms/60_000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
+const timer = ms => Math.floor(Math.max(0,ms)/60_000)+':'+String(Math.floor(Math.max(0,ms)/1000)%60).padStart(2,'0');
 const km = meters => fmt(meters/1000,2)+' km';
 
-let me=null, page='map', layers={territories:true,landmarks:true}, draft=null, watch=null, last=null;
-let tileError=false, noticeTimer, refreshVersion=0, highlighted, detailMap, markReplay, openingWalk;
-const map=L.map('map',{zoomControl:false}).setView(geneva,14);
+function pageFromHash() {
+  const route=location.hash.slice(1);
+  return Object.hasOwn(pages,route)?route:'map';
+}
+
+let me=null, page=pageFromHash(), layers={territories:true,landmarks:true}, draft=null, watch=null, last=null;
+let tileError=false, noticeTimer, refreshVersion=0, highlighted, detailMap, activeMap, activeLayer, markReplay, openingWalk;
+let selectedCity=defaultCity;
+let selectedRoute=routeCity(localStorage.getItem('woof-walk-city')).id;
+let selectedDog=null;
+const map=L.map('map',{zoomControl:false}).setView([defaultCity.lat,defaultCity.lng],defaultCity.zoom);
+const cityDialog=$('#city-dialog');
+const citySearch=cityDialog ? mountCitySearch(cityDialog,{onSelect:selectCity}) : null;
 L.control.zoom({position:'topright'}).addTo(map);
 const zones=L.layerGroup().addTo(map), poi=L.layerGroup().addTo(map), route=L.layerGroup().addTo(map);
 function tiles(target) {
@@ -51,7 +56,10 @@ function setTheme(theme) {
   mapStatus();
 }
 function mapStatus(){
-  $('#map-status').textContent=tileError?'Fond indisponible':!me||me.demo?'Aperçu · données fictives':'Carte interactive';
+  const count=cityLandmarks[selectedCity.id]?.length||0;
+  const detail=layers.landmarks?(count?count+' repères sélectionnés':'Aucun repère WOOF dans cette commune'):'';
+  const mode=(!me||me.demo)?'Zones de démonstration':'Carte interactive';
+  $('#map-status').textContent=tileError?'Fond de carte indisponible':[mode,detail].filter(Boolean).join(' · ');
 }
 base.on('tileerror',()=>{tileError=true;mapStatus();});
 base.on('tileload',()=>{if(tileError){tileError=false;mapStatus();}});
@@ -59,7 +67,7 @@ setTheme(localStorage.getItem('woof-theme') || (matchMedia('(prefers-color-schem
 function drawLandmarks(){
   poi.clearLayers();
   if (!layers.landmarks) return;
-  for (const [lat,lng,name] of landmarks) {
+  for (const [lat,lng,name] of cityLandmarks[selectedCity.id]||[]) {
     L.circleMarker([lat,lng],{radius:7,color:'#fff',weight:2,fillColor:'#2d746d',fillOpacity:1}).bindTooltip(name)
       .bindPopup(name).addTo(poi);
   }
@@ -77,7 +85,16 @@ function sampleHex(lat,lng) {
   });
 }
 async function api(path,method='GET',data) {
-  return demoApi(path,method,data);
+  if (hosted) return demoApi(path,method,data);
+  let response;
+  try {
+    response=await fetch('api/'+path,{method,
+      headers:method==='GET'?{}:{'Content-Type':'application/json'},
+      body:method==='GET'?undefined:JSON.stringify(data??{})});
+  } catch {throw new Error('Connexion indisponible. Réessayez quand le réseau revient.');}
+  const json=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(json.error||'Service momentanément indisponible.');
+  return json;
 }
 async function territories() {
   const version=++refreshVersion;
@@ -98,7 +115,7 @@ async function territories() {
   }
   if(version!==refreshVersion) return;
   zones.clearLayers();
-  if (!me || me.demo) {
+  if ((!me || me.demo)&&selectedCity.id===defaultCity.id) {
     for(const [lat,lng,kind] of examples) polygon(sampleHex(lat,lng),kind,'Zone fictive de présentation');
   }
   for (const record of records) {
@@ -117,19 +134,25 @@ function notice(text) {
 }
 const action=(name,label,kind='outline',symbol='')=>'<button class="button '+kind+'" data-action="'+name+'">'+(symbol?icon(symbol):'')+label+'</button>';
 function sync() {
-  $('#account-label').textContent='Démo privée';
+  $('#account-label').textContent=hosted?'Démo privée':me?.demo?'Démo':me?'Mon compte':'Connexion';
   $('#walk-count').textContent=me?.walks.length||0;
-  $('#welcome-title').textContent=me?.demo?'Mode démonstration':me?'Votre espace privé':'Découvrir WOOF';
-  $('#welcome-text').textContent=me?.demo?'Les parcours simulés sont enregistrés dans ce navigateur.':me?'Vos promenades sont visibles depuis votre compte.':'Essayez une promenade de démonstration à Genève.';
-  $('#demo-button').textContent=me?'Voir les paramètres':'Essayer la démo';
+  $('#welcome-title').textContent=me?.demo?'Votre démo':me?'Votre espace privé':'Découvrir WOOF';
+  $('#welcome-text').textContent=me?.demo?(hosted?'Vos sorties de démonstration sont enregistrées dans ce navigateur.':'Vos sorties de démonstration restent isolées des comptes réels.'):me?'Vos promenades et leurs tracés restent privés.':'Explorez la carte et essayez une promenade simulée.';
+  $('#demo-button').textContent=me?'Voir mes promenades':'Essayer la démo';
   mapStatus();
   render();
   territories();
 }
-function nav(next) {
+function nav(next,updateUrl=true) {
+  if(updateUrl&&next!==page) history.pushState(null,'',next==='map'?location.pathname+location.search:'#'+next);
   page=next;
   render();
   window.scrollTo({top:0,behavior:'instant'});
+  const title=$(page==='map'?'#map-page h1':'#detail-page h1');
+  if(title) {
+    title.tabIndex=-1;
+    title.focus({preventScroll:true});
+  }
 }
 function render() {
   for(const el of document.querySelectorAll('nav [data-page],.rail-settings')) {
@@ -139,12 +162,15 @@ function render() {
   $('#map-page').hidden=page!=='map';
   $('#detail-page').hidden=page==='map';
   if(detailMap){detailMap.remove();detailMap=null;}
+  if(activeMap){activeMap.remove();activeMap=null;activeLayer=null;}
+  updateActiveWalk();
   if(page==='map'){requestAnimationFrame(()=>map.invalidateSize());return;}
   const renderers={walk:walkPage,dogs:dogsPage,settings:settingsPage,
     community:()=>'<section class="panel"><h2>Le fil de la meute</h2><p class="muted">Le fil social, les rencontres et la messagerie sont prévus après le socle des promenades.</p></section>',
     sos:()=>'<section class="panel"><h2>Animaux perdus</h2><p class="muted">WOOF ne diffuse pas encore d’alertes. En France, utilisez le réseau Pet Alert. En Suisse, utilisez la Centrale suisse d’appels pour animaux.</p><div class="actions"><a class="button outline" href="https://www.petalert.fr/fr" target="_blank" rel="noopener">Pet Alert France</a><a class="button outline" href="https://www.stmz.ch/fr/" target="_blank" rel="noopener">Centrale suisse</a></div></section>'};
   $('#detail-page').innerHTML='<div class="detail-head"><h1>'+pages[page]+'<span>.</span></h1></div><div class="stack">'+renderers[page]()+'</div>';
   icons($('#detail-page'));
+  mountWalkMap();
   tick();
 }
 function age(birth) {
@@ -160,7 +186,7 @@ function dogsPage() {
     (dogs?'<div class="dog-grid">'+dogs+'</div>':'<div class="panel">Aucun chien enregistré.</div>');
 }
 function guest(message) {
-  return '<section class="panel"><p>'+message+'</p><div class="actions">'+action('demo','Essayer la démo','primary')+'</div></section>';
+  return '<section class="panel"><p>'+message+'</p><div class="actions">'+(hosted?'':action('account','Connexion','outline'))+action('demo','Essayer la démo','primary')+'</div></section>';
 }
 function settingsPage() {
   return '<section class="panel"><h2>Apparence</h2><div class="actions">'+
@@ -170,27 +196,59 @@ function settingsPage() {
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
     (me.hasPrivateZone?action('zone-clear','Effacer ma zone privée'):'')+'</div></section>'+
-    '<section class="panel"><h2>Compte</h2><p class="muted">'+escape('Démo privée · stockage dans ce navigateur')+'</p><div class="actions">'+
-    action('export','Exporter ma démo')+action('logout',me.demo?'Quitter et effacer la démo':'Se déconnecter')+
-    action('delete','Supprimer le compte','outline danger')+'</div></section>':guest('Connectez-vous pour gérer votre compte et vos préférences de jeu.'));
+    '<section class="panel"><h2>Compte</h2><p class="muted">'+escape(hosted?'Démo privée · stockage dans ce navigateur':me.demo?'Compte de démonstration':me.email)+'</p><div class="actions">'+
+    (hosted?action('export','Exporter ma démo'):'<a class="button outline" href="api/export">Exporter mes données</a>')+
+    (!hosted&&!me.demo?action('logout','Se déconnecter'):'')+
+    action('delete',me.demo?'Effacer ma démo':'Supprimer le compte','outline danger')+'</div></section>':guest(hosted?'Lancez la démo pour gérer vos données et vos préférences de jeu.':'Connectez-vous pour gérer votre compte et vos préférences de jeu.'));
 }
 function walkPage() {
-  if(!me) return guest('Enregistrez votre parcours ou testez la promenade sans GPS.');
-  const history=me.walks.map(w=>'<button class="button outline" data-action="history" data-id="'+w.id+'">'+
-    escape(date(w.started))+' · '+escape(me.dogs.find(d=>d.id===w.dog)?.name||'Chien')+' · '+km(w.meters)+'</button>').join('');
-  const controls=draft ? '<div class="recording"><div><strong id="clock"></strong><small>Durée</small></div><div><strong id="meters"></strong><small>Distance</small></div><div><strong id="fix-count"></strong><small>Points GPS</small></div></div>'+
-    '<p class="muted inline-status" id="gps-status"></p><div class="actions">'+
-    (draft.ended?action('finish','Réessayer la sauvegarde','primary'):
-      (me.demo?action('demo-step','Avancer dans la démo','primary','footprints'):
-        action('pause',draft.paused?'Reprendre':'Mettre en pause','outline','pause'))+
-      (me.game&&!draft.paused?action('mark','Poser une empreinte','primary','hexagon'):'')+
-      action('finish','Terminer et enregistrer','outline','square')+
-      '<button class="button outline" data-page="map">Voir la carte</button>')+'</div>':
-    me.dogs.length?'<p class="muted">'+(me.demo?'Parcours simulé à Genève.':'Localisation au premier plan, après votre accord.')+'</p><div class="actions"><label>Chien<select id="walk-dog">'+
-      me.dogs.map(d=>'<option value="'+d.id+'">'+escape(d.name)+'</option>').join('')+'</select></label>'+action('start','Commencer','primary','footprints')+'</div>':
-      '<p>Ajoutez un chien pour enregistrer votre première promenade.</p><button class="button primary" data-page="dogs">Mes chiens</button>';
-  return '<section class="panel"><h2>'+(!draft?'Nouvelle promenade':draft.ended?'Sauvegarde en attente':'Promenade en cours')+'</h2>'+controls+'</section>'+
-    '<section class="panel"><h2>Historique privé</h2><div class="history">'+(history||'<p class="muted">Vos sorties enregistrées apparaîtront ici.</p>')+'</div><div id="walk-detail" hidden></div></section>';
+  if(!me) return guest('Choisissez un chien et essayez un parcours simulé.');
+  const dogName = dog => escape(me.dogs.find(item=>item.id===dog)?.name||'Chien');
+  const duration = walk => timer(walk.elapsed ?? walk.ended-walk.started);
+  const history=me.walks.map(w=>'<button class="button outline history-row" data-action="history" data-id="'+escape(w.id)+'" aria-expanded="false" aria-controls="walk-detail">'+
+    '<span class="history-icon">'+icon('route')+'</span><span><strong>'+dogName(w.dog)+
+    (w.city?' · '+escape(routeCity(w.city).name):'')+'</strong><small class="history-meta">'+escape(date(w.started))+' · '+duration(w)+'</small></span>'+
+    '<b>'+km(w.meters)+'</b></button>').join('');
+  let controls;
+  if(draft) {
+    const demo=me.demo;
+    const max=demo?routeCity(draft.city).samplePath.length-1:0;
+    const position=Math.min(draft.demoIndex-1,max);
+    const ended=demo && draft.demoIndex>max;
+    const advance='<button type="button" class="button primary" data-action="demo-step"'+(ended?' hidden':'')+'>'+icon('footprints')+' Avancer</button>';
+    controls='<p class="muted walk-byline">'+dogName(draft.dog)+(demo?' · '+escape(routeCity(draft.city).name)+' · Parcours simulé':'')+'</p>'+
+      '<div class="recording"><div><strong id="clock"></strong><small>Durée</small></div><div><strong id="meters"></strong><small>Distance</small></div>'+
+      '<div><strong id="fix-count"></strong><small>'+(demo?'Empreintes':'Points GPS')+'</small></div></div>'+
+      (demo?'<progress class="walk-progress" id="walk-progress" max="'+max+'" value="'+position+'" aria-label="Avancement du parcours"></progress>':'')+
+      '<p class="muted inline-status" id="gps-status" role="status"></p><div class="actions walk-controls">'+
+      (draft.ended?action('finish','Réessayer la sauvegarde','primary'):(
+        (demo&&!draft.paused?advance:'')+
+        (me.game&&!draft.paused?action('mark','Poser une empreinte','outline','hexagon'):'')+
+        action('pause',draft.paused?'Reprendre':'Pause',draft.paused?'primary':'outline','pause')+
+        action('finish','Terminer',ended?'primary':'outline','square')))+
+      '</div><div id="live-walk-map" class="detail-map walk-map" aria-label="Carte de la promenade"></div>';
+  } else if(me.dogs.length) {
+    controls=(me.demo?'':'<p class="muted">WOOF enregistre votre position au premier plan pendant la sortie.</p>')+
+      '<div class="actions walk-controls"><label>Chien<select id="walk-dog">'+me.dogs.map(d=>
+        '<option value="'+d.id+'"'+(d.id===selectedDog?' selected':'')+'>'+escape(d.name)+'</option>').join('')+'</select></label>'+
+      (me.demo?'<label>Parcours simulé<select id="walk-city">'+walkCities.map(city=>
+        '<option value="'+escape(city.id)+'"'+(city.id===selectedRoute?' selected':'')+'>'+escape(city.name)+'</option>').join('')+'</select></label>':'')+
+      action('start','Commencer','primary','footprints')+'</div>';
+  } else {
+    controls='<p>Ajoutez un chien pour enregistrer votre première promenade.</p><button class="button primary" data-page="dogs">Mes chiens</button>';
+  }
+  const title=draft?.ended?'Sauvegarde en attente':draft?.paused?'Promenade en pause':draft?'Promenade en cours':'Nouvelle promenade';
+  return '<section class="panel walk-panel"><h2>'+title+'</h2>'+controls+'</section>'+
+    '<section class="panel walk-history"><h2>Historique privé</h2><div class="history">'+(history||'<p class="muted">Vos sorties enregistrées apparaîtront ici.</p>')+'</div><div id="walk-detail" class="walk-summary" hidden></div></section>';
+}
+function updateActiveWalk() {
+  const row=$('#active-walk');
+  if(!row) return;
+  row.hidden=!draft;
+  if(!draft) {row.replaceChildren();return;}
+  row.innerHTML='<button class="button outline" data-page="walk">'+icon('footprints')+
+    (draft.paused?'Promenade en pause':'Promenade en cours')+' · '+km(draft.meters)+'</button>';
+  icons(row);
 }
 function modal(title,html) {
   const el=$('#dialog');
@@ -220,15 +278,46 @@ function oneFix() {
   return new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,e=>reject(new Error(gpsError(e))),gpsOptions));
 }
 const fix = p => ({lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy,t:Math.round(p.timestamp)});
+function updateArea(name) {
+  $('#area').textContent=name;
+  $('[data-action="city-picker"]')?.setAttribute('aria-label','Choisir une ville. Ville sélectionnée : '+name);
+}
+function selectCity(city) {
+  selectedCity=city;
+  if(city.samplePath?.length>1 && !draft) selectedRoute=city.id;
+  updateArea(city.name);
+  drawLandmarks();
+  mapStatus();
+  map.setView([city.lat,city.lng],city.zoom||14);
+  territories();
+}
 function center(p) {
   map.setView([p.lat,p.lng],16);
-  $('#area').textContent=me?.demo?'Genève · Démonstration':'Votre position';
+  updateArea(me?.demo?routeCity(draft?.city).name:'Votre position');
 }
 function drawRoute() {
-  route.clearLayers();
   const groups=splitTrack(draft?.points||[]);
-  for(const group of groups) L.polyline(group,{color:'#18766c',weight:5}).addTo(route);
-  if(last) L.circleMarker([last.lat,last.lng],{radius:7,color:'#fff',fillColor:'#16766c',fillOpacity:1}).addTo(route);
+  for(const layer of [route,activeLayer]) {
+    if(!layer) continue;
+    layer.clearLayers();
+    for(const group of groups) L.polyline(group,{color:'#18766c',weight:5}).addTo(layer);
+    if(last) L.circleMarker([last.lat,last.lng],{radius:7,color:'#fff',fillColor:'#16766c',fillOpacity:1}).addTo(layer);
+  }
+  if(activeMap&&last&&!activeMap.getBounds().pad(-0.2).contains([last.lat,last.lng])) activeMap.panTo([last.lat,last.lng]);
+}
+function mountWalkMap() {
+  const el=$('#live-walk-map');
+  if(!el||!draft) return;
+  const city=routeCity(draft.city);
+  const start=last?[last.lat,last.lng]:[selectedCity.lat,selectedCity.lng];
+  activeMap=L.map(el,{scrollWheelZoom:false}).setView(start,16);
+  activeLayer=L.layerGroup().addTo(activeMap);
+  tiles(activeMap);
+  if(me.demo) {
+    L.polyline(city.samplePath,{color:'#58776c',weight:4,dashArray:'7 6',opacity:.65,interactive:false}).addTo(activeMap);
+    activeMap.fitBounds(city.samplePath,{padding:[20,20],maxZoom:17});
+  }
+  drawRoute();
 }
 function splitTrack(points) {
   const groups=[];
@@ -259,7 +348,7 @@ function addPoint(p) {
   if(!prev) center(p);
   draft.points.push({lat:p.lat,lng:p.lng,t:p.t,gap:!!gap});
   draft.gap=false;
-  draft.status=me.demo?'GPS simulé · Genève':'GPS actif au premier plan';
+  draft.status=me.demo?'Parcours en cours':'GPS actif au premier plan';
   drawRoute();
   tick();
   if(draft.points.length>=5000) {
@@ -277,48 +366,90 @@ function watchGPS() {
     if(draft){draft.status=gpsError(e);tick();}
   },gpsOptions);
 }
-function demoStep() {
-  const next=demoRoute[draft.demoIndex];
-  if(!next){notice('Fin du parcours de démonstration. Vous pouvez enregistrer la sortie.');return;}
+async function saveProgress() {
+  if(hosted&&me?.demo) me=await api('walks/progress','PATCH',draft);
+}
+async function demoStep() {
+  const path=routeCity(draft.city).samplePath;
+  const next=path[draft.demoIndex];
+  if(!next||draft.paused||draft.ended) return;
+  const prior=draft.points.at(-1);
+  const point={lat:next[0],lng:next[1],accuracy:10};
+  const elapsed=prior?Math.max(4000,Math.round(meters(prior,point)*650)):0;
+  point.t=(prior?.t||draft.started)+elapsed;
+  draft.elapsed=(draft.elapsed||0)+elapsed;
   draft.demoIndex++;
-  addPoint({lat:next[0],lng:next[1],accuracy:10,t:draft.started+(draft.demoIndex-1)*10_000});
+  addPoint(point);
+  draft.status=draft.demoIndex===path.length?'Parcours terminé. Vous pouvez enregistrer la sortie.':'Parcours simulé en cours';
+  await saveProgress();
+  tick();
+  const stepButton=$('[data-action="demo-step"]');
+  if(stepButton&&draft.demoIndex===path.length) {
+    stepButton.hidden=true;
+    const finishButton=$('[data-action="finish"]');
+    finishButton.classList.replace('outline','primary');
+    finishButton.focus({preventScroll:true});
+  }
+  updateActiveWalk();
 }
 async function start() {
   if (draft) return;
   const dog=Number($('#walk-dog').value);
-  if(openingWalk?.dog!==dog) openingWalk={id:id(),dog};
+  const city=me.demo?routeCity($('#walk-city').value):null;
+  selectedDog=dog;
+  if(city) selectedRoute=city.id;
+  if(openingWalk?.dog!==dog||openingWalk?.city!==city?.id) openingWalk={id:id(),dog,city:city?.id};
   const opening=openingWalk, account=me.email;
-  await api('walks/start','POST',opening);
+  const walk={...opening,started:Date.now(),points:[],meters:0,demoIndex:0,elapsed:0,marks:0,status:'Recherche du signal GPS…'};
+  if(city&&!hosted) {
+    const path=city.samplePath.map(([lat,lng])=>({lat,lng}));
+    walk.started-=path.slice(1).reduce((total,point,index)=>total+Math.max(4000,Math.round(meters(path[index],point)*650)),0);
+  }
+  await api('walks/start','POST',hosted?walk:opening);
   if(draft||me?.email!==account||opening!==openingWalk) return;
-  draft={...opening,started:Date.now(),points:[],meters:0,demoIndex:0,status:'Recherche du signal GPS…'};
+  draft=walk;
   openingWalk=null;
-  if(me.demo){draft.started-=demoRoute.length*10_000;demoStep();} else watchGPS();
+  if(me.demo) {
+    selectedCity=city;
+    drawLandmarks();
+    localStorage.setItem('woof-walk-city',city.id);
+    await demoStep();
+  } else watchGPS();
   render();
+  $('[data-action="demo-step"],[data-action="pause"]')?.focus({preventScroll:true});
 }
-function pause() {
+async function pause() {
+  draft.paused=!draft.paused;
   if(draft.paused) {
-    draft.paused=false;
+    draft.status='Promenade en pause';
+    stopWatch();
+  } else if(me.demo) {
+    draft.status='Parcours simulé en cours';
+  } else {
     draft.gap=true;
     draft.status='Recherche du signal GPS…';
     watchGPS();
-  } else {
-    draft.paused=true;
-    draft.status='Promenade en pause';
-    stopWatch();
   }
+  await saveProgress();
   render();
+  $('[data-action="pause"]')?.focus({preventScroll:true});
 }
 function tick() {
   if(!draft||page!=='walk'||!$('#clock')) return;
-  $('#clock').textContent=me.demo?timer(Math.max(0,draft.demoIndex-1)*10_000):timer((draft.ended||Date.now())-draft.started);
-  $('#meters').textContent=km(draft.meters);
-  $('#fix-count').textContent=draft.points.length;
-  $('#gps-status').textContent=draft.status||'';
+  const items={
+    '#clock':timer(me.demo?(draft.elapsed||0):(draft.ended||Date.now())-draft.started),
+    '#meters':km(draft.meters),
+    '#fix-count':String(me.demo?(draft.marks||0):draft.points.length),
+    '#gps-status':draft.status||'',
+  };
+  for(const [selector,value] of Object.entries(items)) if($(selector).textContent!==value) $(selector).textContent=value;
+  if($('#walk-progress')) $('#walk-progress').value=Math.max(0,draft.demoIndex-1);
 }
 setInterval(tick,1000);
 async function finish() {
   stopWatch();
   draft.ended ||= me.demo?(draft.points.at(-1)?.t||draft.started):Date.now();
+  const walkId=draft.id;
   try {
     me=await api('walks','POST',draft);
   } catch(error) {
@@ -330,6 +461,7 @@ async function finish() {
   markReplay=null;
   drawRoute();
   sync();
+  if(page==='walk') await showHistory(walkId);
   notice('Promenade enregistrée.');
 }
 async function mark() {
@@ -346,6 +478,7 @@ async function mark() {
   }
   markReplay=null;
   highlighted=result.cell;
+  if(me.demo) {draft.marks=result.marks??((draft.marks||0)+1);tick();}
   await territories();
   notice({conquis:'Zone conquise ! +10 points d’influence',renforcé:'Zone renforcée.',contesté:'Empreinte ajoutée. La zone est contestée.'}[result.kind]);
 }
@@ -354,21 +487,26 @@ async function showHistory(walkId) {
   if(page!=='walk') return;
   if(detailMap) detailMap.remove();
   const box=$('#walk-detail');
+  for(const row of box.closest('.walk-history').querySelectorAll('.history-row')) row.setAttribute('aria-expanded',String(row.dataset.id===walkId));
   box.hidden=false;
-  box.innerHTML='<h2 style="margin-top:16px">Parcours enregistré</h2><p class="muted">'+escape(date(result.started))+' · '+km(result.meters)+'</p>';
-  if(!result.points.length){box.insertAdjacentHTML('beforeend','<p class="muted">Aucun point GPS enregistré.</p>');return;}
-  box.insertAdjacentHTML('beforeend','<div class="detail-map" aria-label="Itinéraire privé"></div>');
-  detailMap=L.map(box.querySelector('.detail-map'));
-  tiles(detailMap);
-  const lines=L.featureGroup().addTo(detailMap);
-  for(const group of splitTrack(result.points)) {
-    L.polyline(group,{color:'#18766c',weight:5}).addTo(lines);
-    if(group.length===1) L.circleMarker(group[0],{radius:6}).addTo(lines);
-  }
-  detailMap.fitBounds(lines.getBounds(),{padding:[20,20],maxZoom:17});
+  box.innerHTML='<h3 tabindex="-1">Parcours enregistré</h3><p class="muted">'+escape(date(result.started))+
+    ' · '+km(result.meters)+' · '+timer(result.elapsed??result.ended-result.started)+(result.city?' · '+escape(routeCity(result.city).name):'')+'</p>';
+  if(result.points?.length) {
+    box.insertAdjacentHTML('beforeend','<div class="detail-map walk-map" aria-label="Itinéraire enregistré"></div>');
+    detailMap=L.map(box.querySelector('.detail-map'),{scrollWheelZoom:false});
+    tiles(detailMap);
+    const lines=L.featureGroup().addTo(detailMap);
+    for(const group of splitTrack(result.points)) {
+      L.polyline(group,{color:'#18766c',weight:5}).addTo(lines);
+      if(group.length===1) L.circleMarker(group[0],{radius:6}).addTo(lines);
+    }
+    detailMap.fitBounds(lines.getBounds(),{padding:[20,20],maxZoom:17});
+  } else box.insertAdjacentHTML('beforeend','<p class="muted">Aucun tracé enregistré.</p>');
+  box.insertAdjacentHTML('beforeend','<div class="actions"><button class="button outline danger" data-action="history-delete" data-id="'+escape(walkId)+'">Supprimer cette sortie</button></div>');
+  box.querySelector('h3').focus();
 }
 async function newDemo() {
-  if(me){nav('settings');return;}
+  if(me){nav('walk');return;}
   me=await api('auth/demo','POST');
   sync();
   nav('walk');
@@ -384,22 +522,31 @@ async function clearSession(remove) {
   markReplay=null;
   drawRoute();
   $('#dialog').close();
-  map.setView(geneva,14);
-  $('#area').textContent='Genève · Pays de Gex';
+  selectCity(defaultCity);
   sync();
   nav('map');
 }
 const handlers={
-  account:()=>me?nav('settings'):newDemo(),
+  account:()=>me?nav('settings'):hosted?newDemo():auth(),
   close:()=>$('#dialog').close(),
   register:()=>auth('register'),
   login:()=>auth(),
   demo:newDemo,
-  locate:()=>center({lat:geneva[0],lng:geneva[1]}),
+  locate:()=>{if(draft&&last){selectedCity=routeCity(draft.city);center(last);}else selectCity(selectedCity);},
+  'city-picker':()=>citySearch?.open(),
   territories:button=>toggleLayer('territories',button,territories),
   landmarks:button=>toggleLayer('landmarks',button,drawLandmarks),
   'dog-add':dogForm, start,pause,'demo-step':demoStep,finish,mark,
   history:button=>showHistory(button.dataset.id),
+  'history-delete':button=>modal('Supprimer cette sortie','<p>La sortie et son tracé seront retirés de votre historique.</p>'+
+    '<button class="button outline danger" data-action="history-confirm" data-id="'+escape(button.dataset.id)+'">Supprimer la sortie</button>'),
+  'history-confirm':async button=>{
+    me=await api('walks/'+button.dataset.id,'DELETE');
+    $('#dialog').close();
+    sync();
+    $('[data-action="history"], [data-action="start"]')?.focus({preventScroll:true});
+    notice('Sortie supprimée.');
+  },
   theme:()=>{setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');render();},
   game:async()=>{
     if(me.game) {
@@ -425,13 +572,16 @@ const handlers={
     link.href=href;link.download='woof-demo.json';link.click();setTimeout(()=>URL.revokeObjectURL(href),1000);
   },
   logout:()=>clearSession(false),
-  delete:()=>modal('Supprimer le compte','<p>Cette action efface vos chiens, vos promenades et votre influence du navigateur.</p>'+action('delete-confirm','Supprimer définitivement','outline danger')),
+  delete:()=>modal(me.demo?'Effacer la démo':'Supprimer le compte',
+    '<p>Cette action efface vos chiens, vos promenades et vos empreintes '+(hosted?'du navigateur.':'de ce serveur.')+'</p>'+
+    action('delete-confirm','Supprimer définitivement','outline danger')),
   'delete-confirm':()=>clearSession(true)
 };
 function toggleLayer(layer,button,draw) {
   layers[layer]=!layers[layer];
   button.setAttribute('aria-pressed',layers[layer]);
   button.classList.toggle('selected',layers[layer]);
+  mapStatus();
   return draw();
 }
 document.addEventListener('click',async event=>{
@@ -459,13 +609,29 @@ document.addEventListener('submit',async event=>{
   } catch(error) {form.querySelector('.form-error').textContent=error.message;}
   finally {button.disabled=false;}
 });
+window.addEventListener('popstate',()=>{
+  const next=pageFromHash();
+  if(next!==page&&location.hash!=='#content') nav(next,false);
+});
 window.addEventListener('beforeunload',event=>{
-  if(draft){event.preventDefault();event.returnValue='';}
+  if(draft&&!hosted){event.preventDefault();event.returnValue='';}
 });
 icons();
 render();
 territories();
-api('me').then(profile=>{me=profile;sync();}).catch(error=>{
+api('me').then(profile=>{
+  me=profile;
+  if(profile.demo&&profile.draft) {
+    draft=profile.draft;
+    selectedDog=draft.dog;
+    selectedRoute=routeCity(draft.city).id;
+    last=draft.points.at(-1)||null;
+    selectCity(routeCity(draft.city));
+    if(last) center(last);
+    drawRoute();
+  }
+  sync();
+}).catch(error=>{
   if(error.message!=='Connexion requise.') notice(error.message);
 });
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
