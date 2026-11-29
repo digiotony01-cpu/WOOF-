@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfaf6"><meta name="description" content="WOOF, le compagnon de vos promenades canines.">
+<title>WOOF — Ensemble, jamais loin.</title>
+<link rel="icon" href="woof-192.png"><link rel="apple-touch-icon" href="woof-192.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css">
+<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#content">Aller au contenu</a>
+<div class="shell">
+<aside class="rail">
+  <button class="brand" data-page="map" aria-label="WOOF, carte"><img src="woof-192.png" alt=""><strong>woof<span>.</span></strong></button>
+  <nav aria-label="Navigation principale">
+    <button data-page="map"><i data-icon="map"></i><span>Carte</span></button>
+    <button data-page="community"><i data-icon="users-round"></i><span>Communauté</span></button>
+    <button data-page="walk" class="walk-nav"><i data-icon="footprints"></i><span>Promenade</span></button>
+    <button data-page="sos"><i data-icon="heart-handshake"></i><span>Entraide</span></button>
+    <button data-page="dogs"><i data-icon="dog"></i><span>Mon chien</span></button>
+  </nav>
+  <button class="rail-settings" data-page="settings"><i data-icon="settings"></i><span>Paramètres</span></button>
+  <small>Ensemble, jamais loin.</small>
+</aside>
+<main id="content">
+  <header class="top"><div id="crumb"><i data-icon="compass"></i> <span>Explorer</span></div>
+    <div class="top-actions"><button class="icon-button" data-page="settings" aria-label="Paramètres"><i data-icon="settings"></i></button><button class="account" data-action="account"><i data-icon="user-round"></i><span id="account-label">Démo privée</span></button></div>
+  </header>
+  <section id="map-page" class="page">
+    <div class="heading"><div><p class="location"><i data-icon="map-pin"></i> <span id="area">Genève · Pays de Gex</span></p><h1>Carte du territoire<span>.</span></h1></div><button class="button outline" data-action="locate"><i data-icon="locate-fixed"></i> Recentrer</button></div>
+    <div class="map-grid">
+      <section class="map-card" aria-label="Carte interactive">
+        <div class="map-toolbar"><div class="filters" aria-label="Couches de la carte"><button class="chip selected" data-action="territories" aria-pressed="true"><i data-icon="hexagon"></i> Territoires</button><button class="chip selected" data-action="landmarks" aria-pressed="true"><i data-icon="trees"></i> Repères</button></div><span class="map-status" id="map-status">Carte interactive</span></div>
+        <div class="map-wrap"><div id="map" aria-label="Carte géographique"></div><div class="map-legend"><span><b></b> À vous</span><span><b></b> Autres</span><span><b></b> Contesté</span></div></div>
+      </section>
+      <aside class="dashboard">
+        <section class="hero"><div class="hero-photo"></div><div class="hero-content"><span>LA PROMENADE WOOF</span><h2>On sort<br>les pattes&nbsp;?</h2><button class="button bright" data-page="walk"><i data-icon="footprints"></i> Ouvrir la promenade</button></div></section>
+        <section class="panel overview"><h2>Votre activité</h2><div class="stats"><div><i data-icon="hexagon"></i><strong id="cell-count">0</strong><small>Zones sur la carte</small></div><div><i data-icon="route"></i><strong id="walk-count">0</strong><small>Promenades</small></div></div></section>
+        <section class="panel demo"><div><h2 id="welcome-title">Découvrir WOOF</h2><p id="welcome-text">Essayez une promenade simulée à Genève. Données enregistrées dans ce navigateur.</p></div><button class="button outline" data-action="demo" id="demo-button">Essayer la démo</button></section>
+      </aside>
+    </div>
+  </section>
+  <section id="detail-page" class="page" hidden></section>
+</main>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>
