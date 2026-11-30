@@ -1,6 +1,7 @@
 const storageKey = 'woof:sounds';
 const AudioEngine = window.AudioContext || window.webkitAudioContext;
 const cues = {
+  launch: [[392, 0, .29, .033, 'triangle'], [493.88, .105, .34, .029, 'sine'], [587.33, .24, .43, .027, 'sine']],
   select: [[440, 0, .105, .025, 'sine']],
   open: [[392, 0, .12, .027, 'sine'], [523.25, .048, .13, .021, 'sine']],
   step: [[293.66, 0, .075, .031, 'triangle']],
@@ -17,18 +18,19 @@ function readPreference() {
 
 export const soundAvailable = Boolean(AudioEngine);
 let enabled = soundAvailable && readPreference();
-let context, resume, lastCue = -Infinity;
+let context, resume, lastCue = -Infinity, launchPlayed = false;
 export const soundsEnabled = () => enabled;
 
-function primeSound() {
+function primeSound(gesture = false) {
   if (!enabled || document.hidden) return;
   try {
     context ??= new AudioEngine();
-    if (context.state !== 'running' && !resume) {
+    if (context.state !== 'running' && (!resume || gesture)) {
       const active = context;
-      resume = active.resume().catch(() => {}).finally(() => {
-        if (context === active) resume = undefined;
+      const pending = active.resume().catch(() => {}).finally(() => {
+        if (resume === pending) resume = undefined;
       });
+      resume = pending;
     }
   } catch {
     // Audio is optional, including when the browser blocks it.
@@ -36,14 +38,14 @@ function primeSound() {
 }
 
 document.addEventListener('click', event => {
-  if (event.isTrusted && event.target.closest('button, input[type="file"]')) primeSound();
+  if (event.isTrusted && event.target.closest('button, input[type="file"]')) primeSound(true);
 }, {capture: true});
 
 export function setSoundsEnabled(value) {
   enabled = soundAvailable && value;
   try { localStorage.setItem(storageKey, enabled ? 'on' : 'off'); } catch {}
   if (enabled) {
-    primeSound();
+    primeSound(true);
     playCue('saved');
   } else if (context) {
     context.close().catch(() => {});
@@ -52,13 +54,22 @@ export function setSoundsEnabled(value) {
   }
 }
 
+export function playLaunchCue(gesture = false) {
+  if (!enabled || launchPlayed ||
+      (!gesture && navigator.getAutoplayPolicy?.('audiocontext') === 'disallowed')) return;
+  primeSound();
+  playCue('launch');
+}
+
 export function playCue(name) {
   if (!enabled || !context || document.hidden) return;
   const active = context;
   const requested = performance.now();
   const play = () => {
     if (document.hidden || active !== context || active.state !== 'running' ||
-        performance.now() - requested > 450 || requested - lastCue < 95) return;
+        performance.now() - requested > 450 || requested - lastCue < 95 ||
+        (name === 'launch' && launchPlayed)) return;
+    if (name === 'launch') launchPlayed = true;
     lastCue = requested;
     const start = active.currentTime + .012;
     for (const [frequency, offset, duration, volume, type] of cues[name]) {

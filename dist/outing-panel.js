@@ -1,6 +1,6 @@
-import {findOutings, outingFilters} from './outings.js?v=11.1';
+import {findOutings, outingFilters} from './outings.js?v=13';
 
-import {playCue,reveal} from './feedback.js?v=11.1';
+import {playCue,reveal} from './feedback.js?v=13';
 
 function element(tag, text, className) {
   const node = document.createElement(tag);

@@ -1,1 +1,21 @@
-{"id":"/","name":"WOOF — Dehors, ensemble","short_name":"WOOF","lang":"fr","start_url":"/","display":"standalone","background_color":"#f5f5ec","theme_color":"#f5f5ec","icons":[{"src":"woof-192.png","sizes":"192x192","type":"image/png"},{"src":"woof-512.png","sizes":"512x512","type":"image/png"}],"description":"Explorez les environs et gardez le souvenir de chaque sortie."}
+{
+  "id": "/",
+  "name": "WOOF — Dehors, ensemble",
+  "short_name": "WOOF",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#172e24",
+  "theme_color": "#172e24",
+  "icons": [
+    {"src": "woof-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "woof-512.png", "sizes": "512x512", "type": "image/png"}
+  ],
+  "description": "Explorez les environs et gardez le souvenir de chaque sortie.",
+  "shortcuts": [
+    {"name": "Promenade", "url": "/#walk"},
+    {"name": "Aventures", "url": "/#adventures"},
+    {"name": "Album photos", "url": "/#album"}
+  ]
+}
