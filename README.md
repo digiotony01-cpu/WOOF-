@@ -1,31 +1,27 @@
 # WOOF
 
-[Ouvrir la démo](https://woof-demo-canine.digiotony01.chatgpt.site/)
+Application de balades, d’exploration et de souvenirs avec son chien. [Ouvrir la démo](https://woof-demo-canine.digiotony01.chatgpt.site/)
 
-Cette archive contient les fichiers du code publié dans Sites sous la version 13, commit `8c05579b`. La démo fonctionne avec des fichiers statiques et conserve ses données de test dans le navigateur.
+## Lancer la démo
 
-## Déposer les fichiers sur GitHub
+Depuis la racine du dépôt, lance `python3 -m http.server 8080 --directory dist`, puis ouvre `http://localhost:8080`. Le dossier `dist/` contient les fichiers statiques et `.openai/hosting.json` la configuration de publication Sites.
 
-1. Décompresse `WOOF-v13.zip` sur un ordinateur.
-2. Dans le dépôt [digiotony01-cpu/WOOF-](https://github.com/digiotony01-cpu/WOOF-), choisis **téléchargez un fichier existant**.
-3. Dépose le contenu de l’archive à la racine du dépôt. Tu dois y voir `dist/`, `.openai/` et ce `README.md`. Affiche les fichiers cachés si `.openai/` est masqué.
-4. Valide l’ajout sur la branche `main`.
+Les tags `sites-v*` identifient les versions sauvegardées dans Sites.
 
-`dist/index.html` est le point d’entrée de la démo. Les scripts, styles, images et bibliothèques sont dans `dist/`. Le dossier `.openai/` contient la configuration utilisée par Sites.
+## Données des lieux utiles
 
-## Transférer les 13 versions avec Git
+L’annuaire statique réunit les refuges, fourrières et vétérinaires de [Mission Museaux](https://missionmuseaux.fr/aide/sources-des-donnees) et les animaleries et toiletteurs du jeu de données [magOSM](https://www.data.gouv.fr/datasets/localisations-des-magasins-dans-openstreetmap). Le fichier `dist/data/lieux-utiles-france.json` conserve la provenance et les dates des extractions. Les données sont sous licence [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
-Cette méthode est destinée à la personne qui peut écrire dans le dépôt GitHub. Elle remplace l’étape de dépôt manuel ci-dessus pour un dépôt encore vide.
+Pour le régénérer, télécharge le manifeste et les fichiers départementaux de Mission Museaux dans le même dossier. Extrais les types `pet` et `pet_grooming` du service WFS magOSM `magosm:shops_point` au format GeoJSON en EPSG:4326. Lance ensuite la commande suivante.
 
 ```bash
-git clone -b main WOOF-historique.git.bundle WOOF
-cd WOOF
-git remote set-url origin https://github.com/digiotony01-cpu/WOOF-.git
-git push --atomic origin main --tags
+python3 scripts/import-directory.py dossier-mission-museaux dist/data/lieux-utiles-france.json --shops commerces.geojson
 ```
 
-Les tags `sites-v1` à `sites-v13` correspondent aux versions sauvegardées dans Sites. Pour les prochaines versions, pousser aussi le commit et le tag vers GitHub au moment de la publication.
+© OpenStreetMap et ses contributeurs, Mission Museaux, Insee Sirene, Service-Public.fr (DILA) et magOSM. [Licence des données OpenStreetMap](https://www.openstreetmap.org/copyright)
 
-## Lancer la démo depuis le dépôt
+## Fonctionnement de la démo
 
-Depuis la racine du dépôt, lance `python3 -m http.server 8000 --directory dist`, puis ouvre `http://localhost:8000`.
+Les promenades simulées, la progression, les écussons et le carnet d’amis sont stockés dans le navigateur. Les cartes de progression et les affiches sont générées sur l’appareil. Sur les navigateurs compatibles, le partage ouvre le menu système. Les images peuvent aussi être téléchargées.
+
+Le logo éditable est dans `scripts/woof-mark.svg`. La boucle originale `dist/ambiance.mp3` peut être reconstruite avec `python3 scripts/make-ambience.py` (NumPy et ffmpeg).

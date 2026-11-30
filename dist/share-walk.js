@@ -1,42 +1,123 @@
-const number = new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 2});
+const number = new Intl.NumberFormat('fr-FR', {maximumFractionDigits:2});
 
-export function walkShareText(walk) {
-  const elapsed = walk?.elapsed ?? (walk?.ended - walk?.started);
-  const meters = walk?.meters;
-  if (!Number.isFinite(elapsed) || elapsed < 0 || !Number.isFinite(meters) || meters < 0) {
-    throw new Error('Les statistiques de cette promenade sont indisponibles.');
-  }
-  const seconds = Math.floor(elapsed / 1000);
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor(seconds / 60) % 60;
-  const remainder = seconds % 60;
-  const duration = hours ? hours+' h'+(minutes ? ' '+minutes+' min' : '') :
-    minutes ? minutes+' min'+(remainder ? ' '+remainder+' s' : '') : seconds+' s';
-  const rounded = Math.round(meters / 10) * 10;
-  const distance = rounded < 1000 ? rounded+' m' : number.format(rounded / 1000)+' km';
-  return 'Promenade WOOF · '+duration+' · '+distance;
+function distance(meters) {
+  return meters < 1000 ? number.format(Math.round(meters))+' m' : number.format(meters/1000)+' km';
 }
 
-export async function shareWalk(walk, platform = globalThis.navigator) {
-  const text = walkShareText(walk);
-  const data = {text};
-  if (typeof platform?.share === 'function') {
-    try {
-      if (typeof platform.canShare !== 'function' || platform.canShare(data)) {
-        await platform.share(data);
-        return 'shared';
-      }
-    } catch (error) {
-      if (error?.name === 'AbortError') return 'cancelled';
-    }
+function duration(ms) {
+  const seconds=Math.floor(ms/1000);
+  const hours=Math.floor(seconds/3600), minutes=Math.floor(seconds/60)%60;
+  if(hours) return hours+' h'+(minutes?' '+minutes+' min':'');
+  if(minutes) return minutes+' min'+(seconds%60?' '+seconds%60+' s':'');
+  return seconds+' s';
+}
+
+function stats(walk) {
+  const elapsed=walk?.elapsed ?? (walk?.ended-walk?.started);
+  return Number.isFinite(elapsed) && elapsed>=0 && Number.isFinite(walk?.meters) && walk.meters>=0
+    ? {elapsed,meters:walk.meters} : null;
+}
+
+function report(title,metrics,simulated,filename) {
+  const text=[title+' · WOOF'+(simulated?' (démo)':''),...metrics.map(([label,value])=>label+' · '+value)].join('\n');
+  return {title,metrics,text,simulated,filename};
+}
+
+export function walkReport(walk,simulated) {
+  const data=stats(walk);
+  if(!data) throw new Error('Les statistiques de cette promenade sont indisponibles.');
+  return report('Ma balade',[['Distance',distance(data.meters)],['Durée',duration(data.elapsed)]],
+    simulated,'woof-ma-balade.png');
+}
+
+export function progressReport(walks,rewards,simulated) {
+  const seen=new Set();
+  let elapsed=0, meters=0;
+  for(const walk of walks) {
+    const data=stats(walk);
+    if(!data || !walk.id || seen.has(walk.id)) continue;
+    seen.add(walk.id);
+    elapsed+=data.elapsed;
+    meters+=data.meters;
   }
-  if (typeof platform?.clipboard?.writeText === 'function') {
-    try {
-      await platform.clipboard.writeText(text);
-      return 'copied';
-    } catch {
-      // The caller can show the same text for manual copying.
-    }
+  const metrics=[['Sorties',number.format(seen.size)],['Distance',distance(meters)],['Temps dehors',duration(elapsed)]];
+  if(rewards) {
+    metrics.push(['Points d’aventure',number.format(rewards.points)],['Écussons',number.format(rewards.unlocked.length)]);
   }
-  throw new Error('La copie automatique est indisponible dans ce navigateur.');
+  return report('Mon aventure',metrics,simulated,'woof-mon-aventure.png');
+}
+
+export function canShareData(data,platform=navigator) {
+  try {
+    return typeof platform.share==='function' &&
+      (typeof platform.canShare==='function' ? platform.canShare(data) : !data.files);
+  } catch {
+    return false;
+  }
+}
+
+export function makeCard(width,height) {
+  const canvas=document.createElement('canvas');
+  canvas.width=width;
+  canvas.height=height;
+  const ctx=canvas.getContext('2d');
+  if(!ctx) throw new Error('Impossible de créer une image dans ce navigateur.');
+  return {canvas,ctx};
+}
+
+export function cardFile(canvas,name) {
+  return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
+    if(blob) resolve(new File([blob],name,{type:'image/png'}));
+    else reject(new Error('Impossible de préparer l’image.'));
+  },'image/png'));
+}
+
+export async function renderReport(report) {
+  const {canvas,ctx}=makeCard(1080,report.metrics.length<=2?800:1080);
+  const background=ctx.createLinearGradient(0,0,1080,canvas.height);
+  background.addColorStop(0,'#1b2b70');
+  background.addColorStop(1,'#365ce4');
+  ctx.fillStyle=background;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.strokeStyle='#c3d2ff55';
+  ctx.lineWidth=2;
+  for(const offset of [0,27,54]) {
+    ctx.beginPath();
+    ctx.ellipse(1110,174,320+offset,225+offset,-.58,0,2*Math.PI);
+    ctx.stroke();
+  }
+  const logo=new Image();
+  logo.src='woof-192.png?v=14';
+  try {
+    await logo.decode();
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(68,60,76,76,19);
+    ctx.clip();
+    ctx.drawImage(logo,68,60,76,76);
+    ctx.restore();
+  } catch {}
+  ctx.textBaseline='top';
+  ctx.fillStyle='#fff4de';
+  ctx.font='bold 54px system-ui,sans-serif';
+  ctx.fillText('woof.',163,69);
+  ctx.font='bold 104px system-ui,sans-serif';
+  ctx.fillText(report.title,65,194,950);
+  ctx.fillStyle='#ffd197';
+  ctx.font='600 25px system-ui,sans-serif';
+  ctx.fillText(report.simulated?'DÉMONSTRATION':report.metrics.length>2?'DEPUIS LA PREMIÈRE BALADE':'BALADE ENREGISTRÉE',73,333);
+  for(const [index,[label,value]] of report.metrics.entries()) {
+    const x=70+(index%2)*480, y=405+Math.floor(index/2)*190;
+    ctx.fillStyle='#fcf5e8';
+    ctx.beginPath();
+    ctx.roundRect(x,y,460,164,22);
+    ctx.fill();
+    ctx.fillStyle='#273a85';
+    ctx.font='600 27px system-ui,sans-serif';
+    ctx.fillText(label,x+27,y+22,406);
+    ctx.fillStyle='#162149';
+    ctx.font='bold 66px system-ui,sans-serif';
+    ctx.fillText(value,x+26,y+66,407);
+  }
+  return cardFile(canvas,report.filename);
 }

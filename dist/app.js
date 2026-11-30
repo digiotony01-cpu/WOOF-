@@ -1,18 +1,21 @@
-import {mountPhotos} from './photo-ui.js?v=13';
-import {photoAccountKey,clearPhotos} from './photo-store.js?v=13';
-import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=13';
-import {mountOutingPanel} from './outing-panel.js?v=13';
-import {walkShareText, shareWalk} from './share-walk.js?v=13';
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=13';
-import {renderAdventurePage, renderAdventureDetail, updateAdventureCard} from './adventure-ui.js?v=13';
-import {renderDogs, dogForm as renderDogForm} from './dogs-ui.js?v=13';
-import {renderHelp, bindHelp} from './help-ui.js?v=13';
-import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=13';
-import {motionAllowed,playCue,reveal,setSoundsEnabled,soundAvailable,soundsEnabled} from './feedback.js?v=13';
-import {mountWalkReplay} from './walk-replay.js?v=13';
-import {bindInstallCard} from './launch.js?v=13';
+import {mountPhotos} from './photo-ui.js?v=14';
+import {photoAccountKey,clearPhotos} from './photo-store.js?v=14';
+import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=14';
+import {mountOutingPanel} from './outing-panel.js?v=14';
+import {canShareData,progressReport,renderReport,walkReport} from './share-walk.js?v=14';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=14';
+import {renderAdventurePage, renderAdventureDetail, updateAdventureCard} from './adventure-ui.js?v=14';
+import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=14';
+import {friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=14';
+import {renderHelp, bindHelp} from './help-ui.js?v=14';
+import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=14';
+import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,soundAvailable,soundsEnabled} from './feedback.js?v=14';
+import {mountWalkReplay} from './walk-replay.js?v=14';
+import {bindInstallCard} from './launch.js?v=14';
+import {mountDirectory} from './directory.js?v=14';
+import {rewardGain,rewardProgress} from './rewards.js?v=14';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const demoApi = hosted ? (await import('./demo.js?v=13')).demoApi : null;
+const demoApi = hosted ? (await import('./demo.js?v=14')).demoApi : null;
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -23,7 +26,7 @@ const examples = [
   [46.2127,6.1551,'contested'],[46.2106,6.1537,'other'],[46.2085,6.1524,'other'],
   [46.2061,6.1617,'other'],[46.2082,6.1627,'other'],[46.2017,6.1373,'owned']
 ];
-const pages={map:'Explorer',adventures:'Aventures',album:'Album',community:'Communauté',walk:'Promenade',sos:'SOS et entraide',dogs:'Mon chien',settings:'Paramètres'};
+const pages={map:'Explorer',adventures:'Aventures',album:'Album',community:'Amis',walk:'Promenade',sos:'SOS et entraide',dogs:'Mon chien',settings:'Paramètres'};
 const pageIcons={map:'compass',adventures:'sparkles',album:'camera',community:'users-round',
   walk:'footprints',sos:'heart-handshake',dogs:'dog',settings:'settings'};
 const icon = name => '<i data-icon="'+name+'" aria-hidden="true"></i>';
@@ -44,10 +47,12 @@ const km = meters => fmt(meters/1000,2)+' km';
 
 function pageFromHash() {
   const route=location.hash.slice(1);
+  if(hosted&&route.startsWith('ami=')) return 'community';
   return Object.hasOwn(pages,route)?route:'map';
 }
 
 let me=null, page=pageFromHash(), layers={territories:true,landmarks:true}, draft=null, watch=null, last=null;
+let incomingFriend=hosted?friendFromHash(location.hash):undefined;
 let tileError=false, noticeTimer, refreshVersion=0, activeMap, activeLayer, markReplay, openingWalk;
 let selectedCity=defaultCity;
 let localOutingOrigin=null;
@@ -75,7 +80,7 @@ function tiles(target) {
 const base=tiles(map);
 function setTheme(theme) {
   document.documentElement.dataset.theme=theme;
-  $('meta[name="theme-color"]').content=theme==='dark'?'#172e24':'#fffef8';
+  $('meta[name="theme-color"]').content=theme==='dark'?'#1b2756':'#fffefa';
   localStorage.setItem('woof-theme',theme);
   mapStatus();
 }
@@ -217,10 +222,12 @@ function nav(next,updateUrl=true) {
 function updateAdventureTeaser() {
   updateAdventureCard(getExpeditionProgress(me));
 }
-let disposePhotos, disposeRecap, historyVersion=0;
+let disposePhotos, disposeRecap, disposeHelp, historyVersion=0;
 function render() {
   disposePhotos?.();
   disposePhotos=null;
+  disposeHelp?.();
+  disposeHelp=null;
   clearRecap();
   updateAdventureTeaser();
   for(const el of document.querySelectorAll('nav [data-page],.rail-settings')) {
@@ -240,8 +247,8 @@ function render() {
   $('#detail-page').dataset.section=page;
   const renderers={album:()=>'<div class="album-cover album-feature"><h2>Les balades<br>en images<span>.</span></h2></div>'+
     (me?'<section class="panel photo-panel" id="photos-album"></section>':guest('Ouvre ta démo ou ton compte pour créer ton album.')),walk:walkPage,dogs:dogsPage,settings:settingsPage,
-    adventures:()=>renderAdventurePage(getAdventureProgress(me),getExpeditionProgress(me)),
-    community:()=>'<section class="panel"><h2>Le fil de la meute</h2><p class="muted">Le fil social, les rencontres et la messagerie sont prévus après le socle des promenades.</p></section>',
+    adventures:()=>renderAdventurePage(getAdventureProgress(me),getExpeditionProgress(me),hosted?rewardProgress(me?.rewards):undefined)+progressPanel(),
+    community:()=>hosted?renderFriends(me,incomingFriend):'<section class="panel"><h2>Les amis de ton chien</h2><p class="muted">Le carnet d’amis est disponible dans la démo.</p></section>',
     sos:renderHelp};
   $('#detail-page').innerHTML='<div class="detail-head"><h1>'+pages[page]+'<span>.</span></h1></div><div class="stack">'+renderers[page]()+'</div>';
   icons($('#detail-page'));
@@ -269,7 +276,7 @@ function render() {
       disposePhotos=mountPhotos(section,{scope,dogId:draft.dog,walkId:draft.id});
     }
   }
-  if(page==='sos') bindHelp($('#detail-page'));
+  if(page==='sos') disposeHelp=bindHelp($('#detail-page'));
   mountWalkMap();
   tick();
 }
@@ -277,7 +284,7 @@ function dogsPage() {
   if(!me) return '<section class="panel dog-empty"><span class="dog-emblem dog-color-sun">'+icon('dog')+'</span>'+
     '<h2>Votre premier compagnon</h2><p class="muted">Crée sa fiche pour retrouver ses sorties, ses photos et ses aventures.</p>'+
     '<div class="actions">'+(hosted?'':action('account','Connexion','outline'))+action('demo','Essayer la démo','primary')+'</div></section>';
-  return renderDogs(me,{selectedDogId:selectedDog});
+  return renderDogs(me,{selectedDogId:selectedDog,social:hosted});
 }
 function guest(message) {
   return '<section class="panel"><p>'+message+'</p><div class="actions">'+(hosted?'':action('account','Connexion','outline'))+action('demo','Essayer la démo','primary')+'</div></section>';
@@ -290,6 +297,10 @@ function syncSounds() {
     const label=button.querySelector('.sound-state');
     if(label) label.textContent=soundsEnabled()?'Activés':'Coupés';
   }
+  for(const button of document.querySelectorAll('[data-action="music"]')) {
+    button.setAttribute('aria-pressed',String(musicEnabled()));
+    button.querySelector('.sound-state').textContent=musicEnabled()?'Activée':'Coupée';
+  }
 }
 function settingsPage() {
   const sounds=soundAvailable?'<section class="panel sound-settings"><div><h2>Sons</h2>'+
@@ -297,14 +308,18 @@ function settingsPage() {
     '<button type="button" class="button outline sound-toggle" data-action="sounds" aria-label="Sons de WOOF">'+
     '<span class="sound-glyph-on">'+icon('volume-2')+'</span><span class="sound-glyph-off">'+icon('volume-x')+'</span>'+
     '<span>Sons de WOOF</span><span class="sound-state" aria-hidden="true"></span></button></section>':'';
+  const music='<section class="panel sound-settings"><div><h2>Musique d’ambiance</h2>'+
+    '<p class="muted">Une composition instrumentale douce. Elle se met en pause quand tu quittes WOOF.</p></div>'+
+    '<button type="button" class="button outline sound-toggle" data-action="music" aria-label="Musique d’ambiance">'+
+    icon('volume-2')+' Musique <span class="sound-state" aria-hidden="true"></span></button></section>';
   const install='<section class="panel install-card" id="install-card" hidden>'+
-    '<img src="woof-192.png" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
+    '<img src="woof-192.png?v=14" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
     '<p class="muted">Ouvre WOOF comme une application.</p></div>'+
     '<button type="button" class="button primary" data-install hidden>Installer WOOF</button>'+
     '<p class="muted install-instructions">Dans le menu du navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p></section>';
-  return sounds+install+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
+  return sounds+music+install+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.13.0</p></div></section>'+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.14.0</p></div></section>'+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -384,7 +399,19 @@ function walkPage() {
   }
   return '<section class="panel walk-panel '+(draft?'walk-session':'walk-setup')+'" data-walk-state="'+walkState()+'">'+heading+
     '<div class="walk-session-body">'+controls+'</div></section>'+
-    '<section class="panel walk-history"><h2>Historique privé</h2><section id="walk-detail" class="walk-summary" aria-labelledby="walk-recap-title" hidden></section><div class="history">'+(history||'<p class="muted">Vos sorties enregistrées apparaîtront ici.</p>')+'</div></section>';
+    '<section class="panel walk-history"><h2>Historique privé</h2><section id="walk-detail" class="walk-summary" aria-labelledby="walk-recap-title" hidden></section><div class="history">'+(history||'<p class="muted">Vos sorties enregistrées apparaîtront ici.</p>')+'</div></section>'+progressPanel();
+}
+
+function progressPanel() {
+  if(!me?.walks.length) return '';
+  const {metrics}=accountProgress();
+  return '<section class="panel progress-panel"><h2>Depuis le début</h2><dl class="progress-metrics">'+
+    metrics.map(([label,value])=>'<div><dt>'+escape(label)+'</dt><dd>'+escape(value)+'</dd></div>').join('')+
+    '</dl>'+action('progress-share','Partager ma progression','outline')+'</section>';
+}
+
+function accountProgress() {
+  return progressReport(me.walks,hosted?rewardProgress(me.rewards):undefined,me.demo);
 }
 function updateActiveWalk() {
   const row=$('#active-walk');
@@ -410,7 +437,28 @@ function auth(mode='login') {
     action(create?'login':'register',create?'J’ai déjà un compte':'Créer un compte')+'</div>');
 }
 function openDogForm(dog) {
-  modal(dog?'Modifier la fiche':'Ajouter un chien',renderDogForm(dog));
+  modal(dog?'Modifier la fiche':'Ajouter un chien',renderDogForm(dog,{social:hosted}));
+}
+
+function shareDog(dog) {
+  const profile=dog&&publicDog(dog);
+  if(!profile) return;
+  const data={title:'Fiche de '+profile.name,url:friendLink(profile)};
+  modal('Partager la fiche',friendCard(profile)+'<p class="muted">Toute personne qui reçoit ce lien peut lire et transmettre cette fiche.</p>'+
+    '<label>Lien à partager<input data-dog-link readonly></label><div class="actions friend-share-actions">'+
+    '<button class="button primary" type="button" data-dog-native>Partager le lien</button>'+
+    '<button class="button outline" type="button" data-dog-copy>Copier le lien</button></div><p class="muted" data-dog-share-status role="status"></p>');
+  const field=$('[data-dog-link]'), share=$('[data-dog-native]'), status=$('[data-dog-share-status]');
+  field.value=data.url;
+  share.hidden=!canShareData(data);
+  share.addEventListener('click',async()=>{
+    try { await navigator.share(data); }
+    catch(error) {if(error.name!=='AbortError') status.textContent='Tu peux copier le lien pour l’envoyer.';}
+  });
+  $('[data-dog-copy]').addEventListener('click',async()=>{
+    try { await navigator.clipboard.writeText(data.url);status.textContent='Lien copié.'; }
+    catch {field.focus();field.select();status.textContent='Le lien est sélectionné pour être copié.';}
+  });
 }
 const gpsError = error => ({1:'Localisation refusée. Autorisez-la dans le navigateur pour réessayer.',
   2:'Position indisponible. Essayez dans un endroit dégagé.',3:'Le GPS met trop de temps à répondre.'})[error.code]||'Localisation indisponible.';
@@ -432,6 +480,7 @@ function selectCity(city) {
   localOutingOrigin=null;
   outingMarkers.clearLayers();
   selectedCity=city;
+  directory.setCity(city);
   if(city.samplePath?.length>1 && !draft) selectedRoute=city.id;
   updateArea(city.name);
   drawLandmarks();
@@ -485,7 +534,8 @@ function updateCompanions(animate=true) {
   const preview=simulation&&!last;
   const point=simulation?(last||simulatedStart()):gpsFix;
   const dog=me?.dogs.find(item=>item.id===(draft?.dog??selectedDog))||me?.dogs[0]||(simulation?demoCompanion:null);
-  const settings={dog,mode:avatarMode,simulated:simulation,animate};
+  const badge=hosted&&me?.rewards?rewardProgress(me.rewards).equipped:undefined;
+  const settings={dog,badge,mode:avatarMode,simulated:simulation,animate};
   mapCompanion.update(point,settings);
   walkCompanion?.update(draft?point:null,settings);
   const status=$('#map-location-status');
@@ -806,11 +856,12 @@ async function finish() {
   const saved=me.walks.find(walk=>walk.id===completed.id);
   const earned=newAdventures(getAdventureProgress(before),getAdventureProgress(me));
   const missions=newExpeditionMissions(before,me);
-  if(page==='walk') renderWalkRecap({...completed,...saved},earned,missions);
+  const rewards=rewardGain(before?.rewards,me.rewards);
+  if(page==='walk') renderWalkRecap({...completed,...saved},earned,missions,rewards);
   playCue(earned.length||missions.length?'badge':'saved');
   if(earned.length||missions.length) {
     notice('Promenade enregistrée',{
-      tone:'adventure',icon:'footprints',detail:progressFeedback(earned,missions),
+      tone:'adventure',icon:'footprints',detail:progressFeedback(earned,missions,rewards),
     });
   } else notice('Promenade enregistrée.');
 }
@@ -824,7 +875,11 @@ function newExpeditionMissions(before,after,recent) {
   const now=Date.now();
   return newAdventures(getExpeditionProgress(before,{},now).missions,getExpeditionProgress(after,recent||{},now).missions);
 }
-function progressFeedback(earned,missions) {
+function rewardText({points,badges}) {
+  return '+'+points+' pts d’aventure'+(badges.length?' · Écusson débloqué '+badges.map(badge=>badge.label).join(', '):'');
+}
+function progressFeedback(earned,missions,rewards) {
+  if(rewards.points) return rewardText(rewards);
   const missionText=missions.length?(missions.length===1?'Mission de la semaine terminée : ':'Missions de la semaine terminées : ')+
     missions.map(item=>item.label).join(', ')+'.':'';
   return [earned.length?adventureUnlockText(earned):'',missionText].filter(Boolean).join(' ');
@@ -853,16 +908,20 @@ async function mark() {
   }
   const before=me;
   if(result.adventureStats) me={...me,adventureStats:result.adventureStats,expeditionStats:result.expeditionStats??me.expeditionStats};
-  else if(hosted) me={...me,markLog:[...(me.markLog||[]),result]};
+  else if(hosted) {
+    const {rewards,...entry}=result;
+    me={...me,rewards,markLog:[...(me.markLog||[]),entry]};
+  }
   const earned=newAdventures(getAdventureProgress(before),getAdventureProgress(me,{marks:[result]}));
   const missions=newExpeditionMissions(before,me,{marks:[result]});
+  const rewards=rewardGain(before?.rewards,me.rewards);
   updateAdventureTeaser();
   const feedback={
     conquis:{title:'Zone conquise', tone:'conquest',detail:'Votre empreinte prend le contrôle de cette zone.'},
     renforcé:{title:'Zone renforcée', tone:'reinforce',detail:'Votre empreinte consolide votre influence.'},
     contesté:{title:'Zone contestée', tone:'challenge',detail:'Votre empreinte contribue au défi.'},
   }[result.kind] || {title:'Empreinte enregistrée',tone:'reinforce',detail:'Votre action a été ajoutée à la carte.'};
-  if(earned.length||missions.length) feedback.detail+=' '+progressFeedback(earned,missions);
+  if(earned.length||missions.length) feedback.detail+=' '+progressFeedback(earned,missions,rewards);
   notice(feedback.title,feedback);
   showCapturePulse([request.lat,request.lng],feedback.tone);
   playCue(earned.length||missions.length||result.kind==='conquis'?'badge':'saved');
@@ -901,7 +960,7 @@ async function showHistory(walkId) {
   }
   if(requested===historyVersion) renderWalkRecap(result);
 }
-function renderWalkRecap(walk,earned=[],missions=[]) {
+function renderWalkRecap(walk,earned=[],missions=[],rewards=null) {
   const box=$('#walk-detail');
   if(!box) return;
   clearRecap();
@@ -915,13 +974,15 @@ function renderWalkRecap(walk,earned=[],missions=[]) {
   const expedition=missions.length?'<div class="walk-recap-progress walk-recap-expedition"><span class="play-feedback-icon">'+icon('compass')+'</span><div><strong>'+
     escape(missions.map(item=>item.label).join(' · '))+'</strong><small>'+
     (missions.length===1?'Mission de la semaine terminée.':'Missions de la semaine terminées.')+'</small></div></div>':'';
+  const reward=rewards?.points?'<div class="walk-recap-progress walk-recap-expedition reward-earned"><span class="play-feedback-icon">'+icon('sparkles')+
+    '</span><div><strong>'+escape(rewardText(rewards))+'</strong><button class="button outline" data-page="adventures">Voir mes écussons</button></div></div>':'';
   box.innerHTML='<header class="walk-recap-head"><div><h3 id="walk-recap-title" tabindex="-1">Sortie enregistrée</h3><p>'+
       escape([dog?.name,date(walk.started),walk.city&&routeCity(walk.city).name].filter(Boolean).join(' · '))+'</p></div>'+
       '<button type="button" class="icon-button" data-action="recap-close" aria-label="Fermer le récapitulatif">'+icon('x')+'</button></header>'+
     '<dl class="walk-recap-metrics"><div><dt>'+icon('route')+' Distance</dt><dd>'+km(walk.meters)+'</dd></div>'+
-      '<div><dt>'+icon('timer')+' Durée</dt><dd>'+timer(walk.elapsed??walk.ended-walk.started)+'</dd></div></dl>'+unlock+expedition+
+      '<div><dt>'+icon('timer')+' Durée</dt><dd>'+timer(walk.elapsed??walk.ended-walk.started)+'</dd></div></dl>'+reward+unlock+expedition+
     '<div class="walk-recap-route"></div><section class="photo-panel walk-photo-panel"></section>'+
-    '<div class="actions walk-recap-actions">'+action('history-share','Partager les chiffres','outline')+
+    '<div class="actions walk-recap-actions">'+action('history-share','Partager cette balade','primary')+
       '<button class="button outline danger" data-action="history-delete" data-id="'+escape(walk.id)+'">Supprimer la sortie</button></div>';
   const route=box.querySelector('.walk-recap-route');
   const cleanRoute=renderRecapRoute(route,splitTrack(Array.isArray(walk.points)?walk.points:[]));
@@ -970,26 +1031,40 @@ function renderRecapRoute(root,groups) {
     root.innerHTML='<p class="muted">Le trajet ne peut pas s’afficher pour le moment.</p>';
   }
 }
-function previewWalkShare() {
-  if(!currentRecap) return;
-  modal('Partager les chiffres','<p>Le message contient uniquement la durée et la distance.</p>'+
-    '<label>Texte à partager<textarea class="walk-share-preview" rows="3" readonly>'+escape(walkShareText(currentRecap))+'</textarea></label>'+
-    '<div class="actions walk-confirm-actions">'+action('close','Fermer')+
-      action('history-share-confirm',navigator.share?'Partager':'Copier','primary')+'</div><p class="muted" id="share-feedback" role="status"></p>');
-}
-async function confirmWalkShare() {
-  if(!currentRecap) return;
+async function openReport(report) {
+  modal('Partager '+(report.filename.includes('balade')?'ma balade':'ma progression'),
+    '<div class="share-report"><img class="share-card-image" alt="Aperçu de la carte WOOF" hidden>'+
+    '<div class="actions"><button class="button primary" type="button" data-share-card hidden>Partager l’image</button>'+
+    '<a class="button outline" data-download-card download hidden>Télécharger l’image</a>'+
+    '<button class="button outline" type="button" data-copy-report>Copier le texte</button></div>'+
+    '<label>Texte à partager<textarea class="walk-share-preview" rows="3" readonly>'+escape(report.text)+'</textarea></label>'+
+    '<p class="muted" data-share-status role="status">Préparation de l’image…</p></div>');
+  const dialog=$('#dialog'), panel=dialog.querySelector('.share-report');
+  const status=panel.querySelector('[data-share-status]');
+  panel.querySelector('[data-copy-report]').addEventListener('click',async()=>{
+    try { await navigator.clipboard.writeText(report.text);status.textContent='Résumé copié.'; }
+    catch {
+      const field=panel.querySelector('textarea');
+      field.focus();field.select();
+      status.textContent='Le texte est sélectionné pour être copié.';
+    }
+  });
   try {
-    const result=await shareWalk(currentRecap);
-    if(result==='cancelled') return;
-    $('#dialog').close();
-    if(result==='copied') notice('Résumé copié.');
-  } catch {
-    const text=$('.walk-share-preview');
-    text.focus();
-    text.select();
-    $('#share-feedback').textContent='Sélectionnez et copiez le texte pour le partager.';
-  }
+    const file=await renderReport(report);
+    if(!panel.isConnected||!dialog.open) return;
+    const url=URL.createObjectURL(file);
+    dialog.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true});
+    const img=panel.querySelector('img'), download=panel.querySelector('[data-download-card]');
+    img.src=url;img.hidden=false;
+    download.href=url;download.download=file.name;download.hidden=false;
+    const data={files:[file]}, share=panel.querySelector('[data-share-card]');
+    share.hidden=!canShareData(data);
+    share.addEventListener('click',async()=>{
+      try { await navigator.share(data); }
+      catch(error) {if(error.name!=='AbortError') status.textContent='Tu peux télécharger l’image pour l’envoyer.';}
+    });
+    status.textContent='';
+  } catch { status.textContent='Tu peux partager les résultats en copiant le texte.'; }
 }
 async function newDemo() {
   if(me){nav('walk');return;}
@@ -1037,6 +1112,11 @@ const handlers={
     drawRoute();
   },
   'city-picker':()=>citySearch?.open(),
+  'directory-toggle':()=>directory.toggle(),
+  'directory-refuges':()=>{
+    nav('map');
+    directory.open('shelter');
+  },
   'map-style':button=>{
     if(mapStyle===button.dataset.style) return;
     playCue('select');
@@ -1059,7 +1139,7 @@ const handlers={
   'adventure-detail':button=>{
     const mission=getAdventureProgress(me).find(item=>item.id===button.dataset.id);
     if(mission) {
-      modal(mission.label,renderAdventureDetail(mission,me?.game));
+      modal(mission.label,renderAdventureDetail(mission,me?.game,hosted));
       playCue('open');
     }
   },
@@ -1067,9 +1147,50 @@ const handlers={
     $('#dialog').close();
     nav(button.dataset.destination==='settings'?'settings':'walk');
   },
+  'equip-reward':async button=>{
+    if(!hosted||!me) return;
+    const badge=rewardProgress(me.rewards).unlocked.find(item=>item.id===button.dataset.id);
+    if(!badge) return;
+    button.disabled=true;
+    const equipped=badge.id===me.rewards?.equipped;
+    try { me=await api('rewards/equip','PATCH',{id:equipped?null:badge.id}); }
+    finally { button.disabled=false; }
+    render();
+    $('[data-action="equip-reward"][data-id="'+badge.id+'"]')?.focus();
+    reveal(document.querySelector('.reward-card:focus-within .reward-art'),{distance:5});
+    playCue(equipped?'select':'badge');
+    notice(equipped?'Écusson retiré.':'Écusson équipé · '+badge.label);
+  },
   territories:button=>toggleLayer('territories',button,territories),
   landmarks:button=>toggleLayer('landmarks',button,drawLandmarks),
   'add-dog':()=>openDogForm(),
+  'share-dog':button=>shareDog(me?.dogs.find(dog=>dog.id===Number(button.dataset.dogId))),
+  'add-friend':async button=>{
+    if(!incomingFriend) return;
+    button.disabled=true;
+    const friend=incomingFriend;
+    const chosen=$('#friend-dog')?.value;
+    try {
+      me??=await api('auth/demo','POST');
+      me=await api('friends','POST',{friend,dogId:chosen??me.dogs[0]?.id});
+    } finally { button.disabled=false; }
+    incomingFriend=undefined;
+    history.replaceState(null,'','#community');
+    sync();
+    notice(friend.name+' fait maintenant partie du carnet.');
+  },
+  'view-friend':button=>{
+    const entry=me?.friends?.find(item=>item.dogId===Number(button.dataset.dogId)&&item.friend.id===button.dataset.id);
+    if(!entry) return;
+    modal('Fiche d’un ami',friendCard(entry.friend)+'<div class="actions friend-share-actions">'+
+      '<button class="button outline" data-action="remove-friend" data-id="'+entry.friend.id+'" data-dog-id="'+entry.dogId+'">Retirer du carnet</button></div>');
+  },
+  'remove-friend':async button=>{
+    me=await api('friends','DELETE',{dogId:button.dataset.dogId,id:button.dataset.id});
+    $('#dialog').close();
+    sync();
+    notice('Fiche retirée du carnet.');
+  },
   'edit-dog':button=>{
     const dog=me?.dogs.find(item=>item.id===Number(button.dataset.dogId));
     if(dog) openDogForm(dog);
@@ -1088,8 +1209,8 @@ const handlers={
   finish:confirmFinish,'finish-confirm':finish,mark,
   history:button=>showHistory(button.dataset.id),
   'recap-close':closeRecap,
-  'history-share':previewWalkShare,
-  'history-share-confirm':confirmWalkShare,
+  'history-share':()=>currentRecap&&openReport(walkReport(currentRecap,me.demo)),
+  'progress-share':()=>me?.walks.length&&openReport(accountProgress()),
   'history-delete':button=>modal('Supprimer cette sortie','<p>La sortie et son tracé seront retirés de votre historique.</p>'+
     '<button class="button outline danger" data-action="history-confirm" data-id="'+escape(button.dataset.id)+'">Supprimer la sortie</button>'),
   'history-confirm':async button=>{
@@ -1100,6 +1221,7 @@ const handlers={
     notice('Sortie supprimée.');
   },
   sounds:()=>{setSoundsEnabled(!soundsEnabled());syncSounds();},
+  music:()=>{setMusicEnabled(!musicEnabled());syncSounds();},
   theme:()=>{setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');render();},
   game:async()=>{
     if(me.game) {
@@ -1157,6 +1279,14 @@ document.addEventListener('submit',async event=>{
   const data=Object.fromEntries(new FormData(form));
   try {
     const mode=form.dataset.form;
+    if(mode==='friend-link') {
+      const friend=friendFromLink(data.url);
+      if(!friend) throw new Error('Ce lien ne contient pas de fiche WOOF valide.');
+      incomingFriend=friend;
+      render();
+      $('.friend-incoming button')?.focus();
+      return;
+    }
     if(mode==='dog-edit') {
       const {id,...fields}=data;
       me=await api('dogs/'+encodeURIComponent(id),'PATCH',fields);
@@ -1178,12 +1308,16 @@ document.addEventListener('submit',async event=>{
   finally {button.disabled=false;}
 });
 window.addEventListener('popstate',()=>{
+  if(hosted&&location.hash.startsWith('#ami=')) incomingFriend=friendFromHash(location.hash);
   const next=pageFromHash();
   if(next!==page&&location.hash!=='#content') nav(next,false);
+  else if(next==='community') render();
 });
 window.addEventListener('beforeunload',event=>{
   if(draft&&!hosted){event.preventDefault();event.returnValue='';}
 });
+const directory=mountDirectory({map,leaflet:L,initialCity:defaultCity,
+  locate:async()=>fix(await oneFix()),chooseCity:()=>citySearch?.open()});
 mountOutingPanel({getCity:()=>localOutingOrigin||selectedCity,onShow:showOuting,onChooseCity:()=>citySearch.open()});
 icons();
 syncSounds();

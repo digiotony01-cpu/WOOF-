@@ -10,7 +10,7 @@ function dogName(dog) {
   return Array.from(name).slice(0,40).join('') || 'Votre compagnon';
 }
 
-function appearance({dog,mode,simulated}) {
+function appearance({dog,badge,mode,simulated}) {
   const person=mode==='person';
   const avatar=Object.hasOwn(avatars,dog?.avatar) ? dog.avatar : 'sun';
   const color=colors.has(dog?.color) ? dog.color : avatar;
@@ -18,7 +18,7 @@ function appearance({dog,mode,simulated}) {
   const kind=person ? 'person' : 'dog';
   const source=simulated ? 'simulated' : 'gps';
   const title=(person ? 'Vous' : dogName(dog))+' · '+(simulated ? 'position simulée' : 'position GPS');
-  return {color,icon,kind,source,title};
+  return {color,icon,kind,source,title,badge:person?undefined:badge};
 }
 
 function isPoint(point) {
@@ -75,11 +75,13 @@ export function createMapCompanion(map,{
   }
 
   function divIcon(next) {
+    const badge=next.badge ? '<span aria-hidden="true" class="companion-pin-reward reward-tone-'+next.badge.tone+'">'+
+      '<img src="icons/'+next.badge.icon+'.svg" alt=""></span>' : '';
     return leaflet.divIcon({
       className:'companion-pin companion-pin--'+next.color+
         ' companion-pin--'+next.kind+' companion-pin--'+next.source,
       html:'<span class="companion-pin-body"><img class="companion-pin-avatar" src="icons/'+
-        next.icon+'.svg" alt="" draggable="false"></span>',
+        next.icon+'.svg" alt="" draggable="false"></span>'+badge,
       iconSize:[markerSize,markerSize],
       iconAnchor:[markerSize/2,markerSize/2],
     });
@@ -99,7 +101,7 @@ export function createMapCompanion(map,{
         .bindTooltip(tooltip(next.title),{direction:'top',offset:[0,-markerSize/2],opacity:1});
       marker.on('click',()=>marker.openTooltip());
     } else {
-      const iconChanged=style.icon!==next.icon || style.color!==next.color ||
+      const iconChanged=style.icon!==next.icon || style.color!==next.color || style.badge!==next.badge ||
         style.kind!==next.kind || style.source!==next.source;
       if (!iconChanged && style.title===next.title) return;
       marker.options.title=next.title;
@@ -149,14 +151,14 @@ export function createMapCompanion(map,{
     frame=requestFrame(step);
   }
 
-  function update(point,{dog,mode='dog',simulated=true,animate=true}={}) {
+  function update(point,{dog,badge,mode='dog',simulated=true,animate=true}={}) {
     if (destroyed) return;
     if (point===null || point===undefined) return clear();
     if (!isPoint(point)) return;
     const position=[point.lat,point.lng];
     const prior=previous;
     const oldSource=style?.source;
-    const next=appearance({dog,mode,simulated});
+    const next=appearance({dog,badge,mode,simulated});
     setAppearance(next,position);
     setAccuracy(simulated ? undefined : point.accuracy);
     previous={lat:point.lat,lng:point.lng,t:point.t};

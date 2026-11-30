@@ -401,3 +401,16 @@
 @media (prefers-reduced-motion: reduce) {
   .replay-play { display: none; }
 }
+
+.progress-metrics {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));
+  gap:8px;
+  margin:12px 0;
+}
+.progress-metrics div { background:var(--soft);border-radius:11px;padding:10px; }
+.progress-metrics dt { color:var(--muted);font-size:13px;font-weight:650; }
+.progress-metrics dd { margin:2px 0 0;font:800 21px/1.1 var(--display); }
+.share-report { display:grid;gap:12px; }
+.share-card-image { display:block;width:auto;max-width:100%;max-height:47dvh;margin-inline:auto;border-radius:12px; }
+.share-report label { display:grid;gap:4px; }

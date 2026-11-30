@@ -20,7 +20,7 @@
 #outings-dialog { width: min(615px, calc(100% - 26px)); }
 .outings-dialog-filters {
   display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
+  grid-template-columns: repeat(auto-fit,minmax(min(125px,100%),1fr));
   gap: 6px;
   margin-bottom: 13px;
 }
@@ -56,4 +56,11 @@
   .outings-choices button{flex-direction:column;justify-content:center;gap:5px;min-height:71px;padding:6px 2px;font-size:clamp(11px,3.15vw,14px)}
   .outing-icon{width:29px;height:29px}
   .outings-choices i{width:16px;height:16px}
+}
+
+.outings-saved { justify-self:start; }
+.outing-save[aria-pressed="true"] {
+  background:var(--soft);
+  border-color:var(--forest);
+  color:var(--forest);
 }

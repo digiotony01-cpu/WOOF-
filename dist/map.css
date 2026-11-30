@@ -250,6 +250,22 @@
   pointer-events: none;
 }
 
+.companion-pin-reward {
+  position:absolute;
+  display:grid;
+  place-items:center;
+  right:-4px;
+  bottom:-3px;
+  width:22px;
+  height:22px;
+  border:2px solid #fff;
+  box-shadow:0 1px 3px #253c42a6;
+  border-radius:7px;
+  background:var(--reward-color);
+  pointer-events:none;
+}
+.companion-pin-reward img { width:13px;height:13px; }
+
 .companion-pin:focus-visible .companion-pin-body,
 .companion-pin:hover .companion-pin-body {
   box-shadow: 0 0 0 3px var(--pin-border), 0 6px 14px #182d5d82;

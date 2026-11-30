@@ -1,6 +1,18 @@
-import {findOutings, outingFilters} from './outings.js?v=13';
+import {findOutings, getOuting, outingFilters} from './outings.js?v=14';
 
-import {playCue,reveal} from './feedback.js?v=13';
+import {playCue,reveal} from './feedback.js?v=14';
+
+const savedKey = 'woof-saved-outings';
+const filtersWithSaved = {...outingFilters,saved:{label:'À faire',description:'Tes idées de balade gardées sur cet appareil.'}};
+
+function readSavedOutings() {
+  try {
+    const ids = JSON.parse(localStorage.getItem(savedKey));
+    return new Set(Array.isArray(ids) ? ids.filter(getOuting) : []);
+  } catch {
+    return new Set();
+  }
+}
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -17,8 +29,9 @@ export function mountOutingPanel({getCity, onShow, onChooseCity}) {
   const results = dialog.querySelector('.outings-results');
   let selected = 'short';
   let useAll = false;
+  const saved = readSavedOutings();
 
-  const buttons = new Map(Object.entries(outingFilters).map(([id, filter]) => {
+  const buttons = new Map(Object.entries(filtersWithSaved).map(([id, filter]) => {
     const button = element('button', filter.label, 'chip');
     button.type = 'button';
     button.addEventListener('click', () => {
@@ -66,7 +79,30 @@ export function mountOutingPanel({getCity, onShow, onChooseCity}) {
     source.target = '_blank';
     source.rel = 'noopener noreferrer';
     source.setAttribute('aria-label', 'Consulter la source : ' + outing.name);
-    actions.append(show, source);
+    const keep = element('button','Garder pour plus tard','button outline outing-save');
+    keep.type = 'button';
+    keep.setAttribute('aria-label','Garder pour plus tard : '+outing.name);
+    keep.setAttribute('aria-pressed',String(saved.has(outing.id)));
+    keep.addEventListener('click', () => {
+      const next = new Set(saved);
+      if (next.has(outing.id)) next.delete(outing.id);
+      else next.add(outing.id);
+      try {
+        localStorage.setItem(savedKey,JSON.stringify([...next]));
+      } catch {
+        scope.textContent = 'Cet appareil ne peut pas enregistrer tes idées pour le moment.';
+        return;
+      }
+      saved.clear();
+      for (const id of next) saved.add(id);
+      keep.setAttribute('aria-pressed',String(saved.has(outing.id)));
+      playCue(saved.has(outing.id)?'saved':'select');
+      if (selected === 'saved') {
+        render();
+        buttons.get('saved').focus();
+      }
+    });
+    actions.append(show, source, keep);
     card.append(actions);
     const date = new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeZone:'UTC'}).format(new Date(outing.source.checkedOn));
     card.append(element('small', outing.source.name + ' · source consultée le ' + date, 'outings-source'));
@@ -80,18 +116,19 @@ export function mountOutingPanel({getCity, onShow, onChooseCity}) {
       button.classList.toggle('selected', id === selected);
       button.setAttribute('aria-pressed', String(id === selected));
     }
-    const nearby = findOutings(selected, origin);
-    const matches = useAll ? findOutings(selected, {...origin, all: true}) : nearby;
+    const savedView = selected === 'saved';
+    const matches = savedView ? [...saved].map(getOuting) : findOutings(selected,{...origin,all:useAll});
     results.replaceChildren();
-    scope.textContent = useAll ? 'Toutes les zones couvertes par la sélection WOOF.' : 'Autour de ' + city.name + '.';
-    const description = outingFilters[selected].description;
-    if (description) scope.textContent += ' ' + description;
+    scope.textContent = savedView?'':useAll?'Toutes les zones couvertes par la sélection WOOF.':'Autour de '+city.name+'.';
+    const description = filtersWithSaved[selected].description;
+    if (description) scope.textContent = [scope.textContent,description].filter(Boolean).join(' ');
     if (matches.length) {
       results.append(...matches.map(createResult));
     } else {
       const placeholder = element('section', '', 'outings-empty');
-      placeholder.append(element('p', useAll ? 'Aucune sortie documentée pour ce choix.' :
-        'Aucune sortie documentée pour ce choix autour de ' + city.name + '.'));
+      const empty = savedView ? 'Garde une idée de balade pour la retrouver ici.' :
+        useAll ? 'Aucune sortie documentée pour ce choix.' : 'Aucune sortie documentée pour ce choix autour de ' + city.name + '.';
+      placeholder.append(element('p',empty));
       if (selected !== 'discover') showAlternative(placeholder, 'Voir les idées à découvrir', () => {
         selected = 'discover';
         render();
@@ -99,7 +136,7 @@ export function mountOutingPanel({getCity, onShow, onChooseCity}) {
       });
       results.append(placeholder);
     }
-    if (!useAll && !matches.length) {
+    if (!savedView && !useAll && !matches.length) {
       showAlternative(results, 'Choisir une autre ville', () => {
         dialog.close();
         onChooseCity();
@@ -111,7 +148,7 @@ export function mountOutingPanel({getCity, onShow, onChooseCity}) {
       });
     }
     if (dialog.open) reveal(results,{distance:4});
-    if (useAll) showAlternative(results, 'Revenir autour de ' + city.name, () => {
+    if (!savedView && useAll) showAlternative(results, 'Revenir autour de ' + city.name, () => {
       useAll = false;
       render();
       buttons.get(selected).focus();

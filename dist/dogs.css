@@ -374,3 +374,23 @@
     flex-direction: column;
   }
 }
+
+.dog-traits { display:grid;gap:6px;margin:12px 0;overflow-wrap:anywhere; }
+.dog-traits div { display:grid;gap:2px; }
+.dog-traits dt { font-size:13px;font-weight:720; }
+.dog-traits dd { margin:0; }
+.dog-profile>.dog-traits { padding:12px;border-radius:12px;background:#fff9; }
+.dog-profile-foot { display:flex;flex-wrap:wrap;gap:7px; }
+.dog-breed { display:grid;gap:5px; }
+.dog-breed h3,.friend-profile h3,.friend-row h3 { margin:0;font:800 21px/1.1 var(--display); }
+.dog-breed a { font-size:14px;text-underline-offset:.18em; }
+#dialog [data-dog-link] { width:100%;margin-block:5px 9px; }
+.friend-directory,.friend-incoming,.friend-profile,.friend-list { display:grid;gap:12px; }
+.friend-incoming { justify-items:start; }
+.friend-head,.friend-row,.friend-import { display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap; }
+.friend-import label { display:grid;flex:1 1 235px;gap:3px; }
+.friend-import .form-error { flex-basis:100%; }
+.friend-import .form-error:empty { display:none; }
+.friend-row { align-items:center;border:1px solid var(--line);border-radius:11px;padding:12px; }
+.friend-profile { overflow-wrap:anywhere; }
+.friend-share-actions { margin-top:10px; }

@@ -9,8 +9,8 @@
   padding:24px;
   color:#fffdf2;
   background:
-    repeating-radial-gradient(ellipse at 55% 115%,#d8eaa80c 0 1px,transparent 2px 17px),
-    radial-gradient(ellipse at 50% 59%,#294a38,#14291f 68%);
+    repeating-radial-gradient(ellipse at 55% 115%,#a7baff16 0 1px,transparent 2px 17px),
+    radial-gradient(ellipse at 50% 59%,#283e9c,#161f45 70%);
   animation:woof-launch-exit 1.42s cubic-bezier(.4,0,.2,1) both;
 }
 [data-launching] .launch-content { animation:none; }
@@ -26,7 +26,7 @@
   width:clamp(78px,17vw,120px);
   height:auto;
   border-radius:25%;
-  box-shadow:0 14px 46px #101d1855;
+  box-shadow:0 14px 46px #0e164e85;
 }
 .launch-emblem strong {
   font:800 clamp(50px,11vw,84px)/.88 var(--display);

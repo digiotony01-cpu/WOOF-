@@ -173,3 +173,56 @@
     display:grid;grid-template-rows:auto 1fr auto;align-self:stretch
   }
 }
+.reward-collection {
+  display:grid;
+  gap:15px;
+  padding:clamp(14px,3vw,25px);
+  border:1px solid var(--line);
+  border-radius:20px;
+  background:var(--bg);
+}
+.reward-head { display:flex;align-items:flex-start;justify-content:space-between;gap:8px 18px;flex-wrap:wrap; }
+.reward-head h2 { margin:0 0 4px; }
+.reward-head p,.reward-next p { color:var(--muted);font-size:14px; }
+.reward-next { display:grid;gap:5px; }
+.reward-next progress { display:block;width:100%;height:8px;accent-color:var(--forest); }
+.reward-balance {
+  padding:6px 12px;
+  border-radius:9px;
+  color:#182f25;
+  background:#e5ef99;
+  font-variant-numeric:tabular-nums;
+}
+.reward-balance span { font-size:14px; }
+.reward-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px; }
+.reward-card { display:grid;justify-items:start;gap:6px;padding:12px;border:1px solid var(--line);border-radius:13px; }
+.reward-card h3 { margin:0;font:800 17px/1.15 var(--display); }
+.reward-art {
+  display:grid;
+  place-items:center;
+  background:var(--reward-color);
+  width:43px;
+  height:43px;
+  border-radius:12px;
+}
+.reward-art img { filter:none; }
+.reward-tone-blue { --reward-color:#b9ddfb; }
+.reward-tone-mint { --reward-color:#c3efba; }
+.reward-tone-gold { --reward-color:#f8df85; }
+.reward-lock,.mission-points { color:var(--muted);font-size:13px;font-weight:700; }
+.reward-lock { display:flex;align-items:center;gap:4px; }
+.mission-points { display:block;margin-top:6px; }
+.reward-earned .button { margin-top:7px; }
+@media (prefers-reduced-motion:no-preference) {
+  .reward-earned { animation:reward-arrival .55s cubic-bezier(.2,.8,.2,1) both; }
+  .reward-earned .play-feedback-icon { animation:reward-emblem .65s cubic-bezier(.25,.7,.25,1) both; }
+  @keyframes reward-arrival {
+    from { opacity:0;transform:translateY(7px); }
+    to { opacity:1;transform:translateY(0); }
+  }
+  @keyframes reward-emblem {
+    0% { transform:scale(.7) rotate(-12deg); }
+    55% { transform:scale(1.12) rotate(5deg); }
+    100% { transform:scale(1) rotate(0); }
+  }
+}

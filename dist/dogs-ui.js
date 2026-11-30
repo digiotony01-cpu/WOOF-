@@ -1,3 +1,5 @@
+import {breedInfo,breedNames,cleanFriend,traits} from './dog-friends.js?v=14';
+
 const colors = {
   coral: 'Corail',
   moss: 'Sauge',
@@ -41,6 +43,54 @@ function birthdayAge(birth) {
   return years + (years > 1 ? ' ans' : ' an');
 }
 
+export function publicDog(dog) {
+  return cleanFriend({...dog,id:dog.socialId,age:birthdayAge(dog.birth)});
+}
+
+function temperament(dog) {
+  const rows=Object.entries(traits).flatMap(([key,{label,options}])=>{
+    return Object.hasOwn(options,dog[key])?[[label,options[dog[key]]]]:[];
+  });
+  if(dog.meeting) rows.push(['Conseils pour l’approcher',dog.meeting]);
+  return rows.length?'<dl class="dog-traits">'+rows.map(([label,value])=>
+    '<div><dt>'+escape(label)+'</dt><dd>'+escape(value)+'</dd></div>').join('')+'</dl>':'';
+}
+
+function breedPanel(breed) {
+  const info=breedInfo(breed);
+  if(!info) return '';
+  return '<section class="panel dog-breed"><h3>Comprendre le '+escape(info.label)+'</h3><p>'+escape(info.origin)+'</p>'+
+    '<dl class="dog-traits"><div><dt>Besoins à adapter</dt><dd>'+escape(info.needs)+'</dd></div>'+
+    '<div><dt>Particularités</dt><dd>'+escape(info.notes)+'</dd></div></dl>'+
+    '<p class="muted">Le tempérament et les besoins varient selon le chien.</p>'+
+    '<a href="'+info.source+'" target="_blank" rel="noopener noreferrer">Standard de la race · FCI</a></section>';
+}
+
+export function friendCard(dog) {
+  const details=[dog.breed,dog.age?'Âge au partage · '+dog.age:'',dog.weight?number.format(dog.weight)+' kg':''].filter(Boolean);
+  return '<div class="friend-profile"><h3>'+escape(dog.name)+'</h3>'+
+    (details.length?'<p>'+details.map(escape).join(' · ')+'</p>':'')+temperament(dog)+breedPanel(dog.breed)+'</div>';
+}
+
+export function renderFriends(profile, incoming) {
+  const dogs=profile?.dogs??[], friends=profile?.friends??[];
+  const field='<form class="friend-import" data-form="friend-link"><label>Lien d’une fiche WOOF<input name="url" type="url" required maxlength="4200"></label>'+
+    '<button class="button outline" type="submit">Ouvrir la fiche</button><p class="form-error" role="alert"></p></form>';
+  const invite=incoming?'<section class="panel friend-incoming"><h2>Fiche reçue</h2>'+friendCard(incoming)+
+    (dogs.length?'<label>Ajouter aux amis de <select id="friend-dog">'+dogs.map(dog=>'<option value="'+dog.id+'">'+escape(dog.name)+'</option>').join('')+'</select></label>':'')+
+    '<button class="button primary" data-action="add-friend">'+(profile?'Ajouter à mes amis':'Démarrer ma démo et ajouter')+'</button></section>':'';
+  return invite+'<section class="panel friend-directory"><div class="friend-head"><div><h2>Les amis de ton chien</h2>'+
+    '<p class="muted">Garde les fiches des chiens rencontrés en balade. Ce carnet reste dans ce navigateur.</p></div>'+
+    '<button class="button outline" data-page="dogs">Ma fiche chien</button></div>'+field+
+    (friends.length?'<div class="friend-list">'+friends.map(({dogId,friend})=>{
+      const owner=dogs.find(dog=>dog.id===dogId);
+      if(!owner) return '';
+      return '<article class="friend-row"><div><h3>'+escape(friend.name)+'</h3><p class="muted">Ami de '+escape(owner.name)+
+        (friend.breed?' · '+escape(friend.breed):'')+'</p></div><div class="actions">'+
+        '<button class="button outline" data-action="view-friend" data-id="'+escape(friend.id)+'" data-dog-id="'+dogId+'">Voir la fiche</button></div></article>';
+    }).join('')+'</div>':'<p class="muted">Une fiche partagée peut être ajoutée ici après une rencontre.</p>')+'</section>';
+}
+
 function avatar(dog, extra = '') {
   return '<span class="dog-emblem dog-color-' + colorKey(dog) + ' ' + extra + '">' + icon(avatars[avatarKey(dog)].icon) + '</span>';
 }
@@ -63,7 +113,7 @@ function activity(dog, walks) {
     escape(distance) + '</dd></div></dl></section>';
 }
 
-export function renderDogs(profile, {selectedDogId} = {}) {
+export function renderDogs(profile, {selectedDogId,social=false} = {}) {
   const dogs = profile.dogs ?? [];
   const selected = dogs.find(dog => dog.id === Number(selectedDogId)) ?? dogs[0];
   const add = '<button class="button outline dog-add" data-action="add-dog">' + icon('plus') + ' Ajouter un chien</button>';
@@ -90,8 +140,9 @@ export function renderDogs(profile, {selectedDogId} = {}) {
     (details.length ? '<ul class="dog-details" aria-label="Informations du chien">' +
       details.map(detail => '<li>' + escape(detail) + '</li>').join('') + '</ul>' : '') +
     (bio ? '<p class="dog-bio">' + escape(bio) + '</p>' : '') +
-    '</div></div><div class="dog-profile-foot"><button class="button primary" data-page="walk">' +
-    icon('footprints') + ' Ouvrir la promenade</button></div></section>' +
+    '</div></div>'+temperament(selected)+'<div class="dog-profile-foot"><button class="button primary" data-page="walk">' +
+    icon('footprints') + ' Ouvrir la promenade</button>'+(social?'<button class="button outline" data-action="share-dog" data-dog-id="'+id+'">Partager sa fiche</button>':'')+'</div></section>' +
+    breedPanel(selected.breed)+
     '<section class="panel dog-companions"><div class="dog-companions-head"><h2>Mes chiens</h2>' + add + '</div>' +
     '<div class="dog-list" role="group" aria-label="Choisir le chien pour la promenade">' +
     dogs.map(dog => {
@@ -102,7 +153,7 @@ export function renderDogs(profile, {selectedDogId} = {}) {
     }).join('') + '</div></section>' + activity(selected, profile.walks ?? []) + '</div>';
 }
 
-export function dogForm(dog) {
+export function dogForm(dog,{social=false}={}) {
   const editing = Boolean(dog);
   const validBirth = /^\d{4}-\d{2}-\d{2}$/.test(dog?.birth ?? '') ? dog.birth : '';
   const today = new Date();
@@ -113,10 +164,10 @@ export function dogForm(dog) {
   return '<form class="dog-form" data-form="' + (editing ? 'dog-edit' : 'dog') + '">' +
     (editing ? '<input type="hidden" name="id" value="' + escape(dog.id) + '">' : '') +
     '<div class="dog-form-fields"><label>Prénom<input name="name" required maxlength="40" value="' +
-    escape(dog?.name) + '"></label><label>Race ou croisement<input name="breed" maxlength="60" value="' +
+    escape(dog?.name) + '"></label><label>Race ou croisement<input name="breed" list="dog-breed-names" maxlength="60" value="' +
     escape(dog?.breed) + '"></label><label>Date de naissance<input name="birth" type="date" max="' + latestBirth +
     '" value="' + validBirth + '"></label><label>Poids en kg<input name="weight" type="number" min="0.1" max="200" step="0.1" inputmode="decimal" value="' +
-    escape(weight) + '"></label></div>' +
+    escape(weight) + '"></label></div><datalist id="dog-breed-names">'+breedNames.map(name=>'<option value="'+escape(name)+'"></option>').join('')+'</datalist>' +
     '<fieldset class="dog-form-options"><legend>Avatar</legend><div class="dog-avatar-options">' +
     Object.entries(avatars).map(([key, entry]) =>
       '<label class="dog-avatar-option"><input type="radio" name="avatar" value="' + key + '"' +
@@ -128,6 +179,10 @@ export function dogForm(dog) {
       (key === colorKey(dog) ? ' checked' : '') + '><span>' + escape(label) + '</span></label>').join('') +
     '</div></fieldset><label>À propos <span class="dog-form-hint">180 caractères maximum</span>' +
     '<textarea name="bio" maxlength="180" rows="2" placeholder="Ce qui le rend unique…">' + escape(dog?.bio) + '</textarea></label>' +
+    (social?'<fieldset class="dog-form-options"><legend>Faire connaissance</legend><div class="dog-form-fields">'+
+      Object.entries(traits).map(([field,{label,options}])=>'<label>'+label+'<select name="'+field+'"><option value="">Non renseigné</option>'+
+        Object.entries(options).map(([key,value])=>'<option value="'+key+'"'+(dog?.[field]===key?' selected':'')+'>'+value+'</option>').join('')+'</select></label>').join('')+
+      '</div><label>Conseils pour l’approcher<textarea name="meeting" maxlength="240" rows="3" placeholder="Ex. Le laisser venir de lui-même, sans se pencher.">'+escape(dog?.meeting)+'</textarea></label></fieldset>':'')+
     '<p class="form-error" role="alert"></p><button class="button primary dog-save" type="submit">' +
     (editing ? 'Sauvegarder les modifications' : 'Créer la fiche') + '</button></form>';
 }

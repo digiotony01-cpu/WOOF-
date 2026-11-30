@@ -1,3 +1,6 @@
+import {collectRewards,rewardProgress} from './rewards.js?v=14';
+import {cleanFriend,dogTraits} from './dog-friends.js?v=14';
+
 const key = 'woof-demo-v1';
 const day = 86_400_000;
 const seed = () => ({email:'demo@woof.invalid', demo:true,game:true,hasPrivateZone:false,
@@ -26,21 +29,47 @@ function dogProfile(input) {
       throw new Error('Indiquez un poids entre 0,1 et 200 kg, avec une décimale au maximum.');
     }
   }
-  return {name,breed,birth,avatar,color,weight,bio};
+  return {name,breed,birth,avatar,color,weight,bio,...dogTraits(input)};
 }
 
 export function demoApi(path,method,data) {
   let state=JSON.parse(localStorage.getItem(key)||'null');
   const save=()=>{localStorage.setItem(key,JSON.stringify(state));return copy(state);};
-  if(path==='auth/demo') {state||=seed();return save();}
+  const applyRewards=()=>{
+    const updated=collectRewards(state);
+    if(JSON.stringify(updated)===JSON.stringify(state.rewards)) return false;
+    state.rewards=updated;
+    return true;
+  };
+  const identifyDogs=()=>{
+    let updated=false;
+    for (const dog of state.dogs) {
+      if(dog.socialId) continue;
+      dog.socialId=crypto.randomUUID();
+      updated=true;
+    }
+    return updated;
+  };
+  if(path==='auth/demo') {state||=seed();identifyDogs();applyRewards();return save();}
   if(!state) throw new Error('Connexion requise.');
   // Preserve existing walks and claims from the first release.
   state.markLog ??= state.claims.map(({id,cell,kind,at})=>({id,cell,kind,at}));
   state.draft ??= null;
   delete state.active;
-  if(path==='me'&&method==='GET') return copy(state);
+  if(path==='me'&&method==='GET') {
+    const updated=identifyDogs();
+    return applyRewards()||updated?save():copy(state);
+  }
   if(path==='export') return copy(state);
   if(path==='logout'||(path==='me'&&method==='DELETE')) {localStorage.removeItem(key);return {};}
+  if(path==='rewards/equip'&&method==='PATCH') {
+    applyRewards();
+    if(data?.id!==null && !rewardProgress(state.rewards).unlocked.some(badge=>badge.id===data?.id)) {
+      throw new Error('Cet écusson est encore verrouillé.');
+    }
+    state.rewards.equipped=data.id;
+    return save();
+  }
   if(path==='settings') {
     state.game=Boolean(data.game);
     if(!state.game) state.claims=[];
@@ -48,7 +77,7 @@ export function demoApi(path,method,data) {
   }
   if(path==='dogs' && method==='POST') {
     if(state.dogs.length>=12) throw new Error('Le compte contient déjà 12 chiens.');
-    state.dogs.push({...dogProfile(data ?? {}),id:(state.dogs.at(-1)?.id ?? 0)+1});
+    state.dogs.push({...dogProfile(data ?? {}),id:(state.dogs.at(-1)?.id ?? 0)+1,socialId:crypto.randomUUID()});
     return save();
   }
   if(path.startsWith('dogs/') && method==='PATCH') {
@@ -56,6 +85,21 @@ export function demoApi(path,method,data) {
     const dog=state.dogs.find(item=>item.id===id);
     if(!/^\d+$/.test(path.slice(5)) || !dog) throw new Error('Ce chien est introuvable.');
     Object.assign(dog,dogProfile({...dog,...data}));
+    return save();
+  }
+  if(path==='friends'&&method==='POST') {
+    const friend=cleanFriend(data?.friend);
+    const dogId=Number(data?.dogId);
+    if(!friend || !state.dogs.some(dog=>dog.id===dogId)) throw new Error('Choisis un chien et un lien de fiche WOOF valide.');
+    if(state.dogs.some(dog=>dog.socialId===friend.id)) throw new Error('Cette fiche appartient déjà à l’un de tes chiens.');
+    state.friends ??= [];
+    const previous=state.friends.find(entry=>entry.dogId===dogId&&entry.friend.id===friend.id);
+    if(previous) previous.friend=friend;
+    else state.friends.unshift({dogId,friend});
+    return save();
+  }
+  if(path==='friends'&&method==='DELETE') {
+    state.friends=(state.friends??[]).filter(entry=>entry.dogId!==Number(data?.dogId)||entry.friend.id!==data?.id);
     return save();
   }
   if(path==='walks/start') {
@@ -74,6 +118,7 @@ export function demoApi(path,method,data) {
       state.walks.unshift({...data,savedAt:Date.now()});
     }
     if (state.draft?.id===data.id) state.draft=null;
+    applyRewards();
     return save();
   }
   if(path.startsWith('walks/')) {
@@ -96,7 +141,10 @@ export function demoApi(path,method,data) {
   }
   if(path==='marks') {
     const replay=state.markLog.find(mark=>mark.id===data.id);
-    if(replay) return {cell:replay.cell,kind:replay.kind,at:replay.at,marks:state.draft?.marks||0};
+    if(replay) {
+      if(applyRewards()) save();
+      return {cell:replay.cell,kind:replay.kind,at:replay.at,marks:state.draft?.marks||0,rewards:state.rewards};
+    }
     if(!state.game||state.draft?.id!==data.walk||state.draft.paused) throw new Error('Reprenez votre promenade pour jouer.');
     const cell=window.h3.latLngToCell(data.lat,data.lng,9);
     const previous=state.claims.find(c=>c.cell===cell);
@@ -109,8 +157,9 @@ export function demoApi(path,method,data) {
     state.claims.push({cell,kind,id:data.id,at:now,score:Math.min(30,10+remaining)});
     state.markLog.push({cell,kind,id:data.id,at:now});
     state.draft.marks=(state.draft.marks||0)+1;
+    applyRewards();
     save();
-    return {cell,kind,at:now,marks:state.draft.marks};
+    return {cell,kind,at:now,marks:state.draft.marks,rewards:state.rewards};
   }
   throw new Error('Cette action est réservée à la version avec serveur.');
 }
