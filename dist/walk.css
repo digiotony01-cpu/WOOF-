@@ -138,3 +138,180 @@
     height: 15px;
   }
 }
+
+.walk-panel {
+  --walk-indigo: #223481;
+  --walk-indigo-light: #4058d7;
+  --walk-citrus: #dffc79;
+  --walk-coral: #ff9c87;
+  --walk-sky: #acd9ff;
+  overflow: clip;
+  padding: 0;
+  border-radius: 20px;
+}
+
+.walk-session-head {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 3vw, 20px);
+  padding: clamp(15px, 4vw, 26px);
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 94% 125%, #6b8bff80 0 26%, transparent 27%),
+    linear-gradient(126deg, var(--walk-indigo) 8%, #344cc5 90%);
+}
+
+.walk-session-glyph {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(48px, 8vw, 65px);
+  aspect-ratio: 1;
+  border-radius: 16px;
+  color: #111e55;
+  background: var(--walk-citrus);
+  box-shadow: 0 5px 0 #101d6480;
+}
+
+.walk-session-glyph i { width: 26px; height: 26px; }
+.walk-session-glyph img { filter: none !important; }
+.walk-session-head h2 {
+  margin: 4px 0;
+  color: inherit;
+  font-size: clamp(22px, 5vw, 37px);
+  line-height: 1.06;
+}
+.walk-session-head p { margin: 0; color: #f0f3ff; }
+.walk-session-head .walk-session-tag {
+  margin: 0;
+  color: #e2ecff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.walk-session-body { padding: clamp(12px, 3vw, 21px); }
+.walk-session-body > :first-child { margin-top: 0; }
+.walk-entry .button { min-height: 52px; }
+.walk-recording { margin: 0 0 9px; }
+.walk-recording div {
+  background: color-mix(in srgb, var(--walk-sky) 34%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--walk-indigo-light) 14%, var(--line));
+}
+.walk-recording div:nth-child(2) {
+  background: color-mix(in srgb, var(--walk-citrus) 36%, var(--panel));
+}
+.walk-recording div:nth-child(3) {
+  background: color-mix(in srgb, var(--walk-coral) 35%, var(--panel));
+}
+.walk-signal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.walk-signal > span {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 2px solid var(--walk-indigo-light);
+}
+.walk-signal p { margin: 0; }
+
+.walk-mission {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--soft);
+}
+
+.walk-mission > div {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink);
+}
+
+.walk-mission > div > span {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+
+.walk-mission .walk-progress {
+  display: block;
+  width: 100%;
+  margin: 7px 0 0;
+  accent-color: var(--walk-indigo-light);
+}
+
+.walk-setup-note {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.walk-setup-note > div {
+  display: block;
+}
+
+.walk-setup-note p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.walk-map-frame {
+  margin: 12px 0 0;
+  padding: 8px;
+  background: color-mix(in srgb, var(--walk-sky) 31%, var(--panel));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.walk-map-frame figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 3px 5px 7px;
+  font-size: 14px;
+}
+
+.walk-map-frame figcaption i { width: 16px; height: 16px; margin-inline-end: 3px; }
+.walk-map-frame figcaption span { color: var(--muted); }
+.walk-map-frame .walk-map { margin: 0; border-radius: 10px; }
+
+.walk-dock-main {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 8px;
+}
+
+.walk-dock-main [aria-pressed="true"] {
+  border-color: var(--walk-indigo-light);
+  background: color-mix(in srgb, var(--walk-sky) 32%, var(--panel));
+  font-weight: 800;
+}
+
+.walk-recap-expedition { --feedback-accent: #b3dcff; }
+
+@media (max-width: 620px) {
+  .walk-panel { border-radius: 17px; }
+  .walk-session-glyph { border-radius: 12px; }
+  .walk-session-head > div:last-child { min-width: 0; }
+  .walk-session-head h2 { overflow-wrap: anywhere; }
+  .walk-setup .walk-entry {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+    align-items: end;
+  }
+  .walk-entry label + .primary { grid-column: 1 / -1; }
+}

@@ -1,4 +1,4 @@
-import {findOutings, outingFilters} from './outings.js?v=4';
+import {findOutings, outingFilters} from './outings.js?v=5';
 
 function element(tag, text, className) {
   const node = document.createElement(tag);

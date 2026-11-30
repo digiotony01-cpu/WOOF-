@@ -4,6 +4,31 @@ const seed = () => ({email:'demo@woof.invalid', demo:true,game:true,hasPrivateZo
   dogs:[{id:1,name:'Moka',breed:'Croisé',birth:null,avatar:'sun'}],walks:[],claims:[],markLog:[],draft:null});
 const copy = value => structuredClone(value);
 
+function dogProfile(input) {
+  const text=(value,max)=>typeof value==='string'?value.trim().slice(0,max):'';
+  const name=text(input.name,40), breed=text(input.breed,60), bio=text(input.bio,180);
+  const birth=typeof input.birth==='string'?input.birth.trim()||null:null;
+  const avatar=input.avatar, color=input.color || null;
+  if (!name || !['sun','moss','lilac'].includes(avatar) ||
+    (color && !['coral','moss','lilac','blue','sun'].includes(color)) ||
+    (input.birth != null && typeof input.birth!=='string') || (birth && (
+      !/^\d{4}-\d{2}-\d{2}$/.test(birth) || !Number.isFinite(Date.parse(birth)) ||
+      new Date(birth).toISOString().slice(0,10)!==birth || Date.parse(birth)>Date.now()))) {
+    throw new Error('Vérifiez le prénom, la date, l’avatar et la couleur.');
+  }
+  let weight=null;
+  if (input.weight != null && input.weight!=='') {
+    if (typeof input.weight!=='number' && (typeof input.weight!=='string' || !/^\d+(?:[.,]\d)?$/.test(input.weight.trim()))) {
+      throw new Error('Indiquez un poids entre 0,1 et 200 kg.');
+    }
+    weight=typeof input.weight==='number'?input.weight:Number(input.weight.trim().replace(',','.'));
+    if (!Number.isFinite(weight) || weight<0.1 || weight>200 || Math.abs(Math.round(weight*10)-weight*10)>1e-7) {
+      throw new Error('Indiquez un poids entre 0,1 et 200 kg, avec une décimale au maximum.');
+    }
+  }
+  return {name,breed,birth,avatar,color,weight,bio};
+}
+
 export function demoApi(path,method,data) {
   let state=JSON.parse(localStorage.getItem(key)||'null');
   const save=()=>{localStorage.setItem(key,JSON.stringify(state));return copy(state);};
@@ -21,9 +46,16 @@ export function demoApi(path,method,data) {
     if(!state.game) state.claims=[];
     return save();
   }
-  if(path==='dogs') {
-    if(!data.name.trim()) throw new Error('Indiquez le prénom du chien.');
-    state.dogs.push({...data,name:data.name.trim(),id:state.dogs.at(-1).id+1});
+  if(path==='dogs' && method==='POST') {
+    if(state.dogs.length>=12) throw new Error('Le compte contient déjà 12 chiens.');
+    state.dogs.push({...dogProfile(data ?? {}),id:(state.dogs.at(-1)?.id ?? 0)+1});
+    return save();
+  }
+  if(path.startsWith('dogs/') && method==='PATCH') {
+    const id=Number(path.slice(5));
+    const dog=state.dogs.find(item=>item.id===id);
+    if(!/^\d+$/.test(path.slice(5)) || !dog) throw new Error('Ce chien est introuvable.');
+    Object.assign(dog,dogProfile({...dog,...data}));
     return save();
   }
   if(path==='walks/start') {
@@ -39,7 +71,7 @@ export function demoApi(path,method,data) {
   if(path==='walks') {
     if(!state.walks.some(walk=>walk.id===data.id)) {
       if(state.draft?.id!==data.id) throw new Error('Cette sortie a déjà été fermée.');
-      state.walks.unshift(data);
+      state.walks.unshift({...data,savedAt:Date.now()});
     }
     if (state.draft?.id===data.id) state.draft=null;
     return save();
@@ -64,7 +96,7 @@ export function demoApi(path,method,data) {
   }
   if(path==='marks') {
     const replay=state.markLog.find(mark=>mark.id===data.id);
-    if(replay) return {cell:replay.cell,kind:replay.kind};
+    if(replay) return {cell:replay.cell,kind:replay.kind,at:replay.at,marks:state.draft?.marks||0};
     if(!state.game||state.draft?.id!==data.walk||state.draft.paused) throw new Error('Reprenez votre promenade pour jouer.');
     const cell=window.h3.latLngToCell(data.lat,data.lng,9);
     const previous=state.claims.find(c=>c.cell===cell);
@@ -78,7 +110,7 @@ export function demoApi(path,method,data) {
     state.markLog.push({cell,kind,id:data.id,at:now});
     state.draft.marks=(state.draft.marks||0)+1;
     save();
-    return {cell,kind,marks:state.draft.marks};
+    return {cell,kind,at:now,marks:state.draft.marks};
   }
   throw new Error('Cette action est réservée à la version avec serveur.');
 }

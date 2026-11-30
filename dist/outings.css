@@ -5,17 +5,17 @@
   gap: 17px;
   padding: 16px 18px;
   margin-bottom: 16px;
-  border: 1px solid #743ea5;
+  border: 1px solid #bcd5ef;
   border-radius: 17px;
-  background: radial-gradient(ellipse at 94% 100%,#8e398e 3%,#6533a1 47%,#482471 92%);
-  color: #f8faef;
+  background: linear-gradient(116deg,#edf6ff,#e0f4ff);
+  color: #192859;
 }
 .outings-intro h2 {
   margin: 0 0 5px;
   font: 800 clamp(25px,3vw,34px)/1 var(--display);
   letter-spacing: -.06em;
 }
-.outings-intro p { color: #f4e9ff; font-size: 14px; }
+.outings-intro p { color: #405578; font-size: 14px; }
 .outings-choices { display: grid; grid-template-columns: repeat(3,minmax(100px,1fr)); gap: 7px; }
 .outings-choices button {
   display: flex;
@@ -24,16 +24,16 @@
   gap: 6px;
   min-height: 49px;
   padding: 6px 9px;
-  background: #c2fbec;
-  color: #32204d;
+  background: #b9f3df;
+  color: #18274c;
   border: 1px solid transparent;
   border-radius: 10px;
   font-size: 14px;
   font-weight: 800;
   white-space: nowrap;
 }
-.outings-choices button:first-child { background: #e4fa9e; }
-.outings-choices button:last-child { background: #ffd2b5; }
+.outings-choices button:first-child { background: #ffea88; }
+.outings-choices button:last-child { background: #ffbda5; }
 .outings-choices button:hover { filter: brightness(.95); }
 .outings-choices i img { filter: none; }
 .outings-choices i { width: 18px; height: 18px; }

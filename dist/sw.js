@@ -1,11 +1,12 @@
-const cacheName='woof-demo-shell-0.4.0';
+const cacheName='woof-demo-shell-0.5.0';
 const shell=[
-  '/','/app.js?v=4','/demo.js?v=4','/vendor/h3.js','/places.js?v=4','/style.css?v=4',
-  '/outings.js?v=4','/outing-panel.js?v=4','/outings.css?v=4','/walk.css?v=4','/share-walk.js?v=4',
-  '/adventure-ui.js?v=4','/adventures.js?v=4','/adventures.css?v=4','/play-feedback.css?v=4',
-  '/icons/timer.svg','/icons/sparkles.svg','/icons/lock-keyhole.svg','/icons/circle-check.svg',
+  '/','/app.js?v=5','/demo.js?v=5','/vendor/h3.js','/places.js?v=5','/style.css?v=5',
+  '/outings.js?v=5','/outing-panel.js?v=5','/outings.css?v=5','/walk.css?v=5','/share-walk.js?v=5',
+  '/adventure-ui.js?v=5','/adventures.js?v=5','/adventures.css?v=5','/play-feedback.css?v=5',
+  '/dogs-ui.js?v=5','/dogs.css?v=5','/help-ui.js?v=5','/help.css?v=5',
+  '/icons/calendar-days.svg','/icons/timer.svg','/icons/sparkles.svg','/icons/lock-keyhole.svg','/icons/circle-check.svg',
   '/icons/footprints.svg','/icons/compass.svg','/icons/paw-print.svg',
-  '/woof-192.png','/woof-512.png','/game-hero.webp','/game-collection.webp','/vendor/leaflet/leaflet.js',
+  '/woof-192.png','/woof-512.png','/coast-hero.webp','/coast-expedition.webp','/vendor/leaflet/leaflet.js',
   '/vendor/leaflet/leaflet.css','/manifest.webmanifest','/fonts/Bricolage+Grotesque.woff2',
   '/fonts/DM+Sans.woff2'
 ];

@@ -8,23 +8,23 @@
 .adventure-teaser-head p { font-size:13px; line-height:1.35; color:var(--muted); }
 .adventure-teaser-icon {
   align-self:flex-start; display:grid; place-items:center; width:38px; height:38px; flex:none;
-  border:1px solid #b899ed; border-radius:12px; background:#e6d6ff; color:#291844;
+  border:1px solid #9fbafa; border-radius:12px; background:#dcecff; color:#172755;
 }
 .adventure-teaser-icon i img { filter:none; }
 .adventure-teaser-progress, .adventure-hero-progress { display:flex; align-items:center; gap:10px; }
 .adventure-teaser-progress strong { font-size:13px; white-space:nowrap; }
 .adventure-teaser-progress progress, .adventure-hero-progress progress {
-  display:block; width:100%; height:10px; accent-color:#8750ce;
+  display:block; width:100%; height:10px; accent-color:#3057d9;
 }
 .adventure-teaser .button { width:100%; }
 .adventure-hero {
   display:flex; align-items:center; min-height:252px;
   padding:clamp(20px,4vw,33px);
   color:white; background:
-    linear-gradient(90deg,#341667fa 0%,#391776ed 31%,#45238142 68%,#45238108 100%),
-    #482280 url(game-collection.webp) right 49%/72% auto no-repeat;
+    linear-gradient(90deg,#102893 0%,#142da9ed 29%,#1239c230 72%,#142da900 100%),
+    #2442cb url(coast-expedition.webp) right 46%/cover no-repeat;
   border-radius:19px;
-  border:1px solid #6538ab;
+  border:1px solid #4668da;
   overflow:hidden;
 }
 .adventure-hero>div { max-width:min(100%,350px); }
@@ -33,7 +33,7 @@
   letter-spacing:-.06em;
   margin:0 0 12px;
 }
-.adventure-hero p { color:#f4e5ff; font-size:15px; line-height:1.45; }
+.adventure-hero p { color:#ecf3ff; font-size:15px; line-height:1.45; }
 .adventure-hero-progress { max-width:230px; margin-top:17px; }
 .adventure-hero-progress strong { white-space:nowrap; }
 .adventure-hero-progress progress { accent-color:var(--lime); }
@@ -47,16 +47,16 @@
   background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:14px;
   overflow:hidden; box-shadow:var(--shadow); transition:transform .18s ease, border-color .18s ease;
 }
-.mission-card:hover { border-color:#b484ec; transform:translateY(-3px); }
+.mission-card:hover { border-color:#7a9bf3; transform:translateY(-3px); }
 .mission-art {
   position:relative; isolation:isolate; width:100%; min-height:113px; display:grid; place-items:center;
   overflow:hidden; background:
     repeating-radial-gradient(ellipse farthest-corner at 4% 100%,transparent 0 10px,#ffffff55 10px 11px,transparent 11px 18px),
-    #e4d4fc;
+    #c7e4ff;
 }
-.mission-art.violet { --sticker:#7538b3; --sticker-light:#f1dfff; background-color:#dfc4ff; }
+.mission-art.blue { --sticker:#2349b4; --sticker-light:#eef6ff; background-color:#add8ff; }
 .mission-art.mint { --sticker:#196d65; --sticker-light:#cbffde; background-color:#9ef2c2; }
-.mission-art.peach { --sticker:#9a482a; --sticker-light:#ffeacf; background-color:#ffcbab; }
+.mission-art.peach { --sticker:#9a482a; --sticker-light:#ffeacf; background-color:#ffbda5; }
 .mission-sticker {
   display:grid; place-items:center; width:62px; height:62px; border-radius:22px; background:var(--sticker-light);
   border:2px solid var(--sticker); box-shadow:0 4px 0 var(--sticker); transform:rotate(-9deg);
@@ -81,7 +81,7 @@
 .mission-detail .mission-art { border-radius:12px; min-height:132px; }
 .mission-detail p { line-height:1.45; }
 @media(max-width:620px) {
-  .adventure-hero { min-height:198px; background-size:auto,auto,auto; background-position:center,right center; }
+  .adventure-hero { min-height:198px; background-size:cover; background-position:60% center; }
   .adventure-hero>div { max-width:min(70%,240px); }
   .adventure-hero p { font-size:14px; }
   .mission-grid { grid-template-columns:minmax(0,1fr); gap:8px; }
@@ -112,4 +112,31 @@
     from { transform:rotate(-12deg) scale(.8); }
     to { transform:rotate(7deg) scale(1); }
   }
+}
+
+
+.expedition-list { display:grid; gap:8px; }
+.expedition-card {
+  display:grid; grid-template-columns:50px minmax(0,1fr) auto;
+  align-items:center; gap:11px; padding:11px; border:1px solid var(--line);
+  border-radius:14px; background:var(--panel); box-shadow:var(--shadow)
+}
+.expedition-icon {
+  display:grid; place-items:center; min-height:50px; color:#12255c; border-radius:13px;
+  background:#d6ebff; border:1px solid #b2d3f2
+}
+.expedition-icon.tone-1 { background:#bdf4de; border-color:#a0dcc6; }
+.expedition-icon.tone-2 { background:#ffd0bc; border-color:#ffad99; }
+.expedition-icon i img { filter:none; }
+.expedition-body h3 { margin:0 0 3px; font:800 20px/1 var(--display); letter-spacing:-.03em; }
+.expedition-body p { color:var(--muted); font-size:13px; line-height:1.35; margin-bottom:5px; }
+.expedition-body progress { display:block; height:5px; width:100%; accent-color:#2b51d5; }
+.expedition-count { min-width:38px; text-align:center; color:var(--forest); font-size:14px; }
+.expedition-list .adventure-go { margin-top:3px; }
+.adventure-hero p.week-dates { font-weight:800; margin-bottom:8px; }
+.visually-hidden { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
+@media(max-width:480px) {
+  .expedition-card { grid-template-columns:42px minmax(0,1fr) auto; gap:8px; }
+  .expedition-icon { min-height:42px; }
+  .adventure-hero>div { max-width:72%; }
 }

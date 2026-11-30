@@ -1,5 +1,5 @@
 const art = {
-  'first-walk': {icon:'footprints',tone:'violet'},
+  'first-walk': {icon:'footprints',tone:'blue'},
   'walk-again': {icon:'compass',tone:'mint'},
   'first-mark': {icon:'paw-print',tone:'peach'},
 };
@@ -14,33 +14,41 @@ function badge(mission) {
     '<span class="mission-sticker">'+icon(design.icon)+'</span></span>';
 }
 
-function journeyCopy(progress) {
-  const remaining = progress.find(mission => !mission.unlocked);
-  return remaining ? 'Prochaine mission · '+remaining.label : 'Collection complète';
-}
+const weekDate = new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',timeZone:'UTC'});
+const weeklyIcons = ['footprints','calendar-days','map-pin'];
 
-export function updateAdventureCard(progress) {
-  const total = progress.filter(mission => mission.unlocked).length;
-  document.querySelector('#adventure-next').textContent = journeyCopy(progress);
+export function updateAdventureCard(expedition) {
+  const next = expedition.missions.find(mission => !mission.unlocked);
+  document.querySelector('#adventure-next').textContent = next ? next.label : 'Expédition terminée';
   const bar = document.querySelector('#adventure-progress');
-  bar.max = progress.length;
-  bar.value = total;
-  document.querySelector('#adventure-total').textContent = total+' / '+progress.length;
+  bar.max = expedition.total;
+  bar.value = expedition.completed;
+  document.querySelector('#adventure-total').textContent = expedition.completed+' / '+expedition.total;
 }
 
-export function renderAdventurePage(progress) {
+function weeklyCard(mission,index) {
+  return '<article class="expedition-card"><span class="expedition-icon tone-'+index+'">'+icon(weeklyIcons[index])+'</span>'+
+    '<div class="expedition-body"><h3>'+esc(mission.label)+'</h3><p>'+esc(mission.description)+'</p>'+
+    '<progress max="'+mission.goal+'" value="'+mission.progress+'" aria-label="'+esc(mission.label)+'"></progress></div>'+
+    '<strong class="expedition-count">'+(mission.unlocked?icon('circle-check')+'<span class="visually-hidden">Terminée</span>':mission.progress+' / '+mission.goal)+'</strong></article>';
+}
+
+export function renderAdventurePage(progress,expedition) {
   const total = progress.filter(mission => mission.unlocked).length;
-  const counter = total+' / '+progress.length;
-  return '<section class="adventure-hero"><div><h2>Le carnet de ta meute</h2>'+
-    '<p>Chaque sortie compte. Relève une mission et ajoute son insigne à ta collection.</p>'+
-    '<div class="adventure-hero-progress"><progress max="'+progress.length+'" value="'+total+'" aria-label="Insignes débloqués"></progress><strong>'+counter+'</strong></div>'+
-    '</div></section><section class="mission-section" aria-labelledby="mission-title"><div class="mission-section-head"><h2 id="mission-title">Ta collection</h2>'+
-    '<span>'+total+' insigne'+(total!==1?'s':'')+' sur '+progress.length+'</span></div><div class="mission-grid">'+
+  const dates = weekDate.format(expedition.startsAt)+' – '+weekDate.format(expedition.endsAt-1);
+  return '<section class="adventure-hero"><div><p class="week-dates">'+esc(dates)+'</p>'+
+    '<h2>Expédition de la semaine</h2>'+
+    '<div class="adventure-hero-progress"><progress max="'+expedition.total+'" value="'+expedition.completed+'" aria-label="Missions terminées"></progress><strong>'+expedition.completed+' / '+expedition.total+'</strong></div>'+
+    '</div></section><section class="expedition-list" aria-labelledby="week-title"><div class="mission-section-head"><h2 id="week-title">Trois missions</h2>'+
+    '<span>Repart chaque lundi</span></div>'+expedition.missions.map(weeklyCard).join('')+
+    '<button class="button primary adventure-go" data-page="walk">'+icon('footprints')+' Aller en promenade</button></section>'+
+    '<section class="mission-section" aria-labelledby="mission-title"><div class="mission-section-head"><h2 id="mission-title">Insignes de départ</h2>'+
+    '<span>'+total+' sur '+progress.length+'</span></div><div class="mission-grid">'+
     progress.map(mission => '<button class="mission-card" data-action="adventure-detail" data-id="'+esc(mission.id)+'">'+
       badge(mission)+'<span class="mission-body"><strong>'+esc(mission.label)+'</strong><span>'+esc(mission.description)+'</span>'+
       '<span class="mission-status'+(mission.unlocked?' earned':'')+'">'+icon(mission.unlocked?'circle-check':'lock-keyhole')+
       (mission.unlocked?'Débloqué':mission.progress+' / '+mission.goal)+'</span></span></button>').join('')+
-    '</div></section><button class="button primary adventure-go" data-page="walk">'+icon('footprints')+' Aller en promenade</button>';
+    '</div></section>';
 }
 
 export function renderAdventureDetail(mission, gameEnabled) {

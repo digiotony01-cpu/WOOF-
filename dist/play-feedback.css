@@ -1,15 +1,15 @@
 #notice.play-feedback:not(:empty) {
-  --feedback-accent: #dfff9c;
+  --feedback-accent: #ffed83;
   display: grid;
   grid-template-columns: 42px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   padding: 11px 14px 11px 11px;
   color: #fff;
-  background: #272139;
-  border: 1px solid #6d587e;
+  background: #173485;
+  border: 1px solid #5c87f5;
   border-radius: 16px;
-  box-shadow: 0 12px 32px #19102d38;
+  box-shadow: 0 12px 32px #15285a3d;
 }
 
 #notice.play-feedback[data-tone="challenge"]:not(:empty) {
@@ -17,7 +17,7 @@
 }
 
 #notice.play-feedback[data-tone="adventure"]:not(:empty) {
-  --feedback-accent: #dbcaff;
+  --feedback-accent: #c5eaff;
 }
 
 .play-feedback-icon {
@@ -51,7 +51,7 @@
 
 .capture-map-pulse {
   pointer-events: none;
-  --capture-color: #bded57;
+  --capture-color: #ffe35c;
 }
 
 .capture-map-pulse--challenge {
@@ -59,7 +59,7 @@
 }
 
 .capture-map-pulse--reinforce {
-  --capture-color: #bb9bec;
+  --capture-color: #73ccff;
 }
 
 .capture-map-pulse span {
@@ -73,7 +73,7 @@
 }
 
 .walk-recap-progress {
-  --feedback-accent: #dbcaff;
+  --feedback-accent: #c5eaff;
   display: grid;
   grid-template-columns: 42px minmax(0, 1fr);
   gap: 10px;
@@ -129,7 +129,7 @@
     background:
       radial-gradient(circle at 16% 70%,#e5fa8c 0 3px,transparent 4px),
       radial-gradient(circle at 42% 18%,#f59e82 0 4px,transparent 5px),
-      radial-gradient(circle at 68% 57%,#c7a1ff 0 5px,transparent 6px),
+      radial-gradient(circle at 68% 57%,#85c1ff 0 5px,transparent 6px),
       radial-gradient(circle at 92% 22%,#70efd1 0 3px,transparent 4px);
     pointer-events:none;
     animation:capture-confetti .65s ease-out both;
