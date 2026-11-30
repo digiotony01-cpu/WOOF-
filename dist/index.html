@@ -5,9 +5,9 @@
 <meta name="theme-color" content="#213bcc"><meta name="description" content="WOOF, la carte et le carnet de vos aventures avec votre chien.">
 <title>WOOF — La ville, terrain de jeu</title>
 <link rel="icon" href="woof-192.png"><link rel="apple-touch-icon" href="woof-192.png"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=5"><link rel="stylesheet" href="outings.css?v=5"><link rel="stylesheet" href="walk.css?v=5">
-<link rel="stylesheet" href="adventures.css?v=5"><link rel="stylesheet" href="play-feedback.css?v=5"><link rel="stylesheet" href="dogs.css?v=5"><link rel="stylesheet" href="help.css?v=5">
-<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=5" type="module"></script>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=5.1"><link rel="stylesheet" href="outings.css?v=5.1"><link rel="stylesheet" href="walk.css?v=5.1">
+<link rel="stylesheet" href="adventures.css?v=5.1"><link rel="stylesheet" href="play-feedback.css?v=5.1"><link rel="stylesheet" href="dogs.css?v=5.1"><link rel="stylesheet" href="help.css?v=5.1"><link rel="stylesheet" href="map.css?v=5.1">
+<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=5.1" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#content">Aller au contenu</a>
@@ -68,11 +68,21 @@
             </div>
             <button class="icon-button map-locate" data-action="locate" aria-label="Recentrer la carte" title="Recentrer la carte"><i data-icon="locate-fixed" aria-hidden="true"></i></button>
           </div>
-          <div class="map-wrap">
+          <div class="map-display-controls">
+            <div class="map-theme-switch" role="group" aria-label="Style de carte">
+              <button data-action="map-style" data-style="terrain" aria-pressed="true">Terrain</button>
+              <button data-action="map-style" data-style="plan" aria-pressed="false">Plan</button>
+            </div>
+            <div class="map-theme-switch map-avatar-switch" role="group" aria-label="Avatar sur la carte">
+              <button data-action="map-avatar" data-avatar="dog" aria-pressed="true"><i data-icon="dog" aria-hidden="true"></i> Mon chien</button>
+              <button data-action="map-avatar" data-avatar="person" aria-pressed="false"><i data-icon="user-round" aria-hidden="true"></i> Moi</button>
+            </div>
+          </div>
+          <div class="map-wrap" data-map-style="terrain">
             <div id="map" aria-label="Carte géographique"></div>
             <div class="map-legend" aria-label="Légende"><span><b></b> À vous</span><span><b></b> Autres</span><span><b></b> Contesté</span></div>
           </div>
-          <div class="map-footer"><span class="map-status" id="map-status">Aperçu · données fictives</span><button class="map-rules-button" data-action="map-rules" aria-haspopup="dialog">Règles du jeu</button></div>
+          <div class="map-footer"><div><span class="map-status" id="map-status">Aperçu · données fictives</span><p id="map-location-status" class="map-location-status" hidden></p></div><button class="map-rules-button" data-action="map-rules" aria-haspopup="dialog">Règles du jeu</button></div>
         </section>
         <aside class="dashboard" aria-label="Promenade et activité">
           <section class="panel adventure-teaser" aria-labelledby="adventure-teaser-title">

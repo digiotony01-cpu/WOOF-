@@ -1,12 +1,13 @@
-import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=5';
-import {mountOutingPanel} from './outing-panel.js?v=5';
-import {walkShareText, shareWalk} from './share-walk.js?v=5';
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=5';
-import {renderAdventurePage, renderAdventureDetail, updateAdventureCard} from './adventure-ui.js?v=5';
-import {renderDogs, dogForm as renderDogForm} from './dogs-ui.js?v=5';
-import {renderHelp, bindHelp} from './help-ui.js?v=5';
+import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=5.1';
+import {mountOutingPanel} from './outing-panel.js?v=5.1';
+import {walkShareText, shareWalk} from './share-walk.js?v=5.1';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=5.1';
+import {renderAdventurePage, renderAdventureDetail, updateAdventureCard} from './adventure-ui.js?v=5.1';
+import {renderDogs, dogForm as renderDogForm} from './dogs-ui.js?v=5.1';
+import {renderHelp, bindHelp} from './help-ui.js?v=5.1';
+import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=5.1';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const demoApi = hosted ? (await import('./demo.js?v=5')).demoApi : null;
+const demoApi = hosted ? (await import('./demo.js?v=5.1')).demoApi : null;
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -46,10 +47,16 @@ let localOutingOrigin=null;
 let selectedRoute=routeCity(localStorage.getItem('woof-walk-city')).id;
 let selectedDog=null, savingWalk=false, currentRecap=null, lastCelebratedMark=null;
 let demoPlayback=false, demoTimer=null;
-const map=L.map('map',{zoomControl:false}).setView([defaultCity.lat,defaultCity.lng],defaultCity.zoom);
+let gpsFix=null, walkCompanion=null;
+const demoCompanion={name:'Moka',avatar:'sun',color:'sun'};
+let mapStyle=localStorage.getItem('woof-map-style')==='plan'?'plan':'terrain';
+let avatarMode=localStorage.getItem('woof-map-avatar')==='person'?'person':'dog';
+const map=L.map('map',{zoomControl:false}).setView(cityView(defaultCity),defaultCity.zoom);
 const cityDialog=$('#city-dialog');
 const citySearch=cityDialog ? mountCitySearch(cityDialog,{onSelect:selectCity}) : null;
-L.control.zoom({position:'topright'}).addTo(map);
+L.control.zoom({position:'topright',zoomInTitle:'Agrandir la carte',zoomOutTitle:'Réduire la carte'}).addTo(map);
+L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
+const mapCompanion=createMapCompanion(map,{leaflet:L});
 const zones=L.layerGroup().addTo(map), poi=L.layerGroup().addTo(map), route=L.layerGroup().addTo(map);
 const outingMarkers=L.layerGroup().addTo(map);
 function tiles(target) {
@@ -84,7 +91,8 @@ function drawLandmarks(){
 drawLandmarks();
 function polygon(points,kind,label) {
   const color={owned:'#2d50d8',other:'#228c7f',contested:'#ca462b'}[kind];
-  L.polygon(points,{color,weight:2.4,fillOpacity:.33,dashArray:kind==='contested'?'4 3':null})
+  L.polygon(points,{color,weight:2.4,fillOpacity:.33,dashArray:kind==='contested'?'4 3':null,
+    className:'map-territory map-territory--'+kind})
     .bindPopup(label).addTo(zones);
 }
 function sampleHex(lat,lng) {
@@ -195,8 +203,10 @@ function render() {
   if(page!=='walk') stopDemoPlayback();
   currentRecap=null;
   if(detailMap){detailMap.remove();detailMap=null;}
-  if(activeMap){activeMap.remove();activeMap=null;activeLayer=null;}
+  if(activeMap){walkCompanion?.destroy();walkCompanion=null;activeMap.remove();activeMap=null;activeLayer=null;}
   updateActiveWalk();
+  applyMapStyle();
+  updateCompanions(false);
   if(page==='map'){requestAnimationFrame(()=>map.invalidateSize());return;}
   $('#detail-page').dataset.section=page;
   const renderers={walk:walkPage,dogs:dogsPage,settings:settingsPage,
@@ -219,7 +229,7 @@ function guest(message) {
 function settingsPage() {
   return '<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.5.0</p></div></section>'+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.5.1</p></div></section>'+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -273,7 +283,7 @@ function walkPage() {
         '<progress class="walk-progress" id="walk-progress" max="'+max+'" value="'+position+'" aria-label="Avancement du parcours"></progress></div>':'')+
       '<figure class="walk-map-frame"><figcaption><strong>'+icon('map')+' '+(demo?'Parcours d’essai':'Votre trajet')+'</strong>'+
       '<span>'+(demo?'Simulation':'Privé')+'</span></figcaption>'+
-      '<div id="live-walk-map" class="detail-map walk-map" aria-label="Carte de la promenade"></div></figure>'+walkDock();
+      '<div id="live-walk-map" class="detail-map walk-map" aria-label="Carte de la promenade"></div><p id="walk-location-status" class="map-location-status" hidden></p></figure>'+walkDock();
   } else if(me.dogs.length) {
     controls='<div class="actions walk-controls walk-entry"><label>Chien<select id="walk-dog">'+me.dogs.map(d=>
         '<option value="'+d.id+'"'+(d.id===selectedDog?' selected':'')+'>'+escape(d.name)+'</option>').join('')+'</select></label>'+
@@ -328,6 +338,10 @@ function updateArea(name) {
   $('#area').textContent=name;
   $('[data-action="city-picker"]')?.setAttribute('aria-label','Choisir une ville. Ville sélectionnée : '+name);
 }
+function cityView(city) {
+  const start=city.samplePath?.[0];
+  return start&&(hosted||me?.demo)&&!draft ? [(city.lat+start[0])/2,(city.lng+start[1])/2] : [city.lat,city.lng];
+}
 function selectCity(city) {
   localOutingOrigin=null;
   outingMarkers.clearLayers();
@@ -336,8 +350,9 @@ function selectCity(city) {
   updateArea(city.name);
   drawLandmarks();
   mapStatus();
-  map.setView([city.lat,city.lng],city.zoom||14);
+  map.setView(cityView(city),city.zoom||14);
   territories();
+  updateCompanions(false);
 }
 function center(p) {
   map.setView([p.lat,p.lng],16);
@@ -363,14 +378,49 @@ function showOuting(outing) {
   $('#map').scrollIntoView({block:'nearest',behavior:'instant'});
   start.focus({preventScroll:true});
 }
+function applyMapStyle() {
+  $('.map-wrap').dataset.mapStyle=mapStyle;
+  const walkMap=$('#live-walk-map');
+  if(walkMap) walkMap.dataset.mapStyle=mapStyle;
+  for(const button of document.querySelectorAll('[data-action="map-style"]')) {
+    button.setAttribute('aria-pressed',String(button.dataset.style===mapStyle));
+  }
+  for(const button of document.querySelectorAll('[data-action="map-avatar"]')) {
+    button.setAttribute('aria-pressed',String(button.dataset.avatar===avatarMode));
+  }
+}
+function simulatedStart() {
+  const point=selectedCity.samplePath?.[0];
+  return point?{lat:point[0],lng:point[1]}:null;
+}
+function updateCompanions(animate=true) {
+  const simulation=Boolean(hosted||me?.demo);
+  const preview=simulation&&!last;
+  const point=simulation?(last||simulatedStart()):gpsFix;
+  const dog=me?.dogs.find(item=>item.id===(draft?.dog??selectedDog))||me?.dogs[0]||(simulation?demoCompanion:null);
+  const settings={dog,mode:avatarMode,simulated:simulation,animate};
+  mapCompanion.update(point,settings);
+  walkCompanion?.update(draft?point:null,settings);
+  const status=$('#map-location-status');
+  const walkStatus=$('#walk-location-status');
+  const accuracy=point&&!simulation?companionAccuracyText(point.accuracy):'';
+  const watching=draft&&!draft.paused&&!draft.ended;
+  const gps=accuracy?(watching?'GPS estimé ':'Dernier point GPS ')+accuracy:'Précision GPS indisponible';
+  const label=point?(simulation?(preview?'Aperçu simulé · départ':'Position simulée'):gps):'';
+  for(const element of [status,walkStatus]) {
+    if(!element) continue;
+    element.hidden=!label;
+    if(element.textContent!==label) element.textContent=label;
+  }
+}
 function drawRoute() {
   const groups=splitTrack(draft?.points||[]);
   for(const layer of [route,activeLayer]) {
     if(!layer) continue;
     layer.clearLayers();
     for(const group of groups) L.polyline(group,{color:'#2a52d4',weight:5}).addTo(layer);
-    if(last) L.circleMarker([last.lat,last.lng],{radius:7,color:'#fff',fillColor:'#254bdd',fillOpacity:1}).addTo(layer);
   }
+  updateCompanions();
   if(activeMap&&last&&!activeMap.getBounds().pad(-0.2).contains([last.lat,last.lng])) activeMap.panTo([last.lat,last.lng]);
 }
 function showCapturePulse(position,tone) {
@@ -395,7 +445,10 @@ function mountWalkMap() {
   const start=last?[last.lat,last.lng]:[selectedCity.lat,selectedCity.lng];
   activeMap=L.map(el,{scrollWheelZoom:false}).setView(start,16);
   activeLayer=L.layerGroup().addTo(activeMap);
+  walkCompanion=createMapCompanion(activeMap,{leaflet:L});
+  el.dataset.mapStyle=mapStyle;
   tiles(activeMap);
+  L.control.scale({imperial:false,position:'bottomright'}).addTo(activeMap);
   if(me.demo) {
     L.polyline(city.samplePath,{color:'#58776c',weight:4,dashArray:'7 6',opacity:.65,interactive:false}).addTo(activeMap);
     activeMap.fitBounds(city.samplePath,{padding:[20,20],maxZoom:17});
@@ -417,17 +470,31 @@ function meters(a,b) {
 }
 function addPoint(p) {
   if(!draft||draft.paused||draft.ended||draft.points.length>=5000||p.t<draft.started) return;
-  if(p.accuracy>50){draft.status='Précision GPS faible. En attente d’une meilleure position.';tick();return;}
+  if(!me.demo&&gpsFix&&p.t<=gpsFix.t) return;
+  if(p.accuracy>50) {
+    if(!me.demo) gpsFix=p;
+    draft.status='Précision GPS faible. En attente d’une meilleure position.';
+    updateCompanions();
+    tick();
+    return;
+  }
   const prev=draft.points.at(-1);
   if(prev&&p.t<=prev.t) return;
   const gap=draft.gap || (prev&&p.t-prev.t>=120_000);
   if(prev&&!gap) {
     const delta=meters(prev,p);
     if(delta/((p.t-prev.t)/1000)>8){draft.status='Position incohérente, point ignoré.';tick();return;}
-    if(delta<8){last=p;tick();return;}
+    if(delta<8){
+      last=p;
+      if(!me.demo) gpsFix=p;
+      updateCompanions();
+      tick();
+      return;
+    }
     draft.meters+=delta;
   }
-  last=p;
+  last={...p,gap:!!gap};
+  if(!me.demo) gpsFix=last;
   if(!prev) center(p);
   draft.points.push({lat:p.lat,lng:p.lng,t:p.t,gap:!!gap});
   draft.gap=false;
@@ -753,6 +820,7 @@ async function clearSession(remove) {
   stopDemoPlayback();
   draft=null;
   last=null;
+  gpsFix=null;
   me=null;
   openingWalk=null;
   markReplay=null;
@@ -773,13 +841,25 @@ const handlers={
       if(draft&&last) center(last);else selectCity(selectedCity);
       return;
     }
-    const position=draft&&last?last:fix(await oneFix());
+    const position=draft&&gpsFix?gpsFix:fix(await oneFix());
+    gpsFix=position;
     localOutingOrigin={name:'votre position',lat:position.lat,lng:position.lng};
     last=position;
     center(position);
     drawRoute();
   },
   'city-picker':()=>citySearch?.open(),
+  'map-style':button=>{
+    mapStyle=button.dataset.style==='plan'?'plan':'terrain';
+    localStorage.setItem('woof-map-style',mapStyle);
+    applyMapStyle();
+  },
+  'map-avatar':button=>{
+    avatarMode=button.dataset.avatar==='person'?'person':'dog';
+    localStorage.setItem('woof-map-avatar',avatarMode);
+    applyMapStyle();
+    updateCompanions(false);
+  },
   'map-rules':()=>modal('Les territoires',
     '<section class="map-rules"><p>Pose une empreinte pendant une balade. Une zone libre devient la tienne. Une zone occupée peut être renforcée ou contestée.</p>'+
     '<p>Les territoires sont une option. Les tracés de tes sorties restent privés.</p>'+
