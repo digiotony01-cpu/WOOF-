@@ -66,7 +66,7 @@
 .directory-popup strong { font-size:16px;line-height:1.22;overflow-wrap:anywhere; }
 .directory-coordinate { font-size:14px;font-variant-numeric:tabular-nums; }
 .directory-popup-type { color:#435f51;font-size:14px; }
-.directory-popup .directory-actions a { color:var(--ink); }
+.directory-popup .directory-actions a { color:#1a254a;background:#edf0fd;border-color:#cdd5ec; }
 .directory-popup .directory-source-link { color:#365f49;font-size:13px; }
 @media(max-width:420px) {
   .directory-row .directory-actions { grid-column:1/-1; }

@@ -1,4 +1,4 @@
-import {motionAllowed} from './feedback.js?v=14';
+import {motionAllowed} from './feedback.js?v=15';
 
 export function createReplayTrack(groups, distance) {
   const points = [];

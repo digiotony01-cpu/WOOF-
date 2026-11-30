@@ -1,4 +1,4 @@
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=14';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=15';
 
 export const missionPoints = Object.freeze({
   'first-walk':20,

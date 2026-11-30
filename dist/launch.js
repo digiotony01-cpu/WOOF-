@@ -1,4 +1,4 @@
-import {playLaunchCue} from './feedback.js?v=14';
+import {playLaunchCue} from './feedback.js?v=15';
 
 const root = document.documentElement;
 const intro = document.querySelector('#launch-screen');

@@ -87,7 +87,7 @@ export async function renderReport(report) {
     ctx.stroke();
   }
   const logo=new Image();
-  logo.src='woof-192.png?v=14';
+  logo.src='woof-192.png?v=15';
   try {
     await logo.decode();
     ctx.save();

@@ -1,6 +1,6 @@
-import {findOutings, getOuting, outingFilters} from './outings.js?v=14';
+import {findOutings, getOuting, outingFilters} from './outings.js?v=15';
 
-import {playCue,reveal} from './feedback.js?v=14';
+import {playCue,reveal} from './feedback.js?v=15';
 
 const savedKey = 'woof-saved-outings';
 const filtersWithSaved = {...outingFilters,saved:{label:'À faire',description:'Tes idées de balade gardées sur cet appareil.'}};

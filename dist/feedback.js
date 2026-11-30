@@ -27,7 +27,7 @@ export const musicEnabled = () => musicOn;
 function startMusic() {
   if (!musicOn || document.hidden) return;
   if (!music) {
-    music = new Audio('ambiance.mp3?v=14');
+    music = new Audio('ambiance.mp3?v=15');
     music.loop = true;
   }
   if (music.paused) music.play().catch(() => {});
