@@ -1,21 +1,21 @@
-import {mountPhotos} from './photo-ui.js?v=15';
-import {photoAccountKey,clearPhotos} from './photo-store.js?v=15';
-import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=15';
-import {mountOutingPanel} from './outing-panel.js?v=15';
-import {canShareData,progressReport,renderReport,walkReport} from './share-walk.js?v=15';
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=15';
-import {renderAdventurePage, renderAdventureDetail, updateAdventureCard} from './adventure-ui.js?v=15';
-import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=15';
-import {friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=15';
-import {renderHelp, bindHelp} from './help-ui.js?v=15';
-import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=15';
-import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,soundAvailable,soundsEnabled} from './feedback.js?v=15';
-import {mountWalkReplay} from './walk-replay.js?v=15';
-import {bindInstallCard} from './launch.js?v=15';
-import {mountDirectory} from './directory.js?v=15';
-import {rewardGain,rewardProgress} from './rewards.js?v=15';
+import {mountPhotos} from './photo-ui.js?v=16';
+import {photoAccountKey,clearPhotos} from './photo-store.js?v=16';
+import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=16';
+import {mountOutingPanel} from './outing-panel.js?v=16';
+import {canShareData,progressReport,renderReport,walkReport} from './share-walk.js?v=16';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=16';
+import {renderAdventurePage, renderAdventureDetail, updateAdventureCard} from './adventure-ui.js?v=16';
+import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=16';
+import {friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=16';
+import {renderHelp, bindHelp} from './help-ui.js?v=16';
+import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=16';
+import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,soundAvailable,soundsEnabled} from './feedback.js?v=16';
+import {mountWalkReplay} from './walk-replay.js?v=16';
+import {bindInstallCard} from './launch.js?v=16';
+import {mountDirectory} from './directory.js?v=16';
+import {rewardGain,rewardProgress} from './rewards.js?v=16';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const demoApi = hosted ? (await import('./demo.js?v=15')).demoApi : null;
+const demoApi = hosted ? (await import('./demo.js?v=16')).demoApi : null;
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -308,18 +308,18 @@ function settingsPage() {
     '<button type="button" class="button outline sound-toggle" data-action="sounds" aria-label="Sons de WOOF">'+
     '<span class="sound-glyph-on">'+icon('volume-2')+'</span><span class="sound-glyph-off">'+icon('volume-x')+'</span>'+
     '<span>Sons de WOOF</span><span class="sound-state" aria-hidden="true"></span></button></section>':'';
-  const music='<section class="panel sound-settings"><div><h2>Musique d’ambiance</h2>'+
+  const music=soundAvailable?'<section class="panel sound-settings"><div><h2>Musique d’ambiance</h2>'+
     '<p class="muted">Une composition instrumentale douce. Elle se met en pause quand tu quittes WOOF.</p></div>'+
     '<button type="button" class="button outline sound-toggle" data-action="music" aria-label="Musique d’ambiance">'+
-    icon('volume-2')+' Musique <span class="sound-state" aria-hidden="true"></span></button></section>';
+    icon('volume-2')+' Musique <span class="sound-state" aria-hidden="true"></span></button></section>':'';
   const install='<section class="panel install-card" id="install-card" hidden>'+
-    '<img src="woof-192.png?v=15" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
+    '<img src="woof-192.png?v=16" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
     '<p class="muted">Ouvre WOOF comme une application.</p></div>'+
     '<button type="button" class="button primary" data-install hidden>Installer WOOF</button>'+
     '<p class="muted install-instructions">Dans le menu du navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p></section>';
   return sounds+music+install+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.15.0</p></div></section>'+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.16.0</p></div></section>'+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+

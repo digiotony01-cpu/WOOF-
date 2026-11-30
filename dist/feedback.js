@@ -19,29 +19,61 @@ function readPreference(key) {
 
 export const soundAvailable = Boolean(AudioEngine);
 let enabled = soundAvailable && readPreference(storageKey);
-let musicOn = readPreference(musicKey), music;
+let musicOn = soundAvailable && readPreference(musicKey);
 let context, resume, lastCue = -Infinity, launchPlayed = false;
+let musicBuffer, musicLoading, musicSource, musicGain, musicStart=0, musicOffset=0;
 export const soundsEnabled = () => enabled;
 export const musicEnabled = () => musicOn;
 
-function startMusic() {
+function startMusic(gesture=false) {
   if (!musicOn || document.hidden) return;
-  if (!music) {
-    music = new Audio('ambiance.mp3?v=15');
-    music.loop = true;
-  }
-  if (music.paused) music.play().catch(() => {});
+  primeSound(gesture);
+  const active=context;
+  if (!active || musicSource) return;
+  const track=musicBuffer || (musicLoading ??= fetch('ambiance.mp3?v=16').then(response=>{
+    if(!response.ok) throw new Error('Musique indisponible');
+    return response.arrayBuffer();
+  }).then(data=>active.decodeAudioData(data)).then(buffer=>{
+    musicBuffer=buffer;
+    return buffer;
+  }).finally(()=>{musicLoading=undefined;}));
+  Promise.all([track,resume]).then(([buffer])=>{
+    if (!musicOn || musicSource || document.hidden || context!==active || active.state!=='running') return;
+    const source=active.createBufferSource(), gain=active.createGain();
+    const at=active.currentTime;
+    source.buffer=buffer;
+    source.loop=true;
+    gain.gain.setValueAtTime(0,at);
+    gain.gain.linearRampToValueAtTime(.85,at+.32);
+    source.connect(gain);
+    gain.connect(active.destination);
+    source.onended=()=>{source.disconnect();gain.disconnect();};
+    source.start(at,musicOffset);
+    musicSource=source;
+    musicGain=gain;
+    musicStart=at;
+  }).catch(()=>{});
+}
+
+function pauseMusic() {
+  if (!musicSource) return;
+  const at=context.currentTime;
+  musicOffset=(musicOffset+at-musicStart)%musicSource.buffer.duration;
+  musicGain.gain.cancelScheduledValues(at);
+  musicGain.gain.setTargetAtTime(0,at,.02);
+  musicSource.stop(at+.09);
+  musicSource=musicGain=undefined;
 }
 
 export function setMusicEnabled(value) {
-  musicOn = value;
-  try { localStorage.setItem(musicKey, value?'on':'off'); } catch {}
-  if (value) startMusic();
-  else music?.pause();
+  musicOn = soundAvailable && value;
+  try { localStorage.setItem(musicKey, musicOn?'on':'off'); } catch {}
+  if (musicOn) startMusic(true);
+  else pauseMusic();
 }
 
 function primeSound(gesture = false) {
-  if (!enabled || document.hidden) return;
+  if ((!enabled && !musicOn) || document.hidden) return;
   try {
     context ??= new AudioEngine();
     if (context.state !== 'running' && (!resume || gesture)) {
@@ -59,11 +91,11 @@ function primeSound(gesture = false) {
 document.addEventListener('click', event => {
   if (!event.isTrusted || !event.target.closest('button, input[type="file"]')) return;
   primeSound(true);
-  if (!event.target.closest('[data-action="music"]')) startMusic();
+  if (!event.target.closest('[data-action="music"]')) startMusic(true);
 }, {capture: true});
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) music?.pause();
+  if (document.hidden) pauseMusic();
   else startMusic();
 });
 
@@ -73,9 +105,7 @@ export function setSoundsEnabled(value) {
   if (enabled) {
     primeSound(true);
     playCue('saved');
-  } else if (context) {
-    context.close().catch(() => {});
-    context = resume = undefined;
+  } else {
     lastCue = -Infinity;
   }
 }

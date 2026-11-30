@@ -1,5 +1,5 @@
-import {collectRewards,rewardProgress} from './rewards.js?v=15';
-import {cleanFriend,dogTraits} from './dog-friends.js?v=15';
+import {collectRewards,rewardProgress} from './rewards.js?v=16';
+import {cleanFriend,dogTraits} from './dog-friends.js?v=16';
 
 const key = 'woof-demo-v1';
 const day = 86_400_000;
