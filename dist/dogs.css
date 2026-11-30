@@ -4,11 +4,11 @@
   width: 100%;
 }
 
-.dog-color-coral { --dog-fill: #ffd0c5; --dog-deep: #aa443a; }
-.dog-color-moss { --dog-fill: #d4ebbd; --dog-deep: #456a36; }
-.dog-color-lilac { --dog-fill: #e1d9ff; --dog-deep: #675399; }
-.dog-color-blue { --dog-fill: #c5e5ff; --dog-deep: #25628d; }
-.dog-color-sun { --dog-fill: #eff7ac; --dog-deep: #5f6f2c; }
+.dog-color-coral { --dog-fill: #f6d9cf; --dog-deep: #aa443a; }
+.dog-color-moss { --dog-fill: #dce9cd; --dog-deep: #456a36; }
+.dog-color-lilac { --dog-fill: #e4ddea; --dog-deep: #675399; }
+.dog-color-blue { --dog-fill: #d3e7e8; --dog-deep: #25628d; }
+.dog-color-sun { --dog-fill: #e2ebbb; --dog-deep: #5f6f2c; }
 
 .dog-profile {
   position: relative;
@@ -21,7 +21,7 @@
   border: 1px solid color-mix(in srgb, var(--dog-deep) 28%, var(--dog-fill));
   border-radius: 24px;
   background: var(--dog-fill);
-  color: #15253c;
+  color: #223529;
   box-shadow: var(--shadow);
 }
 
@@ -29,9 +29,10 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: auto -14% -110% 28%;
+  inset: auto -14% -107% 24%;
   height: 205%;
-  border: clamp(20px, 5vw, 53px) solid color-mix(in srgb, var(--dog-deep) 15%, transparent);
+  border: clamp(12px, 3vw, 31px) solid color-mix(in srgb, var(--dog-deep) 14%, transparent);
+  box-shadow:0 0 0 17px color-mix(in srgb,var(--dog-deep) 6%,transparent);
   border-radius: 50%;
   transform: rotate(-29deg);
   pointer-events: none;
@@ -63,8 +64,8 @@
 
 .dog-edit {
   background: #fffaf2c4;
-  color: #15253c;
-  border-color: #2938512d;
+  color: #223529;
+  border-color: #314b352d;
   margin-left: auto;
 }
 
@@ -84,7 +85,7 @@
   border-radius: 14px;
   border: 1px solid #10263d24;
   background: var(--dog-fill);
-  color: #15253c;
+  color: #223529;
 }
 
 .dog-emblem .dog-icon {
@@ -95,10 +96,10 @@
 .dog-profile-avatar {
   width: clamp(68px, 16vw, 128px);
   height: clamp(68px, 16vw, 128px);
-  border: 3px solid #293851;
-  border-radius: 38%;
+  border: 3px solid #314b35;
+  border-radius: 41%;
   background: #fffaf1;
-  box-shadow: -5px 5px 0 #293851;
+  box-shadow: -5px 5px 0 #314b35,0 0 0 9px #fefbf07f;
   transform: rotate(-7deg);
 }
 
@@ -143,7 +144,7 @@
 }
 
 .dog-profile-foot .button {
-  background: #15253c;
+  background: #223529;
   color: #fff7e9;
 }
 
@@ -306,7 +307,7 @@
 }
 
 .dog-color-option span {
-  color: #15253c;
+  color: #223529;
   background: var(--dog-fill);
 }
 
@@ -316,8 +317,8 @@
 }
 
 .dog-color-option input:checked + span {
-  border-color: #15253c;
-  box-shadow: inset 0 0 0 1px #15253c;
+  border-color: #223529;
+  box-shadow: inset 0 0 0 1px #223529;
 }
 
 .dog-avatar-option input:focus-visible + span, .dog-color-option input:focus-visible + span {

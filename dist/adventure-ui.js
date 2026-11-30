@@ -39,7 +39,8 @@ export function renderAdventurePage(progress,expedition) {
   return '<section class="adventure-hero"><div><p class="week-dates">'+esc(dates)+'</p>'+
     '<h2>Expédition de la semaine</h2>'+
     '<div class="adventure-hero-progress"><progress max="'+expedition.total+'" value="'+expedition.completed+'" aria-label="Missions terminées"></progress><strong>'+expedition.completed+' / '+expedition.total+'</strong></div>'+
-    '</div></section><section class="expedition-list" aria-labelledby="week-title"><div class="mission-section-head"><h2 id="week-title">Trois missions</h2>'+
+    '</div><span class="adventure-compass" aria-hidden="true"></span></section>'+
+    '<section class="expedition-list" aria-labelledby="week-title"><div class="mission-section-head"><h2 id="week-title">Trois missions</h2>'+
     '<span>Repart chaque lundi</span></div>'+expedition.missions.map(weeklyCard).join('')+
     '<button class="button primary adventure-go" data-page="walk">'+icon('footprints')+' Aller en promenade</button></section>'+
     '<section class="mission-section" aria-labelledby="mission-title"><div class="mission-section-head"><h2 id="mission-title">Insignes de départ</h2>'+

@@ -70,7 +70,7 @@
 }
 
 .walk-share-preview:focus-visible {
-  outline: 3px solid #8f5de8;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -82,7 +82,7 @@
   margin: 8px 0 0;
 }
 
-@media (max-width: 850px) {
+@media (max-width: 900px) {
   body[data-walk-active] {
     --walk-nav-height: calc(66px + env(safe-area-inset-bottom));
     --walk-dock-height: 76px;
@@ -140,11 +140,11 @@
 }
 
 .walk-panel {
-  --walk-indigo: #223481;
-  --walk-indigo-light: #4058d7;
-  --walk-citrus: #dffc79;
-  --walk-coral: #ff9c87;
-  --walk-sky: #acd9ff;
+  --walk-indigo: #213a2c;
+  --walk-indigo-light: #48764f;
+  --walk-citrus: #deeca1;
+  --walk-coral: #f0b89e;
+  --walk-sky: #caddbd;
   overflow: clip;
   padding: 0;
   border-radius: 20px;
@@ -157,8 +157,8 @@
   padding: clamp(15px, 4vw, 26px);
   color: #fff;
   background:
-    radial-gradient(ellipse at 94% 125%, #6b8bff80 0 26%, transparent 27%),
-    linear-gradient(126deg, var(--walk-indigo) 8%, #344cc5 90%);
+    repeating-radial-gradient(ellipse at 100% 170%,#d6ea9b21 0 1px,transparent 2px 15px),
+    linear-gradient(126deg,var(--walk-indigo) 8%,#345a41 90%);
 }
 
 .walk-session-glyph {
@@ -168,9 +168,9 @@
   width: clamp(48px, 8vw, 65px);
   aspect-ratio: 1;
   border-radius: 16px;
-  color: #111e55;
+  color: #1e3427;
   background: var(--walk-citrus);
-  box-shadow: 0 5px 0 #101d6480;
+  box-shadow: 0 4px 0 #101e1a55;
 }
 
 .walk-session-glyph i { width: 26px; height: 26px; }
@@ -181,10 +181,10 @@
   font-size: clamp(22px, 5vw, 37px);
   line-height: 1.06;
 }
-.walk-session-head p { margin: 0; color: #f0f3ff; }
+.walk-session-head p { margin: 0; color: #ecf2e3; }
 .walk-session-head .walk-session-tag {
   margin: 0;
-  color: #e2ecff;
+  color: #dce9cd;
   font-size: 13px;
   font-weight: 800;
 }
@@ -301,7 +301,7 @@
   font-weight: 800;
 }
 
-.walk-recap-expedition { --feedback-accent: #b3dcff; }
+.walk-recap-expedition { --feedback-accent: #d6e4bb; }
 
 @media (max-width: 620px) {
   .walk-panel { border-radius: 17px; }

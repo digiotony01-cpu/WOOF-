@@ -6,10 +6,10 @@
   gap: 12px;
   padding: 11px 14px 11px 11px;
   color: #fff;
-  background: #173485;
-  border: 1px solid #5c87f5;
+  background: #274737;
+  border: 1px solid #6f9979;
   border-radius: 16px;
-  box-shadow: 0 12px 32px #15285a3d;
+  box-shadow: 0 12px 32px #1530203d;
 }
 
 #notice.play-feedback[data-tone="challenge"]:not(:empty) {
@@ -17,7 +17,7 @@
 }
 
 #notice.play-feedback[data-tone="adventure"]:not(:empty) {
-  --feedback-accent: #c5eaff;
+  --feedback-accent: #dceca3;
 }
 
 .play-feedback-icon {
@@ -45,7 +45,7 @@
 
 .play-feedback small {
   margin-top: 4px;
-  color: #f0e9f6;
+  color: #f1f5e8;
   font-size: 13px;
 }
 
@@ -73,7 +73,7 @@
 }
 
 .walk-recap-progress {
-  --feedback-accent: #c5eaff;
+  --feedback-accent: #dceca3;
   display: grid;
   grid-template-columns: 42px minmax(0, 1fr);
   gap: 10px;

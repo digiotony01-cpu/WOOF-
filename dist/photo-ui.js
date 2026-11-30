@@ -1,6 +1,6 @@
-import {PHOTO_ACCEPT,addPhoto,listPhotos,deletePhoto,sharePhoto,createPhotoUrls} from './photo-store.js?v=9.1';
+import {PHOTO_ACCEPT,addPhoto,listPhotos,deletePhoto,sharePhoto,createPhotoUrls} from './photo-store.js?v=11';
 
-import {playCue,reveal} from './feedback.js?v=9.1';
+import {playCue,reveal} from './feedback.js?v=11';
 
 const date=new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium'});
 const make=(tag,text,classes) => {

@@ -1,17 +1,17 @@
-import {mountPhotos} from './photo-ui.js?v=9.1';
-import {photoAccountKey,clearPhotos} from './photo-store.js?v=9.1';
-import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=9.1';
-import {mountOutingPanel} from './outing-panel.js?v=9.1';
-import {walkShareText, shareWalk} from './share-walk.js?v=9.1';
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=9.1';
-import {renderAdventurePage, renderAdventureDetail, updateAdventureCard} from './adventure-ui.js?v=9.1';
-import {renderDogs, dogForm as renderDogForm} from './dogs-ui.js?v=9.1';
-import {renderHelp, bindHelp} from './help-ui.js?v=9.1';
-import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=9.1';
-import {motionAllowed,playCue,reveal,setSoundsEnabled,soundAvailable,soundsEnabled} from './feedback.js?v=9.1';
-import {mountWalkReplay} from './walk-replay.js?v=9.1';
+import {mountPhotos} from './photo-ui.js?v=11';
+import {photoAccountKey,clearPhotos} from './photo-store.js?v=11';
+import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=11';
+import {mountOutingPanel} from './outing-panel.js?v=11';
+import {walkShareText, shareWalk} from './share-walk.js?v=11';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=11';
+import {renderAdventurePage, renderAdventureDetail, updateAdventureCard} from './adventure-ui.js?v=11';
+import {renderDogs, dogForm as renderDogForm} from './dogs-ui.js?v=11';
+import {renderHelp, bindHelp} from './help-ui.js?v=11';
+import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=11';
+import {motionAllowed,playCue,reveal,setSoundsEnabled,soundAvailable,soundsEnabled} from './feedback.js?v=11';
+import {mountWalkReplay} from './walk-replay.js?v=11';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const demoApi = hosted ? (await import('./demo.js?v=9.1')).demoApi : null;
+const demoApi = hosted ? (await import('./demo.js?v=11')).demoApi : null;
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -23,6 +23,8 @@ const examples = [
   [46.2061,6.1617,'other'],[46.2082,6.1627,'other'],[46.2017,6.1373,'owned']
 ];
 const pages={map:'Explorer',adventures:'Aventures',album:'Album',community:'Communauté',walk:'Promenade',sos:'SOS et entraide',dogs:'Mon chien',settings:'Paramètres'};
+const pageIcons={map:'compass',adventures:'sparkles',album:'camera',community:'users-round',
+  walk:'footprints',sos:'heart-handshake',dogs:'dog',settings:'settings'};
 const icon = name => '<i data-icon="'+name+'" aria-hidden="true"></i>';
 function icons(node=document) {
   for (const el of node.querySelectorAll('i[data-icon]:empty')) {
@@ -222,7 +224,8 @@ function render() {
   for(const el of document.querySelectorAll('nav [data-page],.rail-settings')) {
     if(el.dataset.page===page) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current');
   }
-  $('#crumb span').textContent=pages[page];
+  $('#crumb').innerHTML=icon(pageIcons[page])+'<span>'+pages[page]+'</span>';
+  icons($('#crumb'));
   $('#map-page').hidden=page!=='map';
   $('#detail-page').hidden=page==='map';
   document.body.toggleAttribute('data-walk-active',page==='walk'&&!!draft);
@@ -233,7 +236,8 @@ function render() {
   updateCompanions(false);
   if(page==='map'){requestAnimationFrame(()=>map.invalidateSize());return;}
   $('#detail-page').dataset.section=page;
-  const renderers={album:()=>me?'<div class="album-cover"><h2>Les balades en images</h2></div><section class="panel photo-panel" id="photos-album"></section>':guest('Ouvre ta démo ou ton compte pour créer ton album.'),walk:walkPage,dogs:dogsPage,settings:settingsPage,
+  const renderers={album:()=>'<div class="album-cover album-feature"><h2>Les balades<br>en images<span>.</span></h2></div>'+
+    (me?'<section class="panel photo-panel" id="photos-album"></section>':guest('Ouvre ta démo ou ton compte pour créer ton album.')),walk:walkPage,dogs:dogsPage,settings:settingsPage,
     adventures:()=>renderAdventurePage(getAdventureProgress(me),getExpeditionProgress(me)),
     community:()=>'<section class="panel"><h2>Le fil de la meute</h2><p class="muted">Le fil social, les rencontres et la messagerie sont prévus après le socle des promenades.</p></section>',
     sos:renderHelp};
@@ -265,7 +269,9 @@ function render() {
   tick();
 }
 function dogsPage() {
-  if(!me) return guest('Ajoute un chien pour préparer son profil, ses sorties et ses aventures.');
+  if(!me) return '<section class="panel dog-empty"><span class="dog-emblem dog-color-sun">'+icon('dog')+'</span>'+
+    '<h2>Votre premier compagnon</h2><p class="muted">Crée sa fiche pour retrouver ses sorties, ses photos et ses aventures.</p>'+
+    '<div class="actions">'+(hosted?'':action('account','Connexion','outline'))+action('demo','Essayer la démo','primary')+'</div></section>';
   return renderDogs(me,{selectedDogId:selectedDog});
 }
 function guest(message) {
@@ -288,7 +294,7 @@ function settingsPage() {
     '<span>Sons de WOOF</span><span class="sound-state" aria-hidden="true"></span></button></section>':'';
   return sounds+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.9.1</p></div></section>'+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.11.0</p></div></section>'+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+

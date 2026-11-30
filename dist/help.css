@@ -3,16 +3,16 @@
   padding:clamp(16px,4vw,29px);
 }
 .help-services{
-  --help-warm:#ffe5da;
+  --help-warm:#f7e7d9;
   background:linear-gradient(155deg,var(--help-warm),var(--panel) 60%);
 }
-[data-theme="dark"] .help-services{--help-warm:#533326}
+[data-theme="dark"] .help-services{--help-warm:#403127}
 .help-services-lead{
   display:flex;align-items:flex-start;gap:14px;
 }
 .help-services-lead>i[data-icon]{
   width:45px;height:45px;padding:9px;display:inline-flex;align-items:center;justify-content:center;
-  background:#ffd1bf;border-radius:15px;
+  background:#efdbbd;border-radius:15px;
 }
 .help-services-lead>i img{filter:none}
 .help-services-lead h2,.help-editor-heading h2,.help-preview h2{
