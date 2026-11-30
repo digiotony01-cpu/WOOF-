@@ -1,0 +1,142 @@
+#notice.play-feedback:not(:empty) {
+  --feedback-accent: #ffed83;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px 11px 11px;
+  color: #fff;
+  background: #274737;
+  border: 1px solid #6f9979;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px #1530203d;
+}
+
+#notice.play-feedback[data-tone="challenge"]:not(:empty) {
+  --feedback-accent: #ffdba0;
+}
+
+#notice.play-feedback[data-tone="adventure"]:not(:empty) {
+  --feedback-accent: #dceca3;
+}
+
+.play-feedback-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: #1b1529;
+  background: var(--feedback-accent);
+  border-radius: 12px;
+}
+
+.play-feedback-icon img {
+  filter: none !important;
+}
+
+.play-feedback strong,
+.play-feedback small {
+  display: block;
+}
+
+.play-feedback strong {
+  font: 760 18px/1.15 var(--display);
+}
+
+.play-feedback small {
+  margin-top: 4px;
+  color: #f1f5e8;
+  font-size: 13px;
+}
+
+.capture-map-pulse {
+  pointer-events: none;
+  --capture-color: #ffe35c;
+}
+
+.capture-map-pulse--challenge {
+  --capture-color: #f2b259;
+}
+
+.capture-map-pulse--reinforce {
+  --capture-color: #73ccff;
+}
+
+.capture-map-pulse span {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--capture-color);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #fff, inset 0 0 0 1px #fff;
+  animation: walk-capture-ripple .7s ease-out both;
+}
+
+.walk-recap-progress {
+  --feedback-accent: #dceca3;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  border-radius: 12px;
+}
+
+.walk-recap-progress strong,
+.walk-recap-progress small {
+  display: block;
+}
+
+.walk-recap-progress small {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 3px;
+}
+
+@keyframes walk-capture-ripple {
+  from { transform: scale(.55); opacity: 1; }
+  to   { transform: scale(2.4); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #notice.play-feedback:not(:empty) {
+    animation: walk-feedback-enter .22s ease-out both;
+  }
+
+  @keyframes walk-feedback-enter {
+    from { transform: translateY(7px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capture-map-pulse { display: none; }
+}
+
+
+@media (prefers-reduced-motion: no-preference) {
+  #notice.play-feedback[data-tone="conquest"]:not(:empty)::after,
+  #notice.play-feedback[data-tone="adventure"]:not(:empty)::after {
+    content:"";
+    position:absolute;
+    top:-27px;
+    right:5px;
+    width:76px;
+    height:35px;
+    background:
+      radial-gradient(circle at 16% 70%,#e5fa8c 0 3px,transparent 4px),
+      radial-gradient(circle at 42% 18%,#f59e82 0 4px,transparent 5px),
+      radial-gradient(circle at 68% 57%,#85c1ff 0 5px,transparent 6px),
+      radial-gradient(circle at 92% 22%,#70efd1 0 3px,transparent 4px);
+    pointer-events:none;
+    animation:capture-confetti .65s ease-out both;
+  }
+  @keyframes capture-confetti {
+    from { opacity:0; transform:translateY(19px) scale(.65); }
+    35% { opacity:1; }
+    to { opacity:0; transform:translateY(-13px) scale(1.16); }
+  }
+}

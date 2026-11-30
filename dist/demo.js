@@ -1,0 +1,116 @@
+const key = 'woof-demo-v1';
+const day = 86_400_000;
+const seed = () => ({email:'demo@woof.invalid', demo:true,game:true,hasPrivateZone:false,
+  dogs:[{id:1,name:'Moka',breed:'Croisé',birth:null,avatar:'sun'}],walks:[],claims:[],markLog:[],draft:null});
+const copy = value => structuredClone(value);
+
+function dogProfile(input) {
+  const text=(value,max)=>typeof value==='string'?value.trim().slice(0,max):'';
+  const name=text(input.name,40), breed=text(input.breed,60), bio=text(input.bio,180);
+  const birth=typeof input.birth==='string'?input.birth.trim()||null:null;
+  const avatar=input.avatar, color=input.color || null;
+  if (!name || !['sun','moss','lilac'].includes(avatar) ||
+    (color && !['coral','moss','lilac','blue','sun'].includes(color)) ||
+    (input.birth != null && typeof input.birth!=='string') || (birth && (
+      !/^\d{4}-\d{2}-\d{2}$/.test(birth) || !Number.isFinite(Date.parse(birth)) ||
+      new Date(birth).toISOString().slice(0,10)!==birth || Date.parse(birth)>Date.now()))) {
+    throw new Error('Vérifiez le prénom, la date, l’avatar et la couleur.');
+  }
+  let weight=null;
+  if (input.weight != null && input.weight!=='') {
+    if (typeof input.weight!=='number' && (typeof input.weight!=='string' || !/^\d+(?:[.,]\d)?$/.test(input.weight.trim()))) {
+      throw new Error('Indiquez un poids entre 0,1 et 200 kg.');
+    }
+    weight=typeof input.weight==='number'?input.weight:Number(input.weight.trim().replace(',','.'));
+    if (!Number.isFinite(weight) || weight<0.1 || weight>200 || Math.abs(Math.round(weight*10)-weight*10)>1e-7) {
+      throw new Error('Indiquez un poids entre 0,1 et 200 kg, avec une décimale au maximum.');
+    }
+  }
+  return {name,breed,birth,avatar,color,weight,bio};
+}
+
+export function demoApi(path,method,data) {
+  let state=JSON.parse(localStorage.getItem(key)||'null');
+  const save=()=>{localStorage.setItem(key,JSON.stringify(state));return copy(state);};
+  if(path==='auth/demo') {state||=seed();return save();}
+  if(!state) throw new Error('Connexion requise.');
+  // Preserve existing walks and claims from the first release.
+  state.markLog ??= state.claims.map(({id,cell,kind,at})=>({id,cell,kind,at}));
+  state.draft ??= null;
+  delete state.active;
+  if(path==='me'&&method==='GET') return copy(state);
+  if(path==='export') return copy(state);
+  if(path==='logout'||(path==='me'&&method==='DELETE')) {localStorage.removeItem(key);return {};}
+  if(path==='settings') {
+    state.game=Boolean(data.game);
+    if(!state.game) state.claims=[];
+    return save();
+  }
+  if(path==='dogs' && method==='POST') {
+    if(state.dogs.length>=12) throw new Error('Le compte contient déjà 12 chiens.');
+    state.dogs.push({...dogProfile(data ?? {}),id:(state.dogs.at(-1)?.id ?? 0)+1});
+    return save();
+  }
+  if(path.startsWith('dogs/') && method==='PATCH') {
+    const id=Number(path.slice(5));
+    const dog=state.dogs.find(item=>item.id===id);
+    if(!/^\d+$/.test(path.slice(5)) || !dog) throw new Error('Ce chien est introuvable.');
+    Object.assign(dog,dogProfile({...dog,...data}));
+    return save();
+  }
+  if(path==='walks/start') {
+    if(state.draft && state.draft.id!==data.id) throw new Error('Une sortie est déjà en cours dans la démo.');
+    state.draft ??= data;
+    return save();
+  }
+  if(path==='walks/progress') {
+    if (state.draft?.id!==data.id) throw new Error('La sortie a déjà été fermée.');
+    state.draft=data;
+    return save();
+  }
+  if(path==='walks') {
+    if(!state.walks.some(walk=>walk.id===data.id)) {
+      if(state.draft?.id!==data.id) throw new Error('Cette sortie a déjà été fermée.');
+      state.walks.unshift({...data,savedAt:Date.now()});
+    }
+    if (state.draft?.id===data.id) state.draft=null;
+    return save();
+  }
+  if(path.startsWith('walks/')) {
+    const result=state.walks.find(walk=>walk.id===path.slice(6));
+    if(!result) throw new Error('Promenade introuvable.');
+    if(method==='DELETE') {state.walks=state.walks.filter(walk=>walk.id!==result.id);return save();}
+    return copy(result);
+  }
+  const now=Date.now();
+  if(path.startsWith('territories?')) {
+    if(!state.game) return [];
+    const h3=window.h3;
+    const [south,west,north,east]=path.split('bounds=')[1].split(',').map(Number);
+    return state.claims.filter(c=>c.score>4*Math.floor((now-c.at)/day))
+      .filter(c=>{
+        const [lat,lng]=h3.cellToLatLng(c.cell);
+        return lat>=south&&lat<=north&&lng>=west&&lng<=east;
+      }).map(c=>({cell:c.cell,boundary:h3.cellToBoundary(c.cell),mine:true,contested:false,
+        score:c.score-4*Math.floor((now-c.at)/day)}));
+  }
+  if(path==='marks') {
+    const replay=state.markLog.find(mark=>mark.id===data.id);
+    if(replay) return {cell:replay.cell,kind:replay.kind,at:replay.at,marks:state.draft?.marks||0};
+    if(!state.game||state.draft?.id!==data.walk||state.draft.paused) throw new Error('Reprenez votre promenade pour jouer.');
+    const cell=window.h3.latLngToCell(data.lat,data.lng,9);
+    const previous=state.claims.find(c=>c.cell===cell);
+    const active=state.markLog.filter(c=>now-c.at<day);
+    if(active.length>=4) throw new Error('Quota de démonstration atteint pour les dernières 24 heures.');
+    if(active.some(mark=>mark.cell===cell&&now-mark.at<20*3_600_000)) throw new Error('Cellule déjà marquée. Avancez sur le parcours.');
+    const remaining=previous?Math.max(0,previous.score-4*Math.floor((now-previous.at)/day)):0;
+    const kind=remaining?'renforcé':'conquis';
+    state.claims=state.claims.filter(c=>c.cell!==cell);
+    state.claims.push({cell,kind,id:data.id,at:now,score:Math.min(30,10+remaining)});
+    state.markLog.push({cell,kind,id:data.id,at:now});
+    state.draft.marks=(state.draft.marks||0)+1;
+    save();
+    return {cell,kind,at:now,marks:state.draft.marks};
+  }
+  throw new Error('Cette action est réservée à la version avec serveur.');
+}
