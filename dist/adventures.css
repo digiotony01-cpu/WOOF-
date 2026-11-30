@@ -144,8 +144,8 @@
   border-radius:14px; background:var(--panel); box-shadow:var(--shadow)
 }
 .expedition-icon {
-  display:grid; place-items:center; min-height:50px; color:#12255c; border-radius:13px;
-  background:#d6ebff; border:1px solid #b2d3f2
+  display:grid; place-items:center; min-height:50px; color:#253829; border-radius:13px;
+  background:#e3edca; border:1px solid #c3d9b5
 }
 .expedition-icon.tone-1 { background:#dceee2; border-color:#c5decc; }
 .expedition-icon.tone-2 { background:#ffd0bc; border-color:#ffad99; }
@@ -167,5 +167,9 @@
   .expedition-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .expedition-list>div,.expedition-list .adventure-go { grid-column:1/-1; }
   .expedition-card { grid-template-columns:1fr auto;align-items:start;padding:15px;gap:12px; }
-  .expedition-card .expedition-body { grid-column:1/-1;grid-row:2; }
+  .expedition-card .expedition-icon { justify-self:start;width:49px; }
+  .expedition-card .expedition-body {
+    grid-column:1/-1;grid-row:2;
+    display:grid;grid-template-rows:auto 1fr auto;align-self:stretch
+  }
 }

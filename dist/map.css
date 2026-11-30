@@ -5,9 +5,18 @@
   --map-glow: #a1d4ff;
 }
 
-.map-toolbar {
-  flex-wrap: wrap;
-  align-content: center;
+.map-controls {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px 9px;
+  padding:8px 10px;
+}
+.map-controls .map-toolbar {
+  flex:1 1 auto;
+  min-height:44px;
+  padding:0;
+  align-content:center;
 }
 
 .map-display-controls {
@@ -15,7 +24,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 7px;
-  padding: 0 12px 9px;
 }
 
 .map-theme-switch {
@@ -283,8 +291,7 @@
 }
 
 @media (max-width: 620px) {
-  .map-display-controls { gap: 5px; padding: 0 8px 8px; }
-  .map-toolbar .map-theme-switch { order: 3; }
+  .map-display-controls { gap: 5px; }
   .map-theme-switch button { padding-inline: 8px; }
   .map-toolbar .map-locate { width: 45px; min-height: 45px; margin-inline-start: auto; }
   .map-wrap .map-legend { bottom: 20px; left: 7px; }

@@ -1,17 +1,17 @@
-import {mountPhotos} from './photo-ui.js?v=11';
-import {photoAccountKey,clearPhotos} from './photo-store.js?v=11';
-import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=11';
-import {mountOutingPanel} from './outing-panel.js?v=11';
-import {walkShareText, shareWalk} from './share-walk.js?v=11';
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=11';
-import {renderAdventurePage, renderAdventureDetail, updateAdventureCard} from './adventure-ui.js?v=11';
-import {renderDogs, dogForm as renderDogForm} from './dogs-ui.js?v=11';
-import {renderHelp, bindHelp} from './help-ui.js?v=11';
-import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=11';
-import {motionAllowed,playCue,reveal,setSoundsEnabled,soundAvailable,soundsEnabled} from './feedback.js?v=11';
-import {mountWalkReplay} from './walk-replay.js?v=11';
+import {mountPhotos} from './photo-ui.js?v=11.1';
+import {photoAccountKey,clearPhotos} from './photo-store.js?v=11.1';
+import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=11.1';
+import {mountOutingPanel} from './outing-panel.js?v=11.1';
+import {walkShareText, shareWalk} from './share-walk.js?v=11.1';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=11.1';
+import {renderAdventurePage, renderAdventureDetail, updateAdventureCard} from './adventure-ui.js?v=11.1';
+import {renderDogs, dogForm as renderDogForm} from './dogs-ui.js?v=11.1';
+import {renderHelp, bindHelp} from './help-ui.js?v=11.1';
+import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=11.1';
+import {motionAllowed,playCue,reveal,setSoundsEnabled,soundAvailable,soundsEnabled} from './feedback.js?v=11.1';
+import {mountWalkReplay} from './walk-replay.js?v=11.1';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const demoApi = hosted ? (await import('./demo.js?v=11')).demoApi : null;
+const demoApi = hosted ? (await import('./demo.js?v=11.1')).demoApi : null;
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -294,7 +294,7 @@ function settingsPage() {
     '<span>Sons de WOOF</span><span class="sound-state" aria-hidden="true"></span></button></section>':'';
   return sounds+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.11.0</p></div></section>'+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.11.1</p></div></section>'+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+

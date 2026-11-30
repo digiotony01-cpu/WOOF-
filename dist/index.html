@@ -5,10 +5,10 @@
 <meta name="theme-color" content="#f5f5ec"><meta name="description" content="WOOF, la carte et le carnet de vos aventures avec votre chien.">
 <title>WOOF — Dehors, ensemble</title>
 <link rel="icon" href="woof-192.png"><link rel="apple-touch-icon" href="woof-192.png"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=11"><link rel="stylesheet" href="outings.css?v=11"><link rel="stylesheet" href="walk.css?v=11">
-<link rel="stylesheet" href="adventures.css?v=11"><link rel="stylesheet" href="play-feedback.css?v=11"><link rel="stylesheet" href="dogs.css?v=11"><link rel="stylesheet" href="help.css?v=11"><link rel="stylesheet" href="map.css?v=11">
-<link rel="stylesheet" href="photos.css?v=11"><link rel="stylesheet" href="experience.css?v=11">
-<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=11" type="module"></script>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=11.1"><link rel="stylesheet" href="outings.css?v=11.1"><link rel="stylesheet" href="walk.css?v=11.1">
+<link rel="stylesheet" href="adventures.css?v=11.1"><link rel="stylesheet" href="play-feedback.css?v=11.1"><link rel="stylesheet" href="dogs.css?v=11.1"><link rel="stylesheet" href="help.css?v=11.1"><link rel="stylesheet" href="map.css?v=11.1">
+<link rel="stylesheet" href="photos.css?v=11.1"><link rel="stylesheet" href="experience.css?v=11.1">
+<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=11.1" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#content">Aller au contenu</a>
@@ -52,21 +52,23 @@
           </div>
           <div id="active-walk" class="active-walk"></div>
           <section class="map-card" aria-label="Carte interactive">
-            <div class="map-toolbar">
-              <div class="filters" aria-label="Couches de la carte">
-                <button class="chip selected" data-action="territories" aria-pressed="true"><i data-icon="hexagon" aria-hidden="true"></i> Territoires</button>
-                <button class="chip selected" data-action="landmarks" aria-pressed="true"><i data-icon="trees" aria-hidden="true"></i> Repères</button>
+            <div class="map-controls">
+              <div class="map-toolbar">
+                <div class="filters" aria-label="Couches de la carte">
+                  <button class="chip selected" data-action="territories" aria-pressed="true"><i data-icon="hexagon" aria-hidden="true"></i> Territoires</button>
+                  <button class="chip selected" data-action="landmarks" aria-pressed="true"><i data-icon="trees" aria-hidden="true"></i> Repères</button>
+                </div>
+                <button class="icon-button map-locate" data-action="locate" aria-label="Recentrer la carte" title="Recentrer la carte"><i data-icon="locate-fixed" aria-hidden="true"></i></button>
               </div>
-              <button class="icon-button map-locate" data-action="locate" aria-label="Recentrer la carte" title="Recentrer la carte"><i data-icon="locate-fixed" aria-hidden="true"></i></button>
-            </div>
-            <div class="map-display-controls">
-              <div class="map-theme-switch" role="group" aria-label="Style de carte">
-                <button data-action="map-style" data-style="terrain" aria-pressed="true">Terrain</button>
-                <button data-action="map-style" data-style="plan" aria-pressed="false">Plan</button>
-              </div>
-              <div class="map-theme-switch map-avatar-switch" role="group" aria-label="Avatar sur la carte">
-                <button data-action="map-avatar" data-avatar="dog" aria-pressed="true"><i data-icon="dog" aria-hidden="true"></i> Mon chien</button>
-                <button data-action="map-avatar" data-avatar="person" aria-pressed="false"><i data-icon="user-round" aria-hidden="true"></i> Moi</button>
+              <div class="map-display-controls">
+                <div class="map-theme-switch" role="group" aria-label="Style de carte">
+                  <button data-action="map-style" data-style="terrain" aria-pressed="true">Terrain</button>
+                  <button data-action="map-style" data-style="plan" aria-pressed="false">Plan</button>
+                </div>
+                <div class="map-theme-switch map-avatar-switch" role="group" aria-label="Avatar sur la carte">
+                  <button data-action="map-avatar" data-avatar="dog" aria-pressed="true"><i data-icon="dog" aria-hidden="true"></i> Mon chien</button>
+                  <button data-action="map-avatar" data-avatar="person" aria-pressed="false"><i data-icon="user-round" aria-hidden="true"></i> Moi</button>
+                </div>
               </div>
             </div>
             <div class="map-wrap" data-map-style="terrain">

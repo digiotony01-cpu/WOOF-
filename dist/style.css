@@ -133,9 +133,9 @@ h2{font:750 24px/1.09 var(--display);letter-spacing:-.042em;margin-bottom:12px}
 @keyframes claim{from{opacity:.25;stroke-width:18}to{opacity:1;stroke-width:3}}
 .dashboard{display:grid;gap:14px;min-width:0}
 .launch-hero {
-  position:relative;isolation:isolate;overflow:hidden;min-height:clamp(330px,32vw,470px);
+  position:relative;isolation:isolate;overflow:hidden;min-height:clamp(326px,29vw,440px);
   display:flex;align-items:center;margin-bottom:31px;
-  padding:clamp(24px,4.1vw,67px);
+  padding:clamp(23px,2.5vw,48px) clamp(24px,4.1vw,67px);
   border-radius:28px;color:#fffdf2;background:#193427;
   box-shadow:0 15px 35px #20362522;
 }
