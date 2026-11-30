@@ -2,11 +2,12 @@
 <html lang="fr" data-mode="hosted">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6f7f1"><meta name="description" content="WOOF, la carte et le carnet de vos aventures avec votre chien.">
+<meta name="theme-color" content="#f7f1ff"><meta name="description" content="WOOF, la carte et le carnet de vos aventures avec votre chien.">
 <title>WOOF — Explorer avec son chien</title>
 <link rel="icon" href="woof-192.png"><link rel="apple-touch-icon" href="woof-192.png"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="outings.css?v=3"><link rel="stylesheet" href="walk.css?v=3">
-<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=3" type="module"></script>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=4"><link rel="stylesheet" href="outings.css?v=4"><link rel="stylesheet" href="walk.css?v=4">
+<link rel="stylesheet" href="adventures.css?v=4"><link rel="stylesheet" href="play-feedback.css?v=4">
+<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=4" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#content">Aller au contenu</a>
@@ -15,7 +16,7 @@
     <button class="brand" data-page="map" aria-label="WOOF, explorer la carte"><img src="woof-192.png" alt="" width="44" height="44"><strong>woof<span>.</span></strong></button>
     <nav aria-label="Navigation principale">
       <button data-page="map" aria-current="page"><i data-icon="compass" aria-hidden="true"></i><span>Explorer</span></button>
-      <button data-page="community"><i data-icon="users-round" aria-hidden="true"></i><span>Communauté</span></button>
+      <button data-page="adventures"><i data-icon="sparkles" aria-hidden="true"></i><span>Aventures</span></button>
       <button data-page="walk" class="walk-nav"><i data-icon="footprints" aria-hidden="true"></i><span>Promenade</span></button>
       <button data-page="sos"><i data-icon="heart-handshake" aria-hidden="true"></i><span>Entraide</span></button>
       <button data-page="dogs"><i data-icon="dog" aria-hidden="true"></i><span>Mon chien</span></button>
@@ -33,14 +34,14 @@
     </header>
     <section id="map-page" class="page">
       <div class="heading">
-        <div><h1>Explorer la carte<span>.</span></h1><p class="subtitle">Trouvez une sortie et explorez les environs avec votre chien.</p></div>
+        <div><h1>Carte des aventures<span>.</span></h1><p class="subtitle">Choisis une sortie. Explore les environs. Laisse une empreinte.</p></div>
         <button class="button city-button" data-action="city-picker" aria-haspopup="dialog"><i data-icon="map-pin" aria-hidden="true"></i><span id="area">Genève</span><i data-icon="chevron-down" aria-hidden="true"></i></button>
       </div>
       <div id="active-walk" class="active-walk"></div>
       <section id="outing-panel" class="outings" aria-labelledby="outings-title">
         <div class="outings-intro">
           <h2 id="outings-title">On sort où&nbsp;?</h2>
-          <p>Une idée de balade selon le temps et l’envie du jour.</p>
+          <p>Des idées de balade selon ton temps et ton envie.</p>
         </div>
         <div class="outings-choices">
           <button type="button" data-outing-filter="short" aria-haspopup="dialog"><i data-icon="timer" aria-hidden="true"></i><span>15 min</span></button>
@@ -64,9 +65,15 @@
           <div class="map-footer"><span class="map-status" id="map-status">Aperçu · données fictives</span></div>
         </section>
         <aside class="dashboard" aria-label="Promenade et activité">
-          <section class="hero has-custom-photo">
+          <section class="hero has-game-photo">
             <div class="hero-photo"></div>
-            <div class="hero-content"><h2>On sort<br>les pattes&nbsp;?</h2><button class="button bright" data-page="walk"><i data-icon="footprints" aria-hidden="true"></i> Ouvrir la promenade</button></div>
+            <div class="hero-content"><h2>Les pattes<br>dehors&nbsp;!</h2><button class="button bright" data-page="walk"><i data-icon="footprints" aria-hidden="true"></i> Préparer une promenade</button></div>
+          </section>
+          <section class="panel adventure-teaser" aria-labelledby="adventure-teaser-title">
+            <div class="adventure-teaser-head"><span class="adventure-teaser-icon"><i data-icon="sparkles" aria-hidden="true"></i></span>
+            <div><h2 id="adventure-teaser-title">Carnet d’aventures</h2><p id="adventure-next">Première mission · Enregistrer une promenade</p></div></div>
+            <div class="adventure-teaser-progress"><progress id="adventure-progress" max="3" value="0" aria-label="Insignes débloqués"></progress><strong id="adventure-total">0 / 3</strong></div>
+            <button class="button outline" data-page="adventures">Voir les missions</button>
           </section>
           <section class="panel overview">
             <h2>Votre activité</h2>

@@ -1,9 +1,11 @@
-const cacheName='woof-demo-shell-0.3.0';
+const cacheName='woof-demo-shell-0.4.0';
 const shell=[
-  '/','/app.js?v=3','/demo.js?v=3','/vendor/h3.js','/places.js?v=3','/style.css?v=3',
-  '/outings.js?v=3','/outing-panel.js?v=3','/outings.css?v=3','/walk.css?v=3','/share-walk.js?v=3',
-  '/icons/timer.svg',
-  '/woof-192.png','/woof-512.png','/trail-dog.webp','/vendor/leaflet/leaflet.js',
+  '/','/app.js?v=4','/demo.js?v=4','/vendor/h3.js','/places.js?v=4','/style.css?v=4',
+  '/outings.js?v=4','/outing-panel.js?v=4','/outings.css?v=4','/walk.css?v=4','/share-walk.js?v=4',
+  '/adventure-ui.js?v=4','/adventures.js?v=4','/adventures.css?v=4','/play-feedback.css?v=4',
+  '/icons/timer.svg','/icons/sparkles.svg','/icons/lock-keyhole.svg','/icons/circle-check.svg',
+  '/icons/footprints.svg','/icons/compass.svg','/icons/paw-print.svg',
+  '/woof-192.png','/woof-512.png','/game-hero.webp','/game-collection.webp','/vendor/leaflet/leaflet.js',
   '/vendor/leaflet/leaflet.css','/manifest.webmanifest','/fonts/Bricolage+Grotesque.woff2',
   '/fonts/DM+Sans.woff2'
 ];
