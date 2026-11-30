@@ -1,4 +1,4 @@
-import {playCue,reveal} from './feedback.js?v=8';
+import {playCue,reveal} from './feedback.js?v=9';
 
 const draftKey = 'woof:missing-dog-draft:v1';
 const draftFields = ['name', 'date', 'place', 'description'];

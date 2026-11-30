@@ -315,3 +315,89 @@
   }
   .walk-entry label + .primary { grid-column: 1 / -1; }
 }
+
+.walk-summary {
+  padding: clamp(11px, 3vw, 19px);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+}
+.walk-recap-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 9px;
+  padding: clamp(12px, 3vw, 20px);
+  border-radius: 13px;
+  background: linear-gradient(125deg, #244a35, #38745c);
+  color: #fff8e8;
+}
+.walk-recap-head h3 {
+  font-size: clamp(24px, 4.8vw, 35px);
+  letter-spacing: -.045em;
+}
+.walk-recap-head p { color: #e5f1dc; font-size: 14px; }
+.walk-recap-head .icon-button {
+  flex: none;
+  background: #fff8e8;
+  color: #203b30;
+}
+.walk-recap-head .icon-button img { filter: none; }
+.walk-recap-metrics dt i { width: 16px; height: 16px; margin-right: 4px; }
+.walk-recap-metrics dd { font-variant-numeric: tabular-nums; }
+.walk-recap-route {
+  margin-top: 12px;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+.recap-route-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.recap-route-head h4 {
+  margin: 0;
+  font: 750 21px/1.1 var(--display);
+}
+.walk-recap-route .detail-map { margin-top: 8px; }
+.walk-replay-marker { filter: drop-shadow(0 0 3px #fffa); }
+.replay-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 8px;
+}
+.replay-play { min-inline-size: 139px; }
+.replay-slider {
+  flex: 1 1 180px;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+}
+.replay-slider label { grid-column: 1 / -1; }
+.replay-slider input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  margin: 0;
+  accent-color: var(--forest);
+  cursor: pointer;
+}
+.replay-position {
+  min-inline-size: 6.5ch;
+  text-align: end;
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.walk-recap-actions { margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .replay-play { display: none; }
+}
