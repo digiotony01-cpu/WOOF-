@@ -1,0 +1,109 @@
+/* Shared interaction feedback, with lighter treatments on utility screens. */
+:root {
+  --woof-ease: cubic-bezier(.22,.72,.25,1);
+  --woof-sun: #ffe3a7;
+  --woof-moss: #28604a;
+}
+.sound-glyph-off,.sound-toggle[aria-pressed="false"] .sound-glyph-on { display: none; }
+.sound-toggle[aria-pressed="false"] .sound-glyph-off { display: block; }
+.sound-toggle[aria-pressed="true"] {
+  color: var(--forest);
+  background: var(--soft);
+  border-color: var(--forest);
+}
+.sound-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sound-settings h2 { margin: 0 0 5px; }
+.sound-settings p { max-width: 43ch; }
+.sound-state {
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .875em;
+}
+
+.rail nav button,.top-actions button,.outings-choices button,.map-theme-switch button,.dog-choice {
+  transition: background-color .18s, color .18s, border-color .18s, transform .18s var(--woof-ease);
+}
+:is(.rail nav button,.top-actions button,.outings-choices button,.map-theme-switch button,.dog-choice):active:not(:disabled) {
+  transform: scale(.96);
+}
+.rail nav button[aria-current="page"]:not(.walk-nav) i { color: var(--woof-sun); }
+.button.primary,.button.bright,.rail nav .walk-nav,.rail nav .walk-nav:hover,.rail nav .walk-nav[aria-current="page"] {
+  background: linear-gradient(145deg,var(--woof-sun),var(--lime));
+  color: #25223a;
+}
+.launch-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #ffffff29;
+  background: radial-gradient(ellipse at 84% 3%,#ffe5a84a,transparent 56%);
+}
+.launch-content { position: relative; z-index: 1; }
+.map-display-controls button[aria-pressed="true"] { box-shadow: 0 1px 3px #183a3026; }
+.expedition-card[data-complete] {
+  border-color: color-mix(in srgb,var(--forest) 45%,var(--line));
+  background: color-mix(in srgb,var(--soft) 65%,var(--panel));
+}
+
+.walk-session[data-walk-state="recording"] .walk-signal>span {
+  border-color: var(--forest);
+  background: var(--forest);
+  box-shadow: 0 0 0 3px color-mix(in srgb,var(--forest) 18%,transparent);
+}
+.walk-session[data-walk-state="paused"] .walk-signal>span { border-color: var(--accent); }
+.walk-progress-track {
+  position: relative;
+  height: 9px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: color-mix(in srgb,var(--forest) 19%,var(--panel));
+}
+.walk-progress-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg,var(--woof-moss),#688d46);
+  transform: scaleX(var(--walk-progress,0));
+  transform-origin: left;
+  transition: transform .32s var(--woof-ease);
+}
+[data-theme="dark"] .walk-progress-fill { background: linear-gradient(90deg,#a6d1af,var(--woof-sun)); }
+.photo-tile img,.dog-profile-avatar img { transition: transform .26s var(--woof-ease); }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .photo-tile:hover img { transform: scale(1.045); }
+  .dog-profile:hover .dog-profile-avatar img { transform: rotate(-6deg); }
+  .outings-choices button:hover { transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .launch-content { animation: woof-welcome .42s var(--woof-ease) backwards; }
+  dialog[open] { animation: woof-dialog .21s var(--woof-ease) backwards; }
+  dialog[open]::backdrop { animation: woof-backdrop .18s ease-out; }
+  @keyframes woof-welcome {
+    from { opacity: .7; translate: 0 9px; }
+  }
+  @keyframes woof-dialog {
+    from { opacity: .65; translate: 0 8px; scale: .985; }
+  }
+  @keyframes woof-backdrop { from { opacity: 0; } }
+}
+@media (max-width: 420px) {
+  .top { gap: 5px; }
+  .top-actions .icon-button { width: 42px; min-height: 44px; }
+  .brand-mobile { padding-inline: 3px; gap: 5px; }
+  .brand-mobile strong { font-size: 33px; }
+}
+@media (max-width: 395px) {
+  .top-actions .account #account-label { display: none; }
+  .top-actions .account { width: 42px; min-height: 44px; }
+}

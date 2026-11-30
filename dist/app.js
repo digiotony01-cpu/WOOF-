@@ -1,15 +1,16 @@
-import {mountPhotos} from './photo-ui.js?v=6';
-import {photoAccountKey,clearPhotos} from './photo-store.js?v=6';
-import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=6';
-import {mountOutingPanel} from './outing-panel.js?v=6';
-import {walkShareText, shareWalk} from './share-walk.js?v=6';
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=6';
-import {renderAdventurePage, renderAdventureDetail, updateAdventureCard} from './adventure-ui.js?v=6';
-import {renderDogs, dogForm as renderDogForm} from './dogs-ui.js?v=6';
-import {renderHelp, bindHelp} from './help-ui.js?v=6';
-import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=6';
+import {mountPhotos} from './photo-ui.js?v=8';
+import {photoAccountKey,clearPhotos} from './photo-store.js?v=8';
+import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=8';
+import {mountOutingPanel} from './outing-panel.js?v=8';
+import {walkShareText, shareWalk} from './share-walk.js?v=8';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=8';
+import {renderAdventurePage, renderAdventureDetail, updateAdventureCard} from './adventure-ui.js?v=8';
+import {renderDogs, dogForm as renderDogForm} from './dogs-ui.js?v=8';
+import {renderHelp, bindHelp} from './help-ui.js?v=8';
+import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=8';
+import {motionAllowed,playCue,reveal,setSoundsEnabled,soundAvailable,soundsEnabled} from './feedback.js?v=8';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const demoApi = hosted ? (await import('./demo.js?v=6')).demoApi : null;
+const demoApi = hosted ? (await import('./demo.js?v=8')).demoApi : null;
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -180,9 +181,27 @@ function sync() {
   territories();
 }
 function nav(next,updateUrl=true) {
-  if(updateUrl&&next!==page) history.pushState(null,'',next==='map'?location.pathname+location.search:'#'+next);
+  if(next===page) return;
+  const quietNavigation=next==='sos'||page==='sos';
+  if(updateUrl) history.pushState(null,'',next==='map'?location.pathname+location.search:'#'+next);
   page=next;
   render();
+  if(updateUrl&&!quietNavigation) playCue('select');
+  if(page==='map') {
+    reveal($('.map-heading'));
+  } else {
+    reveal($('.detail-head'));
+    if(page==='walk') {
+      reveal($('.walk-session-head'),{delay:35});
+    } else if(page==='sos') {
+      reveal($('.help-services'),{delay:25,distance:3});
+    } else if(page==='adventures') {
+      const cards=document.querySelectorAll('.expedition-card');
+      cards.forEach((card,index)=>reveal(card,{delay:45+index*35}));
+    } else {
+      reveal($('.stack > :first-child'),{delay:30});
+    }
+  }
   window.scrollTo({top:0,behavior:'instant'});
   const title=$(page==='map'?'#map-page h1':'#detail-page h1');
   if(title) {
@@ -221,6 +240,7 @@ function render() {
     sos:renderHelp};
   $('#detail-page').innerHTML='<div class="detail-head"><h1>'+pages[page]+'<span>.</span></h1></div><div class="stack">'+renderers[page]()+'</div>';
   icons($('#detail-page'));
+  if(page==='settings') syncSounds();
   if(me) {
     const scope=photoAccountKey(me,{hosted});
     if(page==='album') disposePhotos=mountPhotos($('#photos-album'),{scope,album:true});
@@ -252,10 +272,24 @@ function dogsPage() {
 function guest(message) {
   return '<section class="panel"><p>'+message+'</p><div class="actions">'+(hosted?'':action('account','Connexion','outline'))+action('demo','Essayer la démo','primary')+'</div></section>';
 }
+function syncSounds() {
+  for(const button of document.querySelectorAll('[data-action="sounds"]')) {
+    button.hidden=!soundAvailable;
+    button.setAttribute('aria-pressed',String(soundsEnabled()));
+    button.title=soundsEnabled()?'Sons activés':'Sons coupés';
+    const label=button.querySelector('.sound-state');
+    if(label) label.textContent=soundsEnabled()?'Activés':'Coupés';
+  }
+}
 function settingsPage() {
-  return '<section class="panel"><h2>Apparence</h2><div class="actions">'+
+  const sounds=soundAvailable?'<section class="panel sound-settings"><div><h2>Sons</h2>'+
+    '<p class="muted">Des sons doux accompagnent certains gestes. Ce choix est mémorisé sur cet appareil.</p></div>'+
+    '<button type="button" class="button outline sound-toggle" data-action="sounds" aria-label="Sons de WOOF">'+
+    '<span class="sound-glyph-on">'+icon('volume-2')+'</span><span class="sound-glyph-off">'+icon('volume-x')+'</span>'+
+    '<span>Sons de WOOF</span><span class="sound-state" aria-hidden="true"></span></button></section>':'';
+  return sounds+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.6.0</p></div></section>'+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.8.0</p></div></section>'+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -278,6 +312,16 @@ function walkDock() {
       action('finish','Terminer',!canAdvance&&me.demo&&!draft.paused?'primary':'outline','square')+'</div>';
   return '<section class="walk-dock" aria-label="Commandes de promenade">'+controls+'</section>';
 }
+function walkTitle() {
+  if(savingWalk) return 'Enregistrement…';
+  if(draft?.ended) return 'Sauvegarde en attente';
+  if(draft?.paused) return 'Promenade en pause';
+  return draft?'Promenade en cours':'Nouvelle promenade';
+}
+function walkState() {
+  if(!draft||draft.ended) return 'idle';
+  return draft.paused?'paused':'recording';
+}
 function walkPage() {
   if(!me) return '<section class="panel walk-panel walk-setup"><header class="walk-session-head">'+
     '<div class="walk-session-glyph">'+icon('footprints')+'</div><div><p class="walk-session-tag">Sans géolocalisation</p>'+
@@ -291,12 +335,11 @@ function walkPage() {
     '<span class="history-icon">'+icon('route')+'</span><span><strong>'+dogName(w.dog)+
     (w.city?' · '+escape(routeCity(w.city).name):'')+'</strong><small class="history-meta">'+escape(date(w.started))+' · '+duration(w)+'</small></span>'+
     '<b>'+km(w.meters)+'</b></button>').join('');
-  const title=savingWalk?'Enregistrement…':draft?.ended?'Sauvegarde en attente':draft?.paused?'Promenade en pause':draft?'Promenade en cours':'Nouvelle promenade';
   const mode=me.demo?'Simulation':'GPS au premier plan';
   const context=draft?dogName(draft.dog)+(me.demo?' · '+escape(routeCity(draft.city).name):''):
     me.demo?'Testez les commandes sur un trajet fictif.':'Gardez le tracé et les chiffres de votre sortie.';
   const heading='<header class="walk-session-head"><div class="walk-session-glyph">'+icon('footprints')+'</div><div>'+
-    '<p class="walk-session-tag">'+mode+'</p><h2>'+title+'</h2><p>'+context+'</p></div></header>';
+    '<p class="walk-session-tag">'+mode+'</p><h2>'+walkTitle()+'</h2><p>'+context+'</p></div></header>';
   let controls;
   if(draft) {
     const demo=me.demo;
@@ -306,7 +349,9 @@ function walkPage() {
       (me.game?'<div><strong id="fix-count"></strong><small>Empreintes</small></div>':'')+'</div>';
     controls=metrics+'<div class="walk-signal"><span aria-hidden="true"></span><p id="gps-status" role="status"></p></div>'+
       (demo?'<div class="walk-mission"><div><strong>Progression du parcours</strong><span id="walk-progress-count"></span></div>'+
-        '<progress class="walk-progress" id="walk-progress" max="'+max+'" value="'+position+'" aria-label="Avancement du parcours"></progress></div>':'')+
+        '<div class="walk-progress-track" style="--walk-progress:'+(max?position/max:0)+'">'+
+        '<span class="walk-progress-fill" aria-hidden="true"></span>'+
+        '<progress class="visually-hidden" id="walk-progress" max="'+max+'" value="'+position+'" aria-label="Avancement du parcours"></progress></div></div>':'')+
       '<figure class="walk-map-frame"><figcaption><strong>'+icon('map')+' '+(demo?'Parcours d’essai':'Votre trajet')+'</strong>'+
       '<span>'+(demo?'Simulation':'Privé')+'</span></figcaption>'+
       '<div id="live-walk-map" class="detail-map walk-map" aria-label="Carte de la promenade"></div><p id="walk-location-status" class="map-location-status" hidden></p></figure>'+walkDock();
@@ -322,7 +367,7 @@ function walkPage() {
   } else {
     controls='<p>Ajoutez un chien pour enregistrer votre première promenade.</p><button class="button primary" data-page="dogs">Mes chiens</button>';
   }
-  return '<section class="panel walk-panel '+(draft?'walk-session':'walk-setup')+'">'+heading+
+  return '<section class="panel walk-panel '+(draft?'walk-session':'walk-setup')+'" data-walk-state="'+walkState()+'">'+heading+
     '<div class="walk-session-body">'+controls+'</div></section>'+
     '<section class="panel walk-history"><h2>Historique privé</h2><div id="walk-detail" class="walk-summary" hidden></div><div class="history">'+(history||'<p class="muted">Vos sorties enregistrées apparaîtront ici.</p>')+'</div></section>';
 }
@@ -376,12 +421,12 @@ function selectCity(city) {
   updateArea(city.name);
   drawLandmarks();
   mapStatus();
-  map.setView(cityView(city),city.zoom||14);
+  map.setView(cityView(city),city.zoom||14,motionAllowed()?{}:{animate:false});
   territories();
   updateCompanions(false);
 }
 function center(p) {
-  map.setView([p.lat,p.lng],16);
+  map.setView([p.lat,p.lng],16,motionAllowed()?{}:{animate:false});
   updateArea(me?.demo?routeCity(draft?.city).name:'Votre position');
 }
 function showOuting(outing) {
@@ -401,6 +446,7 @@ function showOuting(outing) {
     .addTo(outingMarkers).bindPopup(popup);
   map.setView(outing.center,16,{animate:false});
   marker.openPopup();
+  playCue('saved');
   $('#map').scrollIntoView({block:'nearest',behavior:'instant'});
   start.focus({preventScroll:true});
 }
@@ -447,7 +493,7 @@ function drawRoute() {
     for(const group of groups) L.polyline(group,{color:'#2a52d4',weight:5}).addTo(layer);
   }
   updateCompanions();
-  if(activeMap&&last&&!activeMap.getBounds().pad(-0.2).contains([last.lat,last.lng])) activeMap.panTo([last.lat,last.lng]);
+  if(activeMap&&last&&!activeMap.getBounds().pad(-0.2).contains([last.lat,last.lng])) activeMap.panTo([last.lat,last.lng],{animate:motionAllowed()});
 }
 function showCapturePulse(position,tone) {
   const visibleMap=page==='walk'?activeMap:page==='map'?map:null;
@@ -576,7 +622,7 @@ function toggleDemoPlayback() {
   updateDemoPlaybackControl();
   scheduleDemoStep();
 }
-async function demoStep() {
+async function demoStep(manual=false) {
   if(!draft||!me?.demo) return;
   const path=routeCity(draft.city).samplePath;
   const next=path[draft.demoIndex];
@@ -591,6 +637,7 @@ async function demoStep() {
   draft.status=draft.demoIndex===path.length?'Parcours terminé. Vous pouvez enregistrer la sortie.':'Parcours simulé en cours';
   await saveProgress();
   tick();
+  if(manual&&page==='walk') playCue(draft?.demoIndex===path.length?'saved':'step');
   if(draft?.demoIndex===path.length) {
     stopDemoPlayback();
     const stepControls=$('.walk-dock-main');
@@ -628,7 +675,11 @@ async function start() {
     await demoStep();
   } else watchGPS();
   render();
-  $('[data-action="demo-step"],[data-action="pause"]')?.focus({preventScroll:true});
+  if(page==='walk') {
+    playCue('open');
+    reveal($('.walk-session-head'));
+    $('[data-action="demo-step"],[data-action="pause"]')?.focus({preventScroll:true});
+  }
 }
 async function pause() {
   stopDemoPlayback();
@@ -646,9 +697,24 @@ async function pause() {
     draft.status='Recherche du signal GPS…';
     watchGPS();
   }
-  await saveProgress();
-  render();
-  $('[data-action="pause"]')?.focus({preventScroll:true});
+  const active=draft;
+  try {
+    await saveProgress();
+    if(draft===active&&page==='walk') playCue(active.paused?'pause':'open');
+  } finally {
+    if(draft===active) {
+      updateActiveWalk();
+      const session=page==='walk'&&$('.walk-session');
+      if(session) {
+        session.dataset.walkState=walkState();
+        session.querySelector('h2').textContent=walkTitle();
+        session.querySelector('.walk-dock').outerHTML=walkDock();
+        icons(session.querySelector('.walk-dock'));
+        tick();
+        $('[data-action="pause"]')?.focus({preventScroll:true});
+      }
+    }
+  }
 }
 function activeElapsed() {
   if(me.demo||draft.ended) return draft.elapsed||0;
@@ -668,7 +734,11 @@ function tick() {
   }
   const progress=$('#walk-progress');
   if(progress) {
-    progress.value=Math.max(0,draft.demoIndex-1);
+    const value=Math.max(0,draft.demoIndex-1);
+    if(progress.value!==value) {
+      progress.value=value;
+      progress.parentElement.style.setProperty('--walk-progress',progress.position);
+    }
     const count=$('#walk-progress-count');
     const label=progress.value+' / '+progress.max;
     if(count.textContent!==label) count.textContent=label;
@@ -715,6 +785,7 @@ async function finish() {
   const earned=newAdventures(getAdventureProgress(before),getAdventureProgress(me));
   const missions=newExpeditionMissions(before,me);
   if(page==='walk') renderWalkRecap({...completed,...saved},earned,missions);
+  playCue(earned.length||missions.length?'badge':'saved');
   if(earned.length||missions.length) {
     notice('Promenade enregistrée',{
       tone:'adventure',icon:'footprints',detail:progressFeedback(earned,missions),
@@ -772,6 +843,7 @@ async function mark() {
   if(earned.length||missions.length) feedback.detail+=' '+progressFeedback(earned,missions);
   notice(feedback.title,feedback);
   showCapturePulse([request.lat,request.lng],feedback.tone);
+  playCue(earned.length||missions.length||result.kind==='conquis'?'badge':'saved');
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate?.(35);
   territories();
 }
@@ -815,6 +887,7 @@ function renderWalkRecap(walk,earned=[],missions=[]) {
     detailMap.fitBounds(lines.getBounds(),{padding:[20,20],maxZoom:17});
   } else box.insertAdjacentHTML('beforeend','<p class="muted">Aucun tracé enregistré.</p>');
   icons(box);
+  reveal(box.querySelector('h3'));
   box.querySelector('h3').focus();
 }
 function previewWalkShare() {
@@ -885,11 +958,15 @@ const handlers={
   },
   'city-picker':()=>citySearch?.open(),
   'map-style':button=>{
+    if(mapStyle===button.dataset.style) return;
+    playCue('select');
     mapStyle=button.dataset.style==='plan'?'plan':'terrain';
     localStorage.setItem('woof-map-style',mapStyle);
     applyMapStyle();
   },
   'map-avatar':button=>{
+    if(avatarMode===button.dataset.avatar) return;
+    playCue('select');
     avatarMode=button.dataset.avatar==='person'?'person':'dog';
     localStorage.setItem('woof-map-avatar',avatarMode);
     applyMapStyle();
@@ -901,7 +978,10 @@ const handlers={
     '<div class="actions">'+action('adventure-start','Aller en promenade','primary','footprints')+'</div></section>'),
   'adventure-detail':button=>{
     const mission=getAdventureProgress(me).find(item=>item.id===button.dataset.id);
-    if(mission) modal(mission.label,renderAdventureDetail(mission,me?.game));
+    if(mission) {
+      modal(mission.label,renderAdventureDetail(mission,me?.game));
+      playCue('open');
+    }
   },
   'adventure-start':button=>{
     $('#dialog').close();
@@ -916,13 +996,15 @@ const handlers={
   },
   'select-dog':button=>{
     const dog=me?.dogs.find(item=>item.id===Number(button.dataset.dogId));
-    if(!dog) return;
+    if(!dog||button.getAttribute('aria-pressed')==='true') return;
     selectedDog=dog.id;
     render();
+    reveal($('.dog-profile-avatar'),{distance:4});
+    playCue('open');
     document.querySelector('[data-action="select-dog"][data-dog-id="'+dog.id+'"]')?.focus({preventScroll:true});
   },
   start,pause,
-  'demo-step':()=>{stopDemoPlayback();return demoStep();},'demo-autoplay':toggleDemoPlayback,
+  'demo-step':()=>{stopDemoPlayback();return demoStep(true);},'demo-autoplay':toggleDemoPlayback,
   finish:confirmFinish,'finish-confirm':finish,mark,
   history:button=>showHistory(button.dataset.id),
   'history-share':previewWalkShare,
@@ -936,6 +1018,7 @@ const handlers={
     $('[data-action="history"], [data-action="start"]')?.focus({preventScroll:true});
     notice('Sortie supprimée.');
   },
+  sounds:()=>{setSoundsEnabled(!soundsEnabled());syncSounds();},
   theme:()=>{setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');render();},
   game:async()=>{
     if(me.game) {
@@ -967,6 +1050,7 @@ const handlers={
   'delete-confirm':()=>clearSession(true)
 };
 function toggleLayer(layer,button,draw) {
+  playCue('select');
   layers[layer]=!layers[layer];
   button.setAttribute('aria-pressed',layers[layer]);
   button.classList.toggle('selected',layers[layer]);
@@ -1005,7 +1089,10 @@ document.addEventListener('submit',async event=>{
     $('#dialog').close();
     sync();
     if(mode==='register') nav('dogs');
-    if(mode==='dog'||mode==='dog-edit') notice('Fiche enregistrée.');
+    if(mode==='dog'||mode==='dog-edit') {
+      playCue('saved');
+      notice('Fiche enregistrée.');
+    }
   } catch(error) {form.querySelector('.form-error').textContent=error.message;}
   finally {button.disabled=false;}
 });
@@ -1018,6 +1105,7 @@ window.addEventListener('beforeunload',event=>{
 });
 mountOutingPanel({getCity:()=>localOutingOrigin||selectedCity,onShow:showOuting,onChooseCity:()=>citySearch.open()});
 icons();
+syncSounds();
 render();
 territories();
 api('me').then(profile=>{

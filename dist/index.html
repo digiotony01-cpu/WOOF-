@@ -5,10 +5,10 @@
 <meta name="theme-color" content="#e9efdb"><meta name="description" content="WOOF, la carte et le carnet de vos aventures avec votre chien.">
 <title>WOOF — La ville, terrain de jeu</title>
 <link rel="icon" href="woof-192.png"><link rel="apple-touch-icon" href="woof-192.png"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=6"><link rel="stylesheet" href="outings.css?v=6"><link rel="stylesheet" href="walk.css?v=6">
-<link rel="stylesheet" href="adventures.css?v=6"><link rel="stylesheet" href="play-feedback.css?v=6"><link rel="stylesheet" href="dogs.css?v=6"><link rel="stylesheet" href="help.css?v=6"><link rel="stylesheet" href="map.css?v=6">
-<link rel="stylesheet" href="photos.css?v=6">
-<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=6" type="module"></script>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=8"><link rel="stylesheet" href="outings.css?v=8"><link rel="stylesheet" href="walk.css?v=8">
+<link rel="stylesheet" href="adventures.css?v=8"><link rel="stylesheet" href="play-feedback.css?v=8"><link rel="stylesheet" href="dogs.css?v=8"><link rel="stylesheet" href="help.css?v=8"><link rel="stylesheet" href="map.css?v=8">
+<link rel="stylesheet" href="photos.css?v=8"><link rel="stylesheet" href="experience.css?v=8">
+<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=8" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#content">Aller au contenu</a>
@@ -31,7 +31,7 @@
     <header class="top">
       <button class="brand brand-mobile" data-page="map" aria-label="WOOF, explorer la carte"><img src="woof-192.png" alt="" width="35" height="35"><strong>woof<span>.</span></strong></button>
       <div id="crumb"><i data-icon="compass" aria-hidden="true"></i><span>Explorer</span></div>
-      <div class="top-actions"><button class="icon-button" data-page="album" aria-label="Album photos" title="Album photos"><i data-icon="camera" aria-hidden="true"></i></button><button class="icon-button" data-page="settings" aria-label="Paramètres"><i data-icon="settings" aria-hidden="true"></i></button><button class="account" data-action="account"><i data-icon="user-round" aria-hidden="true"></i><span id="account-label">Démo</span></button></div>
+      <div class="top-actions"><button class="icon-button sound-toggle" data-action="sounds" aria-label="Sons de WOOF" aria-pressed="false" title="Sons coupés" hidden><span class="sound-glyph-on"><i data-icon="volume-2" aria-hidden="true"></i></span><span class="sound-glyph-off"><i data-icon="volume-x" aria-hidden="true"></i></span></button><button class="icon-button" data-page="album" aria-label="Album photos" title="Album photos"><i data-icon="camera" aria-hidden="true"></i></button><button class="icon-button" data-page="settings" aria-label="Paramètres"><i data-icon="settings" aria-hidden="true"></i></button><button class="account" data-action="account" aria-label="Mon compte"><i data-icon="user-round" aria-hidden="true"></i><span id="account-label">Démo</span></button></div>
     </header>
     <section id="map-page" class="page">
       <section class="launch-hero" aria-labelledby="launch-title">

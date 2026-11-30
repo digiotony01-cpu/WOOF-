@@ -1,11 +1,12 @@
-const cacheName='woof-demo-shell-0.6.0';
+const cacheName='woof-demo-shell-0.8.0';
 const shell=[
-  '/','/app.js?v=6','/demo.js?v=6','/vendor/h3.js','/places.js?v=6','/style.css?v=6',
-  '/outings.js?v=6','/outing-panel.js?v=6','/outings.css?v=6','/walk.css?v=6','/share-walk.js?v=6',
-  '/adventure-ui.js?v=6','/adventures.js?v=6','/adventures.css?v=6','/play-feedback.css?v=6',
-  '/dogs-ui.js?v=6','/dogs.css?v=6','/help-ui.js?v=6','/help.css?v=6',
-  '/photos.css?v=6','/photo-store.js?v=6','/photo-ui.js?v=6','/icons/camera.svg',
-  '/map.css?v=6','/companion-map.js?v=6','/icons/user-round.svg','/icons/dog.svg',
+  '/','/app.js?v=8','/demo.js?v=8','/vendor/h3.js','/places.js?v=8','/style.css?v=8',
+  '/outings.js?v=8','/outing-panel.js?v=8','/outings.css?v=8','/walk.css?v=8','/share-walk.js?v=8',
+  '/adventure-ui.js?v=8','/adventures.js?v=8','/adventures.css?v=8','/play-feedback.css?v=8',
+  '/dogs-ui.js?v=8','/dogs.css?v=8','/help-ui.js?v=8','/help.css?v=8',
+  '/photos.css?v=8','/photo-store.js?v=8','/photo-ui.js?v=8','/icons/camera.svg',
+  '/experience.css?v=8','/feedback.js?v=8','/icons/volume-2.svg','/icons/volume-x.svg',
+  '/map.css?v=8','/companion-map.js?v=8','/icons/user-round.svg','/icons/dog.svg',
   '/icons/calendar-days.svg','/icons/timer.svg','/icons/sparkles.svg','/icons/lock-keyhole.svg','/icons/circle-check.svg',
   '/icons/footprints.svg','/icons/compass.svg','/icons/paw-print.svg',
   '/woof-192.png','/woof-512.png','/woodland-hero.webp','/album-cover.webp','/vendor/leaflet/leaflet.js',

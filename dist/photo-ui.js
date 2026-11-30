@@ -1,4 +1,6 @@
-import {PHOTO_ACCEPT,addPhoto,listPhotos,deletePhoto,sharePhoto,createPhotoUrls} from './photo-store.js?v=6';
+import {PHOTO_ACCEPT,addPhoto,listPhotos,deletePhoto,sharePhoto,createPhotoUrls} from './photo-store.js?v=8';
+
+import {playCue,reveal} from './feedback.js?v=8';
 
 const date=new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium'});
 const make=(tag,text,classes) => {
@@ -37,14 +39,23 @@ export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false}
     picker.value='';
     add.disabled=true;
     const errors=[];
+    let saved=0;
     for(const file of files) {
       if(signal.aborted) break;
-      try {await addPhoto(scope,file,{dogId,walkId:portrait?null:walkId,replace:portrait});}
+      try {
+        await addPhoto(scope,file,{dogId,walkId:portrait?null:walkId,replace:portrait});
+        saved++;
+      }
       catch(error) {errors.push(error.message);}
     }
     if(signal.aborted) return;
     add.disabled=false;
     await refresh();
+    if(signal.aborted) return;
+    if(saved) {
+      reveal(grid,{distance:4});
+      playCue('saved');
+    }
     status.textContent=errors.join(' ')||(files.length?'Photo enregistrée sur cet appareil.':'');
   },{signal});
   function show(photo) {
@@ -66,7 +77,10 @@ export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false}
       },'outline danger'));
     }));
     dialog.replaceChildren(head,image,make('p','Tu choisis le destinataire. La photo est partagée sans les métadonnées du fichier d’origine.','muted'),actions,message);
-    if(!dialog.open) dialog.showModal();
+    if(!dialog.open) {
+      dialog.showModal();
+      playCue('photo');
+    }
   }
   async function refresh() {
     const version=++renderId;

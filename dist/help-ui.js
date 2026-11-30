@@ -1,3 +1,5 @@
+import {playCue,reveal} from './feedback.js?v=8';
+
 const draftKey = 'woof:missing-dog-draft:v1';
 const draftFields = ['name', 'date', 'place', 'description'];
 const dateFormat = new Intl.DateTimeFormat('fr-FR', {dateStyle: 'long'});
@@ -164,6 +166,7 @@ export function bindHelp(container) {
       share.hidden = true;
     }
     preview.hidden = false;
+    reveal(preview,{distance:3});
     previewStatus.textContent = '';
     manual.hidden = true;
     find('#help-preview-title').focus();
@@ -179,6 +182,7 @@ export function bindHelp(container) {
       saved = true;
       erase.hidden = false;
       status.textContent = 'Brouillon enregistré dans ce navigateur.';
+      playCue('select');
     } catch {
       status.textContent = 'Le navigateur bloque l’enregistrement. Tu peux préparer et copier le message.';
     }
@@ -212,6 +216,7 @@ export function bindHelp(container) {
     try {
       await navigator.clipboard.writeText(message);
       previewStatus.textContent = 'Message copié.';
+      playCue('select');
     } catch {
       manual.hidden = false;
       copyText.value = message;

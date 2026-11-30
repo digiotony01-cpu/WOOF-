@@ -1,4 +1,6 @@
-import {findOutings, outingFilters} from './outings.js?v=6';
+import {findOutings, outingFilters} from './outings.js?v=8';
+
+import {playCue,reveal} from './feedback.js?v=8';
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -20,7 +22,9 @@ export function mountOutingPanel({getCity, onShow, onChooseCity}) {
     const button = element('button', filter.label, 'chip');
     button.type = 'button';
     button.addEventListener('click', () => {
+      if (selected === id) return;
       selected = id;
+      playCue('select');
       render();
     });
     filters.append(button);
@@ -106,6 +110,7 @@ export function mountOutingPanel({getCity, onShow, onChooseCity}) {
         buttons.get(selected).focus();
       });
     }
+    if (dialog.open) reveal(results,{distance:4});
     if (useAll) showAlternative(results, 'Revenir autour de ' + city.name, () => {
       useAll = false;
       render();
@@ -120,6 +125,7 @@ export function mountOutingPanel({getCity, onShow, onChooseCity}) {
     useAll = false;
     render();
     dialog.showModal();
+    playCue('open');
     buttons.get(selected).focus();
   });
   dialog.querySelector('.outings-close').addEventListener('click', () => dialog.close());

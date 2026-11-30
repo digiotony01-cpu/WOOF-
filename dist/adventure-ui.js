@@ -27,7 +27,7 @@ export function updateAdventureCard(expedition) {
 }
 
 function weeklyCard(mission,index) {
-  return '<article class="expedition-card"><span class="expedition-icon tone-'+index+'">'+icon(weeklyIcons[index])+'</span>'+
+  return '<article class="expedition-card"'+(mission.unlocked?' data-complete':'')+'><span class="expedition-icon tone-'+index+'">'+icon(weeklyIcons[index])+'</span>'+
     '<div class="expedition-body"><h3>'+esc(mission.label)+'</h3><p>'+esc(mission.description)+'</p>'+
     '<progress max="'+mission.goal+'" value="'+mission.progress+'" aria-label="'+esc(mission.label)+'"></progress></div>'+
     '<strong class="expedition-count">'+(mission.unlocked?icon('circle-check')+'<span class="visually-hidden">Terminée</span>':mission.progress+' / '+mission.goal)+'</strong></article>';
