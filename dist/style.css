@@ -2,16 +2,16 @@
 @font-face{font-family:DM Sans;src:url(fonts/DM+Sans.woff2) format("woff2");font-weight:400 800;font-display:swap}
 :root{
   font-family:"DM Sans",system-ui,sans-serif;color-scheme:light;
-  --bg:#fffbef;--panel:#fffefa;--ink:#172147;--muted:#526079;--line:#d7deef;
-  --forest:#243fc3;--rail:#14265d;--rail-muted:#e0ebff;--lime:#ffed83;--accent:#be412c;--soft:#eaf2ff;
-  --royal:#2240d4;--sky:#dff5ff;--coral:#ff7b60;--citrus:#ffed83;--tide:#13948d;
+  --bg:#e9efdb;--panel:#fff8e8;--ink:#203b30;--muted:#465e4c;--line:#c9d6bb;
+  --forest:#28604a;--rail:#183a30;--rail-muted:#e2efd8;--lime:#ffb69f;--accent:#9e422b;--soft:#dcead5;
+  --royal:#306447;--sky:#e3ecd5;--coral:#e87d64;--citrus:#ffb69f;--tide:#13948d;
   --shadow:0 7px 22px #1a327917;--display:Bricolage,"DM Sans",sans-serif;
   color:var(--ink);background:var(--bg)
 }
 :root[data-theme=dark]{
   color-scheme:dark;
   --bg:#111934;--panel:#1d294c;--ink:#f8faff;--muted:#cdd7ef;--line:#3d5079;
-  --forest:#a9cbff;--rail:#102159;--rail-muted:#e0ebff;--lime:#ffed83;--accent:#ff9e88;--soft:#25395f;--shadow:none
+  --forest:#a9cbff;--rail:#102159;--rail-muted:#e2efd8;--lime:#ffb69f;--accent:#ff9e88;--soft:#25395f;--shadow:none
 }
 *{box-sizing:border-box}
 body{margin:0}
@@ -31,12 +31,12 @@ i img{width:100%;height:100%}
 main{min-width:0}
 .rail{
   position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;padding:28px 17px 23px;
-  background:linear-gradient(175deg,#2540ad,var(--rail) 62%);color:#fff;border-right:1px solid #ffffff15;z-index:500
+  background:linear-gradient(175deg,#31583e,var(--rail) 62%);color:#fff;border-right:1px solid #ffffff15;z-index:500
 }
 .brand{display:inline-flex;align-items:center;gap:9px;padding:0 7px;border:0;background:none;align-self:flex-start}
 .brand img{border-radius:13px}
 .brand strong{font:800 43px/.95 var(--display);letter-spacing:-.095em}
-.brand strong span{color:#ffed83}
+.brand strong span{color:#ffb69f}
 .brand-mobile{display:none}
 .rail nav{display:grid;gap:6px;margin-top:48px}
 .rail nav button,.rail-settings{
@@ -127,15 +127,15 @@ h2{font:750 23px/1.06 var(--display);letter-spacing:-.035em;margin-bottom:12px}
   display:flex; align-items:center; position:relative; isolation:isolate; overflow:hidden;
   min-height:283px; margin-bottom:23px; padding:clamp(18px,4vw,38px);
   border-radius:23px; color:#fff;
-  background:linear-gradient(90deg,#132fb4 0%,#1937c4f6 32%,#1937c466 61%,#1937c400 86%),
-    #1e3cc8 url(coast-hero.webp) center 44%/cover no-repeat;
+  background:linear-gradient(90deg,#193829 0%,#244737f6 32%,#24473766 61%,#24473700 86%),
+    #264937 url(woodland-hero.webp) center 44%/cover no-repeat;
   box-shadow:0 14px 30px #193a9e24;
 }
 .launch-content { max-width: min(100%,475px); }
 .launch-hero h1 { font-size:clamp(38px,5.2vw,76px); }
-.launch-hero h1 span { color:#ffed83; }
+.launch-hero h1 span { color:#ffb69f; }
 .launch-hero p { margin:12px 0 17px; max-width:350px; color:#eef4ff; line-height:1.4; }
-.launch-missions { background:#122a92; color:white; border-color:#81a6fd; }
+.launch-missions { background:#244737; color:white; border-color:#a8c3a5; }
 .launch-missions i img { filter:invert(1); }
 .map-heading { align-items:center; margin-bottom:9px; }
 .map-heading h2 { font-size:clamp(23px,3vw,33px); margin:0; }
@@ -228,8 +228,8 @@ select{padding-inline-end:31px}
   .map-grid{grid-template-columns:minmax(0,1fr);gap:11px}
   .launch-hero{
     min-height:205px; padding:13px; margin-bottom:14px;
-    background:linear-gradient(90deg,#1936c7 6%,#1936c7f2 25%,#1937c42a 88%),
-      #1e3cc8 url(coast-hero.webp) 68% 47%/auto 101% no-repeat;
+    background:linear-gradient(90deg,#244737 6%,#244737f2 25%,#2447372a 88%),
+      #264937 url(woodland-hero.webp) 68% 47%/auto 101% no-repeat;
   }
   .launch-hero h1{font-size:clamp(37px,10vw,55px)}
   .launch-hero p{max-width:63%;font-size:13px;margin:7px 0 10px}
@@ -285,3 +285,6 @@ select{padding-inline-end:31px}
 .map-rules-button:hover { text-decoration:underline; }
 .map-rules p { margin-bottom:10px; line-height:1.45; }
 .settings-release { width:100%; margin-top:5px; }
+
+body{background:radial-gradient(ellipse at 94% 0%,#f6ecd3 0,transparent 38%),var(--bg)}
+[data-theme=dark] body{background:var(--bg)}

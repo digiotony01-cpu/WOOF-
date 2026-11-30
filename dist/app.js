@@ -1,13 +1,15 @@
-import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=5.1';
-import {mountOutingPanel} from './outing-panel.js?v=5.1';
-import {walkShareText, shareWalk} from './share-walk.js?v=5.1';
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=5.1';
-import {renderAdventurePage, renderAdventureDetail, updateAdventureCard} from './adventure-ui.js?v=5.1';
-import {renderDogs, dogForm as renderDogForm} from './dogs-ui.js?v=5.1';
-import {renderHelp, bindHelp} from './help-ui.js?v=5.1';
-import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=5.1';
+import {mountPhotos} from './photo-ui.js?v=6';
+import {photoAccountKey,clearPhotos} from './photo-store.js?v=6';
+import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=6';
+import {mountOutingPanel} from './outing-panel.js?v=6';
+import {walkShareText, shareWalk} from './share-walk.js?v=6';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=6';
+import {renderAdventurePage, renderAdventureDetail, updateAdventureCard} from './adventure-ui.js?v=6';
+import {renderDogs, dogForm as renderDogForm} from './dogs-ui.js?v=6';
+import {renderHelp, bindHelp} from './help-ui.js?v=6';
+import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=6';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const demoApi = hosted ? (await import('./demo.js?v=5.1')).demoApi : null;
+const demoApi = hosted ? (await import('./demo.js?v=6')).demoApi : null;
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -18,7 +20,7 @@ const examples = [
   [46.2127,6.1551,'contested'],[46.2106,6.1537,'other'],[46.2085,6.1524,'other'],
   [46.2061,6.1617,'other'],[46.2082,6.1627,'other'],[46.2017,6.1373,'owned']
 ];
-const pages={map:'Explorer',adventures:'Aventures',community:'Communauté',walk:'Promenade',sos:'SOS et entraide',dogs:'Mon chien',settings:'Paramètres'};
+const pages={map:'Explorer',adventures:'Aventures',album:'Album',community:'Communauté',walk:'Promenade',sos:'SOS et entraide',dogs:'Mon chien',settings:'Paramètres'};
 const icon = name => '<i data-icon="'+name+'" aria-hidden="true"></i>';
 function icons(node=document) {
   for (const el of node.querySelectorAll('i[data-icon]:empty')) {
@@ -191,7 +193,11 @@ function nav(next,updateUrl=true) {
 function updateAdventureTeaser() {
   updateAdventureCard(getExpeditionProgress(me));
 }
+let disposePhotos, disposeRecapPhotos;
 function render() {
+  disposePhotos?.();
+  disposeRecapPhotos?.();
+  disposePhotos=disposeRecapPhotos=null;
   updateAdventureTeaser();
   for(const el of document.querySelectorAll('nav [data-page],.rail-settings')) {
     if(el.dataset.page===page) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current');
@@ -209,12 +215,32 @@ function render() {
   updateCompanions(false);
   if(page==='map'){requestAnimationFrame(()=>map.invalidateSize());return;}
   $('#detail-page').dataset.section=page;
-  const renderers={walk:walkPage,dogs:dogsPage,settings:settingsPage,
+  const renderers={album:()=>me?'<div class="album-cover"><h2>Les balades en images</h2></div><section class="panel photo-panel" id="photos-album"></section>':guest('Ouvre ta démo ou ton compte pour créer ton album.'),walk:walkPage,dogs:dogsPage,settings:settingsPage,
     adventures:()=>renderAdventurePage(getAdventureProgress(me),getExpeditionProgress(me)),
     community:()=>'<section class="panel"><h2>Le fil de la meute</h2><p class="muted">Le fil social, les rencontres et la messagerie sont prévus après le socle des promenades.</p></section>',
     sos:renderHelp};
   $('#detail-page').innerHTML='<div class="detail-head"><h1>'+pages[page]+'<span>.</span></h1></div><div class="stack">'+renderers[page]()+'</div>';
   icons($('#detail-page'));
+  if(me) {
+    const scope=photoAccountKey(me,{hosted});
+    if(page==='album') disposePhotos=mountPhotos($('#photos-album'),{scope,album:true});
+    if(page==='dogs') {
+      const dog=me.dogs.find(d=>d.id===selectedDog)||me.dogs[0];
+      const profile=$('.dog-profile');
+      if(dog&&profile) {
+        const section=document.createElement('section');
+        section.className='photo-panel portrait-panel';
+        profile.append(section);
+        disposePhotos=mountPhotos(section,{scope,dogId:dog.id,portrait:true});
+      }
+    }
+    if(page==='walk'&&draft) {
+      const section=document.createElement('section');
+      section.className='photo-panel walk-photo-panel';
+      $('.walk-panel').append(section);
+      disposePhotos=mountPhotos(section,{scope,dogId:draft.dog,walkId:draft.id});
+    }
+  }
   if(page==='sos') bindHelp($('#detail-page'));
   mountWalkMap();
   tick();
@@ -229,7 +255,7 @@ function guest(message) {
 function settingsPage() {
   return '<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.5.1</p></div></section>'+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.6.0</p></div></section>'+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -757,6 +783,7 @@ function renderWalkRecap(walk,earned=[],missions=[]) {
   const box=$('#walk-detail');
   if(!box) return;
   if(detailMap){detailMap.remove();detailMap=null;}
+  disposeRecapPhotos?.();
   currentRecap=walk;
   for(const row of box.closest('.walk-history').querySelectorAll('.history-row')) row.setAttribute('aria-expanded',String(row.dataset.id===walk.id));
   box.hidden=false;
@@ -772,6 +799,10 @@ function renderWalkRecap(walk,earned=[],missions=[]) {
       '<div><dt>Durée</dt><dd>'+timer(walk.elapsed??walk.ended-walk.started)+'</dd></div></dl>'+unlock+expedition+
     '<div class="actions walk-recap-actions">'+action('history-share','Partager les chiffres','primary')+
       '<button class="button outline danger" data-action="history-delete" data-id="'+escape(walk.id)+'">Supprimer la sortie</button></div>';
+  const photos=document.createElement('section');
+  photos.className='photo-panel walk-photo-panel';
+  box.append(photos);
+  disposeRecapPhotos=mountPhotos(photos,{scope:photoAccountKey(me,{hosted}),dogId:walk.dog,walkId:walk.id});
   if(walk.points?.length) {
     box.insertAdjacentHTML('beforeend','<div class="detail-map walk-map" aria-label="Itinéraire privé enregistré"></div>');
     detailMap=L.map(box.querySelector('.detail-map'),{scrollWheelZoom:false});
@@ -815,7 +846,11 @@ async function newDemo() {
 }
 async function clearSession(remove) {
   if(draft&&!remove) throw new Error('Enregistrez la promenade en cours avant de quitter.');
+  const photoScope=photoAccountKey(me,{hosted});
   await api(remove?'me':'logout',remove?'DELETE':'POST');
+  if(remove&&photoScope) {
+    try {await clearPhotos(photoScope);} catch {notice('Compte effacé. Le navigateur n’a pas pu effacer les photos locales.');}
+  }
   stopWatch();
   stopDemoPlayback();
   draft=null;
@@ -927,7 +962,7 @@ const handlers={
   },
   logout:()=>clearSession(false),
   delete:()=>modal(me.demo?'Effacer la démo':'Supprimer le compte',
-    '<p>Cette action efface vos chiens, vos promenades et vos empreintes '+(hosted?'du navigateur.':'de ce serveur.')+'</p>'+
+    '<p>Cette action efface aussi les photos conservées dans ce navigateur. Elle efface vos chiens, vos promenades et vos empreintes '+(hosted?'du navigateur.':'de ce serveur.')+'</p>'+
     action('delete-confirm','Supprimer définitivement','outline danger')),
   'delete-confirm':()=>clearSession(true)
 };

@@ -21,8 +21,8 @@
   display:flex; align-items:center; min-height:252px;
   padding:clamp(20px,4vw,33px);
   color:white; background:
-    linear-gradient(90deg,#102893 0%,#142da9ed 29%,#1239c230 72%,#142da900 100%),
-    #2442cb url(coast-expedition.webp) right 46%/cover no-repeat;
+    linear-gradient(90deg,#17392f 0%,#214535ed 29%,#1239c230 72%,#142da900 100%),
+    #264937 url(album-cover.webp) right 46%/cover no-repeat;
   border-radius:19px;
   border:1px solid #4668da;
   overflow:hidden;

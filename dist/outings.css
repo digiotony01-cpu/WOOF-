@@ -7,7 +7,7 @@
   margin-bottom: 16px;
   border: 1px solid #bcd5ef;
   border-radius: 17px;
-  background: linear-gradient(116deg,#edf6ff,#e0f4ff);
+  background: linear-gradient(116deg,#f6f2da,#d2e5ca);
   color: #192859;
 }
 .outings-intro h2 {
@@ -24,7 +24,7 @@
   gap: 6px;
   min-height: 49px;
   padding: 6px 9px;
-  background: #b9f3df;
+  background: #c7e6ca;
   color: #18274c;
   border: 1px solid transparent;
   border-radius: 10px;
@@ -32,7 +32,7 @@
   font-weight: 800;
   white-space: nowrap;
 }
-.outings-choices button:first-child { background: #ffea88; }
+.outings-choices button:first-child { background: #ffe3a7; }
 .outings-choices button:last-child { background: #ffbda5; }
 .outings-choices button:hover { filter: brightness(.95); }
 .outings-choices i img { filter: none; }

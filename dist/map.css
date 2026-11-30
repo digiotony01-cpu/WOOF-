@@ -58,19 +58,19 @@
 }
 
 :is(.map-wrap[data-map-style="terrain"] #map, #live-walk-map[data-map-style="terrain"]) {
-  background: #dcefe7;
+  background: #dcebcf;
 }
 
 :is(.map-wrap[data-map-style="plan"] #map, #live-walk-map[data-map-style="plan"]) {
-  background: #e8ecf5;
+  background: #f1ead4;
 }
 
 :is(.map-wrap, #live-walk-map)[data-map-style="terrain"] .leaflet-tile-pane {
-  filter: saturate(1.06) contrast(.96);
+  filter: saturate(1.25) contrast(.96);
 }
 
 :is(.map-wrap, #live-walk-map)[data-map-style="plan"] .leaflet-tile-pane {
-  filter: grayscale(.42) saturate(.48) contrast(1.07) brightness(1.025);
+  filter: saturate(.78) contrast(1.07) brightness(1.025);
 }
 
 :root[data-theme="dark"] :is(.map-wrap[data-map-style] #map, #live-walk-map[data-map-style]) {
