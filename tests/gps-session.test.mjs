@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,resumeGps,simulationMode,walkElapsed} from '../dist/gps-session.js';
+import {demoApi,localProfileKey} from '../dist/demo.js';
+import {rewardProgress} from '../dist/rewards.js';
+
+const start=1_800_000_000_000;
+const origin={lat:46.2,lng:6.14,accuracy:10,t:start+5000};
+const base={id:'gps-1',dog:1,started:start,checkpointAt:start+20_000,mode:gpsMode,recorder:'tab1',points:[origin],meters:0};
+
+test('recovery stops time at the checkpoint and resumes with a new segment',()=>{
+  const entered=start+150_000;
+  const paused=recoverGps(base,entered);
+  assert.equal(paused.paused,true);
+  assert.equal(paused.pausedAt,base.checkpointAt);
+  assert.equal(walkElapsed(paused,entered),20_000);
+  const resumed=resumeGps(paused,'tab2',entered);
+  assert.equal(resumed.recorder,'tab2');
+  assert.equal(resumed.gap,true);
+  assert.equal(walkElapsed(resumed,entered+3000),23_000);
+  assert.equal(walkElapsed(pauseGps(resumed,entered+7000),entered+40_000),27_000);
+  assert.equal(isSimulatedWalk(base,true),false);
+  assert.equal(isSimulatedWalk({mode:simulationMode},false),true);
+  assert.equal(isSimulatedWalk({},true),true);
+});
+
+test('rejects GPS drift, weak fixes and impossible jumps without charging distance for gaps',()=>{
+  assert.equal(classifyFix(base,{...origin,lat:46.200015,t:start+12_000}).kind,'near');
+  assert.equal(classifyFix(base,{...origin,accuracy:65,t:start+12_000}).kind,'weak');
+  assert.equal(classifyFix(base,{...origin,lat:46.26,t:start+12_000}).kind,'jump');
+  assert.equal(classifyFix(base,origin).kind,'ignore');
+  assert.equal(classifyFix(base,{...origin,lat:46.2003,t:start+30_000}).kind,'record');
+  assert.deepEqual(classifyFix({...base,gap:true},{...origin,lat:46.26,t:start+25_000}),{kind:'record',gap:true,meters:0});
+  assert.deepEqual(classifyFix(base,{...origin,lat:46.26,t:start+150_000}),{kind:'record',gap:true,meters:0});
+  assert.equal(classifyFix(base,{...origin,lat:46.2002,t:start+160_000},{...origin,t:start+140_000}).gap,false);
+});
+
+test('a resumed local walk rejects stale writers and is saved once after recovery',()=>{
+  const records=new Map();
+  globalThis.localStorage={getItem:key=>records.get(key)??null,setItem:(key,value)=>records.set(key,value)};
+  const originalNow=Date.now;
+  try {
+    let now=start+30_000;
+    Date.now=()=>now;
+    let profile=demoApi('auth/local','POST');
+    assert.equal(profile.dogs.length,0);
+    profile=demoApi('dogs','POST',{name:'Tan',avatar:'sun'});
+    assert.equal(profile.dogs[0].name,'Tan');
+    demoApi('walks/start','POST',base);
+    const paused=pauseGps({...base,points:[origin,{...origin,lat:46.2003,t:start+30_000}],meters:33},now);
+    demoApi('walks/progress','PATCH',paused);
+    now+=120_000;
+    profile=demoApi('walks/resume','POST',{id:base.id,recorder:'tab2'});
+    assert.throws(()=>demoApi('walks/progress','PATCH',paused),/autre onglet/);
+    assert.throws(()=>demoApi('walks/discard-empty','POST',{id:base.id}),/contient déjà/);
+    assert.throws(()=>demoApi('marks','POST',{id:'gps-mark',walk:base.id}),/parcours simulés/);
+    const ended={...profile.draft,ended:now,elapsed:walkElapsed(profile.draft,now)};
+    demoApi('walks/progress','PATCH',ended);
+    assert.throws(()=>demoApi('walks/progress','PATCH',profile.draft),/déjà terminée/);
+    assert.throws(()=>demoApi('walks','POST',{...paused,ended:now}),/autre onglet/);
+    const first=demoApi('walks','POST',ended);
+    const again=demoApi('walks','POST',ended);
+    assert.equal(first.walks[0].mode,gpsMode);
+    assert.equal(first.walks[0].elapsed,30_000);
+    assert.equal(first.walks[0].recorder,undefined);
+    assert.equal(again.walks.length,1);
+    assert.ok(rewardProgress(again.rewards).points>=20);
+    assert.equal(JSON.parse(records.get(localProfileKey)).draft,null);
+  } finally {Date.now=originalNow;}
+});

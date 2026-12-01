@@ -1,4 +1,4 @@
-import {breedInfo,breedNames,cleanFriend,traits} from './dog-friends.js?v=17';
+import {breedInfo,breedNames,cleanFriend,traits} from './dog-friends.js?v=18';
 
 const colors = {
   coral: 'Corail',

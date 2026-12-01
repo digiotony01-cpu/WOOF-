@@ -1,7 +1,7 @@
-import {findOutings, getOuting, outingFilters} from './outings.js?v=17';
+import {findOutings, getOuting, outingFilters} from './outings.js?v=18';
 
-import {playCue,reveal} from './feedback.js?v=17';
-import {loadSavedTrace,nearbyOutingRows,outingDurations,tracedOutings} from './traced-outings.js?v=17';
+import {playCue,reveal} from './feedback.js?v=18';
+import {loadSavedTrace,nearbyOutingRows,outingDurations,tracedOutings} from './traced-outings.js?v=18';
 
 const savedKey = 'woof-saved-outings';
 const filtersWithSaved = {...outingFilters,saved:{label:'À faire',description:'Tes idées de balade gardées sur cet appareil.'}};

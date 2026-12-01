@@ -22,7 +22,7 @@ python3 scripts/import-directory.py dossier-mission-museaux dist/data/lieux-util
 
 ## Fonctionnement de la démo
 
-Les promenades simulées, la progression, les écussons et le carnet d’amis sont stockés dans le navigateur. Les cartes de progression et les affiches sont générées sur l’appareil. Sur les navigateurs compatibles, le partage ouvre le menu système. Les images peuvent aussi être téléchargées.
+Les balades GPS, les simulations, la progression, les écussons et le carnet d’amis sont stockés dans le navigateur. Les balades GPS nécessitent la géolocalisation et WOOF au premier plan. Si l’écran est verrouillé ou si l’on quitte l’onglet, le suivi se met en pause et peut être repris. Sur les appareils compatibles, le marcheur peut maintenir l’écran allumé. Le fond de carte en ligne provient d’OpenStreetMap. Les cartes de progression et les affiches sont générées sur l’appareil. Sur les navigateurs compatibles, le partage ouvre le menu système. Les images peuvent aussi être téléchargées.
 
 Le logo éditable est dans `scripts/woof-mark.svg`. La boucle originale `dist/ambiance.mp3` peut être reconstruite avec `python3 scripts/make-ambience.py` (NumPy et ffmpeg).
 

@@ -1,6 +1,6 @@
 const number = new Intl.NumberFormat('fr-FR', {maximumFractionDigits:2});
 
-function distance(meters) {
+export function formatWalkDistance(meters) {
   return meters < 1000 ? number.format(Math.round(meters))+' m' : number.format(meters/1000)+' km';
 }
 
@@ -26,7 +26,7 @@ function report(title,metrics,simulated,filename) {
 export function walkReport(walk,simulated) {
   const data=stats(walk);
   if(!data) throw new Error('Les statistiques de cette promenade sont indisponibles.');
-  return report('Ma balade',[['Distance',distance(data.meters)],['Durée',duration(data.elapsed)]],
+  return report('Ma balade',[['Distance',formatWalkDistance(data.meters)],['Durée',duration(data.elapsed)]],
     simulated,'woof-ma-balade.png');
 }
 
@@ -40,7 +40,7 @@ export function progressReport(walks,rewards,simulated) {
     elapsed+=data.elapsed;
     meters+=data.meters;
   }
-  const metrics=[['Sorties',number.format(seen.size)],['Distance',distance(meters)],['Temps dehors',duration(elapsed)]];
+  const metrics=[['Sorties',number.format(seen.size)],['Distance',formatWalkDistance(meters)],['Temps dehors',duration(elapsed)]];
   if(rewards) {
     metrics.push(['Points d’aventure',number.format(rewards.points)],['Écussons',number.format(rewards.unlocked.length)]);
     if(rewards.earnedTrophies) metrics.push(['Trophées',number.format(rewards.earnedTrophies.length)]);
@@ -89,7 +89,7 @@ export async function renderReport(report,style) {
     ctx.stroke();
   }
   const logo=new Image();
-  logo.src='woof-192.png?v=17';
+  logo.src='woof-192.png?v=18';
   try {
     await logo.decode();
     ctx.save();

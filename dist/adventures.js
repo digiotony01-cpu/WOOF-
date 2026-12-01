@@ -34,7 +34,8 @@ const day = 86_400_000;
 function savedWalk(walk) {
   return typeof walk?.id==='string' && walk.id.trim()!=='' &&
     Number.isSafeInteger(walk.started) && walk.started>=0 &&
-    Number.isSafeInteger(walk.ended) && walk.ended>=walk.started;
+    Number.isSafeInteger(walk.ended) && walk.ended>=walk.started &&
+    (walk.mode!=='gps'||(array(walk.points).length>=2&&walk.meters>=8));
 }
 
 function acceptedMark(mark) {

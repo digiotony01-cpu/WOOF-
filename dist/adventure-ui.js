@@ -1,4 +1,4 @@
-import {mapBadges,missionPoints,reportStyles,trophies} from './rewards.js?v=17';
+import {mapBadges,missionPoints,reportStyles,trophies} from './rewards.js?v=18';
 
 const art = {
   'first-walk': {icon:'footprints',tone:'blue'},

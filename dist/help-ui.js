@@ -1,5 +1,5 @@
-import {playCue,reveal} from './feedback.js?v=17';
-import {canShareData,cardFile,makeCard} from './share-walk.js?v=17';
+import {playCue,reveal} from './feedback.js?v=18';
+import {canShareData,cardFile,makeCard} from './share-walk.js?v=18';
 
 const draftKey = 'woof:missing-dog-draft:v1';
 const draftFields = ['name', 'date', 'place', 'description'];

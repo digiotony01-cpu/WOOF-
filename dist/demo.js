@@ -1,8 +1,10 @@
-import {collectRewards,rewardProgress} from './rewards.js?v=17';
-import {cleanFriend,dogTraits} from './dog-friends.js?v=17';
-import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=17';
+import {collectRewards,rewardProgress} from './rewards.js?v=18';
+import {cleanFriend,dogTraits} from './dog-friends.js?v=18';
+import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=18';
+import {gpsMode,resumeGps} from './gps-session.js?v=18';
 
-const key = 'woof-demo-v1';
+export const localProfileKey = 'woof-demo-v1';
+const key = localProfileKey;
 const day = 86_400_000;
 const seed = () => ({email:'demo@woof.invalid', demo:true,game:true,hasPrivateZone:false,
   dogs:[{id:1,name:'Moka',breed:'Croisé',birth:null,avatar:'sun'}],walks:[],claims:[],markLog:[],draft:null});
@@ -51,7 +53,10 @@ export function demoApi(path,method,data) {
     }
     return updated;
   };
-  if(path==='auth/demo') {state||=seed();identifyDogs();applyRewards();return save();}
+  if(path==='auth/demo'||path==='auth/local') {
+    state??=path==='auth/local'?{...seed(),dogs:[]}:seed();
+    identifyDogs();applyRewards();return save();
+  }
   if(!state) throw new Error('Connexion requise.');
   // Preserve existing walks and claims from the first release.
   state.markLog ??= state.claims.map(({id,cell,kind,at})=>({id,cell,kind,at}));
@@ -110,13 +115,32 @@ export function demoApi(path,method,data) {
   }
   if(path==='walks/progress') {
     if (state.draft?.id!==data.id) throw new Error('La sortie a déjà été fermée.');
+    if(state.draft.mode===gpsMode && (state.draft.recorder!==data.recorder||state.draft.ended!==undefined)) {
+      throw new Error('Cette balade est ouverte dans un autre onglet ou déjà terminée.');
+    }
     state.draft=data;
+    return save();
+  }
+  if(path==='walks/resume'&&method==='POST') {
+    if(state.draft?.id!==data?.id||state.draft.mode!==gpsMode||!data.recorder) throw new Error('Cette balade GPS n’est plus disponible.');
+    state.draft=resumeGps(state.draft,data.recorder);
+    return save();
+  }
+  if(path==='walks/discard-empty'&&method==='POST') {
+    if(state.draft?.id!==data?.id||state.draft.mode!==gpsMode||state.draft.points.length) {
+      throw new Error('Cette balade contient déjà un trajet ou a été fermée.');
+    }
+    state.draft=null;
     return save();
   }
   if(path==='walks') {
     if(!state.walks.some(walk=>walk.id===data.id)) {
       if(state.draft?.id!==data.id) throw new Error('Cette sortie a déjà été fermée.');
-      state.walks.unshift({...data,savedAt:Date.now()});
+      if(state.draft.mode===gpsMode && (state.draft.recorder!==data.recorder||state.draft.checkpointAt>data.checkpointAt)) {
+        throw new Error('Un autre onglet a actualisé cette balade. Reviens à la sortie avant de l’enregistrer.');
+      }
+      const {recorder,checkpointAt,routePlan,...entry}=data;
+      state.walks.unshift({...entry,savedAt:Date.now()});
     }
     if (state.draft?.id===data.id) state.draft=null;
     applyRewards();
@@ -148,6 +172,7 @@ export function demoApi(path,method,data) {
       return {...replay,marks:state.draft?.marks||0,rewards:state.rewards};
     }
     if(!state.game||state.draft?.id!==data.walk||state.draft.paused) throw new Error('Reprenez votre promenade pour jouer.');
+    if(state.draft.mode===gpsMode) throw new Error('Dans cet espace, les empreintes se jouent sur les parcours simulés.');
     const position=state.draft.points?.at(-1);
     if(!validPosition(position)||!validPosition(data)||pointDistance(position,data)>12) {
       throw new Error('L’empreinte doit correspondre à ta dernière position sur la balade.');
