@@ -1,0 +1,170 @@
+{
+  "checkedOn": "2026-11-30",
+  "sources": [
+    "https://www.maxizoo.fr/sitemap-store.xml"
+  ],
+  "stores": {
+    "osm:node/2055812285": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-saint-aunes/",
+      "distance": 61,
+      "city": "Saint Aunes"
+    },
+    "osm:way/976703015": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-sens/",
+      "distance": 152,
+      "city": "Sens"
+    },
+    "osm:way/304196003": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-caen-mondeville/",
+      "distance": 136,
+      "city": "Mondeville"
+    },
+    "osm:way/1553219917": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-le-puy-en-velay/",
+      "distance": 201,
+      "city": "Le Puy En Velay"
+    },
+    "osm:node/11306273035": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-melun-cesson/",
+      "distance": 161,
+      "city": "Cesson"
+    },
+    "osm:node/12308480350": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-sallanches/",
+      "distance": 34,
+      "city": "Sallanches"
+    },
+    "osm:node/6593245105": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-clermont-ferrand-nord/",
+      "distance": 19,
+      "city": "Clermont-Ferrand"
+    },
+    "osm:node/9212879250": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-bar-le-duc/",
+      "distance": 19,
+      "city": "Bar-le-Duc"
+    },
+    "osm:node/10576867877": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-cahors/",
+      "distance": 13,
+      "city": "CAHORS"
+    },
+    "osm:way/428352727": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-auxerre/",
+      "distance": 7,
+      "city": "AUXERRE"
+    },
+    "osm:way/316024068": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-saint-denis-les-sens/",
+      "distance": 44,
+      "city": "Saint-Denis-les-Sens"
+    },
+    "osm:node/14178222080": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-belleville-en-beaujolais/",
+      "distance": 113,
+      "city": "Belleville-en-Beaujolais"
+    },
+    "osm:node/14133353790": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-epinay-sur-orge/",
+      "distance": 120,
+      "city": "Epinay-sur-Orge"
+    },
+    "osm:node/11947014194": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-saint-bonnet-de-mure/",
+      "distance": 3,
+      "city": "Saint-Bonnet-de-Mure"
+    },
+    "osm:node/13572590499": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-nice-saint-isidore/",
+      "distance": 42,
+      "city": "Nice"
+    },
+    "osm:way/525549573": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-lanester/",
+      "distance": 221,
+      "city": "Lanester"
+    },
+    "osm:node/14008079801": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-bordeaux-lac/",
+      "distance": 123,
+      "city": "Bordeaux"
+    },
+    "osm:way/550837815": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-chatte/",
+      "distance": 136,
+      "city": "Chatte"
+    },
+    "osm:node/13014165088": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-sarreguemines/",
+      "distance": 80,
+      "city": "Sarreguemines"
+    },
+    "osm:node/14282032201": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-saint-genis-laval/",
+      "distance": 131,
+      "city": "Saint-Genis-Laval"
+    },
+    "osm:node/14361813703": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-saint-genis-laval/",
+      "distance": 132,
+      "city": "Saint-Genis-Laval"
+    },
+    "osm:node/8097273234": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-bordeaux-nancel-penard/",
+      "distance": 9,
+      "city": "Bordeaux"
+    },
+    "osm:node/1728936578": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-courbevoie/",
+      "distance": 4,
+      "city": "Courbevoie"
+    },
+    "osm:node/4695675249": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-colombiers/",
+      "distance": 6,
+      "city": "Colombiers"
+    },
+    "osm:node/4432936682": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-lyon-vitton/",
+      "distance": 5,
+      "city": "Lyon"
+    },
+    "osm:node/1120431500": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-saint-maur-des-fosses/",
+      "distance": 8,
+      "city": "Saint-Maur-des-Fossés"
+    },
+    "osm:node/14246163626": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-saint-ouen-sur-seine/",
+      "distance": 68,
+      "city": "Saint-Ouen-sur-Seine"
+    },
+    "osm:node/6044377473": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-nantes-calvaire/",
+      "distance": 8,
+      "city": "Nantes"
+    },
+    "osm:node/14329321975": {
+      "url": "https://www.maxizoo.fr/stores/maxi-zoo-caen-nacre/",
+      "distance": 19,
+      "city": "Caen"
+    }
+  },
+  "brands": {
+    "maxi zoo": "https://www.maxizoo.fr/",
+    "tom co": "https://www.tomandco.com/fr-fr/",
+    "médor et compagnie": "https://www.medoretcie.com/",
+    "zoomalia": "https://www.zoomalia.com/",
+    "terranimo": "https://www.terranimo.fr/",
+    "jmt": "https://www.jmt-alimentation-animale.com/",
+    "jmt alimentation animale": "https://www.jmt-alimentation-animale.com/",
+    "jmt le royaume des animaux": "https://www.jmt-alimentation-animale.com/",
+    "kokoon": "https://www.kokoonshop.com/",
+    "kokoon animal shop": "https://www.kokoonshop.com/",
+    "cap animal": "https://www.capanimal.fr/",
+    "animalis": "https://www.animalis.com/",
+    "ultra premium direct": "https://www.ultrapremiumdirect.com/magasins/",
+    "la croquetterie": "https://www.lacroquetterie.com/",
+    "nilufar": "https://nilufar.fr/magasins"
+  }
+}

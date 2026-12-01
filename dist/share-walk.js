@@ -43,6 +43,7 @@ export function progressReport(walks,rewards,simulated) {
   const metrics=[['Sorties',number.format(seen.size)],['Distance',distance(meters)],['Temps dehors',duration(elapsed)]];
   if(rewards) {
     metrics.push(['Points d’aventure',number.format(rewards.points)],['Écussons',number.format(rewards.unlocked.length)]);
+    if(rewards.earnedTrophies) metrics.push(['Trophées',number.format(rewards.earnedTrophies.length)]);
   }
   return report('Mon aventure',metrics,simulated,'woof-mon-aventure.png');
 }
@@ -72,11 +73,12 @@ export function cardFile(canvas,name) {
   },'image/png'));
 }
 
-export async function renderReport(report) {
+export async function renderReport(report,style) {
   const {canvas,ctx}=makeCard(1080,report.metrics.length<=2?800:1080);
   const background=ctx.createLinearGradient(0,0,1080,canvas.height);
-  background.addColorStop(0,'#1b2b70');
-  background.addColorStop(1,'#365ce4');
+  const [shade,light,highlight]=style?.colors??['#1b2b70','#365ce4','#ffd197'];
+  background.addColorStop(0,shade);
+  background.addColorStop(1,light);
   ctx.fillStyle=background;
   ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.strokeStyle='#c3d2ff55';
@@ -87,7 +89,7 @@ export async function renderReport(report) {
     ctx.stroke();
   }
   const logo=new Image();
-  logo.src='woof-192.png?v=16';
+  logo.src='woof-192.png?v=17';
   try {
     await logo.decode();
     ctx.save();
@@ -103,7 +105,7 @@ export async function renderReport(report) {
   ctx.fillText('woof.',163,69);
   ctx.font='bold 104px system-ui,sans-serif';
   ctx.fillText(report.title,65,194,950);
-  ctx.fillStyle='#ffd197';
+  ctx.fillStyle=highlight;
   ctx.font='600 25px system-ui,sans-serif';
   ctx.fillText(report.simulated?'DÉMONSTRATION':report.metrics.length>2?'DEPUIS LA PREMIÈRE BALADE':'BALADE ENREGISTRÉE',73,333);
   for(const [index,[label,value]] of report.metrics.entries()) {

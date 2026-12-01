@@ -1,6 +1,6 @@
-import {playCue} from './feedback.js?v=16';
+import {playCue} from './feedback.js?v=17';
 
-const dataUrl = 'data/lieux-utiles-france.json?v=16';
+const dataUrl = 'data/lieux-utiles-france.json?v=17';
 const landmarks = {
   shelter: {label:'Refuge', icon:'heart-handshake'},
   pound: {label:'Fourrière', icon:'shield'},
@@ -69,8 +69,26 @@ function directions(place) {
   return link('Itinéraire', url.href, 'button outline');
 }
 
+export function placeWebsite(place) {
+  if(place.site) {
+    try {
+      const url=new URL(place.site);
+      if(['http:','https:'].includes(url.protocol)&&!url.username&&!url.password) {
+        const label=place.siteKind==='store'?'Site du magasin':place.siteKind==='brand'?'Site de l’enseigne':'Site web';
+        return {href:url.href,label};
+      }
+    } catch {}
+  }
+  const search=new URL('https://www.google.com/search');
+  const location=[place.address,place.town].filter(Boolean).join(' ') || place.lat+','+place.lng;
+  search.searchParams.set('q',place.name+' '+location+' site officiel');
+  return {href:search.href,label:'Rechercher le site'};
+}
+
 function contact(place) {
   const actions = dom('div','','directory-actions');
+  const website=placeWebsite(place);
+  actions.append(link(website.label,website.href,'button outline'));
   if (place.approximate) {
     const search = new URL('https://www.google.com/maps/search/');
     search.searchParams.set('api','1');
@@ -81,9 +99,6 @@ function contact(place) {
   }
   if (place.phone && /^\+?\d{6,15}$/.test(place.phone)) {
     actions.append(link('Appeler', 'tel:'+place.phone, 'button outline'));
-  }
-  if (place.site && /^https?:\/\//i.test(place.site)) {
-    actions.append(link('Site web', place.site, 'button outline'));
   }
   return actions;
 }

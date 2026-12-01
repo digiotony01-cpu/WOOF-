@@ -1,4 +1,4 @@
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=16';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=17';
 
 export const missionPoints = Object.freeze({
   'first-walk':20,
@@ -7,12 +7,34 @@ export const missionPoints = Object.freeze({
   'weekly-walk':10,
   'weekly-days':15,
   'weekly-explore':20,
+  'weekly-complete':15,
 });
 
 export const mapBadges = [
   {id:'compass', label:'Boussole', icon:'compass', tone:'blue', threshold:30},
   {id:'woods', label:'Éclaireur des bois', icon:'trees', tone:'mint', threshold:75},
   {id:'stars', label:'Étoile de la meute', icon:'sparkles', tone:'gold', threshold:120},
+  {id:'moon', label:'Patte de nuit', icon:'moon', tone:'iris', threshold:125},
+  {id:'crest', label:'Blason des sentiers', icon:'shield', tone:'sun', threshold:1000},
+];
+
+export const reportStyles = [
+  {id:'classic', label:'Bleu WOOF', threshold:0, colors:['#1b2b70','#365ce4','#ffd197']},
+  {id:'woodland', label:'Sous-bois', threshold:250, colors:['#12362f','#2b7561','#d8f6ac']},
+  {id:'dusk', label:'Heure dorée', threshold:500, colors:['#502642','#aa4b48','#ffe0a6']},
+  {id:'moonlight', label:'Clair de lune', threshold:750, colors:['#202246','#534394','#e2c7ff']},
+  {id:'summit', label:'L’Or des sommets', threshold:1000, colors:['#302a25','#6b501e','#ffdb7b']},
+];
+
+export const trophies = [
+  {threshold:125,label:'Le premier cap',icon:'compass',tone:'blue',badge:'moon'},
+  {threshold:250,label:'La Clairière',icon:'trees',tone:'mint',style:'woodland'},
+  {threshold:375,label:'La Piste secrète',icon:'footprints',tone:'iris'},
+  {threshold:500,label:'Le Grand Départ',icon:'route',tone:'sun',style:'dusk'},
+  {threshold:625,label:'Les Pattes d’or',icon:'paw-print',tone:'gold'},
+  {threshold:750,label:'Le Sentier de lune',icon:'moon',tone:'night',style:'moonlight'},
+  {threshold:875,label:'L’Étoile polaire',icon:'sparkles',tone:'frost'},
+  {threshold:1000,label:'Le Grand Explorateur',icon:'shield',tone:'gold',badge:'crest',style:'summit'},
 ];
 
 function awardKeys(value) {
@@ -30,7 +52,10 @@ export function rewardProgress(ledger) {
   const unlocked=mapBadges.filter(badge=>badge.threshold<=points);
   const next=mapBadges.find(badge=>badge.threshold>points);
   const equipped=unlocked.find(badge=>badge.id===ledger?.equipped);
-  return {points,unlocked,next,equipped};
+  const earnedTrophies=trophies.filter(trophy=>trophy.threshold<=points);
+  const nextTrophy=trophies.find(trophy=>trophy.threshold>points);
+  const styles=reportStyles.filter(style=>style.threshold<=points);
+  return {points,unlocked,next,equipped,earnedTrophies,nextTrophy,styles};
 }
 
 export function collectRewards(profile,now=Date.now()) {
@@ -42,6 +67,9 @@ export function collectRewards(profile,now=Date.now()) {
   for(const mission of week.missions) {
     if(mission.unlocked) awards.add(mission.id+'@'+week.startsAt);
   }
+  if(week.missions.every(mission=>awards.has(mission.id+'@'+week.startsAt))) {
+    awards.add('weekly-complete@'+week.startsAt);
+  }
   return {awards:[...awards],equipped:rewardProgress(profile.rewards).equipped?.id ?? null};
 }
 
@@ -50,5 +78,6 @@ export function rewardGain(before,after) {
   return {
     points:Math.max(0,current.points-previous.points),
     badges:current.unlocked.filter(badge=>!previous.unlocked.includes(badge)),
+    trophies:current.earnedTrophies.filter(trophy=>!previous.earnedTrophies.includes(trophy)),
   };
 }

@@ -17,18 +17,18 @@
   }
 })();
 </script>
-<link rel="icon" href="woof-192.png?v=16"><link rel="apple-touch-icon" href="woof-192.png?v=16"><link rel="manifest" href="manifest.webmanifest?v=16">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=16"><link rel="stylesheet" href="outings.css?v=16"><link rel="stylesheet" href="walk.css?v=16">
-<link rel="stylesheet" href="adventures.css?v=16"><link rel="stylesheet" href="play-feedback.css?v=16"><link rel="stylesheet" href="dogs.css?v=16"><link rel="stylesheet" href="help.css?v=16"><link rel="stylesheet" href="map.css?v=16">
-<link rel="stylesheet" href="photos.css?v=16"><link rel="stylesheet" href="experience.css?v=16">
-<link rel="stylesheet" href="launch.css?v=16"><link rel="stylesheet" href="directory.css?v=16">
-<script src="launch.js?v=16" type="module"></script>
-<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=16" type="module"></script>
+<link rel="icon" href="woof-192.png?v=17"><link rel="apple-touch-icon" href="woof-192.png?v=17"><link rel="manifest" href="manifest.webmanifest?v=17">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=17"><link rel="stylesheet" href="outings.css?v=17"><link rel="stylesheet" href="walk.css?v=17">
+<link rel="stylesheet" href="adventures.css?v=17"><link rel="stylesheet" href="play-feedback.css?v=17"><link rel="stylesheet" href="dogs.css?v=17"><link rel="stylesheet" href="help.css?v=17"><link rel="stylesheet" href="map.css?v=17">
+<link rel="stylesheet" href="photos.css?v=17"><link rel="stylesheet" href="experience.css?v=17">
+<link rel="stylesheet" href="launch.css?v=17"><link rel="stylesheet" href="directory.css?v=17">
+<script src="launch.js?v=17" type="module"></script>
+<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=17" type="module"></script>
 </head>
 <body>
 <div id="launch-screen" class="launch-screen">
   <div class="launch-emblem" role="img" aria-label="WOOF">
-    <img src="woof-192.png?v=16" alt="" width="192" height="192" fetchpriority="high">
+    <img src="woof-192.png?v=17" alt="" width="192" height="192" fetchpriority="high">
     <strong aria-hidden="true">woof<span>.</span></strong>
   </div>
   <button class="launch-skip" type="button">Entrer</button>
@@ -36,7 +36,7 @@
 <a class="skip" href="#content">Aller au contenu</a>
 <div class="shell">
   <aside class="rail">
-    <button class="brand" data-page="map" aria-label="WOOF, explorer la carte"><img src="woof-192.png?v=16" alt="" width="44" height="44"><strong>woof<span>.</span></strong></button>
+    <button class="brand" data-page="map" aria-label="WOOF, explorer la carte"><img src="woof-192.png?v=17" alt="" width="44" height="44"><strong>woof<span>.</span></strong></button>
     <nav aria-label="Navigation principale">
       <button data-page="map" aria-current="page"><i data-icon="compass" aria-hidden="true"></i><span>Explorer</span></button>
       <button data-page="adventures"><i data-icon="sparkles" aria-hidden="true"></i><span>Aventures</span></button>
@@ -51,7 +51,7 @@
   </aside>
   <main id="content">
     <header class="top">
-      <button class="brand brand-mobile" data-page="map" aria-label="WOOF, explorer la carte"><img src="woof-192.png?v=16" alt="" width="35" height="35"><strong>woof<span>.</span></strong></button>
+      <button class="brand brand-mobile" data-page="map" aria-label="WOOF, explorer la carte"><img src="woof-192.png?v=17" alt="" width="35" height="35"><strong>woof<span>.</span></strong></button>
       <div id="crumb"><i data-icon="compass" aria-hidden="true"></i><span>Explorer</span></div>
       <div class="top-actions"><button class="icon-button sound-toggle" data-action="sounds" aria-label="Sons de WOOF" aria-pressed="false" title="Sons coupés" hidden><span class="sound-glyph-on"><i data-icon="volume-2" aria-hidden="true"></i></span><span class="sound-glyph-off"><i data-icon="volume-x" aria-hidden="true"></i></span></button><button class="icon-button" data-page="album" aria-label="Album photos" title="Album photos"><i data-icon="camera" aria-hidden="true"></i></button><button class="icon-button" data-page="settings" aria-label="Paramètres"><i data-icon="settings" aria-hidden="true"></i></button><button class="account" data-action="account" aria-label="Mon compte"><i data-icon="user-round" aria-hidden="true"></i><span id="account-label">Démo</span></button></div>
     </header>
@@ -62,7 +62,7 @@
           <h1 id="launch-title">Flaire<br><em>l’aventure.</em></h1>
           <p>Trouve une balade, relève des défis et garde une trace de tes aventures.</p>
           <div class="actions launch-actions">
-            <button class="button bright" data-page="walk"><i data-icon="footprints" aria-hidden="true"></i> Partir en balade</button>
+            <button class="button bright" data-outing-filter="short" aria-haspopup="dialog"><i data-icon="footprints" aria-hidden="true"></i> Choisir une balade</button>
             <button class="button launch-missions" data-page="adventures"><i data-icon="sparkles" aria-hidden="true"></i> Voir les missions</button>
           </div>
         </div>
@@ -133,8 +133,9 @@
             </div>
             <div class="outings-choices">
               <button type="button" data-outing-filter="short" aria-haspopup="dialog"><span class="outing-icon"><i data-icon="timer" aria-hidden="true"></i></span><span>15 min</span></button>
-              <button type="button" data-outing-filter="quiet" aria-haspopup="dialog"><span class="outing-icon"><i data-icon="trees" aria-hidden="true"></i></span><span>Au calme</span></button>
-              <button type="button" data-outing-filter="discover" aria-haspopup="dialog"><span class="outing-icon"><i data-icon="compass" aria-hidden="true"></i></span><span>À découvrir</span></button>
+              <button type="button" data-outing-filter="half" aria-haspopup="dialog"><span class="outing-icon"><i data-icon="footprints" aria-hidden="true"></i></span><span>30 min</span></button>
+              <button type="button" data-outing-filter="hour" aria-haspopup="dialog"><span class="outing-icon"><i data-icon="trees" aria-hidden="true"></i></span><span>1 h</span></button>
+              <button type="button" data-outing-filter="long" aria-haspopup="dialog"><span class="outing-icon"><i data-icon="route" aria-hidden="true"></i></span><span>2 h</span></button>
             </div>
             <button class="button outline outings-saved" type="button" data-outing-filter="saved" aria-haspopup="dialog"><i data-icon="route" aria-hidden="true"></i> Mes balades à faire</button>
           </section>
@@ -144,6 +145,7 @@
               <div><h2 id="adventure-teaser-title">Expédition de la semaine</h2><p id="adventure-next">Une première sortie pour prendre le départ</p></div></div>
               <div class="adventure-teaser-progress"><progress id="adventure-progress" max="3" value="0" aria-label="Missions hebdomadaires terminées"></progress><strong id="adventure-total">0 / 3</strong></div>
               <button class="button outline" data-page="adventures">Ouvrir l’expédition</button>
+              <button class="button outline" data-action="trophies">Voir les trophées</button>
             </section>
             <section class="album-cover album-teaser"><h2>Album de balades</h2><button class="button bright" data-page="album">Ouvrir mes photos</button></section>
             <section class="panel overview">

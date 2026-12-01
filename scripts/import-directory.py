@@ -106,17 +106,37 @@ def shop_records(snapshot):
         )
 
 
+def store_websites(places, audited):
+    counts = Counter()
+    for place in places.values():
+        if place['kind'] != 'shop':
+            continue
+        store = audited['stores'].get(place['id'])
+        brand = re.sub(r'[^\w]+', ' ', place['name'].lower()).strip()
+        candidate = site(store['url']) if store else ''
+        if candidate:
+            place.update(site=candidate, siteKind='store')
+            counts['store'] += 1
+        elif not place.get('site') and (candidate := site(audited['brands'].get(brand))):
+            place.update(site=candidate, siteKind='brand')
+            counts['brand'] += 1
+    return counts
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="Dossier du manifeste et des fichiers GeoJSON Mission Museaux")
     parser.add_argument("destination", type=Path)
     parser.add_argument("--shops", type=Path, required=True, help="Extraction magOSM des animaleries et toiletteurs")
+    parser.add_argument("--store-websites", type=Path, default=Path(__file__).with_name('store-websites.json'))
     args = parser.parse_args()
     manifest = read(args.source / "index.json")
     places = {place["id"]: place for place in help_records(args.source, manifest)}
     shops = read(args.shops)
     for place in shop_records(shops):
         places.setdefault(place["id"], place)
+    audited = read(args.store_websites)
+    link_counts = store_websites(places, audited)
     help_date = date.fromisoformat(manifest["genere_le"][:10])
     shop_date = date.fromisoformat(shops["timeStamp"][:10])
 
@@ -129,6 +149,7 @@ def main():
         {"name": "OpenStreetMap et ses contributeurs", "url": "https://www.openstreetmap.org/copyright"},
         {"name": "Insee Sirene", "date": manifest["sources"]["sirene"]["date"]},
         {"name": "Service-Public.fr (DILA)"},
+        {"name": "Répertoire officiel Maxi Zoo", "url": audited['sources'][0], "date": audited['checkedOn']},
     ]
     result = {
         "licence": "ODbL 1.0",
@@ -140,7 +161,7 @@ def main():
     header = json.dumps(result, ensure_ascii=False, indent=2)
     payload = ",\n".join("    " + json.dumps(place, ensure_ascii=False, separators=(",", ":")) for place in rows)
     args.destination.write_text(header.rstrip("\n}") + ',\n  "places": [\n' + payload + "\n  ]\n}\n", encoding="utf-8")
-    print(dict(sorted(counts.items())))
+    print(dict(sorted(counts.items())), dict(link_counts))
 
 
 if __name__ == "__main__":

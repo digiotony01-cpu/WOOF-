@@ -1,5 +1,6 @@
-import {collectRewards,rewardProgress} from './rewards.js?v=16';
-import {cleanFriend,dogTraits} from './dog-friends.js?v=16';
+import {collectRewards,rewardProgress} from './rewards.js?v=17';
+import {cleanFriend,dogTraits} from './dog-friends.js?v=17';
+import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=17';
 
 const key = 'woof-demo-v1';
 const day = 86_400_000;
@@ -140,26 +141,32 @@ export function demoApi(path,method,data) {
         score:c.score-4*Math.floor((now-c.at)/day)}));
   }
   if(path==='marks') {
+    if(typeof data?.id!=='string'||!data.id.trim()) throw new Error('Empreinte invalide.');
     const replay=state.markLog.find(mark=>mark.id===data.id);
     if(replay) {
       if(applyRewards()) save();
-      return {cell:replay.cell,kind:replay.kind,at:replay.at,marks:state.draft?.marks||0,rewards:state.rewards};
+      return {...replay,marks:state.draft?.marks||0,rewards:state.rewards};
     }
     if(!state.game||state.draft?.id!==data.walk||state.draft.paused) throw new Error('Reprenez votre promenade pour jouer.');
-    const cell=window.h3.latLngToCell(data.lat,data.lng,9);
+    const position=state.draft.points?.at(-1);
+    if(!validPosition(position)||!validPosition(data)||pointDistance(position,data)>12) {
+      throw new Error('L’empreinte doit correspondre à ta dernière position sur la balade.');
+    }
+    const cell=window.h3.latLngToCell(position.lat,position.lng,9);
     const previous=state.claims.find(c=>c.cell===cell);
-    const active=state.markLog.filter(c=>now-c.at<day);
-    if(active.length>=4) throw new Error('Quota de démonstration atteint pour les dernières 24 heures.');
-    if(active.some(mark=>mark.cell===cell&&now-mark.at<20*3_600_000)) throw new Error('Cellule déjà marquée. Avancez sur le parcours.');
+    const measured={...state.draft,meters:recordedDistance(state.draft.points)};
+    const blocked=footprintStatus(measured,position,state.markLog,cell,now);
+    if(blocked) throw new Error(blocked);
     const remaining=previous?Math.max(0,previous.score-4*Math.floor((now-previous.at)/day)):0;
     const kind=remaining?'renforcé':'conquis';
     state.claims=state.claims.filter(c=>c.cell!==cell);
     state.claims.push({cell,kind,id:data.id,at:now,score:Math.min(30,10+remaining)});
-    state.markLog.push({cell,kind,id:data.id,at:now});
+    const accepted={cell,kind,id:data.id,at:now,lat:position.lat,lng:position.lng};
+    state.markLog.push(accepted);
     state.draft.marks=(state.draft.marks||0)+1;
     applyRewards();
     save();
-    return {cell,kind,at:now,marks:state.draft.marks,rewards:state.rewards};
+    return {...accepted,marks:state.draft.marks,rewards:state.rewards};
   }
   throw new Error('Cette action est réservée à la version avec serveur.');
 }

@@ -25,3 +25,9 @@ python3 scripts/import-directory.py dossier-mission-museaux dist/data/lieux-util
 Les promenades simulées, la progression, les écussons et le carnet d’amis sont stockés dans le navigateur. Les cartes de progression et les affiches sont générées sur l’appareil. Sur les navigateurs compatibles, le partage ouvre le menu système. Les images peuvent aussi être téléchargées.
 
 Le logo éditable est dans `scripts/woof-mark.svg`. La boucle originale `dist/ambiance.mp3` peut être reconstruite avec `python3 scripts/make-ambience.py` (NumPy et ffmpeg).
+
+## Tracés de balades et sites des animaleries
+
+Le catalogue par durée combine la sélection WOOF et des tracés publics simplifiés de [magOSM et OpenStreetMap](https://www.data.gouv.fr/datasets/itineraires-de-randonnee-dans-openstreetmap) en France métropolitaine (ODbL 1.0), ainsi que des [itinéraires pédestres du SITG](https://sitg.ge.ch/donnees/ffp-itin-pedestres-thematiques) autour de Genève (classe A, accès libre). Les extractions datent du 30 novembre 2026. Pour régénérer les données à partir des deux GeoJSON, utilise `python3 scripts/import-outings.py france.geojson geneve.geojson dist/data/outings`. Le script conserve les tracés nommés continus et les répartit par secteur. L’application estime la durée et propose une boucle ou un aller-retour sur le tracé existant. Les conditions d’accès aux chiens sont à vérifier pour les tracés du catalogue public. [Conditions de réutilisation SITG](https://sitg.ge.ch/ressources/conditions-utilisation-donnees)
+
+Les liens des magasins vérifiés et les sites des enseignes sont maintenus dans `scripts/store-websites.json`. L’import de l’annuaire réapplique ces liens par identifiant de lieu, ou par nom exact de l’enseigne pour les fiches sans site web.

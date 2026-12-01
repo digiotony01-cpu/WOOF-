@@ -15,7 +15,10 @@ const freeDuration = {min:null, max:null, label:'À ton rythme', kind:'free'};
 const officialDuration = (minutes, label) => ({min:minutes, max:minutes, label, kind:'published'});
 
 export const outingFilters = {
-  short: {label:'15 minutes', description:'Une sortie à la carte. Fais demi-tour vers 7 minutes, avec une marge pour le retour.'},
+  short: {label:'15 min'},
+  half: {label:'30 min'},
+  hour: {label:'1 h'},
+  long: {label:'2 h'},
   quiet: {label:'Au calme', description:'Des allées où tu peux adapter ta sortie. La fréquentation et le bruit varient selon l’heure.'},
   discover: {label:'À découvrir', description:'Des parcours documentés pour changer d’air.'},
 };
@@ -43,7 +46,7 @@ export const outings = [
     evidence:['Distance, durée, départ et balisage publiés dans le topo officiel.'],
     source:tourism('promenade-des-sources-de-lallondon',
       'https://static.apidae-tourisme.com/filestore/objets-touristiques/plans/5/132/34243589/des-sources-de-l-allondon.gpx'),
-    tags:['discover'],
+    tags:['hour','discover'],
   },
   {
     id:'lac-divonne', name:'Le tour du lac de Divonne', city:'Divonne-les-Bains', cityId:'01143', area:'Pays de Gex',

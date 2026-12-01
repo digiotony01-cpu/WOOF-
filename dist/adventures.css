@@ -226,3 +226,53 @@
     100% { transform:scale(1) rotate(0); }
   }
 }
+
+.adventure-trophy-link { margin-top:17px;background:#ffffff13;color:#fff4e7;border-color:#fff1ce78; }
+.adventure-trophy-link img { filter:invert(1); }
+.expedition-bonus { grid-column:1/-1;color:var(--ink);font-weight:680;display:flex;align-items:center;gap:8px; }
+.trophy-gallery {
+  display:grid;gap:17px;padding:clamp(16px,3vw,30px);border:1px solid var(--line);border-radius:24px;
+  background:linear-gradient(140deg,var(--soft),var(--panel) 55%);
+}
+.trophy-head { display:flex;align-items:center;justify-content:space-between;gap:8px 17px;flex-wrap:wrap; }
+.trophy-head h2 { margin:0 0 3px;font-size:clamp(25px,4vw,36px); }
+.trophy-head p { color:var(--muted);font-size:.875rem; }
+.trophy-balance { display:inline-flex;align-items:baseline;gap:5px;padding:8px 12px;border-radius:12px;background:var(--lime);color:#1a254a;font:800 21px/1.1 var(--display); }
+.trophy-balance span { font:700 .875rem/1.1 "DM Sans",system-ui,sans-serif; }
+.trophy-next { display:grid;gap:7px;line-height:1.4; }
+.trophy-next progress { display:block;width:100%;height:9px;accent-color:var(--forest); }
+.trophy-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none; }
+.trophy-card { min-width:0;display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--panel); }
+.trophy-card[data-next] { border-color:var(--forest);box-shadow:0 0 0 1px var(--forest); }
+.trophy-art {
+  color:#182449;
+  display:grid;min-height:110px;place-items:center;align-content:center;gap:4px;padding:9px;
+  background:repeating-radial-gradient(ellipse at 115% 0%,transparent 0 11px,#fefbfa5e 12px 13px,transparent 14px 19px),var(--reward-color);
+}
+.trophy-emblem {
+  display:grid;place-items:center;width:58px;height:58px;
+  border:1px solid #25345757;border-radius:20px 20px 25px 25px;background:#fff9ed;
+  box-shadow:0 4px 0 #23355844;transform:rotate(-6deg);
+}
+.trophy-emblem i { width:27px;height:27px; }
+.trophy-emblem i img { filter:none; }
+.trophy-card[data-earned] .trophy-emblem { transform:rotate(5deg);box-shadow:0 3px 0 #241e4566,0 0 0 4px #fff9ec70; }
+.trophy-threshold { font-size:.875rem;font-weight:790; }
+.trophy-body { display:grid;align-content:start;gap:4px;padding:10px;overflow-wrap:anywhere; }
+.trophy-body h3 { margin:0;font:800 clamp(16px,2.4vw,20px)/1.1 var(--display); }
+.trophy-state,.trophy-gift { color:var(--muted);font-size:.875rem; }
+.trophy-state { display:flex;align-items:center;gap:4px;line-height:1.2; }
+.trophy-state i { height:14px;width:14px; }
+.trophy-card[data-earned] .trophy-state { color:var(--forest);font-weight:760; }
+.trophy-gift { margin-top:3px; }
+.reward-tone-iris { --reward-color:#daceff; }
+.reward-tone-sun { --reward-color:#ffcaab; }
+.reward-tone-night { --reward-color:#b9c9f8; }
+.reward-tone-frost { --reward-color:#c8eff0; }
+@media(min-width:1000px) {
+  .trophy-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .trophy-emblem { transition:transform .22s var(--woof-ease); }
+  .trophy-card:hover .trophy-emblem { transform:rotate(0) scale(1.05); }
+}
