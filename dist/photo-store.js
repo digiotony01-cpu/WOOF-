@@ -284,6 +284,31 @@ export function createPhotoStore({
     }
   }
 
+  async function restorePhotos(scope,photos) {
+    accountScope(scope);
+    const counts={photos:0,kept:0};
+    if(!photos.length) return counts;
+    return transaction('readwrite',(store,finish)=>{
+      const portraits=new Set();
+      visitOwned(store,scope,{walk:null},cursor=>portraits.add(cursor.value.dogId),()=>{
+        // The index read and all additions share a write transaction with normal photo edits.
+        for(const photo of photos) {
+          const request=store.get(photo.id);
+          request.onsuccess=()=>{
+            if(request.result||(photo.walkId===null&&portraits.has(photo.dogId))) {
+              counts.kept++;
+              return;
+            }
+            store.add({...photo,scope});
+            if(photo.walkId===null) portraits.add(photo.dogId);
+            counts.photos++;
+          };
+        }
+        finish(counts);
+      });
+    });
+  }
+
   async function deletePhoto(scope,id) {
     accountScope(scope);
     identifier(id);
@@ -309,10 +334,10 @@ export function createPhotoStore({
     });
   }
 
-  return {listPhotos,getPhoto,addPhoto,deletePhoto,clearPhotos};
+  return {listPhotos,getPhoto,addPhoto,restorePhotos,deletePhoto,clearPhotos};
 }
 
-export const {listPhotos,getPhoto,addPhoto,deletePhoto,clearPhotos}=createPhotoStore();
+export const {listPhotos,getPhoto,addPhoto,restorePhotos,deletePhoto,clearPhotos}=createPhotoStore();
 
 // Keep one URL manager per displayed view, then clear it on rerender, logout or unmount.
 export function createPhotoUrls(urls=globalThis.URL) {

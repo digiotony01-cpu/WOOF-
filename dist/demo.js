@@ -1,9 +1,9 @@
-import {collectRewards,rewardProgress} from './rewards.js?v=20';
-import {cleanFriend,dogProfile} from './dog-friends.js?v=20';
-import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=20';
-import {gpsMode,resumeGps} from './gps-session.js?v=20';
-import {createBackup,mergeBackup} from './backup.js?v=20';
-import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=20';
+import {collectRewards,rewardProgress} from './rewards.js?v=21';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=21';
+import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=21';
+import {gpsMode,resumeGps} from './gps-session.js?v=21';
+import {createBackup,mergeBackup} from './backup.js?v=21';
+import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=21';
 
 export const localProfileKey = 'woof-demo-v1';
 const key = localProfileKey;
@@ -56,7 +56,7 @@ export function demoApi(path,method,data) {
     const result=mergeBackup(state,data,cleanFavorites(state.savedOutings??readLocalFavorites()));
     state=result.profile;
     applyRewards();
-    return {profile:save(),counts:{...result.counts,points:Math.max(0,rewardProgress(state.rewards).points-points)}};
+    return {profile:save(),dogIds:result.dogIds,counts:{...result.counts,points:Math.max(0,rewardProgress(state.rewards).points-points)}};
   }
   if(!state) throw new Error('Connexion requise.');
   // Preserve existing walks and claims from the first release.

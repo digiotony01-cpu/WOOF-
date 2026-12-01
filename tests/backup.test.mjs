@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createBackup,mergeBackup,parseBackup} from '../dist/backup.js';
+import {includeBackupPhotos,matchBackupPhotos} from '../dist/backup-photos.js';
 import {demoApi,localProfileKey} from '../dist/demo.js';
 import {savedOutingsKey} from '../dist/favorites.js';
 
@@ -84,4 +85,41 @@ test('one API write preserves imported favorites from the legacy key and survive
   assert.deepEqual(demoApi('saved-outings','PATCH',{ids:['montsouris']}),['montsouris']);
   assert.deepEqual(demoApi('saved-outings','GET'),['montsouris']);
   assert.deepEqual(demoApi('backup/import','POST',archive).counts,{dogs:0,walks:0,friends:0,favorites:0,points:0});
+});
+
+
+// A JPEG start-of-frame header with a 2 × 1 image for the header inspection tests.
+const photoBlob=new Blob([Uint8Array.of(255,216,255,192,0,8,8,0,1,0,2,1,255,217)],{type:'image/jpeg'});
+const photo=(id,walkId=null)=>({id,walkId,dogId:1,createdAt:time,blob:photoBlob});
+
+test('a photo backup transfers portraits and completed walk images to the remapped dog',async()=>{
+  const source=profile('Tan',otherIdentity);
+  source.walks=[walk('new')];
+  source.draft=walk('pending');
+  const destination=profile('Moka',firstIdentity);
+  const archive=await includeBackupPhotos(createBackup(source,[],time),[
+    photo('portrait'),photo('walk-image','new'),photo('draft-image','pending'),
+  ]);
+  assert.equal(archive.version,2);
+  assert.deepEqual(archive.photos.map(item=>item.id),['portrait','walk-image']);
+  const backup=await parseBackup(JSON.stringify(archive));
+  const {profile:merged,dogIds}=mergeBackup(destination,backup,[]);
+  const restored=matchBackupPhotos(backup,merged,dogIds);
+  assert.deepEqual(restored.map(({dogId,walkId})=>[dogId,walkId]),[[2,null],[2,'new']]);
+  assert.equal(restored[1].width,2);
+  assert.deepEqual(await restored[1].blob.bytes(),await photoBlob.bytes());
+  destination.walks=[walk('new')];
+  const conflict=mergeBackup(destination,backup,[]);
+  assert.deepEqual(matchBackupPhotos(backup,conflict.profile,conflict.dogIds).map(item=>item.id),['portrait']);
+});
+
+test('a corrupt, duplicate or orphaned photo is rejected before any restore',async()=>{
+  const source=profile('Tan',otherIdentity);
+  source.walks=[walk('new')];
+  const base=await includeBackupPhotos(createBackup(source,[],time),[photo('pic','new')]);
+  const item=base.photos[0];
+  for(const photos of [[{...item,data:'SGVsbG8='}],[item,item],[{...item,walkId:'unknown'}]]) {
+    await assert.rejects(parseBackup(JSON.stringify({...base,photos})),/photo de cette sauvegarde/);
+  }
+  await assert.rejects(includeBackupPhotos(createBackup(source,[],time),Array(501).fill(photo('pic'))),/500 photos/);
 });

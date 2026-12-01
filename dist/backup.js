@@ -1,8 +1,9 @@
-import {cleanFriend,dogProfile} from './dog-friends.js?v=20';
-import {cleanFavorites} from './favorites.js?v=20';
-import {validPosition} from './footprint.js?v=20';
-import {gpsMode,simulationMode} from './gps-session.js?v=20';
-import {mergeRewardLedgers} from './rewards.js?v=20';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=21';
+import {parseBackupPhotos} from './backup-photos.js?v=21';
+import {cleanFavorites} from './favorites.js?v=21';
+import {validPosition} from './footprint.js?v=21';
+import {gpsMode,simulationMode} from './gps-session.js?v=21';
+import {mergeRewardLedgers} from './rewards.js?v=21';
 
 const format='woof-backup';
 const version=1;
@@ -80,7 +81,7 @@ export async function parseBackup(value) {
   try {payload=JSON.parse(value.replace(/^\uFEFF/,''));}
   catch {throw new Error('Choisis un fichier JSON exporté par WOOF.');}
   let data;
-  if(payload?.format===format&&payload.version===version) data=payload.profile;
+  if(payload?.format===format&&[version,2].includes(payload.version)) data=payload.profile;
   else if(payload?.format===undefined&&payload?.demo===true) data=payload;
   if(!isRecord(data)||!Array.isArray(data.dogs)||!Array.isArray(data.walks)||data.dogs.length>12) {
     throw new Error('Ce fichier ne correspond pas à une sauvegarde WOOF prise en charge.');
@@ -90,10 +91,14 @@ export async function parseBackup(value) {
   if(dogs.size!==normalized.length||new Set(normalized.map(dog=>dog.socialId)).size!==normalized.length) invalid('identifiants des chiens');
   const friends=data.friends??[], marks=data.markLog??data.claims??[];
   if(!Array.isArray(friends)||!Array.isArray(marks)) invalid('carnet');
-  return {
-    dogs:normalized,walks:data.walks.map(walk=>normalizeWalk(walk,dogs)),friends:friends.map(friend=>normalizeFriend(friend,dogs)),
+  const walks=data.walks.map(walk=>normalizeWalk(walk,dogs));
+  if(new Set(walks.map(walk=>walk.id)).size!==walks.length) invalid('identifiants des promenades');
+  const profile={
+    dogs:normalized,walks,friends:friends.map(friend=>normalizeFriend(friend,dogs)),
     markLog:marks.map(normalizeMark),rewards:mergeRewardLedgers(undefined,data.rewards),savedOutings:cleanFavorites(data.savedOutings),
   };
+  if(payload.format===format&&payload.version===2) profile.photos=await parseBackupPhotos(payload.photos,profile);
+  return profile;
 }
 
 export function mergeBackup(current,backup,savedOutings) {
@@ -135,6 +140,7 @@ export function mergeBackup(current,backup,savedOutings) {
   const favorites=cleanFavorites([...savedOutings,...backup.savedOutings]);
   return {
     profile:{...current,dogs,walks,friends,markLog,savedOutings:favorites,rewards:mergeRewardLedgers(current.rewards,backup.rewards)},
+    dogIds:Object.fromEntries(remap),
     counts:{dogs:dogs.length-current.dogs.length,walks:walks.length-current.walks.length,
       friends:friends.length-(current.friends?.length??0),favorites:favorites.length-savedOutings.length},
   };

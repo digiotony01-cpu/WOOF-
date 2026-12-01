@@ -1,8 +1,8 @@
-import {findOutings, getOuting, outingFilters} from './outings.js?v=20';
+import {findOutings, getOuting, outingFilters} from './outings.js?v=21';
 
-import {playCue,reveal} from './feedback.js?v=20';
-import {loadSavedTrace,nearbyOutingRows,outingDurations,tracedOutings} from './traced-outings.js?v=20';
-import {readLocalFavorites,writeLocalFavorites} from './favorites.js?v=20';
+import {playCue,reveal} from './feedback.js?v=21';
+import {loadSavedTrace,nearbyOutingRows,outingDurations,tracedOutings} from './traced-outings.js?v=21';
+import {readLocalFavorites,writeLocalFavorites} from './favorites.js?v=21';
 
 const filtersWithSaved = {...outingFilters,saved:{label:'À faire',description:'Tes idées de balade gardées sur cet appareil.'}};
 
