@@ -1,7 +1,9 @@
-import {collectRewards,rewardProgress} from './rewards.js?v=19';
-import {cleanFriend,dogTraits} from './dog-friends.js?v=19';
-import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=19';
-import {gpsMode,resumeGps} from './gps-session.js?v=19';
+import {collectRewards,rewardProgress} from './rewards.js?v=20';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=20';
+import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=20';
+import {gpsMode,resumeGps} from './gps-session.js?v=20';
+import {createBackup,mergeBackup} from './backup.js?v=20';
+import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=20';
 
 export const localProfileKey = 'woof-demo-v1';
 const key = localProfileKey;
@@ -10,30 +12,6 @@ const seed = () => ({email:'demo@woof.invalid', demo:true,game:true,hasPrivateZo
   dogs:[{id:1,name:'Moka',breed:'Croisé',birth:null,avatar:'sun'}],walks:[],claims:[],markLog:[],draft:null});
 const copy = value => structuredClone(value);
 
-function dogProfile(input) {
-  const text=(value,max)=>typeof value==='string'?value.trim().slice(0,max):'';
-  const name=text(input.name,40), breed=text(input.breed,60), bio=text(input.bio,180);
-  const birth=typeof input.birth==='string'?input.birth.trim()||null:null;
-  const avatar=input.avatar, color=input.color || null;
-  if (!name || !['sun','moss','lilac'].includes(avatar) ||
-    (color && !['coral','moss','lilac','blue','sun'].includes(color)) ||
-    (input.birth != null && typeof input.birth!=='string') || (birth && (
-      !/^\d{4}-\d{2}-\d{2}$/.test(birth) || !Number.isFinite(Date.parse(birth)) ||
-      new Date(birth).toISOString().slice(0,10)!==birth || Date.parse(birth)>Date.now()))) {
-    throw new Error('Vérifiez le prénom, la date, l’avatar et la couleur.');
-  }
-  let weight=null;
-  if (input.weight != null && input.weight!=='') {
-    if (typeof input.weight!=='number' && (typeof input.weight!=='string' || !/^\d+(?:[.,]\d)?$/.test(input.weight.trim()))) {
-      throw new Error('Indiquez un poids entre 0,1 et 200 kg.');
-    }
-    weight=typeof input.weight==='number'?input.weight:Number(input.weight.trim().replace(',','.'));
-    if (!Number.isFinite(weight) || weight<0.1 || weight>200 || Math.abs(Math.round(weight*10)-weight*10)>1e-7) {
-      throw new Error('Indiquez un poids entre 0,1 et 200 kg, avec une décimale au maximum.');
-    }
-  }
-  return {name,breed,birth,avatar,color,weight,bio,...dogTraits(input)};
-}
 
 export function demoApi(path,method,data) {
   let state=JSON.parse(localStorage.getItem(key)||'null');
@@ -57,6 +35,29 @@ export function demoApi(path,method,data) {
     state??=path==='auth/local'?{...seed(),dogs:[]}:seed();
     identifyDogs();applyRewards();return save();
   }
+  if(path==='saved-outings') {
+    if(method==='GET') return state?.savedOutings??readLocalFavorites();
+    if(method==='PATCH') {
+      if(!state) return writeLocalFavorites(data.ids);
+      state.savedOutings=cleanFavorites(data.ids);
+      localStorage.setItem(key,JSON.stringify(state));
+      return state.savedOutings;
+    }
+  }
+  if(path==='backup/export'&&method==='GET') {
+    const profile=state??{...seed(),dogs:[]};
+    return createBackup(profile,profile.savedOutings??readLocalFavorites());
+  }
+  if(path==='backup/import'&&method==='POST') {
+    state??={...seed(),dogs:[]};
+    state.markLog??=state.claims.map(({id,cell,kind,at})=>({id,cell,kind,at}));
+    identifyDogs();
+    const points=rewardProgress(state.rewards).points;
+    const result=mergeBackup(state,data,cleanFavorites(state.savedOutings??readLocalFavorites()));
+    state=result.profile;
+    applyRewards();
+    return {profile:save(),counts:{...result.counts,points:Math.max(0,rewardProgress(state.rewards).points-points)}};
+  }
   if(!state) throw new Error('Connexion requise.');
   // Preserve existing walks and claims from the first release.
   state.markLog ??= state.claims.map(({id,cell,kind,at})=>({id,cell,kind,at}));
@@ -67,7 +68,11 @@ export function demoApi(path,method,data) {
     return applyRewards()||updated?save():copy(state);
   }
   if(path==='export') return copy(state);
-  if(path==='logout'||(path==='me'&&method==='DELETE')) {localStorage.removeItem(key);return {};}
+  if(path==='logout'||(path==='me'&&method==='DELETE')) {
+    localStorage.removeItem(key);
+    if(method==='DELETE') localStorage.removeItem(savedOutingsKey);
+    return {};
+  }
   if(path==='rewards/equip'&&method==='PATCH') {
     applyRewards();
     if(data?.id!==null && !rewardProgress(state.rewards).unlocked.some(badge=>badge.id===data?.id)) {

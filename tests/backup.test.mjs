@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {createBackup,mergeBackup,parseBackup} from '../dist/backup.js';
+import {demoApi,localProfileKey} from '../dist/demo.js';
+import {savedOutingsKey} from '../dist/favorites.js';
+
+const time=Date.parse('2026-03-16T12:00:00Z');
+const firstIdentity='db114ccb-fba8-4efb-9506-ed8748a0d6ed';
+const otherIdentity='15bec22b-0b0d-437c-ab2c-4c45c7513c49';
+const dog=(name,socialId)=>({id:1,name,avatar:'sun',socialId});
+const walk=(id,mode='gps')=>({id,dog:1,started:time,ended:time+5_000,mode,elapsed:5000,meters:20,
+  points:[{lat:46,lng:6,t:time},{lat:46.00017,lng:6,t:time+5000}]});
+const profile=(name,identity)=>({demo:true,dogs:[dog(name,identity)],walks:[],friends:[],markLog:[],claims:[],draft:null});
+
+test('a backup preserves completed tracks and excludes the active draft',async()=>{
+  const current=profile('Tan',firstIdentity);
+  current.walks=[walk('done')];
+  current.draft=walk('pending');
+  const file=createBackup(current,['parc-des-evaux'],time);
+  const decoded=await parseBackup(JSON.stringify(file));
+  assert.equal(decoded.walks.length,1);
+  assert.equal(decoded.walks[0].id,'done');
+  assert.equal(decoded.walks[0].points[1].lat,46.00017);
+  assert.equal(decoded.walks[0].mode,'gps');
+  assert.deepEqual(decoded.savedOutings,['parc-des-evaux']);
+  assert.equal(file.profile.draft,undefined);
+});
+
+test('fusion keeps local records, remaps another dog’s walks and friends, and is repeatable',async()=>{
+  const destination=profile('Moka',firstIdentity);
+  destination.walks=[walk('existing')];
+  destination.draft={...walk('in-progress'),ended:undefined};
+  destination.rewards={awards:['first-walk'],equipped:null};
+  const source=profile('Tan',otherIdentity);
+  source.walks=[walk('new'),walk('in-progress')];
+  source.rewards={awards:['first-walk','weekly-walk@1773619200000'],equipped:'compass'};
+  source.friends=[{dogId:1,friend:{id:'e3b08f01-1633-4fef-ae8a-9a9aac87c847',name:'Pablo'}}];
+  const saved=['parc-des-evaux'];
+  const archive=await parseBackup(JSON.stringify(createBackup(source,['montsouris'],time)));
+  const result=mergeBackup(destination,archive,saved);
+  assert.deepEqual(result.counts,{dogs:1,walks:1,friends:1,favorites:1});
+  assert.equal(result.profile.dogs[0],destination.dogs[0]);
+  assert.equal(result.profile.walks.find(item=>item.id==='new').dog,2);
+  assert.equal(result.profile.friends[0].dogId,2);
+  assert.equal(result.profile.draft,destination.draft);
+  assert.deepEqual(result.profile.rewards,{awards:['first-walk','weekly-walk@1773619200000'],equipped:'compass'});
+  const twice=mergeBackup(result.profile,archive,result.profile.savedOutings);
+  assert.deepEqual(twice.counts,{dogs:0,walks:0,friends:0,favorites:0});
+  assert.deepEqual(twice.profile,result.profile);
+});
+
+test('legacy exports are recognized with a stable identity and invalid GPS is rejected',async()=>{
+  const old=profile('Tan',undefined);
+  old.walks=[{...walk('old'),mode:undefined}];
+  const one=await parseBackup(JSON.stringify(old)), two=await parseBackup(JSON.stringify(old));
+  assert.equal(one.dogs[0].socialId,two.dogs[0].socialId);
+  assert.equal(one.walks[0].mode,'simulation');
+  old.walks[0].points[0].lat=100;
+  await assert.rejects(parseBackup(JSON.stringify(old)),/tracé GPS/);
+  await assert.rejects(parseBackup('{"walks": []}'),/sauvegarde WOOF/);
+});
+
+test('one API write preserves imported favorites from the legacy key and survives a quota refusal',async()=>{
+  const records=new Map([[savedOutingsKey,'["parc-des-evaux"]']]);
+  let reject=false;
+  globalThis.localStorage={
+    getItem:key=>records.get(key)??null,
+    setItem:(key,value)=>{if(reject) throw new DOMException('Full','QuotaExceededError');records.set(key,value);},
+    removeItem:key=>records.delete(key),
+  };
+  const src=profile('Tan',otherIdentity);
+  src.walks=[walk('record')];
+  const archive=await parseBackup(JSON.stringify(createBackup(src,['montsouris'],time)));
+  reject=true;
+  assert.throws(()=>demoApi('backup/import','POST',archive),error=>error.name==='QuotaExceededError');
+  assert.equal(records.has(localProfileKey),false);
+  assert.deepEqual(demoApi('saved-outings','GET'),['parc-des-evaux']);
+  reject=false;
+  const result=demoApi('backup/import','POST',archive);
+  assert.equal(result.profile.dogs.length,1);
+  assert.equal(result.profile.walks.length,1);
+  assert.deepEqual(demoApi('saved-outings','GET'),['parc-des-evaux','montsouris']);
+  assert.equal(demoApi('backup/export','GET').profile.savedOutings.length,2);
+  assert.deepEqual(demoApi('saved-outings','PATCH',{ids:['montsouris']}),['montsouris']);
+  assert.deepEqual(demoApi('saved-outings','GET'),['montsouris']);
+  assert.deepEqual(demoApi('backup/import','POST',archive).counts,{dogs:0,walks:0,friends:0,favorites:0,points:0});
+});

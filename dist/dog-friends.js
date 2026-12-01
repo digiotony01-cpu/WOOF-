@@ -45,6 +45,30 @@ export function dogTraits(input) {
   return {...fields,meeting:text(input?.meeting,240)};
 }
 
+export function dogProfile(input) {
+  const name=text(input.name,40), breed=text(input.breed,60), bio=text(input.bio,180);
+  const birth=typeof input.birth==='string'?input.birth.trim()||null:null;
+  const avatar=input.avatar, color=input.color || null;
+  if (!name || !['sun','moss','lilac'].includes(avatar) ||
+    (color && !['coral','moss','lilac','blue','sun'].includes(color)) ||
+    (input.birth != null && typeof input.birth!=='string') || (birth && (
+      !/^\d{4}-\d{2}-\d{2}$/.test(birth) || !Number.isFinite(Date.parse(birth)) ||
+      new Date(birth).toISOString().slice(0,10)!==birth || Date.parse(birth)>Date.now()))) {
+    throw new Error('Vérifiez le prénom, la date, l’avatar et la couleur.');
+  }
+  let weight=null;
+  if (input.weight != null && input.weight!=='') {
+    if (typeof input.weight!=='number' && (typeof input.weight!=='string' || !/^\d+(?:[.,]\d)?$/.test(input.weight.trim()))) {
+      throw new Error('Indiquez un poids entre 0,1 et 200 kg.');
+    }
+    weight=typeof input.weight==='number'?input.weight:Number(input.weight.trim().replace(',','.'));
+    if (!Number.isFinite(weight) || weight<0.1 || weight>200 || Math.abs(Math.round(weight*10)-weight*10)>1e-7) {
+      throw new Error('Indiquez un poids entre 0,1 et 200 kg, avec une décimale au maximum.');
+    }
+  }
+  return {name,breed,birth,avatar,color,weight,bio,...dogTraits(input)};
+}
+
 export function cleanFriend(input) {
   const name=text(input?.name,40);
   if(!name || typeof input.id!=='string' || !identity.test(input.id)) return undefined;

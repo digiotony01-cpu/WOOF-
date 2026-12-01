@@ -1,19 +1,10 @@
-import {findOutings, getOuting, outingFilters} from './outings.js?v=19';
+import {findOutings, getOuting, outingFilters} from './outings.js?v=20';
 
-import {playCue,reveal} from './feedback.js?v=19';
-import {loadSavedTrace,nearbyOutingRows,outingDurations,tracedOutings} from './traced-outings.js?v=19';
+import {playCue,reveal} from './feedback.js?v=20';
+import {loadSavedTrace,nearbyOutingRows,outingDurations,tracedOutings} from './traced-outings.js?v=20';
+import {readLocalFavorites,writeLocalFavorites} from './favorites.js?v=20';
 
-const savedKey = 'woof-saved-outings';
 const filtersWithSaved = {...outingFilters,saved:{label:'À faire',description:'Tes idées de balade gardées sur cet appareil.'}};
-
-function readSavedOutings() {
-  try {
-    const ids = JSON.parse(localStorage.getItem(savedKey));
-    return new Set(Array.isArray(ids) ? ids.filter(id=>typeof id==='string'&&(getOuting(id)||id.includes('~'))) : []);
-  } catch {
-    return new Set();
-  }
-}
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -22,7 +13,7 @@ function element(tag, text, className) {
   return node;
 }
 
-export function mountOutingPanel({getCity, onShow, onChooseCity, onLocate}) {
+export function mountOutingPanel({getCity,onShow,onChooseCity,onLocate,readFavorites=readLocalFavorites,writeFavorites=writeLocalFavorites}) {
   const dialog = document.querySelector('#outings-dialog');
   const filters = dialog.querySelector('.outings-dialog-filters');
   const scope = dialog.querySelector('.outings-scope');
@@ -31,7 +22,11 @@ export function mountOutingPanel({getCity, onShow, onChooseCity, onLocate}) {
   let useAll = false;
   let visible=12, revision=0, reopen=false;
   let locatedCity;
-  const saved = readSavedOutings();
+  let saved = new Set(readLocalFavorites());
+
+  function refreshFavorites() {
+    try {saved=new Set(readFavorites());} catch {}
+  }
 
   const buttons = new Map(Object.entries(filtersWithSaved).map(([id, filter]) => {
     const button = element('button', filter.label, 'chip');
@@ -98,17 +93,16 @@ export function mountOutingPanel({getCity, onShow, onChooseCity, onLocate}) {
     }
     updateSavedButton();
     keep.addEventListener('click', () => {
+      refreshFavorites();
       const next = new Set(saved);
       if (next.has(outing.id)) next.delete(outing.id);
       else next.add(outing.id);
       try {
-        localStorage.setItem(savedKey,JSON.stringify([...next]));
+        saved=new Set(writeFavorites([...next]));
       } catch {
         scope.textContent = 'Cet appareil ne peut pas enregistrer tes idées pour le moment.';
         return;
       }
-      saved.clear();
-      for (const id of next) saved.add(id);
       updateSavedButton();
       playCue(saved.has(outing.id)?'saved':'select');
       if (selected === 'saved') {
@@ -140,6 +134,7 @@ export function mountOutingPanel({getCity, onShow, onChooseCity, onLocate}) {
 
   async function render(focusFrom) {
     const request=++revision;
+    refreshFavorites();
     const city = locatedCity||getCity();
     const origin = {center:[city.lat,city.lng]};
     for (const [id, button] of buttons) {

@@ -26,6 +26,8 @@ Les balades GPS, les simulations, la progression, les écussons et le carnet d�
 
 Les itinéraires préparés restent disponibles après fermeture de la page. Pour un parcours qui dispose d’un tracé, le suivi indique une position estimée sur le tracé et signale les écarts après deux mesures suffisamment précises. Depuis une balade GPS enregistrée, le GPX exporte les coordonnées par segment, sans les horaires ni les informations du chien.
 
+Dans Promenade, le lecteur GPX ouvre les routes et les segments à partir d’un fichier local. Plusieurs segments sont proposés séparément, ce qui évite de relier des portions interrompues. Dans Paramètres, la sauvegarde JSON permet de transférer manuellement le carnet vers un autre navigateur. La fusion ajoute les balades terminées, les fiches chiens, les amis, les favoris et la progression, et préserve les données locales en cas de doublon. Les anciens exports JSON WOOF sont également lisibles. Les photos sont stockées dans un espace distinct et les balades en cours restent sur leur appareil.
+
 Le logo éditable est dans `scripts/woof-mark.svg`. La boucle originale `dist/ambiance.mp3` peut être reconstruite avec `python3 scripts/make-ambience.py` (NumPy et ffmpeg).
 
 ## Tracés de balades et sites des animaleries

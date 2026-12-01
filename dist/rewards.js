@@ -1,4 +1,4 @@
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=19';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=20';
 
 export const missionPoints = Object.freeze({
   'first-walk':20,
@@ -44,6 +44,13 @@ function awardKeys(value) {
     if(rest.length || !Object.hasOwn(missionPoints,id)) return false;
     return id.startsWith('weekly-') ? /^\d{1,15}$/.test(week||'') : week===undefined;
   }));
+}
+
+export function mergeRewardLedgers(previous,incoming) {
+  const awards=[...new Set([...awardKeys(previous?.awards),...awardKeys(incoming?.awards)])];
+  const unlocked=rewardProgress({awards}).unlocked;
+  const equipped=[previous?.equipped,incoming?.equipped].find(id=>unlocked.some(badge=>badge.id===id));
+  return {awards,equipped:equipped??null};
 }
 
 export function rewardProgress(ledger) {
