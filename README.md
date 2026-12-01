@@ -22,7 +22,9 @@ python3 scripts/import-directory.py dossier-mission-museaux dist/data/lieux-util
 
 ## Fonctionnement de la démo
 
-Les balades GPS, les simulations, la progression, les écussons et le carnet d’amis sont stockés dans le navigateur. Les balades GPS nécessitent la géolocalisation et WOOF au premier plan. Si l’écran est verrouillé ou si l’on quitte l’onglet, le suivi se met en pause et peut être repris. Sur les appareils compatibles, le marcheur peut maintenir l’écran allumé. Le premier point GPS est sauvegardé tout de suite, puis les points sont sauvegardés par petits lots. La mise en pause et la fin de la balade déclenchent une sauvegarde immédiate. Le fond de carte en ligne provient d’OpenStreetMap. Les cartes de progression et les affiches sont générées sur l’appareil. Sur les navigateurs compatibles, le partage ouvre le menu système. Les images peuvent aussi être téléchargées.
+Les balades GPS, les simulations, la progression, les écussons et le carnet d’amis sont stockés dans le navigateur. Les balades GPS nécessitent la géolocalisation et WOOF au premier plan. Si l’écran est verrouillé ou si l’on quitte l’onglet, le suivi se met en pause et peut être repris. Sur les appareils compatibles, le marcheur peut maintenir l’écran allumé. Le premier point GPS est sauvegardé tout de suite, puis les points sont sauvegardés par petits lots. La mise en pause et la fin de la balade déclenchent une sauvegarde immédiate. Le fond de carte en ligne provient d’OpenStreetMap. Les cartes de progression et les affiches sont générées sur l’appareil. Sur les navigateurs compatibles, le partage ouvre le menu système. Les cartes de balade et de bilan proposent un format Story 1080 × 1920 et un format Publication 1080 × 1350. La photo ajoutée à une carte est traitée sur l’appareil. Les cartes de résultats n’incluent aucune coordonnée. L’affiche de disparition peut aussi être exportée en Story.
+
+Dans Paramètres, « Aider à tester WOOF » permet de télécharger le nombre de préparations, de départs, d’interruptions et de sorties GPS terminées. Le bilan signale si une deuxième sortie a eu lieu un autre jour dans la semaine suivant la première. Il ne contient ni date précise, ni coordonnées, ni identité. Le partage du bilan se fait à l’initiative du testeur.
 
 Les itinéraires préparés restent disponibles après fermeture de la page. Pour un parcours qui dispose d’un tracé, le suivi indique une position estimée sur le tracé et signale les écarts après deux mesures suffisamment précises. Depuis une balade GPS enregistrée, le GPX exporte les coordonnées par segment, sans les horaires ni les informations du chien.
 
@@ -33,6 +35,17 @@ Dans Aventures, « Trois jours dehors » suit les jours de balade GPS pour chaqu
 Dans l’historique privé, filtre les balades par chien et par période. « Refaire ce parcours » prépare le guidage à partir d’une ancienne balade GPS. Si l’enregistrement a été interrompu, choisis un segment à refaire. Le bilan et la carte de progression continuent de couvrir toutes les sorties du type sélectionné (GPS ou simulation).
 
 Le logo éditable est dans `scripts/woof-mark.svg`. La boucle originale `dist/ambiance.mp3` peut être reconstruite avec `python3 scripts/make-ambience.py` (NumPy et ffmpeg).
+
+## Pilote et choix d’interface
+
+Le paramètre `?pilote=paris` ouvre la carte sur Paris. Les parcours documentés autour de Bercy, Montsouris et du jardin Tino Rossi sont des points de départ pour le test. Le signalement accessible dans la fiche d’un parcours produit un texte avec la source publique. Le testeur choisit son destinataire.
+
+| Référence | Parcours observé | Choix WOOF |
+| --- | --- | --- |
+| [Strava](https://support.strava.com/en-us/articles/17718841-how-do-i-share-my-strava-activity-to-instagram-stories-as-a-transparent-sticker) | Des statistiques partagées sur une photo choisie par l’utilisateur, avec respect des métriques masquées. | Carte prête à publier, photo facultative, une statistique dominante et aucune coordonnée dans le visuel. |
+| [AllTrails](https://support.alltrails.com/hc/en-us/articles/37227964040852-How-to-use-filters-to-find-trails) | Des filtres de découverte près de la carte, notamment pour l’accès avec un chien. | Durées accessibles depuis l’accueil et source d’accès disponible avant le départ. |
+| [Duolingo](https://blog.duolingo.com/shape-language-duolingos-art-style/) | Couleurs saturées, formes cohérentes et mouvement sur les moments à retenir. | Violet, accent citron et animation de la récompense, avec respect du réglage de réduction des animations. |
+| [Nike Run Club](https://www.nike.com/nrc-app?mi=defaultdashboard) | Une sortie guidée et des défis de pratique récurrents. | Départ visible, guidage au rythme du chien et défi hebdomadaire sur trois jours de balade. |
 
 ## Tracés de balades et sites des animaleries
 

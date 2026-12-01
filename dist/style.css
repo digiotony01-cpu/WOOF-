@@ -151,26 +151,28 @@ h2{font:750 24px/1.09 var(--display);letter-spacing:-.042em;margin-bottom:12px}
 .dashboard{display:grid;gap:14px;min-width:0}
 .launch-hero {
   isolation:isolate;overflow:hidden;position:relative;
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:1fr auto;
-  grid-template-areas:"intro visual" "actions visual";gap:12px 5px;
-  min-height:clamp(300px,27vw,400px);padding:11px;margin-bottom:clamp(18px,2.1vw,30px);
-  background:var(--hero);color:#fff;border-radius:30px;box-shadow:0 14px 34px #392d9a30
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;
+  grid-template-areas:"intro" "actions";gap:16px;
+  min-height:clamp(316px,33vw,472px);padding:clamp(22px,4.1vw,64px);margin-bottom:clamp(19px,2.4vw,36px);
+  background:#21193b;color:#fff;border-radius:30px;box-shadow:0 15px 34px #2c224c37
 }
-.launch-content {
-  grid-area:intro;align-self:end;min-width:0;
-  padding:clamp(12px,3vw,42px) clamp(12px,3vw,38px) 0;
+.launch-hero::after {
+  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,#18132cf5 0%,#18132cd2 25%,#18132c40 55%,#18132c09 75%),
+    linear-gradient(0deg,#18132c83,transparent 58%);
 }
+.launch-content {grid-area:intro;align-self:end;min-width:0;}
 .launch-hero h1 {
-  font:800 clamp(47px,7.3vw,104px)/.93 var(--display);
+  font:800 clamp(52px,8.5vw,120px)/.93 var(--display);
   letter-spacing:-.08em;
 }
 .launch-hero h1 span{white-space:nowrap;color:inherit}
 .launch-hero h1 em{color:var(--lime);font-style:normal}
-.launch-hero p { margin:clamp(11px,1.6vw,19px) 0 0;max-width:29ch;color:#f1eeff;line-height:1.43;font-size:clamp(15px,1.5vw,18px); }
-.launch-visual {grid-area:visual;position:relative;overflow:hidden;border-radius:22px;min-height:100%;background:#c9c882}
-.launch-image {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 52%}
-.launch-actions {grid-area:actions;align-self:start;padding:5px clamp(12px,3vw,38px) clamp(13px,3vw,40px);gap:8px}
-.launch-gps {background:#fff2;color:#fff;border-color:#fff8}
+.launch-hero p { margin:clamp(9px,1.6vw,19px) 0 0;max-width:27ch;color:#fff;line-height:1.43;font-size:clamp(15px,1.55vw,20px); }
+.launch-visual {position:absolute;inset:0;z-index:-2;overflow:hidden}
+.launch-image {width:100%;height:100%;object-fit:cover;object-position:59% 49%}
+.launch-actions {grid-area:actions;align-self:start;gap:8px}
+.launch-gps {background:#241c46a8;color:#fff;border-color:#fff9}
 .launch-gps i img {filter:brightness(0) invert(1)}
 .launch-gps[data-in-progress] {background:#fff;color:#30258d;border-color:#fff}
 .launch-gps[data-in-progress] img {filter:brightness(0)}
@@ -269,16 +271,12 @@ select{padding-inline-end:31px}
   .map-toolbar{min-height:53px;padding:5px 9px}
   #map{height:clamp(310px,47dvh,480px)}
   .map-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"outings" "map" "aside";grid-template-rows:auto;gap:19px}
-  .launch-hero{
-    grid-template-columns:minmax(0,1fr) minmax(0,.91fr);grid-template-rows:auto auto;
-    grid-template-areas:"intro visual" "actions actions";min-height:0;
-    border-radius:24px;padding:8px;gap:10px;margin-bottom:17px
-  }
-  .launch-visual{min-height:146px;border-radius:17px}
-  .launch-image{object-position:54% 46%}
-  .launch-content{align-self:center;padding:clamp(5px,2vw,15px) 0 clamp(5px,2vw,15px) 7px}
-  .launch-hero h1{font-size:clamp(38px,11vw,71px)}
-  .launch-hero p{font-size:clamp(14px,3.9vw,17px);margin-top:8px}
+  .launch-hero{min-height:354px;border-radius:24px;padding:15px;gap:11px;margin-bottom:17px}
+  .launch-hero::after{background:linear-gradient(0deg,#18132cf9 0%,#18132cce 29%,#18132c22 67%,transparent 100%),
+    linear-gradient(90deg,#18132c66,transparent 74%)}
+  .launch-image{object-position:72% 45%}
+  .launch-hero h1{font-size:clamp(48px,12vw,76px)}
+  .launch-hero p{font-size:clamp(14px,3.8vw,17px);margin-top:7px}
   .launch-actions{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:6px;padding:0}
   .launch-actions .button{font-size:clamp(12px,3.5vw,15px);min-height:46px;padding:6px;gap:5px}
   .launch-actions .button i{width:17px;height:17px}

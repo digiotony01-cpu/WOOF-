@@ -1,5 +1,5 @@
-import {playCue,reveal} from './feedback.js?v=24';
-import {canShareData,cardFile,makeCard} from './share-walk.js?v=24';
+import {playCue,reveal} from './feedback.js?v=25';
+import {canShareData,cardFile,makeCard} from './share-walk.js?v=25';
 
 const draftKey = 'woof:missing-dog-draft:v1';
 const draftFields = ['name', 'date', 'place', 'description'];
@@ -84,6 +84,10 @@ export function renderHelp() {
 
       <section class="panel help-preview" data-help-preview hidden aria-labelledby="help-preview-title">
         <h2 id="help-preview-title" tabindex="-1">Aperçu de l’affiche</h2>
+        <div class="story-formats help-form-actions" role="group" aria-label="Format de l’affiche">
+          <button class="chip" type="button" data-poster-format="poster" aria-pressed="true">Affiche</button>
+          <button class="chip" type="button" data-poster-format="story" aria-pressed="false">Story</button>
+        </div>
         <img class="help-poster share-card-image" data-help-image alt="Affiche de disparition avec le texte affiché ci-dessous" hidden>
         <p class="help-preview-text" data-help-message></p>
         <div class="help-form-actions">
@@ -124,7 +128,7 @@ function localDateString(date) {
 
 function composeMessage({name, date, place, description, contact}) {
   const when = dateFormat.format(new Date(date + 'T12:00:00'));
-  const lines = ['Chien perdu · ' + name, 'Disparu le ' + when + ' à ' + place + '.', '', description];
+  const lines = ['Chien perdu · ' + name, 'Disparu le ' + when + ' à ' + place + '.', '', description.replace(/\s+/g,' ')];
   if (contact) lines.push('', 'Contact · ' + contact);
   return lines.join('\n');
 }
@@ -148,7 +152,7 @@ function lines(ctx,text,width) {
   });
 }
 
-async function renderPoster(message,photo) {
+export async function renderPoster(message,photo,format='poster') {
   let image,photoUnavailable=false;
   if(photo?.size) {
     const url=URL.createObjectURL(photo);
@@ -156,32 +160,40 @@ async function renderPoster(message,photo) {
     catch {image=undefined;photoUnavailable=true;}
     finally {URL.revokeObjectURL(url);}
   }
-  const {canvas,ctx}=makeCard(1080,1);
-  const font='34px system-ui,sans-serif';
-  ctx.font=font;
-  const text=lines(ctx,message,940);
-  const start=image?774:236;
-  canvas.height=start+text.length*48+56;
-  ctx.fillStyle='#fff7e9';
+  const story=format==='story';
+  const {canvas,ctx}=makeCard(1080,story?1920:1);
+  const top=story?205:0, photoTop=top+188, photoHeight=story?410:505;
+  const start=top+(image?photoHeight+255:232);
+  let fontSize=story?37:34, text;
+  do {
+    ctx.font=fontSize+'px system-ui,sans-serif';
+    text=lines(ctx,message,906);
+    if(!story||start+(text.length-1)*(fontSize+11)<=1664) break;
+    fontSize-=2;
+  } while(fontSize>=31);
+  if(story&&fontSize<31) throw new Error('Ce texte est trop long pour une story. Raccourcis-le ou choisis Affiche.');
+  const spacing=fontSize+11;
+  if(!story) canvas.height=start+text.length*spacing+56;
+  ctx.fillStyle='#fff8ef';
   ctx.fillRect(0,0,1080,canvas.height);
-  ctx.fillStyle='#1b2b70';
-  ctx.fillRect(0,0,1080,175);
-  ctx.fillStyle='#ffd197';
-  ctx.font='800 61px system-ui,sans-serif';
-  ctx.fillText('CHIEN PERDU',66,104);
-  ctx.font='bold 33px system-ui,sans-serif';
-  ctx.fillText('woof.',925,104);
+  ctx.fillStyle='#3c2b6f';
+  ctx.fillRect(0,0,1080,top+166);
+  ctx.fillStyle='#ffe0b1';
+  ctx.font='800 67px system-ui,sans-serif';
+  ctx.fillText('CHIEN PERDU',80,top+111,785);
+  ctx.font='bold 34px system-ui,sans-serif';
+  ctx.fillText('woof.',898,top+111,112);
   if(image) {
-    const scale=Math.min(940/image.naturalWidth,505/image.naturalHeight);
-    const width=image.naturalWidth*scale, height=image.naturalHeight*scale;
-    ctx.fillStyle='#eef1ff';
-    ctx.fillRect(70,199,940,505);
-    ctx.drawImage(image,Math.round((1080-width)/2),Math.round(199+(505-height)/2),width,height);
+    const scale=Math.min(920/image.naturalWidth,photoHeight/image.naturalHeight);
+    const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
+    ctx.fillStyle='#eee8fb';
+    ctx.fillRect(80,photoTop,920,photoHeight);
+    ctx.drawImage(image,Math.round((1080-width)/2),Math.round(photoTop+(photoHeight-height)/2),width,height);
   }
-  ctx.fillStyle='#19244a';
-  ctx.font=font;
-  for(const [index,line] of text.entries()) ctx.fillText(line,70,start+index*48);
-  return {file:await cardFile(canvas,'woof-chien-perdu.png'),photoUnavailable};
+  ctx.fillStyle='#271e44';
+  ctx.font=fontSize+'px system-ui,sans-serif';
+  for(const [index,line] of text.entries()) ctx.fillText(line,84,start+index*spacing,906);
+  return {file:await cardFile(canvas,story?'woof-chien-perdu-story.png':'woof-chien-perdu.png'),photoUnavailable};
 }
 
 export function bindHelp(container) {
@@ -195,6 +207,7 @@ export function bindHelp(container) {
   const share = find('[data-help-share]');
   const download = find('[data-help-download]');
   const poster = find('[data-help-image]');
+  const formats=Array.from(preview.querySelectorAll('[data-poster-format]'));
   const erase = find('[data-help-erase]');
   const confirmErase = find('[data-help-confirm]');
   const manual = find('[data-help-manual]');
@@ -202,7 +215,7 @@ export function bindHelp(container) {
   const contact = form.elements.namedItem('contact');
   form.elements.namedItem('date').max = localDateString(new Date());
 
-  let message = '', posterUrl, shareData, revision=0;
+  let message = '', posterUrl, shareData, revision=0, format='poster';
   let saved = readDraft(form);
   if (saved) status.textContent = 'Brouillon restauré depuis ce navigateur.';
   erase.hidden = !saved;
@@ -237,33 +250,44 @@ export function bindHelp(container) {
       return;
     }
     clearPreview();
-    const request=revision;
-    message = composeMessage({...data, contact: contact.value.trim()});
-    find('[data-help-message]').textContent = message;
-    preview.hidden = false;
+    message=composeMessage({...data,contact:contact.value.trim()});
+    find('[data-help-message]').textContent=message;
+    preview.hidden=false;
     reveal(preview,{distance:3});
-    previewStatus.textContent = 'Préparation de l’affiche…';
-    manual.hidden = true;
     find('#help-preview-title').focus();
+    await updatePoster();
+  });
+  async function updatePoster() {
+    const request=++revision;
+    if(posterUrl) URL.revokeObjectURL(posterUrl);
+    posterUrl=shareData=undefined;
+    share.hidden=download.hidden=poster.hidden=true;
     const textData={text:message};
+    previewStatus.textContent='Préparation de l’image…';
     try {
-      const {file,photoUnavailable}=await renderPoster(message,form.elements.namedItem('photo').files[0]);
+      const {file,photoUnavailable}=await renderPoster(message,form.elements.namedItem('photo').files[0],format);
       if(request!==revision||!preview.isConnected) return;
       posterUrl=URL.createObjectURL(file);
       poster.src=download.href=posterUrl;
+      download.download=file.name;
       poster.hidden=download.hidden=false;
       const imageData={files:[file]};
       shareData=canShareData(imageData)?imageData:canShareData(textData)?textData:undefined;
-      share.textContent=shareData?.files?'Partager l’affiche':'Partager le texte';
+      share.textContent=shareData?.files?'Partager l’image':'Partager le texte';
       share.hidden=!shareData;
-      previewStatus.textContent=photoUnavailable?'La photo n’a pas pu être ouverte. Tu peux reprendre l’aperçu avec une autre image.':'';
-    } catch {
+      previewStatus.textContent=photoUnavailable?'La photo n’a pas pu être ouverte. Choisis une autre image.':'';
+    } catch(error) {
       if(request!==revision) return;
       shareData=canShareData(textData)?textData:undefined;
       share.textContent='Partager le texte';
       share.hidden=!shareData;
-      previewStatus.textContent='L’image est indisponible. Le texte reste prêt à partager.';
+      previewStatus.textContent=error.message||'L’image est indisponible. Le texte reste prêt à partager.';
     }
+  }
+  for(const button of formats) button.addEventListener('click',()=>{
+    format=button.dataset.posterFormat;
+    for(const choice of formats) choice.setAttribute('aria-pressed',String(choice===button));
+    if(message) updatePoster();
   });
   find('[data-help-save]').addEventListener('click', () => {
     const data = draftData(form);

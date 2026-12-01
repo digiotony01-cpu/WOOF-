@@ -1,5 +1,5 @@
-import {gpsWeekProgress} from './gps-week.js?v=24';
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=24';
+import {gpsWeekProgress} from './gps-week.js?v=25';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=25';
 
 export const missionPoints = Object.freeze({
   'first-walk':20,
@@ -21,7 +21,7 @@ export const mapBadges = [
 ];
 
 export const reportStyles = [
-  {id:'classic', label:'Bleu WOOF', threshold:0, colors:['#1b2b70','#365ce4','#ffd197']},
+  {id:'classic', label:'Bleu WOOF', threshold:0, colors:['#241949','#4e37bd','#d8f786']},
   {id:'woodland', label:'Sous-bois', threshold:250, colors:['#12362f','#2b7561','#d8f6ac']},
   {id:'dusk', label:'Heure dorée', threshold:500, colors:['#502642','#aa4b48','#ffe0a6']},
   {id:'moonlight', label:'Clair de lune', threshold:750, colors:['#202246','#534394','#e2c7ff']},

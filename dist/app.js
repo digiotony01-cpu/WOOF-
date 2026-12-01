@@ -1,33 +1,38 @@
-import {mountPhotos} from './photo-ui.js?v=24';
-import {photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=24';
-import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=24';
-import {mountOutingPanel} from './outing-panel.js?v=24';
-import {outingTrack} from './traced-outings.js?v=24';
-import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=24';
-import {parseBackup} from './backup.js?v=24';
-import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=24';
-import {filterWalkHistory,historyPageSize,historyPeriods} from './walk-history.js?v=24';
-import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=24';
-import {averageWalkSpeed,canShareData,formatWalkDistance as km,progressReport,renderReport,walkReport} from './share-walk.js?v=24';
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=24';
-import {renderAdventurePage,renderAdventureDetail,renderGpsWeek,updateAdventureCard} from './adventure-ui.js?v=24';
-import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=24';
-import {friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=24';
-import {renderHelp, bindHelp} from './help-ui.js?v=24';
-import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=24';
-import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,soundAvailable,soundsEnabled} from './feedback.js?v=24';
-import {mountWalkReplay} from './walk-replay.js?v=24';
-import {bindInstallCard} from './launch.js?v=24';
-import {mountDirectory} from './directory.js?v=24';
-import {rewardGain,rewardProgress} from './rewards.js?v=24';
-import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,validPosition} from './footprint.js?v=24';
-import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=24';
-import {classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=24';
+import {buildPilotReport,clearPilotMeasures,recordPilotMeasure} from './pilot.js?v=25';
+import {reportOptions,mountShareStudio} from './share-studio.js?v=25';
+import {mountPhotos} from './photo-ui.js?v=25';
+import {photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=25';
+import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=25';
+import {mountOutingPanel} from './outing-panel.js?v=25';
+import {outingTrack} from './traced-outings.js?v=25';
+import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=25';
+import {parseBackup} from './backup.js?v=25';
+import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=25';
+import {filterWalkHistory,historyPageSize,historyPeriods} from './walk-history.js?v=25';
+import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=25';
+import {averageWalkSpeed,canShareData,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=25';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=25';
+import {renderAdventurePage,renderAdventureDetail,renderGpsWeek,updateAdventureCard} from './adventure-ui.js?v=25';
+import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=25';
+import {friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=25';
+import {renderHelp, bindHelp} from './help-ui.js?v=25';
+import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=25';
+import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,soundAvailable,soundsEnabled} from './feedback.js?v=25';
+import {mountWalkReplay} from './walk-replay.js?v=25';
+import {bindInstallCard,isInstalled} from './launch.js?v=25';
+import {mountDirectory} from './directory.js?v=25';
+import {rewardGain,rewardProgress} from './rewards.js?v=25';
+import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,validPosition} from './footprint.js?v=25';
+import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=25';
+import {classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=25';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=24') : {};
+const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=25') : {};
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
+const pilotCity=new URLSearchParams(location.search).get('pilote')==='paris'?
+  cityPresets.find(city=>city.id==='75056'):undefined;
+const openingCity=pilotCity??defaultCity;
 const walkCities = cityPresets.filter(city=>city.samplePath?.length>1);
 const routeCity = id => walkCities.find(city=>city.id===id) || walkCities[0];
 const examples = [
@@ -61,7 +66,7 @@ function pageFromHash() {
 let me=null, page=pageFromHash(), layers={territories:true,landmarks:true}, draft=null, watch=null, last=null;
 let incomingFriend=hosted?friendFromHash(location.hash):undefined;
 let tileError=false, noticeTimer, refreshVersion=0, activeMap, walkTrace, markReplay, openingWalk;
-let selectedCity=defaultCity;
+let selectedCity=openingCity;
 let localOutingOrigin=null;
 let selectedRoute=routeCity(localStorage.getItem('woof-walk-city')).id;
 let selectedDog=null, savingWalk=false, currentRecap=null, lastCelebratedMark=null;
@@ -75,13 +80,15 @@ let chosenMode=gpsMode, historyMode, plannedOuting=hosted?readPlannedOuting():un
 const checkpointInterval=4000;
 let guidePlan, guideGeometry, guideHint, followWalkCamera=true;
 let keepScreenOn=false, screenLock, screenRequest;
+const screenPreferenceKey='woof-screen-hold';
+let preferScreenOn=localStorage.getItem(screenPreferenceKey)==='yes';
 const recorderId=hosted?id():undefined;
 const isSimulation=walk=>isSimulatedWalk(walk,Boolean(me?.demo));
 const localGps=()=>hosted&&draft?.mode===gpsMode;
 const demoCompanion={name:'Moka',avatar:'sun',color:'sun'};
 let mapStyle=localStorage.getItem('woof-map-style')==='plan'?'plan':'terrain';
 let avatarMode=localStorage.getItem('woof-map-avatar')==='person'?'person':'dog';
-const map=L.map('map',{zoomControl:false}).setView(cityView(defaultCity),defaultCity.zoom);
+const map=L.map('map',{zoomControl:false}).setView(cityView(selectedCity),selectedCity.zoom);
 const cityDialog=$('#city-dialog');
 const citySearch=cityDialog ? mountCitySearch(cityDialog,{onSelect:selectCity}) : null;
 L.control.zoom({position:'topright',zoomInTitle:'Agrandir la carte',zoomOutTitle:'Réduire la carte'}).addTo(map);
@@ -112,6 +119,7 @@ function mapStatus(){
 base.on('tileerror',()=>{tileError=true;mapStatus();});
 base.on('tileload',()=>{if(tileError){tileError=false;mapStatus();}});
 mapStatus();
+updateArea(selectedCity.name);
 function drawLandmarks(){
   poi.clearLayers();
   if (!layers.landmarks) return;
@@ -352,18 +360,25 @@ function settingsPage() {
     '<button type="button" class="button outline sound-toggle" data-action="music" aria-label="Musique d’ambiance">'+
     icon('volume-2')+' Musique <span class="sound-state" aria-hidden="true"></span></button></section>':'';
   const install='<section class="panel install-card" id="install-card" hidden>'+
-    '<img src="woof-192.png?v=24" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
+    '<img src="woof-192.png?v=25" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
     '<p class="muted">Ouvre WOOF comme une application.</p></div>'+
     '<button type="button" class="button primary" data-install hidden>Installer WOOF</button>'+
     '<p class="muted install-instructions">Dans le menu du navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p></section>';
   const backup=hosted?'<section class="panel backup-settings"><h2>Sauvegarde du carnet</h2>'+
     '<p class="muted">Transfère tes chiens, tes balades terminées, tes amis, tes favoris et ta progression vers un autre navigateur. Tu peux inclure tes portraits et tes photos de balade.</p>'+
-    '<div class="actions">'+action('export-photos','Télécharger avec photos','primary','camera')+
+    '<div class="actions">'+action('transfer-backup','Transférer sur un autre appareil','primary')+
+    action('export-photos','Télécharger avec photos','outline','camera')+
     action('export','Télécharger le carnet seul','outline')+
     action('open-backup','Importer une sauvegarde','outline')+'</div></section>':'';
-  return sounds+music+install+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
+  const trust=hosted?'<section class="panel"><h2>Confidentialité et données</h2>'+
+    '<p class="muted">Tes balades et leurs photos restent dans ce navigateur. Tu peux les exporter ou effacer ton espace depuis ces paramètres.</p>'+
+    '<p class="muted">Le fond de carte en ligne provient d’OpenStreetMap. La recherche d’une commune transmet le nom ou le code postal à l’API Géo. Le partage transmet le fichier au service que tu choisis.</p>'+
+    '</section><section class="panel"><h2>Aider à tester WOOF</h2><p class="muted">Le bilan regroupe des compteurs de préparation, de sortie et de reprise. Le fichier contient des totaux et peut être transmis à l’équipe de ton choix.</p>'+
+    '<div class="actions">'+action('pilot-export','Télécharger mon bilan de test')+
+    action('pilot-clear','Effacer les compteurs de test')+'</div></section>':'';
+  return sounds+music+install+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.24.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.25.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les empreintes de territoire se jouent dans les simulations.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -560,8 +575,11 @@ function walkPage() {
   }
   if(!draft&&hosted) {
     const plan=plannedOuting&&!demo?'<div class="gps-plan"><div><strong>'+escape(plannedOuting.name)+'</strong><p>'+escape(plannedOuting.duration)+'</p></div>'+action('clear-plan','Retirer le parcours')+'</div>':'';
+    const screenOption=!demo&&me.dogs.length&&navigator.wakeLock?
+      '<label class="walk-screen-preference"><input type="checkbox" id="prefer-screen-on"'+(preferScreenOn?' checked':'')+
+      '><span>Garder l’écran allumé pendant la balade</span></label>':'';
     controls='<div class="walk-mode-picker" role="group" aria-label="Type de balade">'+modeButton(gpsMode,'Balade GPS','locate-fixed',!demo)+
-      modeButton(simulationMode,'Simulation','footprints',demo)+'</div>'+plan+controls+
+      modeButton(simulationMode,'Simulation','footprints',demo)+'</div>'+plan+controls+screenOption+
       (!demo?'<div class="actions gpx-import-actions">'+action('open-gpx','Importer un parcours GPX','outline','route')+'</div>'+
         (me.dogs.length?'<div class="gps-week-link" id="gps-week-link">'+gpsWeekLink()+'</div>':''):'');
   }
@@ -681,6 +699,14 @@ function showOuting(outing,path=outingTrack(outing)) {
   const actions=document.createElement('div');
   actions.className='actions';
   actions.append(start);
+  if(!outing.source.imported&&outing.source.url) {
+    const feedback=document.createElement('button');
+    feedback.type='button';
+    feedback.className='button outline';
+    feedback.textContent='Signaler un souci';
+    feedback.addEventListener('click',()=>previewRouteFeedback(outing));
+    actions.append(feedback);
+  }
   popup.append(title,label,actions);
   if(hosted&&!draft) {
     const choose=document.createElement('button');
@@ -716,6 +742,29 @@ function showOuting(outing,path=outingTrack(outing)) {
   start.focus({preventScroll:true});
 }
 
+function previewRouteFeedback(outing) {
+  modal('Signaler un souci sur ce parcours','<p>'+escape(outing.name)+'</p>'+
+    '<label>Qu’est-ce qui a changé ?<textarea rows="4" maxlength="400" data-route-feedback placeholder="Ex. accès fermé, départ déplacé, chiens tenus en laisse"></textarea></label>'+
+    '<div class="actions"><button type="button" class="button primary" data-route-send>Partager le signalement</button>'+
+    '<button type="button" class="button outline" data-route-copy>Copier le signalement</button></div>'+
+    '<p class="muted" role="status" data-route-status></p>');
+  const dialog=$('#dialog');
+  const field=dialog.querySelector('[data-route-feedback]'), status=dialog.querySelector('[data-route-status]');
+  const build=()=>['Signalement WOOF · '+outing.name,outing.source.url,field.value.trim()].join('\n');
+  const copy=dialog.querySelector('[data-route-copy]'), share=dialog.querySelector('[data-route-send]');
+  async function copyFeedback() {
+    try {
+      await navigator.clipboard.writeText(build());
+      status.textContent='Signalement copié. Tu peux l’envoyer à ton contact.';
+    } catch {status.textContent=build();}
+  }
+  copy.addEventListener('click',copyFeedback);
+  share.hidden=!canShareData({text:build()});
+  share.addEventListener('click',async()=>{
+    try {await navigator.share({text:build()});}
+    catch(error) {if(error.name!=='AbortError') await copyFeedback();}
+  });
+}
 function previewGpx(routes) {
   function show(route) {
     nav('map');
@@ -1118,6 +1167,10 @@ async function start() {
     await demoStep();
   } else {
     keepPlannedOuting(undefined);
+    if(localGps()) {
+      keepScreenOn=preferScreenOn;
+      recordPilotMeasure('gpsStarted');
+    }
     if(localGps()&&document.hidden) suspendGps('WOOF a quitté l’écran. Reprends la balade quand tu veux.');
     else watchGPS();
   }
@@ -1444,6 +1497,11 @@ function renderWalkRecap(walk,{earned=[],missions=[],rewards=null,gpsDay}={}) {
     '<span class="play-feedback-icon">'+icon('sparkles')+'</span><div class="walk-reward-copy">'+
     '<strong>+'+rewards.points+' points</strong><p>d’aventure'+(milestones.length?' · '+escape(milestones.join(' · ')):'')+'</p></div>'+
     action('trophies','Voir mes trophées','bright')+'</section>':'';
+  const firstGps=real&&walk.meters>=8&&walk.points?.length>=2&&
+    me.walks.filter(item=>item.mode===gpsMode&&item.meters>=8&&item.points?.length>=2).length===1;
+  const install=hosted&&rewards&&firstGps&&!isInstalled()?
+    '<aside class="walk-install-prompt"><p>Retrouve WOOF sur ton écran d’accueil.</p>'+
+    action('install-help','Installer WOOF','outline')+'</aside>':'';
   const week=gpsDay?'<div class="gps-week-link">'+action('gps-week',
     'Trois jours dehors · '+gpsDay+' sur '+gpsWeekGoal,'outline','calendar-days')+'</div>':'';
   box.innerHTML='<header class="walk-recap-head"><div><h3 id="walk-recap-title" tabindex="-1">Sortie enregistrée</h3><p>'+
@@ -1451,7 +1509,7 @@ function renderWalkRecap(walk,{earned=[],missions=[],rewards=null,gpsDay}={}) {
       '<button type="button" class="icon-button" data-action="recap-close" aria-label="Fermer le récapitulatif">'+icon('x')+'</button></header>'+
     '<dl class="walk-recap-metrics"><div><dt>'+icon('route')+' Distance</dt><dd>'+km(walk.meters)+'</dd></div>'+
       '<div><dt>'+icon('timer')+' Durée</dt><dd>'+timer(walk.elapsed??walk.ended-walk.started)+'</dd></div>'+
-      (speed?'<div><dt>'+icon('compass')+' Vitesse moyenne</dt><dd>'+escape(speed)+'</dd></div>':'')+'</dl>'+reward+unlock+expedition+week+
+      (speed?'<div><dt>'+icon('compass')+' Vitesse moyenne</dt><dd>'+escape(speed)+'</dd></div>':'')+'</dl>'+reward+unlock+expedition+week+install+
     '<div class="walk-recap-route"></div><section class="photo-panel walk-photo-panel"></section>'+
     '<div class="actions walk-recap-actions">'+action('history-share','Partager cette balade','primary')+
       (canRepeat?action('history-repeat','Refaire ce parcours','outline','route'):'')+
@@ -1531,57 +1589,10 @@ function renderRecapRoute(root,groups) {
     root.innerHTML='<p class="muted">Le trajet ne peut pas s’afficher pour le moment.</p>';
   }
 }
-async function openReport(report) {
+function openReport(report) {
   const styles=hosted?rewardProgress(me?.rewards).styles:[];
-  modal('Partager '+(report.filename.includes('balade')?'ma balade':'ma progression'),
-    '<div class="share-report">'+(styles.length>1?'<label>Style de carte<select data-report-style>'+styles.map(style=>
-      '<option value="'+style.id+'">'+escape(style.label)+'</option>').join('')+'</select></label>':'')+
-    '<img class="share-card-image" alt="Aperçu de la carte WOOF" hidden>'+
-    '<div class="actions"><button class="button primary" type="button" data-share-card hidden>Partager l’image</button>'+
-    '<a class="button outline" data-download-card download hidden>Télécharger l’image</a>'+
-    '<button class="button outline" type="button" data-copy-report>Copier le texte</button></div>'+
-    '<label>Texte à partager<textarea class="walk-share-preview" rows="3" readonly>'+escape(report.text)+'</textarea></label>'+
-    '<p class="muted" data-share-status role="status">Préparation de l’image…</p></div>');
-  const dialog=$('#dialog'), panel=dialog.querySelector('.share-report');
-  const status=panel.querySelector('[data-share-status]');
-  panel.querySelector('[data-copy-report]').addEventListener('click',async()=>{
-    try { await navigator.clipboard.writeText(report.text);status.textContent='Résumé copié.'; }
-    catch {
-      const field=panel.querySelector('textarea');
-      field.focus();field.select();
-      status.textContent='Le texte est sélectionné pour être copié.';
-    }
-  });
-  const img=panel.querySelector('img'), download=panel.querySelector('[data-download-card]');
-  const share=panel.querySelector('[data-share-card]'), picker=panel.querySelector('[data-report-style]');
-  let url, data, revision=0;
-  async function updateImage(style) {
-    const request=++revision;
-    if(url) URL.revokeObjectURL(url);
-    url=undefined;
-    data=undefined;
-    img.hidden=download.hidden=share.hidden=true;
-    status.textContent='Préparation de l’image…';
-    try {
-      const file=await renderReport(report,style);
-      if(request!==revision||!panel.isConnected||!dialog.open) return;
-      url=URL.createObjectURL(file);
-      img.src=download.href=url;
-      download.download=file.name;
-      img.hidden=download.hidden=false;
-      data={files:[file]};
-      share.hidden=!canShareData(data);
-      status.textContent='';
-    } catch { if(request===revision) status.textContent='Tu peux partager les résultats en copiant le texte.'; }
-  }
-  dialog.addEventListener('close',()=>{revision++;if(url) URL.revokeObjectURL(url);},{once:true});
-  picker?.addEventListener('change',()=>updateImage(styles.find(style=>style.id===picker.value)));
-  share.addEventListener('click',async()=>{
-    if(!data) return;
-    try { await navigator.share(data); }
-    catch(error) {if(error.name!=='AbortError') status.textContent='Tu peux télécharger l’image pour l’envoyer.';}
-  });
-  await updateImage(styles[0]);
+  modal(report.scope==='walk'?'Partager ma balade':'Partager ma progression',reportOptions(report,styles,escape));
+  return mountShareStudio($('#dialog'),report,styles);
 }
 async function newDemo() {
   if(!me) {
@@ -1594,6 +1605,7 @@ async function newDemo() {
 }
 async function prepareGps() {
   if(!me) me=await api('auth/local','POST');
+  if(hosted&&!draft) recordPilotMeasure('gpsPrepared');
   chosenMode=gpsMode;
   sync();
   nav('walk');
@@ -1602,6 +1614,7 @@ async function clearSession(remove) {
   if(draft&&!remove) throw new Error('Enregistrez la promenade en cours avant de quitter.');
   const photoScope=photoAccountKey(me,{hosted});
   await api(remove?'me':'logout',remove?'DELETE':'POST');
+  if(remove&&hosted) clearPilotMeasures();
   if(remove&&photoScope) {
     try {await clearPhotos(photoScope);} catch {notice('Compte effacé. Le navigateur n’a pas pu effacer les photos locales.');}
   }
@@ -1617,18 +1630,63 @@ async function clearSession(remove) {
   keepPlannedOuting(undefined);
   openingWalk=null;
   $('#dialog').close();
-  selectCity(defaultCity);
+  selectCity(openingCity);
   sync();
   nav('map');
 }
-async function exportBackup(withPhotos=false) {
+async function prepareBackupFile(withPhotos=false) {
   let snapshot=await api('backup/export');
   const scope=photoAccountKey(me,{hosted});
   if(withPhotos&&scope) snapshot=await includeBackupPhotos(snapshot,await listPhotos(scope));
-  const file=new Blob([JSON.stringify(snapshot)],{type:'application/json'});
+  const name=withPhotos?'woof-sauvegarde-photos.json':'woof-sauvegarde.json';
+  const file=new File([JSON.stringify(snapshot)],name,{type:'application/json'});
   if(file.size>maxBackupMB*1024*1024) throw new Error('La sauvegarde dépasse '+maxBackupMB+' Mo. Essaie de télécharger le carnet seul.');
-  downloadFile(withPhotos?'woof-sauvegarde-photos.json':'woof-sauvegarde.json',file);
+  return file;
+}
+async function exportBackup(withPhotos) {
+  const file=await prepareBackupFile(withPhotos);
+  downloadFile(file.name,file);
   notice('Téléchargement de la sauvegarde lancé.');
+}
+function previewTransfer() {
+  modal('Transférer ton carnet','<p>Enregistre le fichier dans tes fichiers ou ton espace de stockage personnel. Sur l’autre appareil, ouvre WOOF puis choisis « Importer une sauvegarde ».</p>'+
+    '<label class="walk-screen-preference"><input type="checkbox" data-transfer-photos checked><span>Inclure les portraits et les photos de balade</span></label>'+
+    '<div class="actions"><button type="button" class="button primary" data-transfer-prepare>Préparer le fichier</button>'+
+    '<button type="button" class="button primary" data-transfer-share hidden>Partager le fichier</button>'+
+    '<button type="button" class="button outline" data-transfer-save hidden>Télécharger</button></div>'+
+    '<p class="muted" role="status" data-transfer-status></p>');
+  const dialog=$('#dialog');
+  const prepare=dialog.querySelector('[data-transfer-prepare]'), include=dialog.querySelector('[data-transfer-photos]');
+  const share=dialog.querySelector('[data-transfer-share]'), save=dialog.querySelector('[data-transfer-save]');
+  const status=dialog.querySelector('[data-transfer-status]');
+  let file;
+  prepare.addEventListener('click',async()=>{
+    prepare.disabled=include.disabled=true;
+    status.textContent='Préparation de la sauvegarde…';
+    try {
+      file=await prepareBackupFile(include.checked);
+      if(!prepare.isConnected||!dialog.open) return;
+      prepare.hidden=true;
+      save.hidden=false;
+      share.hidden=!canShareData({files:[file]});
+      status.textContent='Le fichier est prêt. Garde-le dans un espace privé.';
+      (share.hidden?save:share).focus();
+    } catch(error) {
+      status.textContent=error.message;
+    } finally {prepare.disabled=include.disabled=false;}
+  });
+  include.addEventListener('change',()=>{
+    file=undefined;
+    prepare.hidden=false;
+    save.hidden=share.hidden=true;
+    status.textContent='';
+  });
+  save.addEventListener('click',()=>{if(file) downloadFile(file.name,file);});
+  share.addEventListener('click',async()=>{
+    if(!file) return;
+    try {await navigator.share({files:[file]});}
+    catch(error) {if(error.name!=='AbortError') status.textContent='Télécharge le fichier pour l’enregistrer.';}
+  });
 }
 
 const handlers={
@@ -1842,6 +1900,19 @@ const handlers={
   sounds:()=>{setSoundsEnabled(!soundsEnabled());syncSounds();},
   'sound-preview':()=>playCue('select',true),
   'reward-preview':()=>playCue('badge',true),
+  'pilot-export':()=>{
+    const report=buildPilotReport(me?.walks,{installed:isInstalled()});
+    const file=new Blob([JSON.stringify(report,null,2)],{type:'application/json'});
+    downloadFile('woof-bilan-de-test.json',file);
+  },
+  'pilot-clear':()=>{clearPilotMeasures();notice('Compteurs de test effacés.');},
+  'install-help':()=>{
+    nav('settings');
+    const card=$('#install-card');
+    const title=card?.querySelector('h2');
+    card?.scrollIntoView({block:'center'});
+    if(title) {title.tabIndex=-1;title.focus({preventScroll:true});}
+  },
   music:()=>{setMusicEnabled(!musicEnabled());syncSounds();},
   theme:()=>{setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');render();},
   game:async()=>{
@@ -1864,6 +1935,7 @@ const handlers={
   'zone-clear':async()=>{me=await api('settings','PATCH',{zone:null});sync();},
   export:()=>exportBackup(),
   'export-photos':()=>exportBackup(true),
+  'transfer-backup':previewTransfer,
   logout:()=>clearSession(false),
   delete:()=>modal(hosted?'Effacer ton espace local':me.demo?'Effacer la démo':'Supprimer le compte',
     '<p>Cette action efface aussi les photos conservées dans ce navigateur. Elle efface vos chiens, vos promenades et vos empreintes '+(hosted?'du navigateur.':'de ce serveur.')+'</p>'+
@@ -1880,6 +1952,7 @@ function toggleLayer(layer,button,draw) {
 }
 function leaveForeground() {
   stopDemoPlayback();
+  if(localGps()&&!draft.paused&&!draft.ended&&draft.recorder===recorderId) recordPilotMeasure('gpsInterrupted');
   suspendGps('WOOF a quitté l’écran. Reprends la balade quand tu veux.',false);
 }
 document.addEventListener('visibilitychange',()=>{
@@ -1928,6 +2001,11 @@ document.addEventListener('click',async event=>{
 });
 document.addEventListener('change',event=>{
   const field=event.target;
+  if(field.id==='prefer-screen-on') {
+    preferScreenOn=field.checked;
+    localStorage.setItem(screenPreferenceKey,preferScreenOn?'yes':'no');
+    return;
+  }
   if(field.id==='walk-dog') {
     selectedDog=Number(field.value);
     const link=$('#gps-week-link');
@@ -1986,7 +2064,7 @@ window.addEventListener('popstate',()=>{
 window.addEventListener('beforeunload',event=>{
   if(draft&&!hosted){event.preventDefault();event.returnValue='';}
 });
-const directory=mountDirectory({map,leaflet:L,initialCity:defaultCity,
+const directory=mountDirectory({map,leaflet:L,initialCity:openingCity,
   locate:async()=>fix(await oneFix()),chooseCity:()=>citySearch?.open()});
 const outingPanel=mountOutingPanel({getCity:()=>localOutingOrigin||selectedCity,onShow:showOuting,onChooseCity:()=>citySearch.open(),
   onLocate:async()=>fix(await oneFix()),...(hosted?{

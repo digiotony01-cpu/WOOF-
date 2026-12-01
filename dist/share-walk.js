@@ -81,53 +81,106 @@ export function cardFile(canvas,name) {
   },'image/png'));
 }
 
-export async function renderReport(report,style) {
-  const {canvas,ctx}=makeCard(1080,Math.max(800,445+Math.ceil(report.metrics.length/2)*190));
-  const background=ctx.createLinearGradient(0,0,1080,canvas.height);
-  const [shade,light,highlight]=style?.colors??['#1b2b70','#365ce4','#ffd197'];
-  background.addColorStop(0,shade);
-  background.addColorStop(1,light);
-  ctx.fillStyle=background;
-  ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.strokeStyle='#c3d2ff55';
-  ctx.lineWidth=2;
-  for(const offset of [0,27,54]) {
-    ctx.beginPath();
-    ctx.ellipse(1110,174,320+offset,225+offset,-.58,0,2*Math.PI);
-    ctx.stroke();
-  }
-  const logo=new Image();
-  logo.src='woof-192.png?v=24';
+export const storyFormats={
+  story:{label:'Story',height:1920,top:232,photoY:350,photoHeight:600,bodyY:988,footer:1645},
+  feed:{label:'Publication',height:1350,top:58,photoY:166,photoHeight:466,bodyY:667,footer:1230},
+};
+
+async function loadPicture(source) {
+  const disposable=source instanceof Blob;
+  const url=disposable?URL.createObjectURL(source):source;
   try {
-    await logo.decode();
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(68,60,76,76,19);
-    ctx.clip();
-    ctx.drawImage(logo,68,60,76,76);
-    ctx.restore();
+    const image=new Image();
+    image.src=url;
+    await image.decode();
+    return image;
+  } finally {if(disposable) URL.revokeObjectURL(url);}
+}
+
+function roundBox(ctx,x,y,width,height,radius,color) {
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.roundRect(x,y,width,height,radius);
+  ctx.fill();
+}
+
+function drawCover(ctx,image,x,y,width,height) {
+  const scale=Math.max(width/image.naturalWidth,height/image.naturalHeight);
+  const drawnWidth=image.naturalWidth*scale, drawnHeight=image.naturalHeight*scale;
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x,y,width,height,43);
+  ctx.clip();
+  ctx.drawImage(image,x+(width-drawnWidth)/2,y+(height-drawnHeight)*.43,drawnWidth,drawnHeight);
+  ctx.restore();
+}
+
+export async function renderReport(report,style,{format='story',cover}={}) {
+  const frame=storyFormats[format];
+  if(!frame) throw new Error('Choisis un format de carte.');
+  const {height,top,photoY,footer}=frame;
+  const roomierStory=format==='story'&&report.metrics.length<=3;
+  const photoHeight=frame.photoHeight+(roomierStory?88:0);
+  const bodyY=frame.bodyY+(roomierStory?88:0);
+  const {canvas,ctx}=makeCard(1080,height);
+  const [ink,shade,highlight]=style?.colors??['#241949','#4e37bd','#d8f786'];
+  const background=ctx.createLinearGradient(0,0,1080,height);
+  background.addColorStop(0,ink);
+  background.addColorStop(1,shade);
+  ctx.fillStyle=background;
+  ctx.fillRect(0,0,1080,height);
+  try {
+    await Promise.all([document.fonts?.load('800 90px Bricolage'),document.fonts?.load('700 36px "DM Sans"')]);
   } catch {}
   ctx.textBaseline='top';
-  ctx.fillStyle='#fff4de';
-  ctx.font='bold 54px system-ui,sans-serif';
-  ctx.fillText('woof.',163,69);
-  ctx.font='bold 104px system-ui,sans-serif';
-  ctx.fillText(report.title,65,194,950);
+  const image=await loadPicture(cover||'woof-story-cover.webp').catch(()=>{
+    if(cover) throw new Error('Impossible de lire la photo sélectionnée.');
+  });
+  const logo=await loadPicture('woof-192.png?v=25').catch(()=>undefined);
+  if(logo) drawCover(ctx,logo,70,top,67,67);
+  ctx.fillStyle='#fff';
+  ctx.font='800 61px Bricolage,system-ui,sans-serif';
+  ctx.fillText('woof.',logo?154:70,top-1);
   ctx.fillStyle=highlight;
-  ctx.font='600 25px system-ui,sans-serif';
-  ctx.fillText(report.simulated?'DÉMONSTRATION':report.scope==='progress'?'DEPUIS LA PREMIÈRE BALADE':'BALADE ENREGISTRÉE',73,333);
-  for(const [index,[label,value]] of report.metrics.entries()) {
-    const x=70+(index%2)*480, y=405+Math.floor(index/2)*190;
-    ctx.fillStyle='#fcf5e8';
-    ctx.beginPath();
-    ctx.roundRect(x,y,460,164,22);
-    ctx.fill();
-    ctx.fillStyle='#273a85';
-    ctx.font='600 27px system-ui,sans-serif';
-    ctx.fillText(label,x+27,y+22,406);
-    ctx.fillStyle='#162149';
-    ctx.font='bold 66px system-ui,sans-serif';
-    ctx.fillText(value,x+26,y+66,407);
+  ctx.font='800 29px "DM Sans",system-ui,sans-serif';
+  ctx.textAlign='right';
+  ctx.fillText(report.simulated?'SIMULATION':report.scope==='progress'?'BILAN WOOF':'BALADE WOOF',1010,top+22,470);
+  ctx.textAlign='left';
+
+  roundBox(ctx,70,photoY,940,photoHeight,43,'#ffffff25');
+  if(image) drawCover(ctx,image,70,photoY,940,photoHeight);
+  else {
+    ctx.strokeStyle=highlight;
+    ctx.lineWidth=7;
+    for(const radius of [100,153,206]) {
+      ctx.beginPath();ctx.arc(540,photoY+photoHeight/2,radius,0,Math.PI*2);ctx.stroke();
+    }
   }
-  return cardFile(canvas,report.filename);
+
+  ctx.fillStyle='#fff';
+  ctx.font='800 92px Bricolage,system-ui,sans-serif';
+  ctx.fillText(report.title,70,bodyY,940);
+  const [[heroLabel,heroValue],...details]=report.metrics;
+  const metricY=bodyY+104;
+  roundBox(ctx,70,metricY,940,151,35,highlight);
+  ctx.fillStyle='#191732';
+  ctx.font='800 84px Bricolage,system-ui,sans-serif';
+  ctx.fillText(heroValue,101,metricY+30,553);
+  ctx.font='800 35px "DM Sans",system-ui,sans-serif';
+  ctx.textAlign='right';
+  ctx.fillText(heroLabel,972,metricY+56,322);
+  ctx.textAlign='left';
+  for(const [index,[label,value]] of details.entries()) {
+    const x=70+(index%2)*480, y=metricY+167+Math.floor(index/2)*83;
+    ctx.fillStyle='#fff';
+    ctx.font=(roomierStory?'800 57px':'800 41px')+' Bricolage,system-ui,sans-serif';
+    ctx.fillText(value,x,y,432);
+    ctx.fillStyle='#f8f2ff';
+    ctx.font='670 27px "DM Sans",system-ui,sans-serif';
+    ctx.fillText(label,x,y+(roomierStory?60:44),432);
+  }
+  ctx.fillStyle='#fff';
+  ctx.font='750 29px "DM Sans",system-ui,sans-serif';
+  ctx.fillText('Balades avec ton chien',70,footer);
+  return cardFile(canvas,report.filename.replace('.png','-'+format+'.png'));
 }
