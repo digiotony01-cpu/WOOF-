@@ -34,7 +34,7 @@ Dans Aventures, les trophées classiques culminent à 3 500 points, puis les niv
 
 Dans Aventures, « Trois jours dehors » suit les jours de balade GPS pour chaque chien. Un même chien doit avoir un trajet enregistré sur trois jours de la semaine locale, du lundi au dimanche. Une sortie compte par jour et le premier objectif atteint rapporte 25 points, une seule fois par semaine pour le carnet.
 
-Dans l’historique privé, filtre les balades par chien et par période. « Refaire ce parcours » prépare le guidage à partir d’une ancienne balade GPS. Si l’enregistrement a été interrompu, choisis un segment à refaire. Le bilan et la carte de progression continuent de couvrir toutes les sorties du type sélectionné (GPS ou simulation).
+À l’ouverture de WOOF depuis son icône, une balade GPS en cours ou en attente de sauvegarde s’affiche directement dans Promenade. Dans l’historique privé, tu peux nommer une balade, la mettre en favori et la retrouver par nom, lieu ou chien. La recherche se combine avec les filtres par chien, période et favoris. La sauvegarde du carnet transfère les noms et les favoris des balades. Si la même balade existe déjà, la fusion actualise ces informations à partir de la modification la plus récente et conserve le tracé local. « Refaire ce parcours » prépare le guidage à partir d’une ancienne balade GPS. Si l’enregistrement a été interrompu, choisis un segment à refaire. Le bilan et la carte de progression continuent de couvrir toutes les sorties du type sélectionné (GPS ou simulation).
 
 Le logo éditable est dans `scripts/woof-mark.svg`. La boucle originale `dist/ambiance.mp3` peut être reconstruite avec `python3 scripts/make-ambience.py` (NumPy et ffmpeg).
 

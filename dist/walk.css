@@ -339,7 +339,9 @@
 .walk-recap-head h3 {
   font-size: clamp(24px, 4.8vw, 35px);
   letter-spacing: -.045em;
+  overflow-wrap: anywhere;
 }
+.walk-recap-head > div { min-width:0; }
 .walk-recap-head p { color:var(--muted);font-size:14px; }
 .walk-recap-head .icon-button {
   flex: none;
@@ -401,6 +403,16 @@
   font-variant-numeric: tabular-nums;
 }
 .walk-recap-actions { margin-top: 12px; }
+.walk-recap-tools { display:flex;flex-wrap:wrap;gap:8px; }
+.walk-recap-tools .button { min-height:44px; }
+.walk-favorite[aria-pressed="true"],.history-favorites[aria-pressed="true"] {
+  color:var(--forest);border-color:var(--forest);background:var(--soft);
+}
+.walk-favorite[aria-pressed="true"] [data-icon="star"],
+.walk-favorite[aria-pressed="false"] [data-icon="star-filled"] {
+  display:none;
+}
+.history-star { display:inline-flex; }
 @media (prefers-reduced-motion: reduce) {
   .replay-play { display: none; }
 }
@@ -440,7 +452,9 @@
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:10px 0;
 }
 .history-search label { position:relative;display:grid;gap:4px;min-width:0;font-size:.875rem;font-weight:700; }
-.history-search label::after {
+.history-query { grid-column:1/-1; }
+.history-search .history-query input { width:100%;min-width:0;min-height:44px;padding-inline:10px; }
+.history-search .history-select::after {
   content:"";position:absolute;inset:auto 12px 20px auto;width:7px;height:7px;
   border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg;pointer-events:none;
 }
@@ -448,7 +462,9 @@
   appearance:none;width:100%;min-width:0;min-height:44px;padding-inline:9px 24px;
   text-overflow:ellipsis;font-size:.875rem;
 }
-.history-search [data-action="history-reset"] { grid-column:1/-1;justify-self:start; }
+.history-filter-actions { grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center; }
+.history-filter-actions:empty { display:none; }
+.history-filter-actions .chip { display:inline-flex;align-items:center;gap:6px;min-height:44px; }
 .history-count { font-size:.875rem; }
 .history-count:not(:empty) { margin:6px 0; }
 .history-row strong { overflow-wrap:anywhere; }

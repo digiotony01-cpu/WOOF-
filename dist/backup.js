@@ -1,9 +1,10 @@
-import {cleanFriend,dogProfile} from './dog-friends.js?v=26';
-import {parseBackupPhotos} from './backup-photos.js?v=26';
-import {cleanFavorites} from './favorites.js?v=26';
-import {validPosition} from './footprint.js?v=26';
-import {gpsMode,simulationMode} from './gps-session.js?v=26';
-import {mergeRewardLedgers} from './rewards.js?v=26';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=27';
+import {parseBackupPhotos} from './backup-photos.js?v=27';
+import {cleanFavorites} from './favorites.js?v=27';
+import {validPosition} from './footprint.js?v=27';
+import {gpsMode,simulationMode} from './gps-session.js?v=27';
+import {mergeRewardLedgers} from './rewards.js?v=27';
+import {cleanWalkTitle} from './walk-history.js?v=27';
 
 const format='woof-backup';
 const version=1;
@@ -59,6 +60,7 @@ function normalizeWalk(value,dogs) {
   const city=text(value.city,24), routeName=text(value.routeName,160);
   return {id:value.id,dog:value.dog,started:value.started,ended:value.ended,meters:value.meters,
     elapsed:value.elapsed??value.ended-value.started,mode:value.mode??simulationMode,points,
+    ...(timestamp(value.editedAt)?{editedAt:value.editedAt,title:cleanWalkTitle(value.title),favorite:value.favorite===true}:{}),
     ...(measurement(value.backgroundMs)&&value.backgroundMs>0?{backgroundMs:value.backgroundMs}:{}),
     ...(value.savedAt!==undefined?{savedAt:value.savedAt}:{}),
     ...(city?{city}:{}),...(routeName?{routeName}:{}),marks:Number.isSafeInteger(value.marks)&&value.marks>0?value.marks:0};
@@ -117,12 +119,21 @@ export function mergeBackup(current,backup,savedOutings) {
     remap.set(dog.id,id);
   }
   if(dogs.length>12) throw new Error('Ce carnet peut conserver jusqu’à 12 chiens. La restauration dépasserait cette limite.');
-  const usedWalks=new Set(walks.map(walk=>walk.id));
-  if(current.draft) usedWalks.add(current.draft.id);
+  const walkIndices=new Map(walks.map((walk,index)=>[walk.id,index]));
+  let walkEdits=0;
   for(const walk of backup.walks) {
-    if(usedWalks.has(walk.id)) continue;
-    usedWalks.add(walk.id);
-    walks.push({...walk,dog:remap.get(walk.dog)});
+    if(current.draft?.id===walk.id) continue;
+    const dog=remap.get(walk.dog);
+    const index=walkIndices.get(walk.id);
+    if(index===undefined) {
+      walkIndices.set(walk.id,walks.length);
+      walks.push({...walk,dog});
+    } else {
+      const local=walks[index];
+      if(local.dog!==dog||local.started!==walk.started||!(walk.editedAt>(local.editedAt??0))) continue;
+      walks[index]={...local,title:walk.title,favorite:walk.favorite,editedAt:walk.editedAt};
+      walkEdits++;
+    }
   }
   walks.sort((a,b)=>(b.savedAt??b.ended)-(a.savedAt??a.ended));
   const friendKey=({dogId,friend})=>dogId+'|'+friend.id;
@@ -142,7 +153,7 @@ export function mergeBackup(current,backup,savedOutings) {
   return {
     profile:{...current,dogs,walks,friends,markLog,savedOutings:favorites,rewards:mergeRewardLedgers(current.rewards,backup.rewards)},
     dogIds:Object.fromEntries(remap),
-    counts:{dogs:dogs.length-current.dogs.length,walks:walks.length-current.walks.length,
+    counts:{dogs:dogs.length-current.dogs.length,walks:walks.length-current.walks.length,walkEdits,
       friends:friends.length-(current.friends?.length??0),favorites:favorites.length-savedOutings.length},
   };
 }

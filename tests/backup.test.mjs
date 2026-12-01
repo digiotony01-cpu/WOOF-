@@ -39,14 +39,14 @@ test('fusion keeps local records, remaps another dog’s walks and friends, and 
   const saved=['parc-des-evaux'];
   const archive=await parseBackup(JSON.stringify(createBackup(source,['montsouris'],time)));
   const result=mergeBackup(destination,archive,saved);
-  assert.deepEqual(result.counts,{dogs:1,walks:1,friends:1,favorites:1});
+  assert.deepEqual(result.counts,{dogs:1,walks:1,walkEdits:0,friends:1,favorites:1});
   assert.equal(result.profile.dogs[0],destination.dogs[0]);
   assert.equal(result.profile.walks.find(item=>item.id==='new').dog,2);
   assert.equal(result.profile.friends[0].dogId,2);
   assert.equal(result.profile.draft,destination.draft);
   assert.deepEqual(result.profile.rewards,{awards:['first-walk','weekly-walk@1773619200000'],equipped:'compass'});
   const twice=mergeBackup(result.profile,archive,result.profile.savedOutings);
-  assert.deepEqual(twice.counts,{dogs:0,walks:0,friends:0,favorites:0});
+  assert.deepEqual(twice.counts,{dogs:0,walks:0,walkEdits:0,friends:0,favorites:0});
   assert.deepEqual(twice.profile,result.profile);
 });
 
@@ -84,9 +84,37 @@ test('one API write preserves imported favorites from the legacy key and survive
   assert.equal(demoApi('backup/export','GET').profile.savedOutings.length,2);
   assert.deepEqual(demoApi('saved-outings','PATCH',{ids:['montsouris']}),['montsouris']);
   assert.deepEqual(demoApi('saved-outings','GET'),['montsouris']);
-  assert.deepEqual(demoApi('backup/import','POST',archive).counts,{dogs:0,walks:0,friends:0,favorites:0,points:0});
+  assert.deepEqual(demoApi('backup/import','POST',archive).counts,{dogs:0,walks:0,walkEdits:0,friends:0,favorites:0,points:0});
 });
 
+test('a newer walk title and favorite survive export and merge without replacing the local track',async()=>{
+  const destination=profile('Tan',firstIdentity);
+  destination.walks=[{...walk('existing'),title:'Le parc',favorite:true,editedAt:time}];
+  const source=profile('Tan',firstIdentity);
+  source.walks=[{...walk('existing'),title:'  Tour   du lac 🐾 ',favorite:false,editedAt:time+1,points:[]}];
+  const backup=await parseBackup(JSON.stringify(createBackup(source,[],time+1)));
+  const result=mergeBackup(destination,backup,[]);
+  assert.equal(result.counts.walkEdits,1);
+  assert.equal(result.counts.walks,0);
+  assert.deepEqual(result.profile.walks,[{...destination.walks[0],title:'Tour du lac 🐾',favorite:false,editedAt:time+1}]);
+  assert.equal(mergeBackup(result.profile,backup,[]).counts.walkEdits,0);
+  const old=await parseBackup(JSON.stringify(createBackup(destination,[],time+2)));
+  assert.equal(mergeBackup(result.profile,old,[]).profile.walks[0].favorite,false);
+  assert.equal(mergeBackup(destination,{...backup,dogs:[dog('Moka',otherIdentity)]},[]).counts.walkEdits,0);
+});
+
+test('editing the carnet leaves the route unchanged and stores deliberate removal of a title',()=>{
+  const own=profile('Tan',firstIdentity);
+  own.walks=[{...walk('done'),routeName:'Parcours du parc'}];
+  let contents=JSON.stringify(own);
+  globalThis.localStorage={getItem:()=>contents,setItem:(_,value)=>{contents=value;}};
+  const [named]=demoApi('walks/done','PATCH',{title:'Le lac',favorite:true,routeName:'Supplanté',meters:0}).walks;
+  const [cleared]=demoApi('walks/done','PATCH',{title:'   '}).walks;
+  assert.deepEqual(named,{...own.walks[0],title:'Le lac',favorite:true,editedAt:named.editedAt});
+  assert.equal(cleared.title,'');
+  assert.equal(cleared.favorite,true);
+  assert.ok(cleared.editedAt>named.editedAt);
+});
 
 // A JPEG start-of-frame header with a 2 × 1 image for the header inspection tests.
 const photoBlob=new Blob([Uint8Array.of(255,216,255,192,0,8,8,0,1,0,2,1,255,217)],{type:'image/jpeg'});

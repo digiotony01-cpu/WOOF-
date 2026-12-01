@@ -1,9 +1,10 @@
-import {collectRewards,rewardProgress} from './rewards.js?v=26';
-import {cleanFriend,dogProfile} from './dog-friends.js?v=26';
-import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=26';
-import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=26';
-import {createBackup,mergeBackup} from './backup.js?v=26';
-import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=26';
+import {collectRewards,rewardProgress} from './rewards.js?v=27';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=27';
+import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=27';
+import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=27';
+import {createBackup,mergeBackup} from './backup.js?v=27';
+import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=27';
+import {cleanWalkTitle} from './walk-history.js?v=27';
 
 export const localProfileKey = 'woof-demo-v1';
 const key = localProfileKey;
@@ -163,9 +164,16 @@ export function demoApi(path,method,data) {
     return save();
   }
   if(path.startsWith('walks/')) {
-    const result=state.walks.find(walk=>walk.id===path.slice(6));
+    const result=state.walks.find(walk=>walk.id===decodeURIComponent(path.slice(6)));
     if(!result) throw new Error('Promenade introuvable.');
     if(method==='DELETE') {state.walks=state.walks.filter(walk=>walk.id!==result.id);return save();}
+    if(method==='PATCH') {
+      const title=typeof data?.title==='string'?cleanWalkTitle(data.title):result.title??'';
+      const favorite=typeof data?.favorite==='boolean'?data.favorite:result.favorite===true;
+      if(title===(result.title??'')&&favorite===(result.favorite===true)) return copy(state);
+      Object.assign(result,{title,favorite,editedAt:Math.max(Date.now(),(result.editedAt??0)+1)});
+      return save();
+    }
     return copy(result);
   }
   const now=Date.now();
