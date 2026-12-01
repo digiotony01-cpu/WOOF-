@@ -1,4 +1,4 @@
-import {pointDistance,validPosition} from './footprint.js?v=23';
+import {pointDistance,validPosition} from './footprint.js?v=24';
 
 const metresPerDegree=111_195;
 const maxAccuracy=35;
@@ -107,7 +107,7 @@ export function createLiveTrack(layer,leaflet) {
   const sectionSize=192;
   let source, count=0, line, lineSize=0, tail;
   function draw(path) {
-    line=leaflet.polyline(path,{color:'#2a52d4',weight:5}).addTo(layer);
+    line=leaflet.polyline(path,{color:'#5144d8',weight:5}).addTo(layer);
     lineSize=path.length;
     tail=path.at(-1);
   }

@@ -1,8 +1,7 @@
 /* Shared interaction feedback, with lighter treatments on utility screens. */
 :root {
   --woof-ease: cubic-bezier(.22,.72,.25,1);
-  --woof-sun: #ffe3a7;
-  --woof-moss: #28604a;
+  --woof-ease-press: cubic-bezier(.27,.75,.32,1);
 }
 .sound-glyph-off,.sound-toggle[aria-pressed="false"] .sound-glyph-on { display: none; }
 .sound-toggle[aria-pressed="false"] .sound-glyph-off { display: block; }
@@ -34,7 +33,6 @@
   transform: scale(.96);
 }
 .rail nav .walk-nav:not([aria-current="page"]) { color: var(--lime); }
-.button.primary,.button.bright { border-color: #2e472b24; }
 .launch-hero .button { min-height: 46px; }
 .map-display-controls button[aria-pressed="true"] { box-shadow: 0 1px 3px #183a3026; }
 .expedition-card[data-complete] {
@@ -60,21 +58,25 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg,var(--woof-moss),#688d46);
+  background: var(--brand);
   transform: scaleX(var(--walk-progress,0));
   transform-origin: left;
   transition: transform .32s var(--woof-ease);
 }
-[data-theme="dark"] .walk-progress-fill { background: linear-gradient(90deg,#a6d1af,var(--woof-sun)); }
+[data-theme="dark"] .walk-progress-fill { background: var(--forest); }
 .photo-tile img,.dog-profile-avatar img { transition: transform .26s var(--woof-ease); }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .photo-tile:hover img { transform: scale(1.045); }
   .dog-profile:hover .dog-profile-avatar img { transform: rotate(-6deg); }
   .outings-choices button:hover { transform: translateY(-2px); }
+  .launch-actions .button:hover { translate:0 -2px; }
+  .launch-image { transition:scale .7s var(--woof-ease); }
+  .launch-visual:hover .launch-image { scale:1.045; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .launch-content { animation: woof-welcome .42s var(--woof-ease) backwards; }
+  .launch-content { animation: woof-welcome .32s var(--woof-ease) backwards; }
+  .launch-actions .button { transition:translate .18s var(--woof-ease-press); }
   dialog[open] { animation: woof-dialog .21s var(--woof-ease) backwards; }
   dialog[open]::backdrop { animation: woof-backdrop .18s ease-out; }
   @keyframes woof-welcome {
@@ -87,15 +89,10 @@
 }
 @media (max-width: 420px) {
   .top { gap: 5px; }
-  .top-actions .icon-button { width: 42px; min-height: 44px; }
+  .top-actions .icon-button { width:44px;min-height:44px; }
   .brand-mobile { padding-inline: 3px; gap: 5px; }
   .brand-mobile strong { font-size: 33px; }
 }
-@media (max-width: 395px) {
-  .top-actions .account #account-label { display: none; }
-  .top-actions .account { width: 42px; min-height: 44px; }
-}
-
 @media (max-width: 900px) {
   .rail nav .walk-nav:not([aria-current="page"]) { color:var(--forest); }
 }

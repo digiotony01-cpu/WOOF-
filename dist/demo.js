@@ -1,9 +1,9 @@
-import {collectRewards,rewardProgress} from './rewards.js?v=23';
-import {cleanFriend,dogProfile} from './dog-friends.js?v=23';
-import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=23';
-import {gpsMode,resumeGps} from './gps-session.js?v=23';
-import {createBackup,mergeBackup} from './backup.js?v=23';
-import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=23';
+import {collectRewards,rewardProgress} from './rewards.js?v=24';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=24';
+import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=24';
+import {gpsMode,resumeGps} from './gps-session.js?v=24';
+import {createBackup,mergeBackup} from './backup.js?v=24';
+import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=24';
 
 export const localProfileKey = 'woof-demo-v1';
 const key = localProfileKey;

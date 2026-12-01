@@ -120,7 +120,7 @@ export function createMapCompanion(map,{
     }
     if (!accuracy) {
       accuracy=leaflet.circle(marker.getLatLng(),{
-        radius,className:'companion-accuracy',color:'#2a52d4',weight:1,
+        radius,className:'companion-accuracy',color:'#5144d8',weight:1,
         opacity:.52,fillColor:'#4065de',fillOpacity:.12,interactive:false,
       }).addTo(map);
       accuracy.getElement()?.setAttribute('aria-hidden','true');

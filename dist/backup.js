@@ -1,9 +1,9 @@
-import {cleanFriend,dogProfile} from './dog-friends.js?v=23';
-import {parseBackupPhotos} from './backup-photos.js?v=23';
-import {cleanFavorites} from './favorites.js?v=23';
-import {validPosition} from './footprint.js?v=23';
-import {gpsMode,simulationMode} from './gps-session.js?v=23';
-import {mergeRewardLedgers} from './rewards.js?v=23';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=24';
+import {parseBackupPhotos} from './backup-photos.js?v=24';
+import {cleanFavorites} from './favorites.js?v=24';
+import {validPosition} from './footprint.js?v=24';
+import {gpsMode,simulationMode} from './gps-session.js?v=24';
+import {mergeRewardLedgers} from './rewards.js?v=24';
 
 const format='woof-backup';
 const version=1;

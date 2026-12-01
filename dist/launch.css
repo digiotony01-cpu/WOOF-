@@ -10,7 +10,7 @@
   color:#fffdf2;
   background:
     repeating-radial-gradient(ellipse at 55% 115%,#a7baff16 0 1px,transparent 2px 17px),
-    radial-gradient(ellipse at 50% 59%,#283e9c,#161f45 70%);
+    radial-gradient(ellipse at 50% 59%,#4433c4,#221b48 78%);
   animation:woof-launch-exit .78s cubic-bezier(.4,0,.2,1) both;
 }
 [data-launching] .launch-content { animation:none; }
@@ -42,7 +42,7 @@
   border:1px solid #e8f3df50;
   border-radius:11px;
   color:#f7faee;
-  background:#12281d55;
+  background:#2018368a;
   font-weight:750;
 }
 .launch-skip:focus-visible {outline-color:var(--lime);}

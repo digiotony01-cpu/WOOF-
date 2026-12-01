@@ -1,15 +1,15 @@
 .album-cover{
   padding:clamp(18px,4vw,45px);color:#fff8e8;
-  position:relative;isolation:isolate;overflow:hidden;background:#172f25;
+  position:relative;isolation:isolate;overflow:hidden;background:#242038;
   border-radius:21px;min-height:170px;display:grid;align-content:end;justify-items:start;gap:10px
 }
 .album-cover>img,.album-cover::before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .album-cover>img{z-index:-2;object-fit:cover;object-position:center 53%}
-.album-cover::before{content:"";z-index:-1;background:linear-gradient(90deg,#172f25ef 0%,#172f25c9 30%,#172f251c 72%)}
+.album-cover::before{content:"";z-index:-1;background:linear-gradient(90deg,#1d1938fa 0%,#251c39c9 37%,#211b391c 76%)}
 .album-feature{min-height:clamp(240px,35vw,365px);align-content:center}
-.album-feature h2{max-width:65%}
-.album-feature h2 span{color:var(--lime)}
-.album-cover h2{margin:0;font-size:clamp(34px,6vw,74px);line-height:.94;letter-spacing:-.067em}
+.album-feature h1{max-width:66%}
+.album-feature h1 span{color:var(--lime)}
+.album-cover h1,.album-cover h2{margin:0;font-size:clamp(34px,6vw,74px);line-height:.94;letter-spacing:-.067em}
 .album-teaser{min-height:170px;padding:16px}.album-teaser>img{object-position:62% 50%}.album-teaser h2{font-size:25px;max-width:12ch}
 .photo-panel{padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:15px;margin-top:12px;color:var(--ink)}
 .photo-heading{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
@@ -20,8 +20,6 @@
 .photo-full{width:100%;max-height:57dvh;object-fit:contain;background:var(--soft);border-radius:12px;margin-bottom:10px}
 @media(max-width:420px){
   .top-actions{gap:3px}
-  .top-actions .account{width:44px;padding:0}
-  .top-actions #account-label{display:none}
 }
 .photo-panel .photo-more{margin-top:12px;min-height:44px}
 

@@ -6,10 +6,10 @@
   gap: 12px;
   padding: 11px 14px 11px 11px;
   color: #fff;
-  background: #274737;
-  border: 1px solid #6f9979;
+  background:#312465;
+  border:1px solid #6d5aa9;
   border-radius: 16px;
-  box-shadow: 0 12px 32px #1530203d;
+  box-shadow:0 12px 32px #271b5738;
 }
 
 #notice.play-feedback[data-tone="challenge"]:not(:empty) {
@@ -45,7 +45,7 @@
 
 .play-feedback small {
   margin-top: 4px;
-  color: #f1f5e8;
+  color:#eee7ff;
   font-size: 13px;
 }
 

@@ -2,13 +2,14 @@ const storageKey = 'woof:sounds';
 const musicKey = 'woof:ambiance';
 const AudioEngine = window.AudioContext || window.webkitAudioContext;
 const cues = {
-  launch: [[57,0,.33,.041],[64,.105,.36,.033],[69,.22,.52,.028]],
-  pause: [[60,0,.11,.016],[55,.058,.14,.013]],
-  photo: [[69,0,.14,.022],[73,.043,.20,.026]],
-  saved: [[60,0,.22,.034],[67,.088,.32,.029]],
-  badge: [[57,0,.30,.029],[64,.085,.33,.024],[69,.175,.42,.023]],
+  launch: [[55,0,.24,.036],[62,.085,.29,.03],[67,.17,.42,.025]],
+  start: [[60,0,.16,.03],[67,.08,.23,.026]],
+  pause: [[60,0,.1,.017],[57,.052,.13,.014]],
+  photo: [[72,0,.12,.021],[76,.038,.18,.018]],
+  saved: [[65,0,.18,.033],[72,.106,.29,.026]],
+  badge: [[60,0,.22,.031],[64,.073,.22,.027],[67,.147,.26,.025],[72,.245,.37,.02]],
 };
-const touchRates={select:1,open:1.13,step:.85};
+const touchRates={select:1,open:1.16,step:.88};
 
 function readPreference(key) {
   try { return localStorage.getItem(key) === 'on'; }
@@ -29,7 +30,7 @@ function startMusic(gesture=false) {
   primeSound(gesture);
   const active=context;
   if (!active || musicSource) return;
-  const track=musicBuffer || (musicLoading ??= fetch('ambiance.mp3?v=23').then(response=>{
+  const track=musicBuffer || (musicLoading ??= fetch('ambiance.mp3?v=24').then(response=>{
     if(!response.ok) throw new Error('Musique indisponible');
     return response.arrayBuffer();
   }).then(data=>active.decodeAudioData(data)).then(buffer=>{
@@ -43,7 +44,7 @@ function startMusic(gesture=false) {
     source.buffer=buffer;
     source.loop=true;
     gain.gain.setValueAtTime(0,at);
-    gain.gain.linearRampToValueAtTime(.85,at+.32);
+    gain.gain.linearRampToValueAtTime(.76,at+.4);
     source.connect(gain);
     gain.connect(active.destination);
     source.onended=()=>{source.disconnect();gain.disconnect();};
@@ -119,22 +120,22 @@ export function playLaunchCue(gesture = false) {
 function playTouch(active,at,name) {
   if (!touchBuffer) {
     const rate=active.sampleRate;
-    const length=Math.ceil(rate*.051);
+    const length=Math.ceil(rate*.047);
     touchBuffer=active.createBuffer(1,length,rate);
     const samples=touchBuffer.getChannelData(0);
     let previous=0;
     for(let i=0;i<length;i++) {
       const t=i/rate;
       previous=.83*previous+.17*(2*Math.random()-1);
-      const air=previous*Math.exp(-t*145);
-      const wood=Math.sin(2*Math.PI*(170*t+1.25*(1-Math.exp(-t*115))));
-      const edge=Math.min(1,t/.003,(length-1-i)/(rate*.007));
-      samples[i]=Math.max(0,edge)*(.051*wood*Math.exp(-t*100)+.016*air);
+      const air=previous*Math.exp(-t*190);
+      const pluck=Math.sin(2*Math.PI*(225*t+.42*(1-Math.exp(-t*100))));
+      const edge=Math.min(1,t/.0035,(length-1-i)/(rate*.008));
+      samples[i]=Math.max(0,edge)*(.047*pluck*Math.exp(-t*106)+.009*air);
     }
   }
   const source=active.createBufferSource();
   source.buffer=touchBuffer;
-  source.playbackRate.value=touchRates[name]*[1,.965,1.04][touchIndex++%3];
+  source.playbackRate.value=touchRates[name]*[1,.982,1.025][touchIndex++%3];
   source.connect(active.destination);
   source.onended=()=>source.disconnect();
   source.start(at);
@@ -178,12 +179,15 @@ export function playCue(name, preview = false) {
 }
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const reveals=new WeakMap();
 export const motionAllowed = () => !reducedMotion.matches;
 
 export function reveal(element, {delay = 0, distance = 6} = {}) {
   if (!element || !motionAllowed()) return;
-  element.animate?.(
-    [{opacity: .72, translate: '0 ' + distance + 'px'}, {opacity: 1, translate: 'none'}],
-    {duration: 245, delay, easing: 'cubic-bezier(.22,.72,.25,1)', fill: 'backwards'},
+  reveals.get(element)?.cancel();
+  const animation=element.animate?.(
+    [{opacity:.82,translate:'0 '+distance+'px'},{opacity:1,translate:'none'}],
+    {duration:220,delay,easing:'cubic-bezier(.22,.72,.25,1)',fill:'backwards'},
   );
+  if(animation) reveals.set(element,animation);
 }
