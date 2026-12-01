@@ -1,4 +1,4 @@
-import {pointDistance,validPosition} from './footprint.js?v=22';
+import {pointDistance,validPosition} from './footprint.js?v=23';
 
 const metresPerDegree=111_195;
 const maxAccuracy=35;
@@ -99,4 +99,47 @@ export function reusableRoutes(groups) {
     const geometry=prepareRoute(path);
     return geometry?[{number:index+1,path,center:path[0],meters:geometry.length}]:[];
   });
+}
+
+
+// Keep completed sections in Leaflet while points arrive on the current line.
+export function createLiveTrack(layer,leaflet) {
+  const sectionSize=192;
+  let source, count=0, line, lineSize=0, tail;
+  function draw(path) {
+    line=leaflet.polyline(path,{color:'#2a52d4',weight:5}).addTo(layer);
+    lineSize=path.length;
+    tail=path.at(-1);
+  }
+  function drawSegment(path) {
+    for(let start=0;;start+=sectionSize-1) {
+      draw(path.slice(start,start+sectionSize));
+      if(start+sectionSize>=path.length) break;
+    }
+  }
+  return {
+    update(points) {
+      if(points!==source||(points&&points.length<count)) {
+        source=points;
+        count=points?.length??0;
+        line=undefined;
+        layer.clearLayers();
+        for(const path of splitTrack(points??[])) drawSegment(path);
+        if(!validPosition(points?.at(-1))) line=undefined;
+        return;
+      }
+      while(count<(points?.length??0)) {
+        const point=points[count++];
+        if(!validPosition(point)) {line=undefined;continue;}
+        const position=[point.lat,point.lng];
+        if(!line||point.gap) draw([position]);
+        else if(lineSize===sectionSize) draw([tail,position]);
+        else {
+          line.addLatLng(position);
+          tail=position;
+          lineSize++;
+        }
+      }
+    },
+  };
 }

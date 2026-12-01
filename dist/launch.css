@@ -11,7 +11,7 @@
   background:
     repeating-radial-gradient(ellipse at 55% 115%,#a7baff16 0 1px,transparent 2px 17px),
     radial-gradient(ellipse at 50% 59%,#283e9c,#161f45 70%);
-  animation:woof-launch-exit 1.42s cubic-bezier(.4,0,.2,1) both;
+  animation:woof-launch-exit .78s cubic-bezier(.4,0,.2,1) both;
 }
 [data-launching] .launch-content { animation:none; }
 
@@ -20,7 +20,7 @@
   justify-items:center;
   gap:14px;
   margin-block-end:18px;
-  animation:woof-emblem-enter .42s cubic-bezier(.22,.72,.25,1) both;
+  animation:woof-emblem-enter .27s cubic-bezier(.22,.72,.25,1) both;
 }
 .launch-emblem img {
   width:clamp(78px,17vw,120px);
@@ -56,19 +56,15 @@
 .install-card h2 {margin:0 0 4px;}
 .install-card .install-instructions {grid-column:2/-1;margin:0;}
 @keyframes woof-launch-exit {
-  0%,80% {opacity:1;visibility:visible;}
+  0%,72% {opacity:1;visibility:visible;}
   100% {opacity:0;visibility:hidden;}
 }
 @keyframes woof-emblem-enter {
   from {opacity:.55;transform:translateY(7px) scale(.95)}
   to {opacity:1;transform:none}
 }
-@keyframes woof-launch-static {
-  from {visibility:visible;}
-  to {visibility:hidden;}
-}
 @media (prefers-reduced-motion:reduce) {
-  [data-launching] .launch-screen {animation:woof-launch-static .8s steps(1,end) forwards!important;}
+  [data-launching] .launch-screen { display:none; }
 }
 @media (max-width:480px) {
   .install-card [data-install] {grid-column:2/-1;justify-self:start;}

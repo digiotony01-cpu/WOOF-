@@ -81,7 +81,9 @@ h2{font:750 24px/1.09 var(--display);letter-spacing:-.042em;margin-bottom:12px}
 }
 .button i{width:18px;height:18px}
 .button,.account,.icon-button,.chip{transition:filter .15s,background-color .15s,transform .15s}
-.button:hover,.account:hover,.icon-button:hover,.chip:hover{filter:brightness(.95)}
+@media(hover:hover){
+  .button:hover,.account:hover,.icon-button:hover,.chip:hover{filter:brightness(.95)}
+}
 .button:active,.chip:active{transform:scale(.98)}
 .bright,.primary{background:var(--lime);color:#1d3226}
 .outline,.city-button{background:var(--panel);border-color:var(--line)}
@@ -192,7 +194,7 @@ h2{font:750 24px/1.09 var(--display);letter-spacing:-.042em;margin-bottom:12px}
 [data-theme=dark] .danger,[data-theme=dark] .form-error{color:#f5a49b}
 dialog{
   color:var(--ink);background:var(--panel);width:min(490px,calc(100% - 25px));max-height:min(85dvh,740px);
-  border:1px solid var(--line);border-radius:21px;padding:clamp(16px,4vw,24px);box-shadow:0 20px 68px #11251b55
+  overscroll-behavior:contain;border:1px solid var(--line);border-radius:21px;padding:clamp(16px,4vw,24px);box-shadow:0 20px 68px #11251b55
 }
 dialog::backdrop{background:#11271fc0}
 .dialog-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}

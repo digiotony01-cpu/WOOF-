@@ -29,7 +29,7 @@ function startMusic(gesture=false) {
   primeSound(gesture);
   const active=context;
   if (!active || musicSource) return;
-  const track=musicBuffer || (musicLoading ??= fetch('ambiance.mp3?v=22').then(response=>{
+  const track=musicBuffer || (musicLoading ??= fetch('ambiance.mp3?v=23').then(response=>{
     if(!response.ok) throw new Error('Musique indisponible');
     return response.arrayBuffer();
   }).then(data=>active.decodeAudioData(data)).then(buffer=>{
@@ -90,7 +90,7 @@ function primeSound(gesture = false, preview = false) {
 document.addEventListener('click', event => {
   if (!event.isTrusted || !event.target.closest('button, input[type="file"]')) return;
   primeSound(true);
-  if (!event.target.closest('[data-action="music"]')) startMusic(true);
+  if (!event.target.closest('[data-action="music"]')) startMusic();
 }, {capture: true});
 
 document.addEventListener('visibilitychange', () => {

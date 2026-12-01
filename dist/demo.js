@@ -1,9 +1,9 @@
-import {collectRewards,rewardProgress} from './rewards.js?v=22';
-import {cleanFriend,dogProfile} from './dog-friends.js?v=22';
-import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=22';
-import {gpsMode,resumeGps} from './gps-session.js?v=22';
-import {createBackup,mergeBackup} from './backup.js?v=22';
-import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=22';
+import {collectRewards,rewardProgress} from './rewards.js?v=23';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=23';
+import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=23';
+import {gpsMode,resumeGps} from './gps-session.js?v=23';
+import {createBackup,mergeBackup} from './backup.js?v=23';
+import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=23';
 
 export const localProfileKey = 'woof-demo-v1';
 const key = localProfileKey;
@@ -15,7 +15,10 @@ const copy = value => structuredClone(value);
 
 export function demoApi(path,method,data) {
   let state=JSON.parse(localStorage.getItem(key)||'null');
-  const save=()=>{localStorage.setItem(key,JSON.stringify(state));return copy(state);};
+  const save=(withProfile=true)=>{
+    localStorage.setItem(key,JSON.stringify(state));
+    if(withProfile) return copy(state);
+  };
   const applyRewards=()=>{
     const updated=collectRewards(state);
     if(JSON.stringify(updated)===JSON.stringify(state.rewards)) return false;
@@ -118,13 +121,13 @@ export function demoApi(path,method,data) {
     state.draft ??= data;
     return save();
   }
-  if(path==='walks/progress') {
+  if(path==='walks/progress'||path==='walks/checkpoint') {
     if (state.draft?.id!==data.id) throw new Error('La sortie a déjà été fermée.');
     if(state.draft.mode===gpsMode && (state.draft.recorder!==data.recorder||state.draft.ended!==undefined)) {
       throw new Error('Cette balade est ouverte dans un autre onglet ou déjà terminée.');
     }
     state.draft=data;
-    return save();
+    return save(path==='walks/progress');
   }
   if(path==='walks/resume'&&method==='POST') {
     if(state.draft?.id!==data?.id||state.draft.mode!==gpsMode||!data.recorder) throw new Error('Cette balade GPS n’est plus disponible.');

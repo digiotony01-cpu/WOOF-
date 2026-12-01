@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {followRoute,prepareRoute,reusableRoutes,splitTrack} from '../dist/route-guide.js';
+import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from '../dist/route-guide.js';
 import {buildGpx} from '../dist/gpx.js';
 import {averageWalkSpeed,walkReport,progressReport} from '../dist/share-walk.js';
 import {findOutings} from '../dist/outings.js';
@@ -82,4 +82,33 @@ test('a saved walk with a GPS gap prepares only its independent usable routes',(
   assert.deepEqual(routes[1].center,pair(460,0));
   assert.deepEqual(routes[1].path,[pair(460,0),pair(560,0)]);
   assert.ok(routes.every(route=>route.meters<120));
+});
+
+
+test('the live map extends bounded lines without recreating previous sections or bridging a gap',()=>{
+  const paths=[];
+  let clears=0;
+  const layer={clearLayers(){paths.length=0;clears++;}};
+  const leaflet={polyline(path){
+    return {addTo(){paths.push(path);return this;},addLatLng(point){path.push(point);}};
+  }};
+  const track=createLiveTrack(layer,leaflet);
+  const points=[at(0),at(1)];
+  track.update(points);
+  const firstLine=paths[0];
+  for(let i=2;i<500;i++) {
+    points.push(at(i));
+    track.update(points);
+  }
+  assert.equal(clears,1);
+  assert.equal(paths[0],firstLine);
+  assert.ok(paths.every(path=>path.length<=192));
+  assert.deepEqual(paths[0].at(-1),paths[1][0]);
+  const lastSection=paths.at(-1);
+  points.push({...at(900),gap:true});
+  track.update(points);
+  assert.deepEqual(lastSection.at(-1),pair(499,0));
+  assert.deepEqual(paths.at(-1),[pair(900,0)]);
+  track.update(undefined);
+  assert.equal(paths.length,0);
 });

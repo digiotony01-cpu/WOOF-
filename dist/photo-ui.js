@@ -1,7 +1,8 @@
-import {PHOTO_ACCEPT,addPhoto,listPhotos,deletePhoto,sharePhoto,createPhotoUrls} from './photo-store.js?v=22';
+import {PHOTO_ACCEPT,addPhoto,listPhotos,deletePhoto,sharePhoto,createPhotoUrls} from './photo-store.js?v=23';
 
-import {playCue,reveal} from './feedback.js?v=22';
+import {playCue,reveal} from './feedback.js?v=23';
 
+const pageSize=24;
 const date=new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium'});
 const make=(tag,text,classes) => {
   const node=document.createElement(tag);
@@ -26,7 +27,7 @@ export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false}
   const dialog=make('dialog');
   dialog.setAttribute('aria-label','Aperçu de la photo');
   document.body.append(dialog);
-  let renderId=0;
+  let renderId=0, visible=pageSize, items=[];
   function button(label,fn,kind='outline') {
     const item=make('button',label,'button '+kind);
     item.type='button';
@@ -34,10 +35,19 @@ export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false}
     return item;
   }
   const add=button(portrait?'Choisir un portrait':'Ajouter des photos',()=>picker.click(),'primary');
+  const more=button('Afficher plus de photos',()=>{
+    const first=grid.children.length;
+    visible+=pageSize;
+    appendPhotos(first);
+    grid.children[first]?.focus();
+  },'outline photo-more');
+  more.hidden=true;
   picker.addEventListener('change',async()=>{
     const files=Array.from(picker.files);
     picker.value='';
+    if(!files.length) return;
     add.disabled=true;
+    status.textContent=files.length===1?'Préparation de la photo…':'Préparation des photos…';
     const errors=[];
     let saved=0;
     for(const file of files) {
@@ -56,13 +66,14 @@ export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false}
       reveal(grid,{distance:4});
       playCue('saved');
     }
-    status.textContent=errors.join(' ')||(files.length?'Photo enregistrée sur cet appareil.':'');
+    status.textContent=errors.join(' ')||(saved===1?'Photo enregistrée sur cet appareil.':'Photos enregistrées sur cet appareil.');
   },{signal});
   function show(photo) {
     const head=make('div','','dialog-head');
     head.append(make('h2','Souvenir'),button('Fermer',()=>dialog.close()));
     const image=make('img','','photo-full');
     image.alt=photo.walkId?'Photo de promenade':'Portrait du chien';
+    image.decoding='async';
     image.src=urls.url(photo);
     const actions=make('div','','actions');
     const message=make('p','','muted');
@@ -82,29 +93,37 @@ export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false}
       playCue('photo');
     }
   }
+  function appendPhotos(from=0) {
+    for(const photo of items.slice(from,visible)) {
+      const shownDate=date.format(photo.createdAt);
+      const card=button('',()=>show(photo),'photo-tile');
+      card.setAttribute('aria-label',(portrait?'Voir le portrait du ':'Voir la photo du ')+shownDate);
+      const img=make('img');
+      img.alt='';
+      img.loading='lazy';
+      img.decoding='async';
+      img.src=urls.url(photo);
+      card.append(img,make('span',shownDate));
+      grid.append(card);
+    }
+    more.hidden=items.length<=visible;
+  }
   async function refresh() {
     const version=++renderId;
     try {
-      const items=(await listPhotos(scope,filters)).filter(item=>!album||item.walkId!==null);
+      const stored=await listPhotos(scope,filters);
       if(signal.aborted||version!==renderId) return;
+      items=album?stored.filter(item=>item.walkId!==null):stored;
       urls.clear();
-      const cards=items.map(photo=>{
-        const card=button('',()=>show(photo),'photo-tile');
-        const img=make('img');
-        img.alt=portrait?'Portrait du chien':'Photo de balade';
-        img.loading='lazy';
-        img.src=urls.url(photo);
-        card.append(img,make('span',date.format(photo.createdAt)));
-        return card;
-      });
-      grid.replaceChildren(...cards);
-      if(!cards.length) grid.append(make('p',portrait?'Ajoute le portrait de ton compagnon.':'Les photos ajoutées à tes sorties apparaîtront ici.','muted'));
+      grid.replaceChildren();
+      appendPhotos();
+      if(!items.length) grid.append(make('p',portrait?'Ajoute le portrait de ton compagnon.':'Les photos ajoutées à tes sorties apparaîtront ici.','muted'));
     } catch(error) {if(!signal.aborted)status.textContent=error.message;}
   }
   const header=make('div','','photo-heading');
   header.append(make('h2',portrait?'Portrait':album?'Souvenirs de balade':'Photos de la sortie'));
   if(!album) header.append(add,picker);
-  root.replaceChildren(header,make('p','Photos conservées dans ce navigateur.','muted'),status,grid);
+  root.replaceChildren(header,make('p','Photos conservées dans ce navigateur.','muted'),status,grid,more);
   refresh();
   return ()=>{life.abort();urls.clear();dialog.remove();};
 }

@@ -48,10 +48,10 @@ test('a resumed local walk rejects stale writers and is saved once after recover
     assert.equal(profile.dogs[0].name,'Tan');
     demoApi('walks/start','POST',base);
     const paused=pauseGps({...base,points:[origin,{...origin,lat:46.2003,t:start+30_000}],meters:33},now);
-    demoApi('walks/progress','PATCH',paused);
+    assert.equal(demoApi('walks/checkpoint','PATCH',paused),undefined);
     now+=120_000;
     profile=demoApi('walks/resume','POST',{id:base.id,recorder:'tab2'});
-    assert.throws(()=>demoApi('walks/progress','PATCH',paused),/autre onglet/);
+    assert.throws(()=>demoApi('walks/checkpoint','PATCH',paused),/autre onglet/);
     assert.throws(()=>demoApi('walks/discard-empty','POST',{id:base.id}),/contient déjà/);
     assert.throws(()=>demoApi('marks','POST',{id:'gps-mark',walk:base.id}),/parcours simulés/);
     const ended={...profile.draft,ended:now,elapsed:walkElapsed(profile.draft,now)};

@@ -27,7 +27,13 @@
 }
 .outings-dialog-filters button { min-height: 45px; justify-content: center; }
 .outings-scope { color: var(--muted); font-size: 14px; line-height: 1.45; margin-bottom: 11px; }
-.outings-results { display: grid; gap: 9px; }
+.outings-results,.outings-cards { display:grid;gap:9px; }
+.outings-cards:empty { display:none; }
+.outings-loading { margin:2px 0; }
+#outings-dialog .dialog-head {
+  position:sticky;top:0;z-index:1;padding-block:4px;background:var(--panel);
+}
+.outing-location .button { min-height:44px; }
 .outings-result {
   background: var(--bg);
   border: 1px solid var(--line);

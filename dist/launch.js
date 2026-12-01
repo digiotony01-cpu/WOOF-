@@ -1,4 +1,4 @@
-import {playLaunchCue} from './feedback.js?v=22';
+import {playLaunchCue} from './feedback.js?v=23';
 
 const root = document.documentElement;
 const intro = document.querySelector('#launch-screen');
@@ -17,7 +17,7 @@ if (root.hasAttribute('data-launching') && intro) {
       title.focus({preventScroll:true});
     }
   };
-  const timeout = setTimeout(dismiss, 1450);
+  const timeout = setTimeout(dismiss, 820);
 
   intro.addEventListener('animationend', event => {
     if (event.target === intro) dismiss();

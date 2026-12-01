@@ -11,24 +11,26 @@
   try { theme = localStorage.getItem('woof-theme'); } catch {}
   const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#172e24' : '#fffef8';
-  if (!location.hash && performance.getEntriesByType?.('navigation')[0]?.type !== 'back_forward') {
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#1b2756' : '#fffefa';
+  const navigationType=performance.getEntriesByType?.('navigation')[0]?.type;
+  if (!location.hash && navigationType!=='back_forward' && navigationType!=='reload'
+      && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.setAttribute('data-launching', '');
   }
 })();
 </script>
-<link rel="icon" href="woof-192.png?v=22"><link rel="apple-touch-icon" href="woof-192.png?v=22"><link rel="manifest" href="manifest.webmanifest?v=22">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=22"><link rel="stylesheet" href="outings.css?v=22"><link rel="stylesheet" href="walk.css?v=22">
-<link rel="stylesheet" href="adventures.css?v=22"><link rel="stylesheet" href="play-feedback.css?v=22"><link rel="stylesheet" href="dogs.css?v=22"><link rel="stylesheet" href="help.css?v=22"><link rel="stylesheet" href="map.css?v=22">
-<link rel="stylesheet" href="photos.css?v=22"><link rel="stylesheet" href="experience.css?v=22">
-<link rel="stylesheet" href="launch.css?v=22"><link rel="stylesheet" href="directory.css?v=22">
-<script src="launch.js?v=22" type="module"></script>
-<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=22" type="module"></script>
+<link rel="icon" href="woof-192.png?v=23"><link rel="apple-touch-icon" href="woof-192.png?v=23"><link rel="manifest" href="manifest.webmanifest?v=23">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=23"><link rel="stylesheet" href="outings.css?v=23"><link rel="stylesheet" href="walk.css?v=23">
+<link rel="stylesheet" href="adventures.css?v=23"><link rel="stylesheet" href="play-feedback.css?v=23"><link rel="stylesheet" href="dogs.css?v=23"><link rel="stylesheet" href="help.css?v=23"><link rel="stylesheet" href="map.css?v=23">
+<link rel="stylesheet" href="photos.css?v=23"><link rel="stylesheet" href="experience.css?v=23">
+<link rel="stylesheet" href="launch.css?v=23"><link rel="stylesheet" href="directory.css?v=23">
+<script src="launch.js?v=23" type="module"></script>
+<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=23" type="module"></script>
 </head>
 <body>
 <div id="launch-screen" class="launch-screen">
   <div class="launch-emblem" role="img" aria-label="WOOF">
-    <img src="woof-192.png?v=22" alt="" width="192" height="192" fetchpriority="high">
+    <img src="woof-192.png?v=23" alt="" width="192" height="192" fetchpriority="high">
     <strong aria-hidden="true">woof<span>.</span></strong>
   </div>
   <button class="launch-skip" type="button">Entrer</button>
@@ -36,7 +38,7 @@
 <a class="skip" href="#content">Aller au contenu</a>
 <div class="shell">
   <aside class="rail">
-    <button class="brand" data-page="map" aria-label="WOOF, explorer la carte"><img src="woof-192.png?v=22" alt="" width="44" height="44"><strong>woof<span>.</span></strong></button>
+    <button class="brand" data-page="map" aria-label="WOOF, explorer la carte"><img src="woof-192.png?v=23" alt="" width="44" height="44"><strong>woof<span>.</span></strong></button>
     <nav aria-label="Navigation principale">
       <button data-page="map" aria-current="page"><i data-icon="compass" aria-hidden="true"></i><span>Explorer</span></button>
       <button data-page="adventures"><i data-icon="sparkles" aria-hidden="true"></i><span>Aventures</span></button>
@@ -51,13 +53,13 @@
   </aside>
   <main id="content">
     <header class="top">
-      <button class="brand brand-mobile" data-page="map" aria-label="WOOF, explorer la carte"><img src="woof-192.png?v=22" alt="" width="35" height="35"><strong>woof<span>.</span></strong></button>
+      <button class="brand brand-mobile" data-page="map" aria-label="WOOF, explorer la carte"><img src="woof-192.png?v=23" alt="" width="35" height="35"><strong>woof<span>.</span></strong></button>
       <div id="crumb"><i data-icon="compass" aria-hidden="true"></i><span>Explorer</span></div>
       <div class="top-actions"><button class="icon-button sound-toggle" data-action="sounds" aria-label="Sons de WOOF" aria-pressed="false" title="Sons coupés" hidden><span class="sound-glyph-on"><i data-icon="volume-2" aria-hidden="true"></i></span><span class="sound-glyph-off"><i data-icon="volume-x" aria-hidden="true"></i></span></button><button class="icon-button" data-page="album" aria-label="Album photos" title="Album photos"><i data-icon="camera" aria-hidden="true"></i></button><button class="icon-button" data-page="settings" aria-label="Paramètres"><i data-icon="settings" aria-hidden="true"></i></button><button class="account" data-action="account" aria-label="Mon compte"><i data-icon="user-round" aria-hidden="true"></i><span id="account-label">Démo</span></button></div>
     </header>
     <section id="map-page" class="page">
       <section class="launch-hero" aria-labelledby="launch-title">
-        <img class="launch-image" src="woodland-hero.webp" alt="" width="1400" height="933" fetchpriority="high">
+        <img class="launch-image" src="woodland-hero.webp" srcset="woodland-hero-760.webp 760w, woodland-hero-1100.webp 1100w, woodland-hero.webp 1400w" sizes="(max-width: 690px) 90vw, (max-width: 1170px) 68vw, 1000px" alt="" width="1400" height="933" fetchpriority="high">
         <div class="launch-content">
           <h1 id="launch-title">Flaire<br><em>l’aventure.</em></h1>
           <p>Trouve une balade, relève des défis et garde une trace de tes aventures.</p>
@@ -150,7 +152,7 @@
               <button class="button outline" id="adventure-open" data-page="adventures">Ouvrir l’expédition</button>
               <button class="button outline" data-action="trophies">Voir les trophées</button>
             </section>
-            <section class="album-cover album-teaser"><h2>Album de balades</h2><button class="button bright" data-page="album">Ouvrir mes photos</button></section>
+            <section class="album-cover album-teaser"><img src="album-cover-640.webp" alt="" width="640" height="427" loading="lazy" decoding="async"><h2>Album de balades</h2><button class="button bright" data-page="album">Ouvrir mes photos</button></section>
             <section class="panel overview">
               <h2>Mon terrain</h2>
               <div class="stats">
