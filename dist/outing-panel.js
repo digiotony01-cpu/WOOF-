@@ -1,7 +1,7 @@
-import {findOutings, getOuting, outingFilters} from './outings.js?v=18';
+import {findOutings, getOuting, outingFilters} from './outings.js?v=19';
 
-import {playCue,reveal} from './feedback.js?v=18';
-import {loadSavedTrace,nearbyOutingRows,outingDurations,tracedOutings} from './traced-outings.js?v=18';
+import {playCue,reveal} from './feedback.js?v=19';
+import {loadSavedTrace,nearbyOutingRows,outingDurations,tracedOutings} from './traced-outings.js?v=19';
 
 const savedKey = 'woof-saved-outings';
 const filtersWithSaved = {...outingFilters,saved:{label:'À faire',description:'Tes idées de balade gardées sur cet appareil.'}};
@@ -62,6 +62,10 @@ export function mountOutingPanel({getCity, onShow, onChooseCity, onLocate}) {
     const meta = [outing.city, outing.duration?.label, outing.distanceKm ?
       new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(outing.distanceKm) + ' km' : ''];
     card.append(title, element('p', meta.filter(Boolean).join(' · '), 'outings-meta'));
+    const documented=Boolean(outing.dogAccessDocumented);
+    const access=element('span',documented?'Accès chiens documenté':'Accès chiens à vérifier','outing-dog-access');
+    if(documented) access.dataset.documented='';
+    card.append(access);
     if (outing.start) card.append(element('p', 'Départ · ' + outing.start));
     if (Number.isFinite(outing.distanceFromCenterKm)) {
       const distance = new Intl.NumberFormat('fr-FR', {maximumFractionDigits:1}).format(outing.distanceFromCenterKm);
@@ -197,11 +201,13 @@ export function mountOutingPanel({getCity, onShow, onChooseCity, onLocate}) {
       if(focusFrom!==undefined) results.querySelectorAll('.outings-result button.primary')[focusFrom]?.focus();
     } else {
       const placeholder = element('section', '', 'outings-empty');
-      const empty = savedView ? 'Garde une idée de balade pour la retrouver ici.' :
-        useAll ? 'Aucune sortie documentée pour ce choix.' : 'Aucune sortie documentée pour ce choix autour de ' + city.name + '.';
+      const empty = savedView ? 'Garde une idée de balade pour la retrouver ici.' : selected==='dog'&&!useAll
+        ? 'Aucun parcours avec règle d’accès documentée autour de '+city.name+'.'
+        : useAll ? 'Aucune sortie documentée pour ce choix.' : 'Aucune sortie documentée pour ce choix autour de ' + city.name + '.';
       placeholder.append(element('p',empty));
-      if (selected !== 'discover') showAlternative(placeholder, 'Voir les idées à découvrir', () => {
-        selected = 'discover';
+      if (selected !== 'discover') showAlternative(placeholder, selected==='dog'?'Voir les parcours de 30 min':'Voir les idées à découvrir', () => {
+        selected = selected==='dog'?'half':'discover';
+        visible=12;
         render();
         buttons.get(selected).focus();
       });

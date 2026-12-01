@@ -1,7 +1,7 @@
-import {collectRewards,rewardProgress} from './rewards.js?v=18';
-import {cleanFriend,dogTraits} from './dog-friends.js?v=18';
-import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=18';
-import {gpsMode,resumeGps} from './gps-session.js?v=18';
+import {collectRewards,rewardProgress} from './rewards.js?v=19';
+import {cleanFriend,dogTraits} from './dog-friends.js?v=19';
+import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=19';
+import {gpsMode,resumeGps} from './gps-session.js?v=19';
 
 export const localProfileKey = 'woof-demo-v1';
 const key = localProfileKey;
@@ -139,8 +139,8 @@ export function demoApi(path,method,data) {
       if(state.draft.mode===gpsMode && (state.draft.recorder!==data.recorder||state.draft.checkpointAt>data.checkpointAt)) {
         throw new Error('Un autre onglet a actualisé cette balade. Reviens à la sortie avant de l’enregistrer.');
       }
-      const {recorder,checkpointAt,routePlan,...entry}=data;
-      state.walks.unshift({...entry,savedAt:Date.now()});
+      const {recorder,checkpointAt,routePlan,routeGuide,...entry}=data;
+      state.walks.unshift({...entry,...(routePlan?.name?{routeName:routePlan.name}:{}),savedAt:Date.now()});
     }
     if (state.draft?.id===data.id) state.draft=null;
     applyRewards();

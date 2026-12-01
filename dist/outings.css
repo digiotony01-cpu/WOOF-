@@ -59,7 +59,13 @@
   .outings-choices i{width:16px;height:16px}
 }
 
-.outings-saved { justify-self:start; }
+.outings-secondary { gap:6px; }
+.outings-secondary .button { min-height:44px; }
+.outing-dog-access {
+  display:inline-flex;justify-self:start;align-items:center;padding:4px 8px;border-radius:7px;
+  color:var(--muted);background:var(--panel);border:1px solid var(--line);font-size:.875rem;font-weight:700;
+}
+.outing-dog-access[data-documented] { color:var(--forest);background:var(--soft);border-color:var(--forest); }
 .outing-save[aria-pressed="true"] {
   background:var(--soft);
   border-color:var(--forest);

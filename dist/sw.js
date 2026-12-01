@@ -1,23 +1,24 @@
-const cacheName='woof-demo-shell-0.18.0';
+const cacheName='woof-demo-shell-0.19.0';
 const shell=[
-  '/','/app.js?v=18','/demo.js?v=18','/vendor/h3.js','/places.js?v=18','/style.css?v=18',
-  '/outings.js?v=18','/outing-panel.js?v=18','/outings.css?v=18','/walk.css?v=18','/share-walk.js?v=18','/walk-replay.js?v=18',
-  '/traced-outings.js?v=18','/footprint.js?v=18','/gps-session.js?v=18','/data/outings/index.json?v=18',
-  '/adventure-ui.js?v=18','/adventures.js?v=18','/adventures.css?v=18','/rewards.js?v=18','/play-feedback.css?v=18',
-  '/dogs-ui.js?v=18','/dog-friends.js?v=18','/dogs.css?v=18','/help-ui.js?v=18','/help.css?v=18',
-  '/photos.css?v=18','/photo-store.js?v=18','/photo-ui.js?v=18','/icons/camera.svg',
-  '/directory.css?v=18','/directory.js?v=18','/data/lieux-utiles-france.json?v=18',
-  '/launch.css?v=18','/launch.js?v=18',
-  '/experience.css?v=18','/feedback.js?v=18','/icons/volume-2.svg','/icons/volume-x.svg',
-  '/map.css?v=18','/companion-map.js?v=18','/icons/user-round.svg','/icons/dog.svg',
+  '/','/app.js?v=19','/demo.js?v=19','/vendor/h3.js','/places.js?v=19','/style.css?v=19',
+  '/outings.js?v=19','/outing-panel.js?v=19','/outings.css?v=19','/walk.css?v=19','/share-walk.js?v=19','/walk-replay.js?v=19',
+  '/traced-outings.js?v=19','/footprint.js?v=19','/gps-session.js?v=19','/data/outings/index.json?v=19',
+  '/route-guide.js?v=19','/gpx.js?v=19',
+  '/adventure-ui.js?v=19','/adventures.js?v=19','/adventures.css?v=19','/rewards.js?v=19','/play-feedback.css?v=19',
+  '/dogs-ui.js?v=19','/dog-friends.js?v=19','/dogs.css?v=19','/help-ui.js?v=19','/help.css?v=19',
+  '/photos.css?v=19','/photo-store.js?v=19','/photo-ui.js?v=19','/icons/camera.svg',
+  '/directory.css?v=19','/directory.js?v=19','/data/lieux-utiles-france.json?v=19',
+  '/launch.css?v=19','/launch.js?v=19',
+  '/experience.css?v=19','/feedback.js?v=19','/icons/volume-2.svg','/icons/volume-x.svg',
+  '/map.css?v=19','/companion-map.js?v=19','/icons/user-round.svg','/icons/dog.svg',
   '/icons/calendar-days.svg','/icons/timer.svg','/icons/sparkles.svg','/icons/lock-keyhole.svg','/icons/circle-check.svg',
   '/icons/footprints.svg','/icons/compass.svg','/icons/paw-print.svg',
   '/icons/chevron-down.svg','/icons/heart-handshake.svg','/icons/hexagon.svg','/icons/locate-fixed.svg',
   '/icons/map-pin.svg','/icons/map.svg','/icons/moon.svg','/icons/pause.svg','/icons/plus.svg','/icons/route.svg',
   '/icons/search.svg','/icons/settings.svg','/icons/shield.svg','/icons/square.svg','/icons/trees.svg',
   '/icons/users-round.svg','/icons/x.svg',
-  '/woof-192.png?v=18','/woof-512.png?v=18','/woodland-hero.webp','/album-cover.webp','/vendor/leaflet/leaflet.js',
-  '/vendor/leaflet/leaflet.css','/manifest.webmanifest?v=18','/fonts/Bricolage+Grotesque.woff2',
+  '/woof-192.png?v=19','/woof-512.png?v=19','/woodland-hero.webp','/album-cover.webp','/vendor/leaflet/leaflet.js',
+  '/vendor/leaflet/leaflet.css','/manifest.webmanifest?v=19','/fonts/Bricolage+Grotesque.woff2',
   '/fonts/DM+Sans.woff2'
 ];
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(shell)).then(()=>self.skipWaiting())));

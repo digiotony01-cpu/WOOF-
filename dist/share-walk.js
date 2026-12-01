@@ -18,16 +18,24 @@ function stats(walk) {
     ? {elapsed,meters:walk.meters} : null;
 }
 
-function report(title,metrics,simulated,filename) {
+export function averageWalkSpeed(walk) {
+  const measured=stats(walk);
+  if(!measured||measured.meters<100||measured.elapsed<60_000) return '';
+  return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}).format(measured.meters/measured.elapsed*3600)+' km/h';
+}
+
+function report(title,metrics,simulated,filename,scope) {
   const text=[title+' · WOOF'+(simulated?' (démo)':''),...metrics.map(([label,value])=>label+' · '+value)].join('\n');
-  return {title,metrics,text,simulated,filename};
+  return {title,metrics,text,simulated,filename,scope};
 }
 
 export function walkReport(walk,simulated) {
   const data=stats(walk);
   if(!data) throw new Error('Les statistiques de cette promenade sont indisponibles.');
-  return report('Ma balade',[['Distance',formatWalkDistance(data.meters)],['Durée',duration(data.elapsed)]],
-    simulated,'woof-ma-balade.png');
+  const metrics=[['Distance',formatWalkDistance(data.meters)],['Durée',duration(data.elapsed)]];
+  const speed=!simulated&&averageWalkSpeed(walk);
+  if(speed) metrics.push(['Vitesse moyenne',speed]);
+  return report('Ma balade',metrics,simulated,'woof-ma-balade.png','walk');
 }
 
 export function progressReport(walks,rewards,simulated) {
@@ -45,7 +53,7 @@ export function progressReport(walks,rewards,simulated) {
     metrics.push(['Points d’aventure',number.format(rewards.points)],['Écussons',number.format(rewards.unlocked.length)]);
     if(rewards.earnedTrophies) metrics.push(['Trophées',number.format(rewards.earnedTrophies.length)]);
   }
-  return report('Mon aventure',metrics,simulated,'woof-mon-aventure.png');
+  return report('Mon aventure',metrics,simulated,'woof-mon-aventure.png','progress');
 }
 
 export function canShareData(data,platform=navigator) {
@@ -74,7 +82,7 @@ export function cardFile(canvas,name) {
 }
 
 export async function renderReport(report,style) {
-  const {canvas,ctx}=makeCard(1080,report.metrics.length<=2?800:1080);
+  const {canvas,ctx}=makeCard(1080,Math.max(800,445+Math.ceil(report.metrics.length/2)*190));
   const background=ctx.createLinearGradient(0,0,1080,canvas.height);
   const [shade,light,highlight]=style?.colors??['#1b2b70','#365ce4','#ffd197'];
   background.addColorStop(0,shade);
@@ -89,7 +97,7 @@ export async function renderReport(report,style) {
     ctx.stroke();
   }
   const logo=new Image();
-  logo.src='woof-192.png?v=18';
+  logo.src='woof-192.png?v=19';
   try {
     await logo.decode();
     ctx.save();
@@ -107,7 +115,7 @@ export async function renderReport(report,style) {
   ctx.fillText(report.title,65,194,950);
   ctx.fillStyle=highlight;
   ctx.font='600 25px system-ui,sans-serif';
-  ctx.fillText(report.simulated?'DÉMONSTRATION':report.metrics.length>2?'DEPUIS LA PREMIÈRE BALADE':'BALADE ENREGISTRÉE',73,333);
+  ctx.fillText(report.simulated?'DÉMONSTRATION':report.scope==='progress'?'DEPUIS LA PREMIÈRE BALADE':'BALADE ENREGISTRÉE',73,333);
   for(const [index,[label,value]] of report.metrics.entries()) {
     const x=70+(index%2)*480, y=405+Math.floor(index/2)*190;
     ctx.fillStyle='#fcf5e8';

@@ -19,6 +19,7 @@ export const outingFilters = {
   half: {label:'30 min'},
   hour: {label:'1 h'},
   long: {label:'2 h'},
+  dog: {label:'Accès chiens documenté'},
   quiet: {label:'Au calme', description:'Des allées où tu peux adapter ta sortie. La fréquentation et le bruit varient selon l’heure.'},
   discover: {label:'À découvrir', description:'Des parcours documentés pour changer d’air.'},
 };
@@ -28,6 +29,7 @@ export const outings = [
     id:'berges-journans', name:'Les berges du Journans', city:'Gex', cityId:'01173', area:'Pays de Gex',
     center:[46.330494,6.056996], start:'Accès depuis l’avenue Francis-Blanchard',
     duration:targetFifteen, distanceKm:null, terrain:'Parcours aménagé le long de la rivière',
+    dogAccessDocumented:true,
     access:'Animaux acceptés selon le topo. Tiens ton chien en laisse sur cette voie partagée.',
     summary:'Suis les panneaux sur les arbres le long de l’eau. Fais demi-tour à ton rythme. La boucle officielle complète fait 3,9 km et prend environ 1 h 10 selon le topo.',
     caution:'Le parcours est aussi ouvert aux vélos. L’affluence varie.',
@@ -40,6 +42,7 @@ export const outings = [
     id:'sources-allondon', name:'Les sources de l’Allondon', city:'Échenevex', cityId:'01153', area:'Pays de Gex',
     center:[46.296628,6.028954], start:'Parking du chemin de la Source',
     duration:officialDuration(45,'45 min selon le topo'), distanceKm:1.4, terrain:'Sentier forestier, racines et passages humides',
+    dogAccessDocumented:true,
     access:'Animaux acceptés selon l’office de tourisme. Rester sur le sentier balisé.',
     summary:'Suis le sentier du vallon jusqu’aux résurgences. La fiche officielle décrit le retour et une variante en boucle.',
     caution:'Les berges peuvent être glissantes par temps humide.',
@@ -52,6 +55,7 @@ export const outings = [
     id:'lac-divonne', name:'Le tour du lac de Divonne', city:'Divonne-les-Bains', cityId:'01143', area:'Pays de Gex',
     center:[46.354613,6.147165], start:'Esplanade du Lac, 181 avenue de la Plage',
     duration:freeDuration, distanceKm:3.3, terrain:'Promenade aménagée au bord du lac',
+    dogAccessDocumented:true,
     access:'La promenade est recommandée avec un chien par l’office de tourisme. Suivre la signalisation aux accès.',
     summary:'Le sentier des planètes jalonne cette boucle autour du lac et donne des repères le long de l’hippodrome.',
     caution:'Promenade partagée avec les vélos et les rollers.',
@@ -67,6 +71,7 @@ export const outings = [
     id:'montsouris', name:'Les allées de Montsouris', city:'Paris', cityId:'75056', area:'Paris 14ᵉ',
     center:[48.824187,2.339934], start:'Parc Montsouris, 2 rue Gazan',
     duration:targetFifteen, distanceKm:null, terrain:'Allées d’un parc paysager',
+    dogAccessDocumented:true,
     access:'Chiens admis en laisse uniquement dans les allées.',
     summary:'Commence par les allées du parc et reviens par le même chemin. Le lac et les grands arbres offrent des repères pour choisir un détour.',
     caution:'Consulter les horaires affichés à l’entrée, qui changent avec la saison.',
@@ -78,6 +83,7 @@ export const outings = [
     id:'tino-rossi', name:'Les quais du jardin Tino Rossi', city:'Paris', cityId:'75056', area:'Paris 5ᵉ',
     center:[48.849063,2.355809], start:'Accès par le pont de Sully, quai Saint-Bernard',
     duration:targetFifteen, distanceKm:null, terrain:'Allées paysagères en bord de Seine',
+    dogAccessDocumented:true,
     access:'Chiens autorisés en laisse dans les allées.',
     summary:'Un aller-retour vers les sculptures du jardin depuis le pont de Sully.',
     caution:'L’accès depuis l’Institut du monde arabe comporte un escalier. Vérifier les travaux en cours sur la fiche municipale.',
@@ -90,12 +96,37 @@ export const outings = [
     center:[48.839727,2.412970], start:'Côté rue Édouard-Lartet',
     duration:freeDuration, distanceKm:4.5,
     terrain:'Promenade urbaine avec viaducs, tunnels et passerelles',
+    dogAccessDocumented:true,
     access:'Chiens autorisés en laisse dans les allées.',
     summary:'Remonte l’ancienne voie ferrée vers la Bastille. Les 4,5 km correspondent à la promenade complète en aller simple.',
     caution:'Consulter les horaires et accès ouverts sur la fiche municipale.',
     evidence:['Longueur de la promenade et accès aux chiens documentés par la Ville de Paris.'],
     source:paris('coulee-verte-rene-dumont-1772'),
     tags:['discover'],
+  },
+  {
+    id:'parc-des-evaux', name:'Les allées du parc des Évaux', city:'Onex', area:'Genève',
+    center:[46.190674,6.091342], start:'110 chemin François-Chavaz, Onex',
+    duration:{min:30,max:30,label:'Objectif 30 min',kind:'target'},
+    terrain:'Allées du parc',
+    dogAccessDocumented:true,
+    access:'Le parc accueille les chiens. Garde ton chien en laisse sur les allées et respecte les zones signalées.',
+    summary:'Depuis le centre sportif, suis les allées et fais demi-tour après environ un quart d’heure.',
+    caution:'La Fondation des Évaux publie le détail des zones et la règle saisonnière pour la forêt.',
+    source:{name:'Fondation des Évaux',url:'https://www.evaux.ch/infos-pratiques/les-chiens',checkedOn:'2026-12-01'},
+    tags:['half','discover'],
+  },
+  {
+    id:'bercy-grandes-pelouses', name:'Les allées des Grandes Pelouses de Bercy', city:'Paris', cityId:'75056', area:'Paris 12ᵉ',
+    center:[48.837245,2.381664], start:'Repère de la Ville dans le secteur des Grandes Pelouses',
+    duration:{min:30,max:30,label:'Objectif 30 min',kind:'target'},
+    terrain:'Allées du parc',
+    dogAccessDocumented:true,
+    access:'La Ville autorise les chiens en laisse dans les allées des Grandes Pelouses.',
+    summary:'Promène-toi sur les allées du secteur des Grandes Pelouses. Adapte le nombre de tours au temps dont tu disposes.',
+    caution:'Vérifie les horaires et les règles propres aux autres jardins du parc.',
+    source:{name:'Ville de Paris',url:'https://www.paris.fr/lieux/parc-de-bercy-grandes-pelouses-5',checkedOn:'2026-12-01'},
+    tags:['half','discover'],
   },
 ];
 
@@ -124,7 +155,7 @@ export function findOutings(filter = 'all', {cityId,center,radiusKm=35,all=false
   if (center != null && !origin) return [];
   if (!all && (!Number.isFinite(radiusKm) || radiusKm < 0)) return [];
   const matching = outings.filter(outing =>
-    (!cityId || cityId === outing.cityId) && (filter === 'all' || outing.tags.includes(filter))
+    (!cityId || cityId === outing.cityId) && (filter === 'all' || (filter === 'dog' ? outing.dogAccessDocumented : outing.tags.includes(filter)))
   );
   if (!origin) return matching;
   return matching.map(outing => ({outing, distance:distanceKm(origin,outing.center)}))

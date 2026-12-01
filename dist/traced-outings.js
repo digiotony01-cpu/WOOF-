@@ -1,4 +1,4 @@
-import {pointDistance as meters} from './footprint.js?v=18';
+import {pointDistance as meters} from './footprint.js?v=19';
 
 export const outingDurations={short:15, half:30, hour:60, long:120};
 const radius=35;
@@ -11,7 +11,7 @@ const protectedSources=new Map();
 let indexPromise;
 
 function json(path) {
-  return fetch('data/outings/'+path+'.json?v=18').then(response=>{
+  return fetch('data/outings/'+path+'.json?v=19').then(response=>{
     if(!response.ok) throw new Error('Les tracés ne sont pas disponibles.');
     return response.json();
   });
@@ -129,13 +129,4 @@ export function outingTrack(outing) {
     }
   }
   return [...way,...way.slice(0,-1).reverse()];
-}
-
-export function outingGpx(outing,track) {
-  const escape=value=>String(value).replace(/[&<>]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[char]));
-  const name=escape(outing.name);
-  return '<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="WOOF" xmlns="http://www.topografix.com/GPX/1/1">'+
-    '<metadata><desc>'+escape(outing.source.name)+' · '+escape(outing.source.checkedOn)+' · Tracé simplifié</desc>'+
-    '<link href="'+escape(outing.source.url)+'"/></metadata><trk><name>'+name+'</name><trkseg>'+
-    track.map(([lat,lng])=>'<trkpt lat="'+lat.toFixed(5)+'" lon="'+lng.toFixed(5)+'"/>').join('')+'</trkseg></trk></gpx>';
 }
