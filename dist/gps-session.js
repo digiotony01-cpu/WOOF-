@@ -1,4 +1,4 @@
-import {pointDistance,validPosition} from './footprint.js?v=25';
+import {pointDistance,validPosition} from './footprint.js?v=26';
 
 export const gpsMode='gps';
 export const simulationMode='simulation';
@@ -17,22 +17,30 @@ function lastCheckpoint(walk,now) {
   return Math.max(walk.started,Math.min(walk.checkpointAt??walk.started,now));
 }
 
-export function pauseGps(walk,now=Date.now(),status='Promenade en pause') {
-  return {...walk,paused:true,pausedAt:now,checkpointAt:now,gap:true,status};
+export function pauseGps(walk,now=Date.now(),status='Promenade en pause',reason='manual') {
+  return {...walk,paused:true,pausedAt:now,checkpointAt:now,gap:true,status,pauseReason:reason};
 }
 
 export function recoverGps(walk,now=Date.now()) {
   if(walk.ended!==undefined || walk.paused) return walk;
-  return pauseGps(walk,lastCheckpoint(walk,now),'Balade récupérée. Reprends-la quand WOOF est à l’écran.');
+  return pauseGps(walk,lastCheckpoint(walk,now),'Balade récupérée. Reprends-la quand WOOF est à l’écran.','recovered');
 }
 
 export function resumeGps(walk,recorder,now=Date.now()) {
   if(walk.ended!==undefined) throw new Error('Cette promenade attend sa sauvegarde.');
   const paused=recoverGps(walk,now);
-  const {pausedAt,...active}=paused;
+  const {pausedAt,pauseReason,...active}=paused;
+  const interruption=Math.max(0,now-(pausedAt??lastCheckpoint(walk,now)));
+  const background=pauseReason==='background';
   return {...active,recorder,paused:false,gap:true,checkpointAt:now,
-    pausedMs:(paused.pausedMs||0)+Math.max(0,now-(pausedAt??lastCheckpoint(walk,now))),
-    status:'Recherche du signal GPS…'};
+    pausedMs:(paused.pausedMs||0)+interruption,
+    ...(background?{backgroundMs:(paused.backgroundMs||0)+interruption}:{}),
+    status:background?'Reprise du GPS après retour à l’écran…':'Recherche du signal GPS…'};
+}
+
+export function canAutoResumeGps(walk,recorder) {
+  return walk?.mode===gpsMode&&walk.paused===true&&walk.pauseReason==='background'&&
+    walk.recorder===recorder&&walk.ended===undefined&&walk.points.length<5000;
 }
 
 export function classifyFix(walk,point,lastSeen) {

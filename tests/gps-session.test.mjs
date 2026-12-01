@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,resumeGps,simulationMode,walkElapsed} from '../dist/gps-session.js';
+import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,resumeGps,simulationMode,walkElapsed} from '../dist/gps-session.js';
 import {demoApi,localProfileKey} from '../dist/demo.js';
 import {rewardProgress} from '../dist/rewards.js';
 
@@ -67,4 +67,22 @@ test('a resumed local walk rejects stale writers and is saved once after recover
     assert.ok(rewardProgress(again.rewards).points>=20);
     assert.equal(JSON.parse(records.get(localProfileKey)).draft,null);
   } finally {Date.now=originalNow;}
+});
+
+
+test('an automatic GPS resume keeps the gap off the clock and requires the same tab',()=>{
+  const hidden=pauseGps(base,start+30_000,'GPS suspendu','background');
+  assert.equal(canAutoResumeGps(hidden,'tab1'),true);
+  assert.equal(canAutoResumeGps(hidden,'other'),false);
+  assert.equal(canAutoResumeGps(pauseGps(base,start+30_000),'tab1'),false);
+  assert.equal(canAutoResumeGps(recoverGps(base,start+40_000),'tab1'),false);
+  const resumed=resumeGps(hidden,'tab1',start+95_000);
+  assert.equal(resumed.backgroundMs,65_000);
+  assert.equal(resumed.pauseReason,undefined);
+  assert.equal(walkElapsed(resumed,start+100_000),35_000);
+  const point={...origin,lat:46.25,t:start+100_000};
+  assert.deepEqual(classifyFix(resumed,point),{kind:'record',gap:true,meters:0});
+  const afterManual=resumeGps(pauseGps(resumed,start+110_000),'tab1',start+150_000);
+  assert.equal(afterManual.backgroundMs,65_000);
+  assert.equal(walkElapsed(afterManual,start+150_000),45_000);
 });

@@ -1,6 +1,6 @@
-import {playCue} from './feedback.js?v=25';
+import {playCue} from './feedback.js?v=26';
 
-const dataUrl = 'data/lieux-utiles-france.json?v=25';
+const dataUrl = 'data/lieux-utiles-france.json?v=26';
 const landmarks = {
   shelter: {label:'Refuge', icon:'heart-handshake'},
   pound: {label:'Fourrière', icon:'shield'},

@@ -6,7 +6,7 @@ Application de balades, d’exploration et de souvenirs avec son chien. [Ouvrir 
 
 Depuis la racine du dépôt, lance `python3 -m http.server 8080 --directory dist`, puis ouvre `http://localhost:8080`. Le dossier `dist/` contient les fichiers statiques et `.openai/hosting.json` la configuration de publication Sites.
 
-Les tags `sites-v*` identifient les versions sauvegardées dans Sites.
+Les tags `sites-v*` identifient les versions sauvegardées dans Sites. Le projet [WOOF sur téléphone](native/README.md) contient les versions de test Android et iOS pour le suivi GPS écran verrouillé.
 
 ## Données des lieux utiles
 
@@ -22,13 +22,15 @@ python3 scripts/import-directory.py dossier-mission-museaux dist/data/lieux-util
 
 ## Fonctionnement de la démo
 
-Les balades GPS, les simulations, la progression, les écussons et le carnet d’amis sont stockés dans le navigateur. Les balades GPS nécessitent la géolocalisation et WOOF au premier plan. Si l’écran est verrouillé ou si l’on quitte l’onglet, le suivi se met en pause et peut être repris. Sur les appareils compatibles, le marcheur peut maintenir l’écran allumé. Le premier point GPS est sauvegardé tout de suite, puis les points sont sauvegardés par petits lots. La mise en pause et la fin de la balade déclenchent une sauvegarde immédiate. Le fond de carte en ligne provient d’OpenStreetMap. Les cartes de progression et les affiches sont générées sur l’appareil. Sur les navigateurs compatibles, le partage ouvre le menu système. Les cartes de balade et de bilan proposent un format Story 1080 × 1920 et un format Publication 1080 × 1350. La photo ajoutée à une carte est traitée sur l’appareil. Les cartes de résultats n’incluent aucune coordonnée. L’affiche de disparition peut aussi être exportée en Story.
+Les balades GPS, les simulations, la progression, les écussons et le carnet d’amis sont stockés dans le navigateur. Les balades GPS nécessitent la géolocalisation et WOOF au premier plan. Sur le web, le suivi se suspend hors écran et reprend automatiquement au retour dans le même onglet. La pause volontaire attend « Reprendre ». Le récapitulatif indique la durée hors suivi et le tracé laisse une coupure. Sur les appareils compatibles, le marcheur peut maintenir l’écran allumé. Le premier point GPS est sauvegardé tout de suite, puis les points sont sauvegardés par petits lots. La mise en pause et la fin de la balade déclenchent une sauvegarde immédiate. Le fond de carte en ligne provient d’OpenStreetMap. Les cartes de progression et les affiches sont générées sur l’appareil. Sur les navigateurs compatibles, le partage ouvre le menu système. Les cartes de balade et de bilan proposent un format Story 1080 × 1920 et un format Publication 1080 × 1350. La photo ajoutée à une carte est traitée sur l’appareil. Les cartes de résultats n’incluent aucune coordonnée. L’affiche de disparition peut aussi être exportée en Story.
 
 Dans Paramètres, « Aider à tester WOOF » permet de télécharger le nombre de préparations, de départs, d’interruptions et de sorties GPS terminées. Le bilan signale si une deuxième sortie a eu lieu un autre jour dans la semaine suivant la première. Il ne contient ni date précise, ni coordonnées, ni identité. Le partage du bilan se fait à l’initiative du testeur.
 
 Les itinéraires préparés restent disponibles après fermeture de la page. Pour un parcours qui dispose d’un tracé, le suivi indique une position estimée sur le tracé et signale les écarts après deux mesures suffisamment précises. Depuis une balade GPS enregistrée, le GPX exporte les coordonnées par segment, sans les horaires ni les informations du chien.
 
 Dans Promenade, le lecteur GPX ouvre les routes et les segments à partir d’un fichier local. Plusieurs segments sont proposés séparément, ce qui évite de relier des portions interrompues. Dans Paramètres, la sauvegarde JSON permet de transférer manuellement le carnet vers un autre navigateur. La fusion ajoute les balades terminées, les fiches chiens, les amis, les favoris et la progression, et préserve les données locales en cas de doublon. Les anciens exports JSON WOOF sont également lisibles. L’export avec photos regroupe les portraits et les photos des balades terminées. Il accepte jusqu’à 500 images, dans la limite de 36 Mo d’images et de 64 Mo pour le fichier complet. Le carnet seul se télécharge aussi séparément. La restauration conserve les portraits déjà présents. Les balades en cours restent sur leur appareil.
+
+Dans Aventures, les trophées classiques culminent à 3 500 points, puis les niveaux du Grand Sentier arrivent tous les 500 points. Un défi hebdomadaire tourne entre trois objectifs GPS et le défi mensuel compte les jours de balade.
 
 Dans Aventures, « Trois jours dehors » suit les jours de balade GPS pour chaque chien. Un même chien doit avoir un trajet enregistré sur trois jours de la semaine locale, du lundi au dimanche. Une sortie compte par jour et le premier objectif atteint rapporte 25 points, une seule fois par semaine pour le carnet.
 

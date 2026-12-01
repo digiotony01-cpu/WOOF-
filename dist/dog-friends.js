@@ -1,3 +1,4 @@
+import {publicWoofBase} from './native-location.js?v=26';
 export const traits = {
   sex:{label:'Sexe',options:{female:'Femelle',male:'Mâle'}},
   temperament:{label:'Tempérament',options:{calm:'Calme',curious:'Curieux',playful:'Joueur',active:'Très actif',shy:'Craintif',sensitive:'Sensible'}},
@@ -83,14 +84,14 @@ export function friendFromHash(hash) {
   catch {return undefined;}
 }
 
-export function friendLink(friend,origin=location.href) {
+export function friendLink(friend,origin=publicWoofBase()) {
   const url=new URL(origin);
   url.search='';
   url.hash='ami='+encodeURIComponent(JSON.stringify(friend));
   return url.href;
 }
 
-export function friendFromLink(value,base=location.href) {
+export function friendFromLink(value,base=publicWoofBase()) {
   try {
     const url=new URL(value.trim(),base);
     if(url.origin!==new URL(base).origin || url.pathname!==new URL(base).pathname) return undefined;

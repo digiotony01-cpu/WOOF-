@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">WOOF</string>
+    <string name="title_activity_main">WOOF</string>
+    <string name="package_name">com.woof.balades</string>
+    <string name="custom_url_scheme">com.woof.balades</string>
+</resources>

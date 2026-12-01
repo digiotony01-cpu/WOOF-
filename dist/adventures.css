@@ -304,3 +304,22 @@
 .gps-week .button { justify-self:start;min-height:44px; }
 .gps-week-link { margin:10px 0 0; }
 .gps-week-link button { text-align:left;min-height:44px; }
+
+.trophy-trail,.field-challenges {display:grid;gap:12px}
+.trophy-trail {padding-top:16px;border-top:1px solid var(--line)}
+.trophy-trail h3,.field-challenges h2,.field-challenge h3 {margin:0}
+.trophy-trail p,.field-challenge p{color:var(--muted)}
+.field-challenge{
+  display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:start;
+  padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--panel);
+}
+.field-challenge .expedition-icon{min-height:42px;background:var(--soft)}
+.field-challenge-period{font-size:.875rem;font-weight:800}
+.field-challenge h3{margin:4px 0;font:800 22px/1.1 var(--display)}
+.field-challenge progress{display:block;width:100%;height:7px;margin-top:8px}
+.field-challenge-points{text-align:right}
+@media(max-width:430px){
+  .field-challenge{grid-template-columns:38px minmax(0,1fr);gap:8px}
+  .field-challenge-points{grid-column:2;text-align:left;display:flex;align-items:center;gap:8px}
+  .field-challenge-points .mission-points{margin:0}
+}

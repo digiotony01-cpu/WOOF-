@@ -1,5 +1,6 @@
-import {canShareData,renderReport,storyFormats} from './share-walk.js?v=25';
-import {PHOTO_ACCEPT,preparePhoto} from './photo-store.js?v=25';
+import {publicWoofBase} from './native-location.js?v=26';
+import {canShareData,renderReport,storyFormats} from './share-walk.js?v=26';
+import {PHOTO_ACCEPT,preparePhoto} from './photo-store.js?v=26';
 
 export function reportOptions(report,styles,escape) {
   return '<div class="story-studio"><div class="story-preview"><img class="share-card-image" alt="Aperçu de la carte WOOF" hidden></div>'+
@@ -95,7 +96,7 @@ export function mountShareStudio(dialog,report,styles) {
     catch(error) {if(error.name!=='AbortError') status.textContent='Enregistre l’image pour l’ajouter à ton réseau.';}
   });
   get('[data-copy-woof]').addEventListener('click',async()=>{
-    const link=new URL('/',location.href).href;
+    const link=new URL('/',publicWoofBase()).href;
     try {
       await navigator.clipboard.writeText(link);
       status.textContent='Lien WOOF copié.';

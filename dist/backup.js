@@ -1,9 +1,9 @@
-import {cleanFriend,dogProfile} from './dog-friends.js?v=25';
-import {parseBackupPhotos} from './backup-photos.js?v=25';
-import {cleanFavorites} from './favorites.js?v=25';
-import {validPosition} from './footprint.js?v=25';
-import {gpsMode,simulationMode} from './gps-session.js?v=25';
-import {mergeRewardLedgers} from './rewards.js?v=25';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=26';
+import {parseBackupPhotos} from './backup-photos.js?v=26';
+import {cleanFavorites} from './favorites.js?v=26';
+import {validPosition} from './footprint.js?v=26';
+import {gpsMode,simulationMode} from './gps-session.js?v=26';
+import {mergeRewardLedgers} from './rewards.js?v=26';
 
 const format='woof-backup';
 const version=1;
@@ -59,6 +59,7 @@ function normalizeWalk(value,dogs) {
   const city=text(value.city,24), routeName=text(value.routeName,160);
   return {id:value.id,dog:value.dog,started:value.started,ended:value.ended,meters:value.meters,
     elapsed:value.elapsed??value.ended-value.started,mode:value.mode??simulationMode,points,
+    ...(measurement(value.backgroundMs)&&value.backgroundMs>0?{backgroundMs:value.backgroundMs}:{}),
     ...(value.savedAt!==undefined?{savedAt:value.savedAt}:{}),
     ...(city?{city}:{}),...(routeName?{routeName}:{}),marks:Number.isSafeInteger(value.marks)&&value.marks>0?value.marks:0};
 }

@@ -1,4 +1,4 @@
-import {inspectPhoto} from './photo-store.js?v=25';
+import {inspectPhoto} from './photo-store.js?v=26';
 
 export const maxBackupMB=64;
 const maxPhotoBytes=36*1024*1024;

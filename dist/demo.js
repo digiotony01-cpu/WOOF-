@@ -1,9 +1,9 @@
-import {collectRewards,rewardProgress} from './rewards.js?v=25';
-import {cleanFriend,dogProfile} from './dog-friends.js?v=25';
-import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=25';
-import {gpsMode,resumeGps} from './gps-session.js?v=25';
-import {createBackup,mergeBackup} from './backup.js?v=25';
-import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=25';
+import {collectRewards,rewardProgress} from './rewards.js?v=26';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=26';
+import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=26';
+import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=26';
+import {createBackup,mergeBackup} from './backup.js?v=26';
+import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=26';
 
 export const localProfileKey = 'woof-demo-v1';
 const key = localProfileKey;
@@ -129,8 +129,16 @@ export function demoApi(path,method,data) {
     state.draft=data;
     return save(path==='walks/progress');
   }
+  if(path==='walks/native-attach'&&method==='POST') {
+    if(!state.draft?.native||state.draft.id!==data?.id||!data.recorder) throw new Error('Cette balade GPS n’est plus disponible.');
+    state.draft={...state.draft,recorder:data.recorder};
+    return save();
+  }
   if(path==='walks/resume'&&method==='POST') {
     if(state.draft?.id!==data?.id||state.draft.mode!==gpsMode||!data.recorder) throw new Error('Cette balade GPS n’est plus disponible.');
+    if(data.automatic&&!canAutoResumeGps(state.draft,data.recorder)) {
+      throw new Error('Cette balade attend une reprise manuelle.');
+    }
     state.draft=resumeGps(state.draft,data.recorder);
     return save();
   }
@@ -147,7 +155,7 @@ export function demoApi(path,method,data) {
       if(state.draft.mode===gpsMode && (state.draft.recorder!==data.recorder||state.draft.checkpointAt>data.checkpointAt)) {
         throw new Error('Un autre onglet a actualisé cette balade. Reviens à la sortie avant de l’enregistrer.');
       }
-      const {recorder,checkpointAt,routePlan,routeGuide,...entry}=data;
+      const {recorder,checkpointAt,routePlan,routeGuide,native,nativeCursor,...entry}=data;
       state.walks.unshift({...entry,...(routePlan?.name?{routeName:routePlan.name}:{}),savedAt:Date.now()});
     }
     if (state.draft?.id===data.id) state.draft=null;

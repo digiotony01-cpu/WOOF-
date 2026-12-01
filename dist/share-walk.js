@@ -51,7 +51,7 @@ export function progressReport(walks,rewards,simulated) {
   const metrics=[['Sorties',number.format(seen.size)],['Distance',formatWalkDistance(meters)],['Temps dehors',duration(elapsed)]];
   if(rewards) {
     metrics.push(['Points d’aventure',number.format(rewards.points)],['Écussons',number.format(rewards.unlocked.length)]);
-    if(rewards.earnedTrophies) metrics.push(['Trophées',number.format(rewards.earnedTrophies.length)]);
+    if(rewards.earnedTrophies) metrics.push(['Trophées',number.format(rewards.earnedTrophyCount??rewards.earnedTrophies.length)]);
   }
   return report('Mon aventure',metrics,simulated,'woof-mon-aventure.png','progress');
 }
@@ -136,7 +136,7 @@ export async function renderReport(report,style,{format='story',cover}={}) {
   const image=await loadPicture(cover||'woof-story-cover.webp').catch(()=>{
     if(cover) throw new Error('Impossible de lire la photo sélectionnée.');
   });
-  const logo=await loadPicture('woof-192.png?v=25').catch(()=>undefined);
+  const logo=await loadPicture('woof-192.png?v=26').catch(()=>undefined);
   if(logo) drawCover(ctx,logo,70,top,67,67);
   ctx.fillStyle='#fff';
   ctx.font='800 61px Bricolage,system-ui,sans-serif';

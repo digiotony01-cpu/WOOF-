@@ -1,4 +1,4 @@
-import {pointDistance,validPosition} from './footprint.js?v=25';
+import {pointDistance,validPosition} from './footprint.js?v=26';
 
 const metresPerDegree=111_195;
 const maxAccuracy=35;

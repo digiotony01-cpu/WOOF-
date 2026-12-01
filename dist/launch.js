@@ -1,4 +1,4 @@
-import {playLaunchCue} from './feedback.js?v=25';
+import {playLaunchCue} from './feedback.js?v=26';
 
 const root = document.documentElement;
 const intro = document.querySelector('#launch-screen');
@@ -37,7 +37,7 @@ if (root.hasAttribute('data-launching') && intro) {
 
 let prompt;
 const standalone = matchMedia('(display-mode: standalone)');
-let installed = standalone.matches || navigator.standalone === true;
+let installed = Boolean(globalThis.Capacitor?.isNativePlatform?.() || standalone.matches || navigator.standalone === true);
 export const isInstalled=()=>installed;
 
 function refreshInstallCard() {

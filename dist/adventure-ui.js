@@ -1,5 +1,5 @@
-import {gpsWeekGoal} from './gps-week.js?v=25';
-import {mapBadges,missionPoints,reportStyles,trophies} from './rewards.js?v=25';
+import {gpsWeekGoal} from './gps-week.js?v=26';
+import {mapBadges,missionPoints,reportStyles,trophies} from './rewards.js?v=26';
 
 const art = {
   'first-walk': {icon:'footprints',tone:'blue'},
@@ -80,29 +80,33 @@ function rewardCollection(rewards) {
 }
 
 function trophyGallery(rewards) {
-  const {points:balance,earnedTrophies,nextTrophy}=rewards;
+  const {points:balance,earnedTrophies,earnedTrophyCount,nextTrophy}=rewards;
   const previous=earnedTrophies.at(-1)?.threshold ?? 0;
-  const progress=nextTrophy?'<div class="trophy-next"><p>Plus que <strong>'+points.format(nextTrophy.threshold-balance)+
+  const progress='<div class="trophy-next"><p>Plus que <strong>'+points.format(nextTrophy.threshold-balance)+
     ' points</strong> pour '+esc(nextTrophy.label)+'.</p><progress aria-label="Progression vers '+esc(nextTrophy.label)+
-    '" max="'+(nextTrophy.threshold-previous)+'" value="'+(balance-previous)+'"></progress></div>':
-    '<p class="trophy-next">Tu as remporté tous les trophées.</p>';
-  const cards=trophies.map(trophy=>{
-    const earned=earnedTrophies.includes(trophy);
+    '" max="'+(nextTrophy.threshold-previous)+'" value="'+(balance-previous)+'"></progress></div>';
+  const trail=earnedTrophies.filter(trophy=>trophy.level);
+  if(nextTrophy.level) trail.push(nextTrophy);
+  const grid=items=>items.map(trophy=>{
+    const earned=trophy.threshold<=balance;
+    const active=trophy.threshold===nextTrophy.threshold;
     const badge=mapBadges.find(badge=>badge.id===trophy.badge);
     const style=reportStyles.find(style=>style.id===trophy.style);
     const gift=[badge?'Écusson '+badge.label:'',style?'Style de partage '+style.label:''].filter(Boolean).join(' · ');
-    return '<li class="trophy-card reward-tone-'+trophy.tone+'"'+(earned?' data-earned':'')+(trophy===nextTrophy?' data-next':'')+'>'+
+    return '<li class="trophy-card reward-tone-'+trophy.tone+'"'+(earned?' data-earned':'')+(active?' data-next':'')+'>'+
       '<div class="trophy-art"><span class="trophy-emblem">'+icon(trophy.icon)+'</span><span class="trophy-threshold">'+
       points.format(trophy.threshold)+' pts</span></div><div class="trophy-body"><h3>'+esc(trophy.label)+'</h3>'+
-      '<p class="trophy-state">'+icon(earned?'circle-check':'lock-keyhole')+(earned?'Obtenu':trophy===nextTrophy?'Prochain trophée':'Verrouillé')+'</p>'+
+      '<p class="trophy-state">'+icon(earned?'circle-check':'lock-keyhole')+(earned?'Obtenu':active?'Prochain trophée':'Verrouillé')+'</p>'+
       (gift?'<p class="trophy-gift">'+esc(gift)+'</p>':'')+'</div></li>';
   }).join('');
   return '<section class="trophy-gallery" aria-labelledby="trophy-title"><div class="trophy-head"><div><h2 id="trophy-title" tabindex="-1">Trophées</h2>'+
-    '<p>'+earnedTrophies.length+' sur '+trophies.length+' obtenus</p></div><strong class="trophy-balance">'+points.format(balance)+
-    '<span> points d’aventure</span></strong></div>'+progress+'<ol class="trophy-grid">'+cards+'</ol></section>';
+    '<p>'+earnedTrophyCount+(earnedTrophyCount===1?' trophée obtenu':' trophées obtenus')+'</p></div><strong class="trophy-balance">'+points.format(balance)+
+    '<span> points d’aventure</span></strong></div>'+progress+'<ol class="trophy-grid">'+grid(trophies)+'</ol>'+
+    '<div class="trophy-trail"><h3>Grand Sentier</h3><p>Après L’Horizon ouvert, un nouveau niveau tous les 500 points.</p>'+
+    (trail.length?'<ol class="trophy-grid">'+grid(trail)+'</ol>':'')+'</div></section>';
 }
 
-export function renderAdventurePage(progress,expedition,rewards) {
+export function renderAdventurePage(progress,expedition,rewards,challenges=[]) {
   const total = progress.filter(mission => mission.unlocked).length;
   const dates = weekDate.format(expedition.startsAt)+' – '+weekDate.format(expedition.endsAt-1);
   return '<section class="adventure-hero"><div><p class="week-dates">'+esc(dates)+'</p>'+
@@ -114,7 +118,7 @@ export function renderAdventurePage(progress,expedition,rewards) {
     '<span>Repart chaque lundi</span></div>'+expedition.missions.map((mission,index)=>weeklyCard(mission,index,Boolean(rewards))).join('')+
     (rewards?'<p class="expedition-bonus">'+icon('sparkles')+' +'+missionPoints['weekly-complete']+' points si les trois missions sont terminées.</p>':'')+
     '<button class="button primary adventure-go" data-page="walk">'+icon('footprints')+' Aller en promenade</button></section>'+
-    (rewards?trophyGallery(rewards)+rewardCollection(rewards):'')+
+    (rewards?renderFieldChallenges(challenges)+trophyGallery(rewards)+rewardCollection(rewards):'')+
     '<section class="mission-section" aria-labelledby="mission-title"><div class="mission-section-head"><h2 id="mission-title">Insignes de départ</h2>'+
     '<span>'+total+' sur '+progress.length+'</span></div><div class="mission-grid">'+
     progress.map(mission => '<button class="mission-card" data-action="adventure-detail" data-id="'+esc(mission.id)+'">'+
@@ -155,4 +159,13 @@ export function renderGpsWeek(week,rewardEarned,activeWalk) {
     '</div><span class="gps-week-bonus">'+icon(rewardEarned?'circle-check':'sparkles')+reward+'</span></header>'+calendars+
     (activeWalk?'<button class="button outline" data-page="walk">Revenir à la sortie en cours</button>':
       '<button class="button primary" data-action="prepare-gps">'+icon('footprints')+' Préparer une balade GPS</button>')+'</section>';
+}
+
+function renderFieldChallenges(challenges) {
+  return '<section class="field-challenges" aria-labelledby="field-challenges-title"><h2 id="field-challenges-title">Défis à renouveler</h2>'+
+    challenges.map(item=>'<article class="field-challenge"><span class="expedition-icon">'+icon(item.icon)+'</span>'+
+      '<div><p class="field-challenge-period">'+(item.id.startsWith('monthly-')?'Ce mois-ci':'Cette semaine')+'</p>'+
+      '<h3>'+esc(item.label)+'</h3><p>'+esc(item.description)+'</p><progress max="'+item.goal+'" value="'+item.progress+
+      '" aria-label="'+esc(item.label)+'"></progress></div><div class="field-challenge-points"><strong>'+
+      (item.unlocked?'Terminé':item.progress+' / '+item.goal)+'</strong>'+pointsLabel(item)+'</div></article>').join('')+'</section>';
 }

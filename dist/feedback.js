@@ -30,7 +30,7 @@ function startMusic(gesture=false) {
   primeSound(gesture);
   const active=context;
   if (!active || musicSource) return;
-  const track=musicBuffer || (musicLoading ??= fetch('ambiance.mp3?v=25').then(response=>{
+  const track=musicBuffer || (musicLoading ??= fetch('ambiance.mp3?v=26').then(response=>{
     if(!response.ok) throw new Error('Musique indisponible');
     return response.arrayBuffer();
   }).then(data=>active.decodeAudioData(data)).then(buffer=>{

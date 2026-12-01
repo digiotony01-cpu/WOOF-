@@ -1,5 +1,5 @@
-import {recordedDistance} from './footprint.js?v=25';
-import {gpsMode} from './gps-session.js?v=25';
+import {recordedDistance} from './footprint.js?v=26';
+import {gpsMode} from './gps-session.js?v=26';
 
 export const gpsWeekGoal=3;
 

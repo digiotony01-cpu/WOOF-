@@ -545,3 +545,8 @@
 }
 .walk-screen-preference input {width:20px;min-height:20px;flex:none;accent-color:var(--brand)}
 .walk-install-prompt {flex-wrap:wrap;justify-content:space-between}
+
+.walk-gap-note {
+  padding:10px 12px;border:1px solid var(--line);border-radius:11px;
+  background:var(--warm);color:var(--ink);font-size:.875rem;line-height:1.45;
+}

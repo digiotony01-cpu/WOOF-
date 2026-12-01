@@ -19,7 +19,7 @@ test('three separate walking days give the weekly reward once and can reach the 
   const old = collectRewards(state,monday+day*7);
   assert.equal(rewardProgress(old).points,130);
   assert.deepEqual(rewardGain({},state.rewards).trophies,[trophies[0]]);
-  assert.deepEqual(trophies.map(trophy=>trophy.threshold),[125,250,375,500,625,750,875,1000]);
+  assert.deepEqual(trophies.slice(0,8).map(trophy=>trophy.threshold),[125,250,375,500,625,750,875,1000]);
 });
 
 test('points, cosmetics and trophies still derive from existing ledgers', () => {
@@ -35,7 +35,7 @@ test('points, cosmetics and trophies still derive from existing ledgers', () => 
     }
   }
   assert.equal(rewardProgress(ledger).styles.length,5);
-  assert.equal(rewardProgress(ledger).earnedTrophies.length,8);
+  assert.equal(rewardProgress(ledger).earnedTrophies.length,9);
 });
 
 test('a footprint needs recorded distance, separation, another cell and a daily allowance', () => {
@@ -50,4 +50,21 @@ test('a footprint needs recorded distance, separation, another cell and a daily 
   assert.match(footprintStatus({meters:250},position,Array(4).fill(recent),'other',monday),/24 h/);
   assert.equal(recordedDistance([{lat:46,lng:6,t:1},{lat:46.1,lng:6,t:2}]),0);
   assert.equal(recordedDistance([{lat:46,lng:6,t:1},{lat:46.01,lng:6,t:100000,gap:true}]),0);
+});
+
+
+test('the Grand Sentier keeps a next trophy after 3,500 points and bounds the visible history',()=>{
+  const level=weeks=>({awards:Array.from({length:weeks},(_,i)=>'gps-week@'+(monday+i*7*day))});
+  const old=rewardProgress(level(40));
+  assert.equal(old.points,1000);
+  assert.equal(old.nextTrophy.threshold,1250);
+  const start=rewardProgress(level(140));
+  assert.equal(start.earnedTrophyCount,13);
+  assert.equal(start.nextTrophy.threshold,4000);
+  assert.deepEqual(rewardGain(level(159),level(160)).trophies.map(trophy=>trophy.level),[1]);
+  const late=rewardProgress(level(1000));
+  assert.equal(late.earnedTrophyCount,56);
+  assert.equal(late.nextTrophy.threshold,25_500);
+  assert.equal(late.earnedTrophies.filter(trophy=>trophy.level).length,3);
+  assert.ok(late.styles.some(style=>style.id==='wildflower'));
 });
