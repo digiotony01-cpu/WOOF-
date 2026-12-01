@@ -1,4 +1,5 @@
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=21';
+import {gpsWeekProgress} from './gps-week.js?v=22';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=22';
 
 export const missionPoints = Object.freeze({
   'first-walk':20,
@@ -8,6 +9,7 @@ export const missionPoints = Object.freeze({
   'weekly-days':15,
   'weekly-explore':20,
   'weekly-complete':15,
+  'gps-week':25,
 });
 
 export const mapBadges = [
@@ -42,7 +44,8 @@ function awardKeys(value) {
     if(typeof key!=='string') return false;
     const [id,week,...rest]=key.split('@');
     if(rest.length || !Object.hasOwn(missionPoints,id)) return false;
-    return id.startsWith('weekly-') ? /^\d{1,15}$/.test(week||'') : week===undefined;
+    const dated=id.startsWith('weekly-')||id==='gps-week';
+    return dated ? /^\d{1,15}$/.test(week||'') : week===undefined;
   }));
 }
 
@@ -77,13 +80,17 @@ export function collectRewards(profile,now=Date.now()) {
   if(week.missions.every(mission=>awards.has(mission.id+'@'+week.startsAt))) {
     awards.add('weekly-complete@'+week.startsAt);
   }
+  const gps=gpsWeekProgress(profile,now);
+  if(gps.complete) awards.add('gps-week@'+gps.key);
   return {awards:[...awards],equipped:rewardProgress(profile.rewards).equipped?.id ?? null};
 }
 
 export function rewardGain(before,after) {
   const previous=rewardProgress(before), current=rewardProgress(after);
+  const oldAwards=awardKeys(before?.awards);
   return {
     points:Math.max(0,current.points-previous.points),
+    gpsWeek:[...awardKeys(after?.awards)].some(key=>key.startsWith('gps-week@')&&!oldAwards.has(key)),
     badges:current.unlocked.filter(badge=>!previous.unlocked.includes(badge)),
     trophies:current.earnedTrophies.filter(trophy=>!previous.earnedTrophies.includes(trophy)),
   };

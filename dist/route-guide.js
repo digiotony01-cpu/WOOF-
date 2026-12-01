@@ -1,4 +1,4 @@
-import {pointDistance,validPosition} from './footprint.js?v=21';
+import {pointDistance,validPosition} from './footprint.js?v=22';
 
 const metresPerDegree=111_195;
 const maxAccuracy=35;
@@ -76,4 +76,27 @@ export function followRoute(route,point,travelled,state) {
   }
   const away=nearest-point.accuracy>45?(state.away||0)+1:0;
   return {phase:away>=2?'away':nearest<=tolerance?'other-segment':'checking',distance:nearest,state:{...state,away},remaining:route.length-state.along};
+}
+
+
+export function splitTrack(points) {
+  const groups=[];
+  let startGroup=true;
+  for(const point of points) {
+    if(!validPosition(point)) {
+      startGroup=true;
+      continue;
+    }
+    if(startGroup||point.gap) groups.push([]);
+    groups.at(-1).push([point.lat,point.lng]);
+    startGroup=false;
+  }
+  return groups;
+}
+
+export function reusableRoutes(groups) {
+  return groups.flatMap((path,index)=>{
+    const geometry=prepareRoute(path);
+    return geometry?[{number:index+1,path,center:path[0],meters:geometry.length}]:[];
+  });
 }

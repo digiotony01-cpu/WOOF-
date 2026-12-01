@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {followRoute,prepareRoute} from '../dist/route-guide.js';
+import {followRoute,prepareRoute,reusableRoutes,splitTrack} from '../dist/route-guide.js';
 import {buildGpx} from '../dist/gpx.js';
 import {averageWalkSpeed,walkReport,progressReport} from '../dist/share-walk.js';
 import {findOutings} from '../dist/outings.js';
@@ -72,4 +72,14 @@ test('a GPS pace appears only on a measured, sufficiently long walk',()=>{
   assert.match(walkReport(walk,false).text,/4,2 km\/h/);
   assert.equal(walkReport(walk,true).metrics.length,2);
   assert.equal(progressReport([walk],undefined,false).scope,'progress');
+});
+
+
+test('a saved walk with a GPS gap prepares only its independent usable routes',()=>{
+  const routes=reusableRoutes(splitTrack([at(0),at(90),{...at(220),gap:true},
+    {lat:NaN,lng:0},at(460),at(560)]));
+  assert.deepEqual(routes.map(route=>route.number),[1,3]);
+  assert.deepEqual(routes[1].center,pair(460,0));
+  assert.deepEqual(routes[1].path,[pair(460,0),pair(560,0)]);
+  assert.ok(routes.every(route=>route.meters<120));
 });

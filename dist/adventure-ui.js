@@ -1,4 +1,5 @@
-import {mapBadges,missionPoints,reportStyles,trophies} from './rewards.js?v=21';
+import {gpsWeekGoal} from './gps-week.js?v=22';
+import {mapBadges,missionPoints,reportStyles,trophies} from './rewards.js?v=22';
 
 const art = {
   'first-walk': {icon:'footprints',tone:'blue'},
@@ -18,15 +19,36 @@ function badge(mission) {
 }
 
 const weekDate = new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',timeZone:'UTC'});
+const shortDay=new Intl.DateTimeFormat('fr-FR',{weekday:'short'});
+const fullDay=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 const weeklyIcons = ['footprints','calendar-days','map-pin'];
 
-export function updateAdventureCard(expedition) {
-  const next = expedition.missions.find(mission => !mission.unlocked);
-  document.querySelector('#adventure-next').textContent = next ? next.label : 'Expédition terminée';
-  const bar = document.querySelector('#adventure-progress');
-  bar.max = expedition.total;
-  bar.value = expedition.completed;
-  document.querySelector('#adventure-total').textContent = expedition.completed+' / '+expedition.total;
+export function updateAdventureCard(expedition,dog) {
+  const title=document.querySelector('#adventure-teaser-title');
+  const label=document.querySelector('#adventure-next');
+  const button=document.querySelector('#adventure-open');
+  const bar=document.querySelector('#adventure-progress');
+  if(dog) {
+    title.textContent='Trois jours dehors';
+    label.textContent=dog.name+(dog.days.size>=gpsWeekGoal?' · Objectif atteint':' · Balades GPS cette semaine');
+    button.removeAttribute('data-page');
+    button.dataset.action='gps-week';
+    button.textContent='Voir le défi GPS';
+    bar.max=gpsWeekGoal;
+    bar.value=Math.min(dog.days.size,gpsWeekGoal);
+    bar.setAttribute('aria-label','Jours de balade GPS');
+  } else {
+    const next=expedition.missions.find(mission=>!mission.unlocked);
+    title.textContent='Expédition de la semaine';
+    label.textContent=next?next.label:'Expédition terminée';
+    button.removeAttribute('data-action');
+    button.dataset.page='adventures';
+    button.textContent='Ouvrir l’expédition';
+    bar.max=expedition.total;
+    bar.value=expedition.completed;
+    bar.setAttribute('aria-label','Missions hebdomadaires terminées');
+  }
+  document.querySelector('#adventure-total').textContent=bar.value+' / '+bar.max;
 }
 
 function pointsLabel(mission) {
@@ -110,4 +132,27 @@ export function renderAdventureDetail(mission, gameEnabled, showReward) {
       (mission.id==='first-mark'&&gameEnabled===false?'settings">'+icon('settings')+' Préférences du jeu':
         'walk">'+icon('footprints')+' Aller en promenade')+'</button>':'')+
     '</div>';
+}
+
+
+export function renderGpsWeek(week,rewardEarned,activeWalk) {
+  const reward=rewardEarned?'Bonus obtenu':'+'+missionPoints['gps-week']+' pts, une fois par semaine';
+  const calendars=week.dogs.map(dog=>{
+    const count=dog.days.size;
+    return '<div class="gps-week-dog"><h3>'+esc(dog.name)+'</h3><p>'+
+      (count>=gpsWeekGoal?'Objectif atteint · '+count+' jours':count+' jour'+(count===1?'':'s')+' sur '+gpsWeekGoal)+'</p>'+
+      '<ol class="gps-week-days" aria-label="Sorties GPS de '+esc(dog.name)+'">'+week.days.map(({date,today},index)=>{
+        const walked=dog.days.has(index);
+        return '<li'+(today?' aria-current="date"':'')+(walked?' data-walked':'')+'>'+
+          '<span aria-hidden="true">'+shortDay.format(date)+'</span><span class="visually-hidden">'+fullDay.format(date)+
+          (walked?', sortie enregistrée':', aucune sortie enregistrée')+'</span>'+
+          (walked?icon('circle-check'):'')+'</li>';
+      }).join('')+'</ol></div>';
+  }).join('');
+  return '<section class="gps-week" aria-labelledby="gps-week-title"><header><div>'+
+    '<h2 id="gps-week-title" tabindex="-1">Trois jours dehors</h2>'+
+    '<p>Enregistre une balade GPS avec le même chien sur trois jours de ton choix, du lundi au dimanche. Une sortie avec un trajet suffit par jour.</p>'+
+    '</div><span class="gps-week-bonus">'+icon(rewardEarned?'circle-check':'sparkles')+reward+'</span></header>'+calendars+
+    (activeWalk?'<button class="button outline" data-page="walk">Revenir à la sortie en cours</button>':
+      '<button class="button primary" data-action="prepare-gps">'+icon('footprints')+' Préparer une balade GPS</button>')+'</section>';
 }
