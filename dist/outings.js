@@ -34,7 +34,7 @@ const parisStops=[
   ['jardin-de-la-place-jean-paul-ii-1206','Jardin de la place Jean-Paul II',48.853774,2.34849,leashAllies],
 ].map(([slug,name,lat,lng,access,short])=>({
   id:slug,name,city:'Paris',cityId:'75056',area:'Paris',center:[lat,lng],
-  start:'Repère publié par la Ville de Paris',
+  start:'Repère publié par la Ville de Paris',referencePoint:true,
   duration:short?targetFifteen:freeDuration,distanceKm:null,terrain:'Allées d’un jardin public',
   dogAccessDocumented:true,access,
   summary:short?'Fais une courte boucle dans les allées autorisées, à ton rythme.':'Un repère pour une halte dans le quartier.',
@@ -148,6 +148,7 @@ export const outings = [
   {
     id:'bercy-grandes-pelouses', name:'Les allées des Grandes Pelouses de Bercy', city:'Paris', cityId:'75056', area:'Paris 12ᵉ',
     center:[48.837245,2.381664], start:'Repère de la Ville dans le secteur des Grandes Pelouses',
+    referencePoint:true,
     duration:{min:30,max:30,label:'Objectif 30 min',kind:'target'},
     terrain:'Allées du parc',
     dogAccessDocumented:true,

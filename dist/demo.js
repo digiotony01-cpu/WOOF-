@@ -1,11 +1,11 @@
-import {collectRewards,rewardProgress} from './rewards.js?v=31';
-import {cleanFriend,dogProfile} from './dog-friends.js?v=31';
-import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=31';
-import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=31';
-import {createBackup,mergeBackup} from './backup.js?v=31';
-import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=31';
-import {cleanWalkTitle} from './walk-history.js?v=31';
-import {publicOutingId} from './walk-links.js?v=31';
+import {collectRewards,rewardProgress} from './rewards.js?v=32';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=32';
+import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=32';
+import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=32';
+import {createBackup,mergeBackup} from './backup.js?v=32';
+import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=32';
+import {cleanWalkTitle} from './walk-history.js?v=32';
+import {publicOutingId} from './walk-links.js?v=32';
 
 export const localProfileKey = 'woof-demo-v1';
 const key = localProfileKey;

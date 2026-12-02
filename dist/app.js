@@ -1,37 +1,38 @@
-import {nativeLocation} from './native-location.js?v=31';
-import {fieldChallenges} from './field-challenges.js?v=31';
-import {buildPilotReport,clearPilotMeasures,recordPilotMeasure} from './pilot.js?v=31';
-import {reportOptions,mountShareStudio} from './share-studio.js?v=31';
-import {mountPhotos} from './photo-ui.js?v=31';
-import {photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=31';
-import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=31';
-import {mountOutingPanel} from './outing-panel.js?v=31';
-import {findOutings,getOuting,outingFilters} from './outings.js?v=31';
-import {loadSavedTrace,outingTrack} from './traced-outings.js?v=31';
-import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=31';
-import {parseBackup} from './backup.js?v=31';
-import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=31';
-import {publicOutingId,readWalkLink,shortChallenge,shortWalkStats,walkLink} from './walk-links.js?v=31';
-import {filterWalkHistory,historyPageSize,historyPeriods,walkTitleLimit} from './walk-history.js?v=31';
-import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=31';
-import {averageWalkSpeed,canShareData,duoReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=31';
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=31';
-import {renderAdventurePage,renderAdventureDetail,renderGpsWeek,updateAdventureCard} from './adventure-ui.js?v=31';
-import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=31';
-import {dogTraits,friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=31';
-import {renderHelp, bindHelp} from './help-ui.js?v=31';
-import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=31';
-import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=31';
-import {mountWalkReplay} from './walk-replay.js?v=31';
-import {bindInstallCard,isInstalled} from './launch.js?v=31';
-import {mountDirectory} from './directory.js?v=31';
-import {rewardGain,rewardProgress} from './rewards.js?v=31';
-import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,trackPointCount,validPosition} from './footprint.js?v=31';
-import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=31';
-import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=31';
+import {nativeLocation} from './native-location.js?v=32';
+import {fieldChallenges} from './field-challenges.js?v=32';
+import {buildPilotReport,clearPilotMeasures,recordPilotMeasure} from './pilot.js?v=32';
+import {reportOptions,mountShareStudio} from './share-studio.js?v=32';
+import {mountPhotos} from './photo-ui.js?v=32';
+import {photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=32';
+import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=32';
+import {mountOutingPanel} from './outing-panel.js?v=32';
+import {findOutings,getOuting,outingFilters} from './outings.js?v=32';
+import {outingAccessLabel,outingDirections,outingSourceLabel} from './outing-details.js?v=32';
+import {loadSavedTrace,outingTrack} from './traced-outings.js?v=32';
+import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=32';
+import {parseBackup} from './backup.js?v=32';
+import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=32';
+import {publicOutingId,readWalkLink,shortChallenge,shortWalkStats,walkLink} from './walk-links.js?v=32';
+import {filterWalkHistory,historyPageSize,historyPeriods,walkTitleLimit} from './walk-history.js?v=32';
+import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=32';
+import {averageWalkSpeed,canShareData,duoReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=32';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=32';
+import {renderAdventurePage,renderAdventureDetail,renderGpsWeek,updateAdventureCard} from './adventure-ui.js?v=32';
+import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=32';
+import {dogTraits,friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=32';
+import {renderHelp, bindHelp} from './help-ui.js?v=32';
+import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=32';
+import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=32';
+import {mountWalkReplay} from './walk-replay.js?v=32';
+import {bindInstallCard,isInstalled} from './launch.js?v=32';
+import {mountDirectory} from './directory.js?v=32';
+import {rewardGain,rewardProgress} from './rewards.js?v=32';
+import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,trackPointCount,validPosition} from './footprint.js?v=32';
+import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=32';
+import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=32';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=31') : {};
-const {localWalkApi} = hosted ? await import('./walk-storage.js?v=31') : {};
+const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=32') : {};
+const {localWalkApi} = hosted ? await import('./walk-storage.js?v=32') : {};
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -325,7 +326,7 @@ function render() {
     return;
   }
   $('#detail-page').dataset.section=page;
-  const renderers={album:()=>'<header class="album-cover album-feature"><img src="walk-album-1100.webp?v=31" srcset="walk-album-640.webp?v=31 640w, walk-album-1100.webp?v=31 1100w" sizes="(max-width: 690px) calc(100vw - 26px), 1050px" alt="" width="1100" height="733" decoding="async"><h1>Balades<br>en images<span>.</span></h1></header>'+
+  const renderers={album:()=>'<header class="album-cover album-feature"><img src="walk-album-1100.webp?v=32" srcset="walk-album-640.webp?v=32 640w, walk-album-1100.webp?v=32 1100w" sizes="(max-width: 690px) calc(100vw - 26px), 1050px" alt="" width="1100" height="733" decoding="async"><h1>Balades<br>en images<span>.</span></h1></header>'+
     (me?'<section class="panel photo-panel" id="photos-album"></section>':guest('Ouvre ta démo ou ton compte pour créer ton album.')),walk:walkPage,dogs:dogsPage,settings:settingsPage,
     adventures:()=>adventurePage()+progressPanel(),
     community:()=>hosted?renderFriends(me,incomingFriend):'<section class="panel"><h2>Les amis de ton chien</h2><p class="muted">Le carnet d’amis est disponible dans la démo.</p></section>',
@@ -410,7 +411,7 @@ function settingsPage() {
     icon('volume-2')+' Musique <span class="sound-state" aria-hidden="true"></span></button>'+
     '<p class="muted">L’ambiance s’efface sous les sons de confirmation et se met en pause quand tu quittes WOOF.</p></div></div></section>':'';
   const install='<section class="panel install-card" id="install-card" hidden>'+
-    '<img src="woof-192.png?v=31" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
+    '<img src="woof-192.png?v=32" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
     '<p class="muted">Ouvre WOOF comme une application.</p></div>'+
     '<button type="button" class="button primary" data-install hidden>Installer WOOF</button>'+
     '<p class="muted install-instructions">Dans le menu du navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p></section>';
@@ -428,7 +429,7 @@ function settingsPage() {
     action('pilot-clear','Effacer les compteurs de test')+'</div></section>':'';
   return sounds+install+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.31.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.32.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les empreintes de territoire se jouent dans les simulations.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -514,15 +515,38 @@ async function openPublicOuting(id) {
   const source=outing.source;
   const button=(name,label,kind='outline')=>'<button type="button" class="button '+kind+'" data-public-action="'+name+'">'+label+'</button>';
   const details=[outing.city,outing.duration.label,outing.distanceKm?km(outing.distanceKm*1000):''].filter(Boolean).join(' · ');
-  modal(escape(outing.name),'<p class="home-outing-meta">'+escape(details)+'</p><p><strong>'+
-    (outing.dogAccessDocumented?'Accès chiens documenté':'Accès chiens à vérifier')+
-    '</strong> · '+escape(outing.access)+'</p>'+
-    (outing.start?'<p>'+escape(outing.start)+'</p>':'')+'<p>'+escape(outing.summary||'')+'</p>'+
+  const directions=outingDirections(outing);
+  const accessLabel=outingAccessLabel(outing);
+  modal(escape(outing.name),'<p class="home-outing-meta">'+escape(details)+'</p>'+
+    '<section class="outing-access-detail" data-documented="'+Boolean(outing.dogAccessDocumented)+'">'+
+    '<h3>'+escape(accessLabel)+'</h3><p>'+escape(outing.access)+'</p>'+
+    '<a href="'+escape(source.url)+'" target="_blank" rel="noopener noreferrer">'+escape(outingSourceLabel(source))+'</a></section>'+
+    (outing.start?'<p>'+escape(outing.start)+'</p>':'')+
+    (outing.referencePoint?'<p class="muted">Vérifie l’entrée et les horaires sur la fiche du lieu.</p>':'')+
+    (source.dataset?'<p class="muted">Tracé simplifié. Durée estimée.</p>':'')+'<p>'+escape(outing.summary||'')+'</p>'+
     (outing.caution?'<p class="muted">'+escape(outing.caution)+'</p>':'')+
-    '<p class="muted"><a href="'+escape(source.url)+'" target="_blank" rel="noopener noreferrer">'+escape(source.name)+'</a> · '+
-    (source.dataset?'Extraction ':'Source consultée le ')+escape(new Date(source.checkedOn).toLocaleDateString('fr-FR'))+'</p>'+
-    '<div class="actions">'+(!draft?button('prepare',path.length?'Préparer et garder le tracé':'Préparer le départ','primary'):'')+
-    button('map','Voir sur la carte')+button('share','Partager le parcours')+'</div>');
+    '<div class="actions">'+(!draft?button('prepare',path.length?'Préparer et garder le tracé':
+      outing.referencePoint?'Préparer avec ce repère':'Préparer le départ','primary'):'')+
+    button('map','Voir sur la carte')+'<a class="button outline" href="'+escape(directions.href)+'" target="_blank" rel="noopener noreferrer">'+escape(directions.label)+'</a></div>'+
+    '<div class="actions outing-sheet-actions">'+(hosted?'<button class="button outline" type="button" data-public-action="favorite"></button>':'')+
+    button('share','Partager le parcours')+button('feedback','Signaler un souci')+'</div>');
+  const keep=$('[data-public-action="favorite"]');
+  if(keep) {
+    const showSaved=()=>{
+      const saved=demoApi('saved-outings','GET').includes(id);
+      keep.textContent=saved?'Retirer de mes balades':'Garder pour plus tard';
+      keep.setAttribute('aria-pressed',String(saved));
+    };
+    showSaved();
+    keep.addEventListener('click',()=>{
+      try {
+        const ids=demoApi('saved-outings','GET');
+        demoApi('saved-outings','PATCH',{ids:ids.includes(id)?ids.filter(item=>item!==id):[...ids,id]});
+        showSaved();
+        renderHomeShortcuts();
+      } catch {notice('Cet appareil ne peut pas conserver la balade pour le moment.');}
+    });
+  }
   $('[data-public-action="prepare"]')?.addEventListener('click',async()=>{
     $('#dialog').close();
     keepPlannedOuting(outingPlan(outing,path));
@@ -536,6 +560,7 @@ async function openPublicOuting(id) {
   $('[data-public-action="share"]').addEventListener('click',()=>{
     offerLink(outing.name,walkLink('sortie',id),'Ce lien ouvre la fiche publique du parcours.');
   });
+  $('[data-public-action="feedback"]').addEventListener('click',()=>previewRouteFeedback(outing));
 }
 
 function challengeWeek() {
@@ -789,7 +814,8 @@ function accountProgress() {
 }
 function updateActiveWalk() {
   const button=$('#home-walk-start');
-  const label=draft?(draft.paused?'Reprendre ma balade':'Voir ma balade'):hosted?'Commencer ma balade':'Préparer une balade';
+  const label=draft?(draft.ended?'Sauvegarder ma balade':draft.paused?'Reprendre ma balade':'Voir ma balade'):
+    hosted?(plannedOuting?'Lancer la balade':'Commencer ma balade'):'Préparer une balade';
   button.querySelector('span').textContent=label;
   button.toggleAttribute('data-in-progress',Boolean(draft));
   button.setAttribute('aria-label',draft?label+' · '+km(draft.meters):label);
@@ -853,7 +879,7 @@ function shareDog(dog) {
     const url=field.value;
     qrButton.disabled=true;
     try {
-      const {default:qrcode}=await import('./vendor/qrcode.js?v=31');
+      const {default:qrcode}=await import('./vendor/qrcode.js?v=32');
       if(!field.isConnected||field.value!==url) return;
       const qr=qrcode(0,'M');
       qr.addData(url);
@@ -916,8 +942,10 @@ function chooseHomeCity(city) {
 }
 async function locateHome() {
   if(homePositionRequest) return homePositionRequest;
+  const requestedCity=homeCity;
   homePositionRequest=(async()=>{
     const position=fix(await oneFix());
+    if(homeCity!==requestedCity) return;
     if(!validPosition(position)) throw new Error('Position indisponible. Tu peux choisir ta ville.');
     localOutingOrigin={name:'Ta position',lat:position.lat,lng:position.lng};
     updateArea('Ta position');
@@ -928,9 +956,33 @@ async function locateHome() {
   })();
   try {await homePositionRequest;} finally {homePositionRequest=undefined;}
 }
+function renderHomeShortcuts() {
+  const root=$('#home-shortcuts');
+  if(!root) return;
+  const cards=[];
+  if(hosted&&!draft) {
+    let savedId;
+    try {savedId=demoApi('saved-outings','GET').filter(id=>id!==plannedOuting?.outingId).at(-1);} catch {}
+    const privateWalk=me?.walks.find(walk=>walk.favorite&&walk.mode===gpsMode&&trackPointCount(walk)>=2&&walk.meters>=8);
+    const shortcut=(label,name,button)=>'<article class="home-shortcut"><div><p class="home-outing-meta">'+label+
+      '</p><h3>'+escape(name)+'</h3></div>'+button+'</article>';
+    if(plannedOuting) cards.push(shortcut('Départ préparé',plannedOuting.name,action('home-open-plan','Voir la préparation','outline','route')));
+    if(savedId) {
+      const name=getOuting(savedId)?.name??'Dernier parcours gardé';
+      cards.push(shortcut('Parcours gardé',name,'<button type="button" class="button outline" data-action="home-open-saved" data-id="'+
+        escape(savedId)+'">Ouvrir le parcours</button>'));
+    }
+    if(privateWalk) cards.push(shortcut('Favori de ton carnet',privateWalk.title||privateWalk.routeName||date(privateWalk.started),
+      '<button type="button" class="button outline" data-action="home-repeat" data-walk-id="'+escape(privateWalk.id)+'">Refaire la balade</button>'));
+  }
+  root.hidden=cards.length===0;
+  root.innerHTML=cards.join('');
+  icons(root);
+}
 function renderHomeOuting() {
   const root=$('#home-outing');
   if(!root) return;
+  renderHomeShortcuts();
   const origin=localOutingOrigin??homeCity;
   const dog=me?.dogs.find(item=>item.id===selectedDog)??me?.dogs[0];
   $('#home-outing-heading').textContent=dog?'On sort avec '+dog.name+' ?':'Ta prochaine balade';
@@ -946,7 +998,7 @@ function renderHomeOuting() {
     '<p class="home-outing-meta">'+escape([homeChoice.city,homeChoice.duration.label,km(homeChoice.distanceFromCenterKm*1000)+' à vol d’oiseau'].join(' · '))+'</p>'+
     '<h3>'+escape(homeChoice.name)+'</h3><p>'+escape(homeChoice.access)+'</p><p class="muted">'+escape(homeChoice.start)+'</p>'+
     (homeQuiet?'<p class="muted">L’affluence et le bruit peuvent varier selon l’heure.</p>':'')+
-    '<a href="'+escape(homeChoice.source.url)+'" target="_blank" rel="noopener noreferrer">Source et règles d’accès</a></div>'+
+    '<a href="'+escape(homeChoice.source.url)+'" target="_blank" rel="noopener noreferrer">'+escape(outingSourceLabel(homeChoice.source))+'</a></div>'+
     '<div class="actions">'+action('home-outing-view','Voir la balade','primary','route')+catalog+'</div></article>':
     '<p class="muted">'+(origin?'Les parcours documentés sont encore limités dans ce secteur. Le catalogue indique quand l’accès chien est à vérifier.':
       'Choisis ton secteur pour voir les balades dont l’accès avec un chien est documenté.')+'</p>'+(origin?'<div class="actions">'+catalog+'</div>':'');
@@ -965,9 +1017,10 @@ function showOuting(outing,path=outingTrack(outing)) {
   const label=document.createElement('p');
   label.textContent=[outing.duration.label,outing.summary?.length<60?outing.summary:''].filter(Boolean).join(' · ');
   const start=document.createElement('a');
-  start.href='https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:outing.center.join(',')});
+  const directions=outingDirections(outing);
+  start.href=directions.href;
   start.className='button '+(outing.source.imported?'outline':'primary');
-  start.textContent='Aller au départ';
+  start.textContent=directions.label;
   start.target='_blank';
   start.rel='noopener noreferrer';
   const actions=document.createElement('div');
@@ -989,7 +1042,13 @@ function showOuting(outing,path=outingTrack(outing)) {
       actions.append(share);
     }
   }
-  popup.append(title,label,actions);
+  popup.append(title,label);
+  if(!outing.source.imported) {
+    const access=document.createElement('p');
+    access.textContent=outingAccessLabel(outing);
+    popup.append(access);
+  }
+  popup.append(actions);
   if(hosted&&!draft) {
     const choose=document.createElement('button');
     choose.type='button';
@@ -1026,13 +1085,18 @@ function showOuting(outing,path=outingTrack(outing)) {
 
 function previewRouteFeedback(outing) {
   modal('Signaler un souci sur ce parcours','<p>'+escape(outing.name)+'</p>'+
+    '<label>Type de souci<select data-route-category>'+
+    '<option>Accès ou entrée</option><option>Règle concernant les chiens</option><option>Travaux ou fermeture</option>'+
+    '<option>Tracé ou indication</option><option>Autre</option></select></label>'+
     '<label>Qu’est-ce qui a changé ?<textarea rows="4" maxlength="400" data-route-feedback placeholder="Ex. accès fermé, départ déplacé, chiens tenus en laisse"></textarea></label>'+
+    '<p class="muted">Prépare un message que tu pourras transmettre au gestionnaire du lieu.</p>'+
     '<div class="actions"><button type="button" class="button primary" data-route-send>Partager le signalement</button>'+
     '<button type="button" class="button outline" data-route-copy>Copier le signalement</button></div>'+
     '<p class="muted" role="status" data-route-status></p>');
   const dialog=$('#dialog');
   const field=dialog.querySelector('[data-route-feedback]'), status=dialog.querySelector('[data-route-status]');
-  const build=()=>['Signalement WOOF · '+outing.name,outing.source.url,field.value.trim()].join('\n');
+  const category=dialog.querySelector('[data-route-category]');
+  const build=()=>['Signalement WOOF · '+outing.name,category.value,outing.source.url,field.value.trim()].filter(Boolean).join('\n');
   const copy=dialog.querySelector('[data-route-copy]'), share=dialog.querySelector('[data-route-send]');
   async function copyFeedback() {
     try {
@@ -1972,14 +2036,16 @@ async function editWalkDetails(walkId,details) {
   refreshHistory(false);
 }
 async function repeatRoute(button) {
-  const walk=currentRecap;
-  if(!hosted||!walk||isSimulation(walk)||draft) return;
+  if(!hosted||draft) return;
+  const walkId=button.dataset.walkId;
+  const walk=walkId&&walkId!==currentRecap?.id?await api('walks/'+encodeURIComponent(walkId)):currentRecap;
+  if(!walk||isSimulation(walk)||draft) return;
   const routes=reusableRoutes(splitTrack(walk.points??[]));
   if(!routes.length) throw new Error('Cette balade ne contient aucun trajet utilisable.');
   if(!button.dataset.segment&&routes.length>1) {
     const choices=routes.map(({number,meters})=>'<li><div><strong>Segment '+number+'</strong><span>'+
-      escape(km(meters))+'</span></div><button type="button" class="button outline" data-action="history-repeat" data-segment="'+
-      number+'" aria-label="Préparer le segment '+number+'">Préparer</button></li>').join('');
+      escape(km(meters))+'</span></div><button type="button" class="button outline" data-action="history-repeat" data-walk-id="'+
+      escape(walk.id)+'" data-segment="'+number+'" aria-label="Préparer le segment '+number+'">Préparer</button></li>').join('');
     modal('Refaire ce parcours','<p>Le GPS a été interrompu pendant cette balade. Choisis un segment à refaire.</p>'+
       '<ol class="import-route-list">'+choices+'</ol>');
     return;
@@ -2162,6 +2228,14 @@ const handlers={
     const outing=homeChoice;
     if(outing) await openPublicOuting(outing.id);
   },
+  'home-open-plan':async()=>{
+    if(!plannedOuting||draft) return;
+    await prepareGps();
+    $('.gps-plan')?.scrollIntoView({block:'nearest'});
+    $('[data-action="start"]')?.focus({preventScroll:true});
+  },
+  'home-open-saved':button=>openPublicOuting(button.dataset.id),
+  'home-repeat':repeatRoute,
   'view-invitation':showShortChallenge,
   'share-invitation':()=>offerLink('On fait une petite balade cette semaine ?',walkLink('defi',shortChallenge),
     'Chacun fait le défi près de chez soi. Le lien partage l’objectif de la semaine.'),
@@ -2678,7 +2752,7 @@ window.addEventListener('beforeunload',event=>{
 const directory=mountDirectory({map,leaflet:L,initialCity:openingCity,
   locate:async()=>fix(await oneFix()),chooseCity:()=>citySearch?.open()});
 const outingPanel=mountOutingPanel({getCity:()=>localOutingOrigin||selectedCity,onShow:showOuting,onChooseCity:()=>citySearch.open(),
-  onLocate:async()=>fix(await oneFix()),...(hosted?{
+  onLocate:async()=>fix(await oneFix()),onFavoritesChanged:renderHomeShortcuts,...(hosted?{
     readFavorites:()=>demoApi('saved-outings','GET'),writeFavorites:ids=>demoApi('saved-outings','PATCH',{ids}),
   }:{})});
 cityDialog?.addEventListener('close',()=>queueMicrotask(()=>outingPanel.cityPickerClosed()));

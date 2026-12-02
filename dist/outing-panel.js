@@ -1,12 +1,12 @@
-import {findOutings, getOuting, outingFilters} from './outings.js?v=31';
+import {findOutings, getOuting, outingFilters} from './outings.js?v=32';
 
-import {playCue,reveal} from './feedback.js?v=31';
-import {loadSavedTrace,nearbyOutingRows,outingDurations,tracedOutings} from './traced-outings.js?v=31';
-import {readLocalFavorites,writeLocalFavorites} from './favorites.js?v=31';
+import {playCue,reveal} from './feedback.js?v=32';
+import {loadSavedTrace,nearbyOutingRows,outingDurations,tracedOutings} from './traced-outings.js?v=32';
+import {outingAccessLabel,outingSourceLabel} from './outing-details.js?v=32';
+import {readLocalFavorites,writeLocalFavorites} from './favorites.js?v=32';
 
 const pageSize=12;
 const distanceFormat=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1});
-const sourceDate=new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeZone:'UTC'});
 const filtersWithSaved = {...outingFilters,saved:{label:'À faire',description:'Tes idées de balade gardées sur cet appareil.'}};
 
 function element(tag, text, className) {
@@ -16,7 +16,7 @@ function element(tag, text, className) {
   return node;
 }
 
-export function mountOutingPanel({getCity,onShow,onChooseCity,onLocate,readFavorites=readLocalFavorites,writeFavorites=writeLocalFavorites}) {
+export function mountOutingPanel({getCity,onShow,onChooseCity,onLocate,onFavoritesChanged,readFavorites=readLocalFavorites,writeFavorites=writeLocalFavorites}) {
   const dialog = document.querySelector('#outings-dialog');
   const filters = dialog.querySelector('.outings-dialog-filters');
   const scope = dialog.querySelector('.outings-scope');
@@ -60,10 +60,10 @@ export function mountOutingPanel({getCity,onShow,onChooseCity,onLocate,readFavor
       distanceFormat.format(outing.distanceKm) + ' km' : ''];
     card.append(title, element('p', meta.filter(Boolean).join(' · '), 'outings-meta'));
     const documented=Boolean(outing.dogAccessDocumented);
-    const access=element('span',documented?'Accès chiens documenté':'Accès chiens à vérifier','outing-dog-access');
+    const access=element('span',outingAccessLabel(outing),'outing-dog-access');
     if(documented) access.dataset.documented='';
     card.append(access);
-    if (outing.start) card.append(element('p', 'Départ · ' + outing.start));
+    if (outing.start) card.append(element('p', (outing.referencePoint?'Repère':'Départ')+' · '+outing.start));
     if (Number.isFinite(outing.distanceFromCenterKm)) {
       const distance = distanceFormat.format(outing.distanceFromCenterKm);
       card.append(element('p', distance + ' km à vol d’oiseau depuis le point de recherche', 'outings-note'));
@@ -106,6 +106,7 @@ export function mountOutingPanel({getCity,onShow,onChooseCity,onLocate,readFavor
         return;
       }
       updateSavedButton();
+      onFavoritesChanged?.();
       playCue(saved.has(outing.id)?'saved':'select');
       if (selected === 'saved') {
         render();
@@ -121,8 +122,7 @@ export function mountOutingPanel({getCity,onShow,onChooseCity,onLocate,readFavor
       actions.append(gpx);
     }
     card.append(actions);
-    const date = sourceDate.format(new Date(outing.source.checkedOn));
-    const credit=element('small', outing.source.name+(outing.source.dataset?' · extrait du '+date+' · tracé simplifié':' · source consultée le '+date), 'outings-source');
+    const credit=element('small', outingSourceLabel(outing.source)+(outing.source.dataset?' · tracé simplifié':''), 'outings-source');
     if(outing.source.licence) {
       const terms=element('a','Données et licence');
       terms.href=outing.source.licence;
