@@ -36,7 +36,7 @@ Dans Aventures, « Trois jours dehors » suit les jours de balade GPS pour chaqu
 
 À l’ouverture de WOOF depuis son icône, une balade GPS en cours ou en attente de sauvegarde s’affiche directement dans Promenade. Dans l’historique privé, tu peux nommer une balade, la mettre en favori et la retrouver par nom, lieu ou chien. La recherche se combine avec les filtres par chien, période et favoris. La sauvegarde du carnet transfère les noms et les favoris des balades. Si la même balade existe déjà, la fusion actualise ces informations à partir de la modification la plus récente et conserve le tracé local. « Refaire ce parcours » prépare le guidage à partir d’une ancienne balade GPS. Si l’enregistrement a été interrompu, choisis un segment à refaire. Le bilan et la carte de progression continuent de couvrir toutes les sorties du type sélectionné (GPS ou simulation).
 
-Le logo éditable est dans `scripts/woof-mark.svg`. La boucle originale `dist/ambiance.mp3` peut être reconstruite avec `python3 scripts/make-ambience.py` (NumPy et ffmpeg).
+Le logo éditable est dans `scripts/woof-mark.svg`. Dans Paramètres, « Sons et ambiance » permet de régler les sons, d’écouter la signature d’ouverture et d’activer séparément la musique. Le motif d’ouverture ré–la–mi et ses variations sont synthétisés dans `dist/sound-cues.js`. La boucle originale `dist/ambiance.mp3` peut être reconstruite avec `python3 scripts/make-ambience.py` (NumPy et ffmpeg). Quand le navigateur demande une interaction pour jouer du son, l’ouverture continue automatiquement et le bouton « Entrer » peut déclencher la signature si les sons sont activés.
 
 ## Pilote et choix d’interface
 

@@ -9,21 +9,45 @@
   padding:24px;
   color:#fffdf2;
   background:
-    repeating-radial-gradient(ellipse at 55% 115%,#a7baff16 0 1px,transparent 2px 17px),
-    radial-gradient(ellipse at 50% 59%,#4433c4,#221b48 78%);
-  animation:woof-launch-exit .78s cubic-bezier(.4,0,.2,1) both;
+    radial-gradient(ellipse at 50% 38%,#7255ef65,transparent 54%),
+    radial-gradient(ellipse at 50% 108%,#41327a,#18132e 78%);
+  animation:woof-launch-exit .74s cubic-bezier(.4,0,.2,1) both;
 }
 [data-launching] .launch-content { animation:none; }
 
 .launch-emblem {
   display:grid;
   justify-items:center;
-  gap:14px;
-  margin-block-end:18px;
-  animation:woof-emblem-enter .27s cubic-bezier(.22,.72,.25,1) both;
+  gap:22px;
+  margin-block-end:24px;
+  animation:woof-emblem-enter .32s cubic-bezier(.22,.72,.25,1) both;
+}
+.launch-mark {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  place-items:center;
+  width:clamp(88px,21vw,132px);
+}
+.launch-mark::before,
+.launch-mark::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  border-radius:50%;
+}
+.launch-mark::before {
+  inset:-44%;
+  background:radial-gradient(circle,#c2b5fe45,transparent 66%);
+}
+.launch-mark::after {
+  inset:-17%;
+  box-shadow:0 0 0 1px #e2d9ff7d,0 0 0 12px #c5b7fd22,0 0 0 24px #c5b7fd10;
+  animation:woof-launch-halo .62s cubic-bezier(.17,.61,.29,1) both;
 }
 .launch-emblem img {
-  width:clamp(78px,17vw,120px);
+  display:block;
+  width:100%;
   height:auto;
   border-radius:25%;
   box-shadow:0 14px 46px #0e164e85;
@@ -56,12 +80,17 @@
 .install-card h2 {margin:0 0 4px;}
 .install-card .install-instructions {grid-column:2/-1;margin:0;}
 @keyframes woof-launch-exit {
-  0%,72% {opacity:1;visibility:visible;}
+  0%,70% {opacity:1;visibility:visible;}
   100% {opacity:0;visibility:hidden;}
 }
 @keyframes woof-emblem-enter {
   from {opacity:.55;transform:translateY(7px) scale(.95)}
   to {opacity:1;transform:none}
+}
+@keyframes woof-launch-halo {
+  0% {opacity:0;transform:scale(.82);}
+  35% {opacity:.85;}
+  100% {opacity:.2;transform:scale(1.09);}
 }
 @media (prefers-reduced-motion:reduce) {
   [data-launching] .launch-screen { display:none; }

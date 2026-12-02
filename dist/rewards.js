@@ -1,6 +1,6 @@
-import {fieldChallenges} from './field-challenges.js?v=27';
-import {gpsWeekProgress} from './gps-week.js?v=27';
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=27';
+import {fieldChallenges} from './field-challenges.js?v=28';
+import {gpsWeekProgress} from './gps-week.js?v=28';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=28';
 
 export const missionPoints = Object.freeze({
   'first-walk':20,

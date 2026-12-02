@@ -1,34 +1,34 @@
-import {nativeLocation} from './native-location.js?v=27';
-import {fieldChallenges} from './field-challenges.js?v=27';
-import {buildPilotReport,clearPilotMeasures,recordPilotMeasure} from './pilot.js?v=27';
-import {reportOptions,mountShareStudio} from './share-studio.js?v=27';
-import {mountPhotos} from './photo-ui.js?v=27';
-import {photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=27';
-import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=27';
-import {mountOutingPanel} from './outing-panel.js?v=27';
-import {outingTrack} from './traced-outings.js?v=27';
-import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=27';
-import {parseBackup} from './backup.js?v=27';
-import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=27';
-import {filterWalkHistory,historyPageSize,historyPeriods,walkTitleLimit} from './walk-history.js?v=27';
-import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=27';
-import {averageWalkSpeed,canShareData,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=27';
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=27';
-import {renderAdventurePage,renderAdventureDetail,renderGpsWeek,updateAdventureCard} from './adventure-ui.js?v=27';
-import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=27';
-import {friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=27';
-import {renderHelp, bindHelp} from './help-ui.js?v=27';
-import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=27';
-import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,soundAvailable,soundsEnabled} from './feedback.js?v=27';
-import {mountWalkReplay} from './walk-replay.js?v=27';
-import {bindInstallCard,isInstalled} from './launch.js?v=27';
-import {mountDirectory} from './directory.js?v=27';
-import {rewardGain,rewardProgress} from './rewards.js?v=27';
-import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,validPosition} from './footprint.js?v=27';
-import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=27';
-import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=27';
+import {nativeLocation} from './native-location.js?v=28';
+import {fieldChallenges} from './field-challenges.js?v=28';
+import {buildPilotReport,clearPilotMeasures,recordPilotMeasure} from './pilot.js?v=28';
+import {reportOptions,mountShareStudio} from './share-studio.js?v=28';
+import {mountPhotos} from './photo-ui.js?v=28';
+import {photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=28';
+import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=28';
+import {mountOutingPanel} from './outing-panel.js?v=28';
+import {outingTrack} from './traced-outings.js?v=28';
+import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=28';
+import {parseBackup} from './backup.js?v=28';
+import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=28';
+import {filterWalkHistory,historyPageSize,historyPeriods,walkTitleLimit} from './walk-history.js?v=28';
+import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=28';
+import {averageWalkSpeed,canShareData,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=28';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=28';
+import {renderAdventurePage,renderAdventureDetail,renderGpsWeek,updateAdventureCard} from './adventure-ui.js?v=28';
+import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=28';
+import {friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=28';
+import {renderHelp, bindHelp} from './help-ui.js?v=28';
+import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=28';
+import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=28';
+import {mountWalkReplay} from './walk-replay.js?v=28';
+import {bindInstallCard,isInstalled} from './launch.js?v=28';
+import {mountDirectory} from './directory.js?v=28';
+import {rewardGain,rewardProgress} from './rewards.js?v=28';
+import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,validPosition} from './footprint.js?v=28';
+import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=28';
+import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=28';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=27') : {};
+const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=28') : {};
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -73,7 +73,7 @@ let localOutingOrigin=null;
 let selectedRoute=routeCity(localStorage.getItem('woof-walk-city')).id;
 let selectedDog=null, savingWalk=false, currentRecap=null, lastCelebratedMark=null;
 let demoPlayback=false, demoTimer=null;
-let gpsFix=null, walkCompanion=null;
+let gpsFix=null, gpsSignal='searching', walkCompanion=null;
 const plannedKey='woof-planned-outing';
 const pageOffsets=new Map();
 if('scrollRestoration' in history) history.scrollRestoration='manual';
@@ -348,22 +348,33 @@ function syncSounds() {
     button.setAttribute('aria-pressed',String(musicEnabled()));
     button.querySelector('.sound-state').textContent=musicEnabled()?'Activée':'Coupée';
   }
+  const slider=$('#sound-volume');
+  if(slider) {
+    const level=soundsVolume();
+    slider.value=level;
+    slider.setAttribute('aria-valuetext',level+' %');
+    $('#sound-volume-value').textContent=level+' %';
+  }
 }
 function settingsPage() {
-  const sounds=soundAvailable?'<section class="panel sound-settings"><div><h2>Sons</h2>'+
-    '<p class="muted">Des sons doux accompagnent certains gestes. Ce choix est mémorisé sur cet appareil.</p></div>'+
-    '<div class="actions">'+
+  const sounds=soundAvailable?'<section class="panel sound-settings" aria-labelledby="sound-title"><header class="sound-title">'+
+    '<span class="sound-emblem" aria-hidden="true">'+icon('volume-2')+'</span><div><h2 id="sound-title">Sons et ambiance</h2>'+
+    '<p class="muted">Règle les sons de WOOF et la musique séparément.</p></div></header>'+
+    '<div class="sound-controls"><div class="sound-channel">'+
     '<button type="button" class="button outline sound-toggle" data-action="sounds" aria-label="Sons de WOOF">'+
     '<span class="sound-glyph-on">'+icon('volume-2')+'</span><span class="sound-glyph-off">'+icon('volume-x')+'</span>'+
     '<span>Sons de WOOF</span><span class="sound-state" aria-hidden="true"></span></button>'+
-    '<button type="button" class="button outline" data-action="sound-preview">Écouter le clic</button>'+
-    '<button type="button" class="button outline" data-action="reward-preview">Écouter une récompense</button></div></section>':'';
-  const music=soundAvailable?'<section class="panel sound-settings"><div><h2>Musique d’ambiance</h2>'+
-    '<p class="muted">Une composition instrumentale douce. Elle se met en pause quand tu quittes WOOF.</p></div>'+
-    '<button type="button" class="button outline sound-toggle" data-action="music" aria-label="Musique d’ambiance">'+
-    icon('volume-2')+' Musique <span class="sound-state" aria-hidden="true"></span></button></section>':'';
+    '<label class="sound-volume" for="sound-volume"><span>Volume des sons</span><output id="sound-volume-value" for="sound-volume" aria-hidden="true"></output>'+
+    '<input type="range" id="sound-volume" min="0" max="100" step="5"></label>'+
+    '<div class="sound-previews" role="group" aria-label="Écouter les sons">'+
+    [['launch','Ouverture'],['select','Clic'],['ready','GPS prêt'],['badge','Trophée']].map(([cue,label])=>
+      '<button type="button" class="button outline" data-action="preview-sound" data-sound-preview="'+cue+'" '+
+      'aria-label="Écouter · '+label+'">'+label+'</button>').join('')+'</div></div>'+
+    '<div class="sound-channel"><button type="button" class="button outline sound-toggle" data-action="music" aria-label="Musique d’ambiance">'+
+    icon('volume-2')+' Musique <span class="sound-state" aria-hidden="true"></span></button>'+
+    '<p class="muted">L’ambiance s’efface sous les sons de confirmation et se met en pause quand tu quittes WOOF.</p></div></div></section>':'';
   const install='<section class="panel install-card" id="install-card" hidden>'+
-    '<img src="woof-192.png?v=27" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
+    '<img src="woof-192.png?v=28" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
     '<p class="muted">Ouvre WOOF comme une application.</p></div>'+
     '<button type="button" class="button primary" data-install hidden>Installer WOOF</button>'+
     '<p class="muted install-instructions">Dans le menu du navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p></section>';
@@ -379,9 +390,9 @@ function settingsPage() {
     '</section><section class="panel"><h2>Aider à tester WOOF</h2><p class="muted">Le bilan regroupe des compteurs de préparation, de sortie et de reprise. Le fichier contient des totaux et peut être transmis à l’équipe de ton choix.</p>'+
     '<div class="actions">'+action('pilot-export','Télécharger mon bilan de test')+
     action('pilot-clear','Effacer les compteurs de test')+'</div></section>':'';
-  return sounds+music+install+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
+  return sounds+install+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.27.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.28.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les empreintes de territoire se jouent dans les simulations.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -559,7 +570,8 @@ function walkPage() {
     const position=Math.max(0,Math.min(draft.demoIndex-1,max));
     const metrics='<div class="recording walk-recording"><div><strong id="clock"></strong><small>Durée</small></div><div><strong id="meters"></strong><small>Distance</small></div>'+
       (me.game&&(!hosted||demo)?'<div><strong id="fix-count"></strong><small>Empreintes</small></div>':'')+'</div>';
-    controls=metrics+'<div class="walk-signal"><span aria-hidden="true"></span><p id="gps-status" role="status"></p></div>'+
+    controls=metrics+'<div class="walk-signal"><span class="walk-signal-dot" aria-hidden="true"></span><p id="gps-status" role="status"></p>'+
+      '<span id="gps-accuracy" class="walk-signal-accuracy" title="Précision estimée" hidden></span></div>'+
       (localGps()?'<p class="walk-gap-note" id="walk-gap-note" role="status" hidden></p>':'')+
       (demo?'<div class="walk-mission"><div><strong>Progression du parcours</strong><span id="walk-progress-count"></span></div>'+
         '<div class="walk-progress-track" style="--walk-progress:'+(max?position/max:0)+'">'+
@@ -968,12 +980,14 @@ function addPoint(p,batch=false) {
   const result=classifyFix(draft,p,demo?undefined:gpsFix);
   if(result.kind==='ignore') return;
   if(result.kind==='weak') {
+    gpsSignal='weak';
     draft.status='Précision GPS faible. En attente d’une meilleure position.';
     updateRouteGuide(p);
     if(!batch) tick();
     return;
   }
   if(result.kind==='jump') {
+    gpsSignal='weak';
     draft.status='Position incohérente. En attente d’un point fiable.';
     if(draft.routePlan) guideHint={phase:'checking'};
     if(!batch) tick();
@@ -981,13 +995,18 @@ function addPoint(p,batch=false) {
   }
   const accepted=result.kind==='record';
   last={...p,gap:result.gap??false};
-  if(!demo) gpsFix=last;
+  if(!demo) {
+    gpsFix=last;
+    gpsSignal='tracking';
+  }
   draft.status=demo?'Parcours en cours':deviceGps()?'GPS actif sur le téléphone':'GPS actif au premier plan';
   if(accepted) {
+    const first=!draft.points.length;
     if(!draft.points.length) center(p);
     if(!demo&&!draft.points.length&&!draft.routePlan&&activeMap) activeMap.setView([p.lat,p.lng],16,{animate:false});
     draft.meters+=result.meters;
     draft.points.push({lat:p.lat,lng:p.lng,t:p.t,gap:result.gap,...(localGps()?{accuracy:p.accuracy}:{})});
+    if(first&&!demo&&page==='walk'&&!savingWalk) playCue('ready');
     draft.gap=false;
     updateRouteGuide(p);
     if(localGps()&&!batch) scheduleGpsCheckpoint();
@@ -1026,7 +1045,7 @@ function watchGPS() {
   },e=>{
     if(generation!==watchGeneration||!draft) return;
     if(e.code===1&&localGps()) suspendGps('Localisation refusée. Autorise-la dans le navigateur, puis reprends la balade.');
-    else {draft.status=gpsError(e);tick();}
+    else {gpsSignal='weak';draft.status=gpsError(e);tick();}
   },gpsOptions);
   if(localGps()) checkpointTimer=setInterval(checkpointGps,12_000);
   refreshScreenHold();
@@ -1238,8 +1257,10 @@ async function start() {
   openingWalk=null;
   last=null;
   gpsFix=null;
+  gpsSignal='searching';
   guideHint=undefined;
   followWalkCamera=true;
+  if(page==='walk') playCue('start');
   if(demo) {
     selectedCity=city;
     drawLandmarks();
@@ -1257,7 +1278,6 @@ async function start() {
   }
   render();
   if(page==='walk') {
-    playCue('start');
     reveal($('.walk-session-head'));
     $('[data-action="demo-step"],[data-action="pause"]')?.focus({preventScroll:true});
   }
@@ -1284,6 +1304,7 @@ async function resumeLocalGps(automatic=false) {
     if(draft!==snapshot) return;
     draft=updated.draft;
     me=updated;
+    gpsSignal='searching';
     guideHint=undefined;
     if(draft.routeGuide) draft.routeGuide.away=0;
     if(deviceGps()) await startNativeGps();
@@ -1305,7 +1326,7 @@ async function pause() {
       suspendGps(undefined,false,'manual',pausedAt);
       updateWalkControls(true);
     }
-    if(draft) playCue(draft.paused?'pause':'open');
+    if(draft) playCue(draft.paused?'pause':'resume');
     return;
   }
   draft.paused=!draft.paused;
@@ -1319,13 +1340,14 @@ async function pause() {
     draft.pausedMs=(draft.pausedMs||0)+Math.max(0,Date.now()-draft.pausedAt);
     delete draft.pausedAt;
     draft.gap=true;
+    gpsSignal='searching';
     draft.status='Recherche du signal GPS…';
     watchGPS();
   }
   const active=draft;
   try {
     await saveProgress();
-    if(draft===active&&page==='walk') playCue(active.paused?'pause':'open');
+    if(draft===active&&page==='walk') playCue(active.paused?'pause':'resume');
   } finally {
     if(draft===active) updateWalkControls(true);
   }
@@ -1339,11 +1361,21 @@ function markStatus(position) {
 }
 function tick() {
   if(!draft||page!=='walk'||!$('#clock')) return;
+  const simulation=isSimulation(draft);
+  const stale=!simulation&&gpsSignal==='tracking'&&Date.now()-last?.t>30_000;
+  const phase=savingWalk||draft.ended?'idle':draft.paused?'paused':simulation?'tracking':stale?'searching':gpsSignal;
+  const signal=$('.walk-signal');
+  if(signal.dataset.phase!==phase) signal.dataset.phase=phase;
+  const accuracy=$('#gps-accuracy');
+  const precision=phase==='tracking'&&!simulation&&Number.isFinite(last?.accuracy)?'± '+Math.ceil(last.accuracy)+' m':'';
+  if(accuracy.textContent!==precision) accuracy.textContent=precision;
+  accuracy.hidden=!precision;
   const items={
     '#clock':timer(activeElapsed()),
     '#meters':km(draft.meters),
     '#fix-count':String(draft.marks||0),
-    '#gps-status':draft.status||'',
+    '#gps-status':savingWalk?'Sauvegarde en cours…':draft.ended?'Sauvegarde à reprendre.':
+      phase==='searching'?(stale?'Position à actualiser. Attente du GPS…':'Recherche du signal GPS…'):draft.status||'',
   };
   for(const [selector,value] of Object.entries(items)) {
     const el=$(selector);
@@ -2066,8 +2098,7 @@ const handlers={
     notice('Sortie supprimée.');
   },
   sounds:()=>{setSoundsEnabled(!soundsEnabled());syncSounds();},
-  'sound-preview':()=>playCue('select',true),
-  'reward-preview':()=>playCue('badge',true),
+  'preview-sound':button=>playCue(button.dataset.soundPreview,true),
   'pilot-export':()=>{
     const report=buildPilotReport(me?.walks,{installed:isInstalled()});
     const file=new Blob([JSON.stringify(report,null,2)],{type:'application/json'});
@@ -2141,6 +2172,7 @@ window.addEventListener('pagehide',leaveForeground);
 window.addEventListener('pageshow',returnToForeground);
 function loadGpsDraft(snapshot) {
   stopWatch();
+  gpsSignal='searching';
   if(nativeLocation&&snapshot.native&&!snapshot.ended) {
     me=demoApi('walks/native-attach','POST',{id:snapshot.id,recorder:recorderId});
     draft=me.draft;
@@ -2202,6 +2234,11 @@ document.addEventListener('change',event=>{
   document.getElementById(field.id)?.focus({preventScroll:true});
 });
 document.addEventListener('input',event=>{
+  if(event.target.id==='sound-volume') {
+    setSoundsVolume(event.target.value);
+    syncSounds();
+    return;
+  }
   if(event.target.id!=='history-query') return;
   historyQuery=event.target.value;
   visibleWalks=historyPageSize;

@@ -214,16 +214,36 @@
   margin: 8px 0;
   color: var(--muted);
   font-size: 14px;
+  --signal-color: var(--muted);
 }
-
-.walk-signal > span {
+.walk-signal[data-phase="tracking"] { --signal-color: #207d58; }
+[data-theme="dark"] .walk-signal[data-phase="tracking"] { --signal-color: #8fe6bd; }
+.walk-signal[data-phase="searching"] { --signal-color: var(--forest); }
+.walk-signal[data-phase="weak"] { --signal-color: #ad650d; }
+[data-theme="dark"] .walk-signal[data-phase="weak"] { --signal-color: #ffc788; }
+.walk-signal-dot {
   flex: none;
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  border: 2px solid var(--walk-indigo-light);
+  border: 2px solid var(--signal-color);
+}
+.walk-signal[data-phase="tracking"] .walk-signal-dot,
+.walk-signal[data-phase="weak"] .walk-signal-dot {
+  background: var(--signal-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb,var(--signal-color) 20%,transparent);
 }
 .walk-signal p { margin: 0; }
+.walk-signal-accuracy {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 
 .walk-mission {
   padding: 10px 12px;

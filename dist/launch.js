@@ -1,9 +1,9 @@
-import {playLaunchCue} from './feedback.js?v=27';
+import {motionAllowed,playLaunchCue} from './feedback.js?v=28';
 
 const root = document.documentElement;
 const intro = document.querySelector('#launch-screen');
 
-if (root.hasAttribute('data-launching') && intro) {
+if (root.hasAttribute('data-launching') && intro && motionAllowed()) {
   const lifecycle = new AbortController();
   const {signal} = lifecycle;
   const dismiss = () => {
@@ -12,12 +12,12 @@ if (root.hasAttribute('data-launching') && intro) {
     clearTimeout(timeout);
     lifecycle.abort();
     if (focusHome) {
-      const title = document.querySelector('#launch-title');
+      const title = document.querySelector('#detail-page:not([hidden]) h1') || document.querySelector('#launch-title');
       title.tabIndex = -1;
       title.focus({preventScroll:true});
     }
   };
-  const timeout = setTimeout(dismiss, 820);
+  const timeout = setTimeout(dismiss, 800);
 
   intro.addEventListener('animationend', event => {
     if (event.target === intro) dismiss();
@@ -32,6 +32,9 @@ if (root.hasAttribute('data-launching') && intro) {
   document.addEventListener('focusin', event => {
     if (!intro.contains(event.target)) dismiss();
   }, {signal});
+  playLaunchCue();
+} else if (root.hasAttribute('data-launching')) {
+  root.removeAttribute('data-launching');
   playLaunchCue();
 }
 

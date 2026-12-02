@@ -1,4 +1,4 @@
-import {pointDistance as meters} from './footprint.js?v=27';
+import {pointDistance as meters} from './footprint.js?v=28';
 
 export const outingDurations={short:15, half:30, hour:60, long:120};
 const radius=35;
@@ -11,7 +11,7 @@ const protectedSources=new Map();
 let indexPromise;
 
 function json(path) {
-  return fetch('data/outings/'+path+'.json?v=27').then(response=>{
+  return fetch('data/outings/'+path+'.json?v=28').then(response=>{
     if(!response.ok) throw new Error('Les tracés ne sont pas disponibles.');
     return response.json();
   });

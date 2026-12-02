@@ -11,14 +11,76 @@
   border-color: var(--forest);
 }
 .sound-settings {
+  display: grid;
+  gap: 16px;
+}
+.sound-title {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
 }
-.sound-settings h2 { margin: 0 0 5px; }
-.sound-settings p { max-width: 43ch; }
+.sound-title h2 { margin: 0 0 4px; }
+.sound-emblem {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+}
+.sound-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,285px),1fr));
+  gap: 12px;
+}
+.sound-channel {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+.sound-volume {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  width: 100%;
+  font-size: .875rem;
+  font-weight: 720;
+}
+.sound-volume output { font-variant-numeric: tabular-nums; color: var(--muted); }
+.sound-volume input {
+  grid-column: 1/-1;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--forest);
+}
+.sound-previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.sound-previews .button {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 10px;
+}
+.sound-previews .button::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  background: currentColor;
+  clip-path: polygon(15% 0,95% 50%,15% 100%);
+}
 .sound-state {
   padding-inline-start: 8px;
   border-inline-start: 1px solid var(--line);
@@ -40,12 +102,6 @@
   background: color-mix(in srgb,var(--soft) 65%,var(--panel));
 }
 
-.walk-session[data-walk-state="recording"] .walk-signal>span {
-  border-color: var(--forest);
-  background: var(--forest);
-  box-shadow: 0 0 0 3px color-mix(in srgb,var(--forest) 18%,transparent);
-}
-.walk-session[data-walk-state="paused"] .walk-signal>span { border-color: var(--accent); }
 .walk-progress-track {
   position: relative;
   height: 9px;

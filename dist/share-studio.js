@@ -1,6 +1,6 @@
-import {publicWoofBase} from './native-location.js?v=27';
-import {canShareData,renderReport,storyFormats} from './share-walk.js?v=27';
-import {PHOTO_ACCEPT,preparePhoto} from './photo-store.js?v=27';
+import {publicWoofBase} from './native-location.js?v=28';
+import {canShareData,renderReport,storyFormats} from './share-walk.js?v=28';
+import {PHOTO_ACCEPT,preparePhoto} from './photo-store.js?v=28';
 
 export function reportOptions(report,styles,escape) {
   return '<div class="story-studio"><div class="story-preview"><img class="share-card-image" alt="Aperçu de la carte WOOF" hidden></div>'+
