@@ -10,6 +10,7 @@ await mkdir(output,{recursive:false});
 await mkdir(resolve(dist,'server'),{recursive:true});
 await cp(resolve(source,'.openai'),resolve(output,'.openai'),{recursive:true});
 await cp(resolve(source,'.openai'),resolve(dist,'.openai'),{recursive:true});
+await cp(resolve(source,'drizzle'),resolve(dist,'.openai/drizzle'),{recursive:true});
 await cp(resolve(source,'dist'),resolve(dist,'client'),{recursive:true});
 const live=await readFile(resolve(source,'worker/live.js'),'utf8');
 const entry=await readFile(resolve(source,'worker/index.js'),'utf8');

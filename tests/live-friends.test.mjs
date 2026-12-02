@@ -7,7 +7,7 @@ import {liveRequest} from '../worker/live.js';
 
 function database() {
   const sqlite=new DatabaseSync(':memory:');
-  sqlite.exec(readFileSync(new URL('../.openai/migrations/0000_live_sessions.sql',import.meta.url),'utf8'));
+  sqlite.exec(readFileSync(new URL('../drizzle/0000_live_sessions.sql',import.meta.url),'utf8'));
   const db={prepare(sql) {
     const statement=sqlite.prepare(sql);
     const bound=(...params)=>({
