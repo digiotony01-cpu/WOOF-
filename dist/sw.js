@@ -1,6 +1,6 @@
-const cacheName='woof-demo-shell-0.29.0';
+const cacheName='woof-demo-shell-0.30.0';
 const shell=[
-  '/','/app.js?v=29','/demo.js?v=29','/vendor/h3.js','/places.js?v=29','/style.css?v=29',
+  '/','/app.js?v=30','/demo.js?v=29','/vendor/h3.js','/places.js?v=29','/style.css?v=29',
   '/outings.js?v=29','/outing-panel.js?v=29','/outings.css?v=29','/walk.css?v=29','/share-walk.js?v=29','/share-studio.js?v=29',
   '/woof-story-cover.webp?v=29','/woof-feed-cover.webp?v=29','/walk-replay.js?v=29',
   '/traced-outings.js?v=29','/footprint.js?v=29','/gps-session.js?v=29','/native-location.js?v=29','/data/outings/index.json?v=29',
@@ -19,8 +19,8 @@ const shell=[
   '/icons/map-pin.svg','/icons/map.svg','/icons/moon.svg','/icons/pause.svg','/icons/plus.svg','/icons/route.svg',
   '/icons/search.svg','/icons/settings.svg','/icons/shield.svg','/icons/square.svg','/icons/trees.svg',
   '/icons/users-round.svg','/icons/x.svg','/icons/star.svg','/icons/star-filled.svg','/icons/pencil.svg',
-  '/woof-192.png?v=29','/woof-512.png?v=29','/woof-run-780.webp?v=29','/woof-run-1380.webp?v=29',
-  '/woof-run-mobile-480.webp?v=29','/woof-run-mobile-900.webp?v=29','/walk-album-640.webp?v=29','/walk-album-1100.webp?v=29',
+  '/woof-192.png?v=29','/woof-512.png?v=29','/woof-run-780.webp?v=30','/woof-run-1380.webp?v=30',
+  '/woof-run-mobile-480.webp?v=30','/woof-run-mobile-900.webp?v=30','/walk-album-640.webp?v=29','/walk-album-1100.webp?v=29',
   '/vendor/leaflet/leaflet.js',
   '/vendor/leaflet/leaflet.css','/manifest.webmanifest?v=29','/fonts/Bricolage+Grotesque.woff2',
   '/fonts/DM+Sans.woff2'

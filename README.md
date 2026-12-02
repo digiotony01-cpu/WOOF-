@@ -42,7 +42,7 @@ Le logo éditable est dans `scripts/woof-mark.svg`. Dans Paramètres, « Sons et
 
 Les photos d’illustration sont recadrées et compressées pour WOOF. [Licence Pexels](https://www.pexels.com/license/)
 
-- Accueil, Magda Ehlers. [Dog Running on Grass](https://www.pexels.com/photo/dog-running-on-grass-10597906/)
+- Accueil, Helena Lopes. [Cheerful Golden Retriever Standing on Nature](https://www.pexels.com/photo/cheerful-golden-retriever-standing-on-nature-5268304/)
 - Album, Stephanie Casanova. [Dog Standing on Mountain Peak Overlooking River](https://www.pexels.com/photo/dog-standing-on-mountain-peak-overlooking-river-15347381/)
 - Cartes de partage, Вероника Сильченко. [Dog Sitting in Grass over a Lake](https://www.pexels.com/photo/dog-sitting-in-grass-over-a-lake-8963168/)
 
