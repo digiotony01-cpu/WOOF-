@@ -6,6 +6,10 @@ Application de balades, d’exploration et de souvenirs avec son chien. [Ouvrir 
 
 Depuis la racine du dépôt, lance `python3 -m http.server 8080 --directory dist`, puis ouvre `http://localhost:8080`. Le dossier `dist/` contient les fichiers statiques et `.openai/hosting.json` la configuration de publication Sites.
 
+La carte « Amis en balade » utilise le Worker `worker/index.js` et la base Sites D1 pour synchroniser deux appareils. Le serveur statique local permet d’essayer le reste de WOOF. Pour préparer l’archive Sites complète, exécute `node scripts/build-live-site.mjs /tmp/woof-site-v33` vers un dossier qui n’existe pas encore. Le dossier produit contient le Worker, les fichiers de l’app et la migration de la base.
+
+Le partage commence en mode fantôme. Une session activée dure 15, 30 ou 60 minutes. Le lien privé ouvre le partage sur un seul appareil invité. L’app partage une zone approximative par défaut. La position et le prénom sont chiffrés sur le téléphone. Le serveur relaie la dernière position chiffrée et masque les mises à jour trop anciennes. La mise à jour nécessite que WOOF soit visible. En cas de perte du réseau, le dernier repère s’efface côté invité après 75 secondes au maximum. Le GPS de la balade et le partage en direct ont leurs propres commandes.
+
 Les tags `sites-v*` identifient les versions sauvegardées dans Sites. Le projet [WOOF sur téléphone](native/README.md) contient les versions de test Android et iOS pour le suivi GPS écran verrouillé.
 
 ## Données des lieux utiles

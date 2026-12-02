@@ -1,38 +1,39 @@
-import {nativeLocation} from './native-location.js?v=32';
-import {fieldChallenges} from './field-challenges.js?v=32';
-import {buildPilotReport,clearPilotMeasures,recordPilotMeasure} from './pilot.js?v=32';
-import {reportOptions,mountShareStudio} from './share-studio.js?v=32';
-import {mountPhotos} from './photo-ui.js?v=32';
-import {photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=32';
-import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=32';
-import {mountOutingPanel} from './outing-panel.js?v=32';
-import {findOutings,getOuting,outingFilters} from './outings.js?v=32';
-import {outingAccessLabel,outingDirections,outingSourceLabel} from './outing-details.js?v=32';
-import {loadSavedTrace,outingTrack} from './traced-outings.js?v=32';
-import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=32';
-import {parseBackup} from './backup.js?v=32';
-import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=32';
-import {publicOutingId,readWalkLink,shortChallenge,shortWalkStats,walkLink} from './walk-links.js?v=32';
-import {filterWalkHistory,historyPageSize,historyPeriods,walkTitleLimit} from './walk-history.js?v=32';
-import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=32';
-import {averageWalkSpeed,canShareData,duoReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=32';
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=32';
-import {renderAdventurePage,renderAdventureDetail,renderGpsWeek,updateAdventureCard} from './adventure-ui.js?v=32';
-import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=32';
-import {dogTraits,friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=32';
-import {renderHelp, bindHelp} from './help-ui.js?v=32';
-import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=32';
-import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=32';
-import {mountWalkReplay} from './walk-replay.js?v=32';
-import {bindInstallCard,isInstalled} from './launch.js?v=32';
-import {mountDirectory} from './directory.js?v=32';
-import {rewardGain,rewardProgress} from './rewards.js?v=32';
-import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,trackPointCount,validPosition} from './footprint.js?v=32';
-import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=32';
-import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=32';
+import {nativeLocation} from './native-location.js?v=33';
+import {mountLiveFriends} from './live-friends.js?v=33';
+import {fieldChallenges} from './field-challenges.js?v=33';
+import {buildPilotReport,clearPilotMeasures,recordPilotMeasure} from './pilot.js?v=33';
+import {reportOptions,mountShareStudio} from './share-studio.js?v=33';
+import {mountPhotos} from './photo-ui.js?v=33';
+import {photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=33';
+import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=33';
+import {mountOutingPanel} from './outing-panel.js?v=33';
+import {findOutings,getOuting,outingFilters} from './outings.js?v=33';
+import {outingAccessLabel,outingDirections,outingSourceLabel} from './outing-details.js?v=33';
+import {loadSavedTrace,outingTrack} from './traced-outings.js?v=33';
+import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=33';
+import {parseBackup} from './backup.js?v=33';
+import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=33';
+import {publicOutingId,readWalkLink,shortChallenge,shortWalkStats,walkLink} from './walk-links.js?v=33';
+import {filterWalkHistory,historyPageSize,historyPeriods,walkTitleLimit} from './walk-history.js?v=33';
+import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=33';
+import {averageWalkSpeed,canShareData,duoReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=33';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=33';
+import {renderAdventurePage,renderAdventureDetail,renderGpsWeek,updateAdventureCard} from './adventure-ui.js?v=33';
+import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=33';
+import {dogTraits,friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=33';
+import {renderHelp, bindHelp} from './help-ui.js?v=33';
+import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=33';
+import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=33';
+import {mountWalkReplay} from './walk-replay.js?v=33';
+import {bindInstallCard,isInstalled} from './launch.js?v=33';
+import {mountDirectory} from './directory.js?v=33';
+import {rewardGain,rewardProgress} from './rewards.js?v=33';
+import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,trackPointCount,validPosition} from './footprint.js?v=33';
+import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=33';
+import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=33';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=32') : {};
-const {localWalkApi} = hosted ? await import('./walk-storage.js?v=32') : {};
+const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=33') : {};
+const {localWalkApi} = hosted ? await import('./walk-storage.js?v=33') : {};
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -326,7 +327,7 @@ function render() {
     return;
   }
   $('#detail-page').dataset.section=page;
-  const renderers={album:()=>'<header class="album-cover album-feature"><img src="walk-album-1100.webp?v=32" srcset="walk-album-640.webp?v=32 640w, walk-album-1100.webp?v=32 1100w" sizes="(max-width: 690px) calc(100vw - 26px), 1050px" alt="" width="1100" height="733" decoding="async"><h1>Balades<br>en images<span>.</span></h1></header>'+
+  const renderers={album:()=>'<header class="album-cover album-feature"><img src="walk-album-1100.webp?v=33" srcset="walk-album-640.webp?v=33 640w, walk-album-1100.webp?v=33 1100w" sizes="(max-width: 690px) calc(100vw - 26px), 1050px" alt="" width="1100" height="733" decoding="async"><h1>Balades<br>en images<span>.</span></h1></header>'+
     (me?'<section class="panel photo-panel" id="photos-album"></section>':guest('Ouvre ta démo ou ton compte pour créer ton album.')),walk:walkPage,dogs:dogsPage,settings:settingsPage,
     adventures:()=>adventurePage()+progressPanel(),
     community:()=>hosted?renderFriends(me,incomingFriend):'<section class="panel"><h2>Les amis de ton chien</h2><p class="muted">Le carnet d’amis est disponible dans la démo.</p></section>',
@@ -411,7 +412,7 @@ function settingsPage() {
     icon('volume-2')+' Musique <span class="sound-state" aria-hidden="true"></span></button>'+
     '<p class="muted">L’ambiance s’efface sous les sons de confirmation et se met en pause quand tu quittes WOOF.</p></div></div></section>':'';
   const install='<section class="panel install-card" id="install-card" hidden>'+
-    '<img src="woof-192.png?v=32" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
+    '<img src="woof-192.png?v=33" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
     '<p class="muted">Ouvre WOOF comme une application.</p></div>'+
     '<button type="button" class="button primary" data-install hidden>Installer WOOF</button>'+
     '<p class="muted install-instructions">Dans le menu du navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p></section>';
@@ -429,7 +430,7 @@ function settingsPage() {
     action('pilot-clear','Effacer les compteurs de test')+'</div></section>':'';
   return sounds+install+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.32.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.33.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les empreintes de territoire se jouent dans les simulations.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -879,7 +880,7 @@ function shareDog(dog) {
     const url=field.value;
     qrButton.disabled=true;
     try {
-      const {default:qrcode}=await import('./vendor/qrcode.js?v=32');
+      const {default:qrcode}=await import('./vendor/qrcode.js?v=33');
       if(!field.isConnected||field.value!==url) return;
       const qr=qrcode(0,'M');
       qr.addData(url);
@@ -2124,6 +2125,7 @@ async function prepareGps() {
 async function clearSession(remove) {
   if(draft&&!remove) throw new Error('Enregistrez la promenade en cours avant de quitter.');
   const photoScope=photoAccountKey(me,{hosted});
+  if(remove) document.dispatchEvent(new Event('woof-clear-local'));
   if(remove&&deviceGps()) await nativeLocation.clear({id:draft.id});
   await api(remove?'me':'logout',remove?'DELETE':'POST');
   if(remove&&hosted) clearPilotMeasures();
@@ -2778,6 +2780,8 @@ if(hosted) {
   }
 }
 icons();
+mountLiveFriends({map,leaflet:L,openMap:()=>nav('map',{updateUrl:false}),
+  getDogName:()=>me?.dogs.find(dog=>dog.id===(draft?.dog??selectedDog))?.name??me?.dogs[0]?.name});
 syncSounds();
 render();
 territories();

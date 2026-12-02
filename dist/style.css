@@ -182,6 +182,24 @@ h2{font:750 24px/1.09 var(--display);letter-spacing:-.042em;margin-bottom:12px}
   background:var(--panel);
 }
 .home-outing h2 {scroll-margin-block-start:18px}
+.live-banner {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:8px clamp(13px,3vw,26px);
+  background:var(--soft);
+  border-bottom:1px solid var(--line);
+}
+.live-banner p {margin:0;color:var(--ink);font-weight:680}
+.live-banner .button,.live-open {min-height:44px}
+.live-open {display:inline-flex;align-items:center;gap:5px}
+.live-body {display:grid;gap:12px}
+.live-body p {margin:0}
+.live-body form {display:grid;gap:10px}
+.live-body .live-check {display:flex;align-items:center;gap:8px;min-height:44px}
+.live-body .live-check input {width:18px;height:18px;accent-color:var(--brand)}
 .home-shortcuts {
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));
