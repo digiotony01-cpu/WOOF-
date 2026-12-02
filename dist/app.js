@@ -1,39 +1,40 @@
-import {nativeLocation} from './native-location.js?v=33';
-import {mountLiveFriends} from './live-friends.js?v=33';
-import {fieldChallenges} from './field-challenges.js?v=33';
-import {buildPilotReport,clearPilotMeasures,recordPilotMeasure} from './pilot.js?v=33';
-import {reportOptions,mountShareStudio} from './share-studio.js?v=33';
-import {mountPhotos} from './photo-ui.js?v=33';
-import {photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=33';
-import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=33';
-import {mountOutingPanel} from './outing-panel.js?v=33';
-import {findOutings,getOuting,outingFilters} from './outings.js?v=33';
-import {outingAccessLabel,outingDirections,outingSourceLabel} from './outing-details.js?v=33';
-import {loadSavedTrace,outingTrack} from './traced-outings.js?v=33';
-import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=33';
-import {parseBackup} from './backup.js?v=33';
-import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=33';
-import {publicOutingId,readWalkLink,shortChallenge,shortWalkStats,walkLink} from './walk-links.js?v=33';
-import {filterWalkHistory,historyPageSize,historyPeriods,walkTitleLimit} from './walk-history.js?v=33';
-import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=33';
-import {averageWalkSpeed,canShareData,duoReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=33';
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=33';
-import {renderAdventurePage,renderAdventureDetail,renderGpsWeek,updateAdventureCard} from './adventure-ui.js?v=33';
-import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=33';
-import {dogTraits,friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=33';
-import {renderHelp, bindHelp} from './help-ui.js?v=33';
-import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=33';
-import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=33';
-import {mountWalkReplay} from './walk-replay.js?v=33';
-import {bindInstallCard,isInstalled} from './launch.js?v=33';
-import {mountDirectory} from './directory.js?v=33';
-import {rewardGain,rewardProgress} from './rewards.js?v=33';
-import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,trackPointCount,validPosition} from './footprint.js?v=33';
-import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=33';
-import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=33';
+import {nativeLocation} from './native-location.js?v=34';
+import {mountLiveFriends} from './live-friends.js?v=34';
+import {mountMapExplore} from './map-explore.js?v=34';
+import {fieldChallenges} from './field-challenges.js?v=34';
+import {buildPilotReport,clearPilotMeasures,recordPilotMeasure} from './pilot.js?v=34';
+import {reportOptions,mountShareStudio} from './share-studio.js?v=34';
+import {mountPhotos} from './photo-ui.js?v=34';
+import {photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=34';
+import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=34';
+import {mountOutingPanel} from './outing-panel.js?v=34';
+import {findOutings,getOuting,outingFilters} from './outings.js?v=34';
+import {outingAccessLabel,outingDirections,outingSourceLabel} from './outing-details.js?v=34';
+import {loadSavedTrace,outingTrack} from './traced-outings.js?v=34';
+import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=34';
+import {parseBackup} from './backup.js?v=34';
+import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=34';
+import {publicOutingId,readWalkLink,shortChallenge,shortWalkStats,walkLink} from './walk-links.js?v=34';
+import {filterWalkHistory,historyPageSize,historyPeriods,walkTitleLimit} from './walk-history.js?v=34';
+import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=34';
+import {averageWalkSpeed,canShareData,duoReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=34';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=34';
+import {renderAdventurePage,renderAdventureDetail,renderGpsWeek,updateAdventureCard} from './adventure-ui.js?v=34';
+import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=34';
+import {dogTraits,friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=34';
+import {renderHelp, bindHelp} from './help-ui.js?v=34';
+import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=34';
+import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=34';
+import {mountWalkReplay} from './walk-replay.js?v=34';
+import {bindInstallCard,isInstalled} from './launch.js?v=34';
+import {mountDirectory} from './directory.js?v=34';
+import {rewardGain,rewardProgress} from './rewards.js?v=34';
+import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,trackPointCount,validPosition} from './footprint.js?v=34';
+import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=34';
+import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=34';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=33') : {};
-const {localWalkApi} = hosted ? await import('./walk-storage.js?v=33') : {};
+const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=34') : {};
+const {localWalkApi} = hosted ? await import('./walk-storage.js?v=34') : {};
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -120,7 +121,13 @@ L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
 const mapCompanion=createMapCompanion(map,{leaflet:L});
 const zones=L.layerGroup().addTo(map), poi=L.layerGroup().addTo(map);
 const mapTrace=createLiveTrack(L.layerGroup().addTo(map),L);
-const outingMarkers=L.layerGroup().addTo(map);
+const outingMarkers=L.layerGroup().addTo(map), friendLayers=L.layerGroup().addTo(map);
+let exploringMap=false;
+const mapExplore=mountMapExplore({map,motionAllowed,playCue,
+  groups:[{group:zones,kind:'zone'},{group:poi,kind:'place'},{group:outingMarkers,kind:'outing'},
+    {group:friendLayers,kind:'friend'}],
+  onMode(active) {exploringMap=active;applyMapStyle();mapStatus();},
+});
 function tiles(target) {
   return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
     maxZoom:19,
@@ -138,7 +145,7 @@ function mapStatus(){
   const count=cityLandmarks[selectedCity.id]?.length||0;
   const detail=layers.landmarks?(count?count+' repères sélectionnés':'Aucun repère WOOF dans cette commune'):'';
   const mode=(!me||me.demo)?'Zones de démonstration':'Carte interactive';
-  $('#map-status').textContent=tileError?'Fond de carte indisponible':[mode,detail].filter(Boolean).join(' · ');
+  $('#map-status').textContent=tileError&&!exploringMap?'Fond de carte indisponible':[mode,detail].filter(Boolean).join(' · ');
 }
 base.on('tileerror',()=>{tileError=true;mapStatus();});
 base.on('tileload',()=>{if(tileError){tileError=false;mapStatus();}});
@@ -246,6 +253,7 @@ function sync() {
 }
 function nav(next,{updateUrl=true,restore=false}={}) {
   if(next===page) return;
+  if(page==='map') mapExplore.close();
   pageOffsets.set(page,window.scrollY||0);
   const quietNavigation=next==='sos'||page==='sos';
   if(updateUrl) history.pushState(null,'',next==='map'?location.pathname+location.search:'#'+next);
@@ -327,7 +335,7 @@ function render() {
     return;
   }
   $('#detail-page').dataset.section=page;
-  const renderers={album:()=>'<header class="album-cover album-feature"><img src="walk-album-1100.webp?v=33" srcset="walk-album-640.webp?v=33 640w, walk-album-1100.webp?v=33 1100w" sizes="(max-width: 690px) calc(100vw - 26px), 1050px" alt="" width="1100" height="733" decoding="async"><h1>Balades<br>en images<span>.</span></h1></header>'+
+  const renderers={album:()=>'<header class="album-cover album-feature"><img src="walk-album-1100.webp?v=34" srcset="walk-album-640.webp?v=34 640w, walk-album-1100.webp?v=34 1100w" sizes="(max-width: 690px) calc(100vw - 26px), 1050px" alt="" width="1100" height="733" decoding="async"><h1>Balades<br>en images<span>.</span></h1></header>'+
     (me?'<section class="panel photo-panel" id="photos-album"></section>':guest('Ouvre ta démo ou ton compte pour créer ton album.')),walk:walkPage,dogs:dogsPage,settings:settingsPage,
     adventures:()=>adventurePage()+progressPanel(),
     community:()=>hosted?renderFriends(me,incomingFriend):'<section class="panel"><h2>Les amis de ton chien</h2><p class="muted">Le carnet d’amis est disponible dans la démo.</p></section>',
@@ -412,7 +420,7 @@ function settingsPage() {
     icon('volume-2')+' Musique <span class="sound-state" aria-hidden="true"></span></button>'+
     '<p class="muted">L’ambiance s’efface sous les sons de confirmation et se met en pause quand tu quittes WOOF.</p></div></div></section>':'';
   const install='<section class="panel install-card" id="install-card" hidden>'+
-    '<img src="woof-192.png?v=33" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
+    '<img src="woof-192.png?v=34" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
     '<p class="muted">Ouvre WOOF comme une application.</p></div>'+
     '<button type="button" class="button primary" data-install hidden>Installer WOOF</button>'+
     '<p class="muted install-instructions">Dans le menu du navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p></section>';
@@ -430,7 +438,7 @@ function settingsPage() {
     action('pilot-clear','Effacer les compteurs de test')+'</div></section>':'';
   return sounds+install+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.33.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.34.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les empreintes de territoire se jouent dans les simulations.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -880,7 +888,7 @@ function shareDog(dog) {
     const url=field.value;
     qrButton.disabled=true;
     try {
-      const {default:qrcode}=await import('./vendor/qrcode.js?v=33');
+      const {default:qrcode}=await import('./vendor/qrcode.js?v=34');
       if(!field.isConnected||field.value!==url) return;
       const qr=qrcode(0,'M');
       qr.addData(url);
@@ -1011,6 +1019,7 @@ function center(p) {
   updateArea(draft&&isSimulation(draft)?routeCity(draft.city).name:'Votre position');
 }
 function showOuting(outing,path=outingTrack(outing)) {
+  mapExplore.close();
   outingMarkers.clearLayers();
   const popup=document.createElement('div');
   const title=document.createElement('strong');
@@ -1179,8 +1188,9 @@ function applyMapStyle() {
   const walkMap=$('#live-walk-map');
   if(walkMap) walkMap.dataset.mapStyle=mapStyle;
   for(const button of document.querySelectorAll('[data-action="map-style"]')) {
-    button.setAttribute('aria-pressed',String(button.dataset.style===mapStyle));
+    button.setAttribute('aria-pressed',String(!exploringMap&&button.dataset.style===mapStyle));
   }
+  $('[data-explore-toggle]').setAttribute('aria-pressed',String(exploringMap));
   for(const button of document.querySelectorAll('[data-action="map-avatar"]')) {
     button.setAttribute('aria-pressed',String(button.dataset.avatar===avatarMode));
   }
@@ -1196,7 +1206,10 @@ function updateCompanions(animate=true) {
   const dog=me?.dogs.find(item=>item.id===(draft?.dog??selectedDog))||me?.dogs[0]||(simulation?demoCompanion:null);
   const badge=hosted&&me?.rewards?rewardProgress(me.rewards).equipped:undefined;
   const settings={dog,badge,mode:avatarMode,simulated:simulation,animate};
-  if(page==='map') mapCompanion.update(point,settings);
+  if(page==='map') {
+    mapCompanion.update(point,settings);
+    mapExplore.updateCompanion(point,settings);
+  }
   else if(page==='walk') walkCompanion?.update(draft?point:null,settings);
   const status=$(page==='map'?'#map-location-status':'#walk-location-status');
   const accuracy=point&&!simulation?companionAccuracyText(point.accuracy):'';
@@ -2274,12 +2287,14 @@ const handlers={
     drawRoute();
   },
   'city-picker':()=>citySearch?.open(),
-  'directory-toggle':()=>directory.toggle(),
+  'directory-toggle':()=>{mapExplore.close();directory.toggle();},
   'directory-refuges':()=>{
     nav('map');
+    mapExplore.close();
     directory.open('shelter');
   },
   'map-style':button=>{
+    mapExplore.close();
     if(mapStyle===button.dataset.style) return;
     playCue('select');
     mapStyle=button.dataset.style==='plan'?'plan':'terrain';
@@ -2780,7 +2795,7 @@ if(hosted) {
   }
 }
 icons();
-mountLiveFriends({map,leaflet:L,openMap:()=>nav('map',{updateUrl:false}),
+mountLiveFriends({map,leaflet:L,layer:friendLayers,openMap:()=>nav('map',{updateUrl:false}),
   getDogName:()=>me?.dogs.find(dog=>dog.id===(draft?.dog??selectedDog))?.name??me?.dogs[0]?.name});
 syncSounds();
 render();

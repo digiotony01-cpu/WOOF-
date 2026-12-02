@@ -1,5 +1,5 @@
-import {publicWoofBase} from './native-location.js?v=33';
-import {decryptLive,encryptLive,liveInvite,newLiveKey,pointToShare} from './live-crypto.js?v=33';
+import {publicWoofBase} from './native-location.js?v=34';
+import {decryptLive,encryptLive,liveInvite,newLiveKey,pointToShare} from './live-crypto.js?v=34';
 
 const ownerKey='woof-live:owner';
 const viewerKey='woof-live:viewer';
@@ -44,13 +44,12 @@ async function request(path='',{method='GET',token,body,keepalive=false}={}) {
   return json;
 }
 
-export function mountLiveFriends({map,leaflet:L,openMap,getDogName}) {
+export function mountLiveFriends({map,leaflet:L,layer=L.layerGroup().addTo(map),openMap,getDogName}) {
   const dialog=document.querySelector('#live-dialog');
   if(!dialog) return;
   const banner=document.querySelector('#live-banner');
   const caption=banner.querySelector('p');
   const body=dialog.querySelector('.live-body');
-  const layer=L.layerGroup().addTo(map);
   const stopButton=banner.querySelector('[data-live-stop]');
   const leaveButton=banner.querySelector('[data-live-leave]');
   let owner, viewer=stored(viewerKey), pendingStop=stored(ownerKey);
@@ -262,10 +261,13 @@ export function mountLiveFriends({map,leaflet:L,openMap,getDogName}) {
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden) {publish();refreshViewer();}
   });
-  document.querySelectorAll('[data-live-open]').forEach(button=>button.addEventListener('click',()=>{
-    showControls();
-    if(!dialog.open) dialog.showModal();
-  }));
+  document.querySelectorAll('[data-live-open]').forEach(button=>{
+    button.addEventListener('click',()=>{
+      showControls();
+      if(!dialog.open) dialog.showModal();
+    });
+    button.disabled=false;
+  });
   dialog.querySelector('[data-live-close]').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('close',()=>{if(!owner) startVersion++;});
   stopButton.addEventListener('click',ghost);

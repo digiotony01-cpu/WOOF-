@@ -1,4 +1,4 @@
-import {publicWoofBase} from './native-location.js?v=33';
+import {publicWoofBase} from './native-location.js?v=34';
 
 export const shortChallenge='balade-15';
 const outingPattern=/^(?:[a-z][a-z0-9-]{0,80}|-?\d{1,2}_-?\d{1,2}~(?:fr|ch)-\d+~(?:short|half|hour|long))$/;

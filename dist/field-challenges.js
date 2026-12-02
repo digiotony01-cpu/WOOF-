@@ -1,5 +1,5 @@
-import {gpsMode} from './gps-session.js?v=33';
-import {trackPointCount} from './footprint.js?v=33';
+import {gpsMode} from './gps-session.js?v=34';
+import {trackPointCount} from './footprint.js?v=34';
 
 const dayMs=86_400_000;
 const weekMs=7*dayMs;

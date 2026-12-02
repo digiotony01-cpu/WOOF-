@@ -10,6 +10,8 @@ La carte « Amis en balade » utilise le Worker `worker/index.js` et la base Sit
 
 Le partage commence en mode fantôme. Une session activée dure 15, 30 ou 60 minutes. Le lien privé ouvre le partage sur un seul appareil invité. L’app partage une zone approximative par défaut. La position et le prénom sont chiffrés sur le téléphone. Le serveur relaie la dernière position chiffrée et masque les mises à jour trop anciennes. La mise à jour nécessite que WOOF soit visible. En cas de perte du réseau, le dernier repère s’efface côté invité après 75 secondes au maximum. Le GPS de la balade et le partage en direct ont leurs propres commandes.
 
+La « Vue 3D » utilise MapLibre GL JS 5.24.1 (licence BSD-3-Clause dans `dist/vendor/maplibre/LICENSE.txt`) et les données cartographiques d’OpenFreeMap et d’OpenStreetMap. Les bâtiments en volume dépendent de la couverture et du niveau de zoom. Le moteur 3D se charge à l’activation et le plan reste disponible si WebGL ou le fond vectoriel ne répond pas. [Attribution OpenFreeMap](https://openfreemap.org/quick_start/)
+
 Les tags `sites-v*` identifient les versions sauvegardées dans Sites. Le projet [WOOF sur téléphone](native/README.md) contient les versions de test Android et iOS pour le suivi GPS écran verrouillé.
 
 ## Données des lieux utiles
