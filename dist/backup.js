@@ -1,10 +1,11 @@
-import {cleanFriend,dogProfile} from './dog-friends.js?v=29';
-import {parseBackupPhotos} from './backup-photos.js?v=29';
-import {cleanFavorites} from './favorites.js?v=29';
-import {validPosition} from './footprint.js?v=29';
-import {gpsMode,simulationMode} from './gps-session.js?v=29';
-import {mergeRewardLedgers} from './rewards.js?v=29';
-import {cleanWalkTitle} from './walk-history.js?v=29';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=31';
+import {parseBackupPhotos} from './backup-photos.js?v=31';
+import {cleanFavorites} from './favorites.js?v=31';
+import {validPosition} from './footprint.js?v=31';
+import {gpsMode,simulationMode} from './gps-session.js?v=31';
+import {mergeRewardLedgers} from './rewards.js?v=31';
+import {cleanWalkTitle} from './walk-history.js?v=31';
+import {publicOutingId} from './walk-links.js?v=31';
 
 const format='woof-backup';
 const version=1;
@@ -45,7 +46,7 @@ async function normalizeDog(value) {
 }
 
 function normalizeWalk(value,dogs) {
-  if(!isRecord(value)||!recordId(value.id)||!dogs.has(value.dog)||
+  if(!isRecord(value)||!recordId(value.id)||(value.dog!==null&&!dogs.has(value.dog))||
     !timestamp(value.started)||!timestamp(value.ended)||value.ended<value.started||!measurement(value.meters)||
     (value.elapsed!==undefined&&!measurement(value.elapsed))||(!Array.isArray(value.points)||value.points.length>5000)||
     (value.savedAt!==undefined&&!timestamp(value.savedAt))||
@@ -63,7 +64,8 @@ function normalizeWalk(value,dogs) {
     ...(timestamp(value.editedAt)?{editedAt:value.editedAt,title:cleanWalkTitle(value.title),favorite:value.favorite===true}:{}),
     ...(measurement(value.backgroundMs)&&value.backgroundMs>0?{backgroundMs:value.backgroundMs}:{}),
     ...(value.savedAt!==undefined?{savedAt:value.savedAt}:{}),
-    ...(city?{city}:{}),...(routeName?{routeName}:{}),marks:Number.isSafeInteger(value.marks)&&value.marks>0?value.marks:0};
+    ...(city?{city}:{}),...(routeName?{routeName}:{}),...(publicOutingId(value.outingId)?{outingId:value.outingId}:{}),
+    marks:Number.isSafeInteger(value.marks)&&value.marks>0?value.marks:0};
 }
 
 function normalizeMark(value) {
@@ -76,7 +78,7 @@ function normalizeMark(value) {
 function normalizeFriend(value,dogs) {
   const friend=isRecord(value)?cleanFriend(value.friend):undefined;
   if(!friend||!dogs.has(value.dogId)) invalid('fiche du carnet d’amis');
-  return {dogId:value.dogId,friend};
+  return {dogId:value.dogId,friend,...(timestamp(value.notedAt)?{note:text(value.note,240),notedAt:value.notedAt}:{})};
 }
 
 export async function parseBackup(value) {
@@ -123,26 +125,34 @@ export function mergeBackup(current,backup,savedOutings) {
   let walkEdits=0;
   for(const walk of backup.walks) {
     if(current.draft?.id===walk.id) continue;
-    const dog=remap.get(walk.dog);
+    const dog=walk.dog===null?null:remap.get(walk.dog);
     const index=walkIndices.get(walk.id);
     if(index===undefined) {
       walkIndices.set(walk.id,walks.length);
       walks.push({...walk,dog});
     } else {
       const local=walks[index];
-      if(local.dog!==dog||local.started!==walk.started||!(walk.editedAt>(local.editedAt??0))) continue;
-      walks[index]={...local,title:walk.title,favorite:walk.favorite,editedAt:walk.editedAt};
+      const associated=local.dog===null&&dog!==null;
+      if((!associated&&local.dog!==dog)||local.started!==walk.started) continue;
+      const newer=walk.editedAt>(local.editedAt??0);
+      if(!associated&&!newer) continue;
+      walks[index]={...local,dog,...(newer?{title:walk.title,favorite:walk.favorite,editedAt:walk.editedAt}:{})};
       walkEdits++;
     }
   }
   walks.sort((a,b)=>(b.savedAt??b.ended)-(a.savedAt??a.ended));
   const friendKey=({dogId,friend})=>dogId+'|'+friend.id;
-  const usedFriends=new Set(friends.map(friendKey));
+  const usedFriends=new Map(friends.map((friend,index)=>[friendKey(friend),index]));
   for(const record of backup.friends) {
-    const next={dogId:remap.get(record.dogId),friend:record.friend};
+    const next={...record,dogId:remap.get(record.dogId)};
     const key=friendKey(next);
-    if(usedFriends.has(key)||identities.has(next.friend.id)) continue;
-    usedFriends.add(key);
+    if(identities.has(next.friend.id)) continue;
+    if(usedFriends.has(key)) {
+      const index=usedFriends.get(key);
+      if(next.notedAt>(friends[index].notedAt??0)) friends[index]={...friends[index],note:next.note,notedAt:next.notedAt};
+      continue;
+    }
+    usedFriends.set(key,friends.length);
     friends.push(next);
   }
   const marks=new Set(markLog.map(mark=>mark.id));

@@ -176,6 +176,36 @@ h2{font:750 24px/1.09 var(--display);letter-spacing:-.042em;margin-bottom:12px}
 .launch-gps i img {filter:brightness(0) invert(1)}
 .launch-gps[data-in-progress] {background:#fff;color:#30258d;border-color:#fff}
 .launch-gps[data-in-progress] img {filter:brightness(0)}
+.home-outing {
+  margin-bottom:clamp(16px,2.4vw,27px);
+  border:1px solid var(--line);
+  background:var(--panel);
+}
+.home-outing h2 {scroll-margin-block-start:18px}
+.home-outing-filters,.home-outing-choice {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.home-outing-filters {margin-block:12px}
+.home-outing-filters>label {display:flex;align-items:center;gap:6px;min-height:44px}
+.home-outing-filters select {min-height:44px}
+.home-outing-quiet input {width:18px;height:18px;accent-color:var(--brand)}
+.home-outing-choice {border-radius:15px;background:var(--soft);padding:clamp(12px,3vw,20px)}
+.home-outing-copy {max-width:60ch}
+.home-outing-copy h3 {margin:3px 0 6px;font-size:clamp(20px,3vw,28px)}
+.home-outing-copy p {margin:3px 0 6px}
+.home-outing-meta {color:var(--forest);font-size:.875rem;font-weight:720}
+.home-outing-copy a {display:inline-block;margin-top:3px}
+.home-outing .button,.walk-invitation .button {min-height:44px}
+.adventure-extra summary {cursor:pointer;font-weight:750}
+.adventure-extra[open]>p {margin:9px 0}
+.walk-assign p {margin:7px 0 10px}
+.dog-share-options {display:grid;gap:5px;margin:10px 0}
+.dog-share-options label {display:flex;align-items:center;gap:7px;min-height:44px}
+.dog-share-qr canvas {width:min(100%,250px);height:auto;display:block;margin:10px auto;image-rendering:pixelated}
 .map-heading { align-items:center;margin-bottom:13px;gap:10px; }
 .map-heading h2 { font-size:clamp(25px,3.15vw,39px);margin:0;line-height:1; }
 .map-heading .subtitle { margin-top:7px;font-size:14px; }

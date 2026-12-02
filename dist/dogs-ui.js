@@ -1,4 +1,4 @@
-import {breedInfo,breedNames,cleanFriend,traits} from './dog-friends.js?v=29';
+import {breedInfo,breedNames,cleanFriend,traits} from './dog-friends.js?v=31';
 
 const colors = {
   coral: 'Corail',
@@ -77,16 +77,17 @@ export function renderFriends(profile, incoming) {
   const field='<form class="friend-import" data-form="friend-link"><label>Lien d’une fiche WOOF<input name="url" type="url" required maxlength="4200"></label>'+
     '<button class="button outline" type="submit">Ouvrir la fiche</button><p class="form-error" role="alert"></p></form>';
   const invite=incoming?'<section class="panel friend-incoming"><h2>Fiche reçue</h2>'+friendCard(incoming)+
-    (dogs.length?'<label>Ajouter aux amis de <select id="friend-dog">'+dogs.map(dog=>'<option value="'+dog.id+'">'+escape(dog.name)+'</option>').join('')+'</select></label>':'')+
-    '<button class="button primary" data-action="add-friend">'+(profile?'Ajouter à mes amis':'Démarrer ma démo et ajouter')+'</button></section>':'';
+    (dogs.length?'<label>Ajouter aux amis de <select id="friend-dog">'+dogs.map(dog=>'<option value="'+dog.id+'">'+escape(dog.name)+'</option>').join('')+'</select></label>'+
+      '<button class="button primary" data-action="add-friend">Ajouter à mes amis</button>':
+      '<button class="button primary" data-action="add-local-dog">Ajouter mon chien</button>')+'</section>':'';
   return invite+'<section class="panel friend-directory"><div class="friend-head"><div><h2>Les amis de ton chien</h2>'+
     '<p class="muted">Garde les fiches des chiens rencontrés en balade. Ce carnet reste dans ce navigateur.</p></div>'+
     '<button class="button outline" data-page="dogs">Ma fiche chien</button></div>'+field+
-    (friends.length?'<div class="friend-list">'+friends.map(({dogId,friend})=>{
+    (friends.length?'<div class="friend-list">'+friends.map(({dogId,friend,note})=>{
       const owner=dogs.find(dog=>dog.id===dogId);
       if(!owner) return '';
       return '<article class="friend-row"><div><h3>'+escape(friend.name)+'</h3><p class="muted">Ami de '+escape(owner.name)+
-        (friend.breed?' · '+escape(friend.breed):'')+'</p></div><div class="actions">'+
+        (friend.breed?' · '+escape(friend.breed):'')+'</p>'+(note?'<p>'+escape(note)+'</p>':'')+'</div><div class="actions">'+
         '<button class="button outline" data-action="view-friend" data-id="'+escape(friend.id)+'" data-dog-id="'+dogId+'">Voir la fiche</button></div></article>';
     }).join('')+'</div>':'<p class="muted">Une fiche partagée peut être ajoutée ici après une rencontre.</p>')+'</section>';
 }

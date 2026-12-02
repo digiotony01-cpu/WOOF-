@@ -1,10 +1,11 @@
-import {collectRewards,rewardProgress} from './rewards.js?v=29';
-import {cleanFriend,dogProfile} from './dog-friends.js?v=29';
-import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=29';
-import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=29';
-import {createBackup,mergeBackup} from './backup.js?v=29';
-import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=29';
-import {cleanWalkTitle} from './walk-history.js?v=29';
+import {collectRewards,rewardProgress} from './rewards.js?v=31';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=31';
+import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=31';
+import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=31';
+import {createBackup,mergeBackup} from './backup.js?v=31';
+import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=31';
+import {cleanWalkTitle} from './walk-history.js?v=31';
+import {publicOutingId} from './walk-links.js?v=31';
 
 export const localProfileKey = 'woof-demo-v1';
 const key = localProfileKey;
@@ -117,10 +118,31 @@ export function demoApi(path,method,data) {
     state.friends=(state.friends??[]).filter(entry=>entry.dogId!==Number(data?.dogId)||entry.friend.id!==data?.id);
     return save();
   }
+  if(path==='friends'&&method==='PATCH') {
+    const entry=state.friends?.find(item=>item.dogId===data.dogId&&item.friend.id===data.id);
+    if(!entry) throw new Error('Cet ami ne figure plus dans ton carnet.');
+    entry.note=String(data.note??'').trim().slice(0,240);
+    entry.notedAt=Math.max(Date.now(),(entry.notedAt??0)+1);
+    return save();
+  }
   if(path==='walks/start') {
     if(state.draft && state.draft.id!==data.id) throw new Error('Une sortie est déjà en cours dans la démo.');
     state.draft ??= data;
     return save();
+  }
+  if(path==='walks/archive'&&method==='PATCH') {
+    const tracks=new Map(data.map(walk=>[walk.id,walk]));
+    let changed=false;
+    state.walks=state.walks.map(walk=>{
+      const track=tracks.get(walk.id);
+      if(!track||walk.trackRef||walk.started!==track.started||walk.points?.length!==track.pointCount) return walk;
+      const {points,...summary}=walk;
+      const {trackRef,pointCount,trackDistance}=track;
+      changed=true;
+      return {...summary,trackRef,pointCount,trackDistance};
+    });
+    if(changed) save(false);
+    return;
   }
   if(path==='walks/progress'||path==='walks/checkpoint') {
     if (state.draft?.id!==data.id) throw new Error('La sortie a déjà été fermée.');
@@ -157,7 +179,10 @@ export function demoApi(path,method,data) {
         throw new Error('Un autre onglet a actualisé cette balade. Reviens à la sortie avant de l’enregistrer.');
       }
       const {recorder,checkpointAt,routePlan,routeGuide,native,nativeCursor,...entry}=data;
-      state.walks.unshift({...entry,...(routePlan?.name?{routeName:routePlan.name}:{}),savedAt:Date.now()});
+      const start={lat:routePlan?.center?.[0],lng:routePlan?.center?.[1]};
+      const visited=validPosition(start)&&(state.draft.points??[]).some(point=>validPosition(point)&&pointDistance(point,start)<=100);
+      const outingId=visited?publicOutingId(routePlan?.outingId):undefined;
+      state.walks.unshift({...entry,...(routePlan?.name?{routeName:routePlan.name}:{}),...(outingId?{outingId}:{}),savedAt:Date.now()});
     }
     if (state.draft?.id===data.id) state.draft=null;
     applyRewards();
@@ -168,6 +193,21 @@ export function demoApi(path,method,data) {
     if(!result) throw new Error('Promenade introuvable.');
     if(method==='DELETE') {state.walks=state.walks.filter(walk=>walk.id!==result.id);return save();}
     if(method==='PATCH') {
+      if(data?.newDog||data?.dog!==undefined) {
+        if(result.dog!==null) throw new Error('Cette balade est déjà associée à un chien.');
+        if(data.newDog) {
+          if(state.dogs.length>=12) throw new Error('Le carnet contient déjà 12 chiens.');
+          const dog={...dogProfile({name:data.newDog,avatar:'sun'}),id:(state.dogs.at(-1)?.id??0)+1,socialId:crypto.randomUUID()};
+          state.dogs.push(dog);
+          result.dog=dog.id;
+        } else {
+          const dog=state.dogs.find(dog=>dog.id===data.dog);
+          if(!dog) throw new Error('Choisis un chien de ton carnet.');
+          result.dog=dog.id;
+        }
+        applyRewards();
+        return save();
+      }
       const title=typeof data?.title==='string'?cleanWalkTitle(data.title):result.title??'';
       const favorite=typeof data?.favorite==='boolean'?data.favorite:result.favorite===true;
       if(title===(result.title??'')&&favorite===(result.favorite===true)) return copy(state);

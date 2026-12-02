@@ -56,6 +56,14 @@ export function progressReport(walks,rewards,simulated) {
   return report('Mon aventure',metrics,simulated,'woof-mon-aventure.png','progress');
 }
 
+export function duoReport(own,friend) {
+  return report('Nos petites balades',[
+    ['Ensemble',formatWalkDistance(own.meters+friend.meters)],
+    ['Ma balade',duration(own.elapsed)],
+    ['L’autre balade',duration(friend.elapsed)],
+  ],false,'woof-nos-balades.png','duo');
+}
+
 export function canShareData(data,platform=navigator) {
   try {
     return typeof platform.share==='function' &&
@@ -82,8 +90,8 @@ export function cardFile(canvas,name) {
 }
 
 export const storyFormats={
-  story:{label:'Story',height:1920,top:232,photoY:350,photoHeight:600,extraPhoto:88,bodyY:988,footer:1645,cover:'woof-story-cover.webp?v=29'},
-  feed:{label:'Publication',height:1350,top:58,photoY:166,photoHeight:466,extraPhoto:100,bodyY:667,footer:1230,cover:'woof-feed-cover.webp?v=29'},
+  story:{label:'Story',height:1920,top:232,photoY:350,photoHeight:600,extraPhoto:88,bodyY:988,footer:1645,cover:'woof-story-cover.webp?v=31'},
+  feed:{label:'Publication',height:1350,top:58,photoY:166,photoHeight:466,extraPhoto:100,bodyY:667,footer:1230,cover:'woof-feed-cover.webp?v=31'},
 };
 
 async function loadPicture(source) {
@@ -137,7 +145,7 @@ export async function renderReport(report,style,{format='story',cover}={}) {
   const image=await loadPicture(cover||frame.cover).catch(()=>{
     if(cover) throw new Error('Impossible de lire la photo sélectionnée.');
   });
-  const logo=await loadPicture('woof-192.png?v=29').catch(()=>undefined);
+  const logo=await loadPicture('woof-192.png?v=31').catch(()=>undefined);
   if(logo) drawCover(ctx,logo,70,top,67,67);
   ctx.fillStyle='#fff';
   ctx.font='800 61px Bricolage,system-ui,sans-serif';

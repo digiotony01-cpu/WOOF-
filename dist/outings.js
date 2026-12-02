@@ -13,6 +13,35 @@ const paris = slug => ({
 const targetFifteen = {min:15, max:15, label:'Objectif 15 min', kind:'target'};
 const freeDuration = {min:null, max:null, label:'À ton rythme', kind:'free'};
 const officialDuration = (minutes, label) => ({min:minutes, max:minutes, label, kind:'published'});
+const parisAccessCheckedOn='2026-12-02';
+const leashAllies='Chiens autorisés en laisse dans les allées.';
+const parisStops=[
+  ['jardin-du-ranelagh-1778','Jardin du Ranelagh',48.858896,2.269648,leashAllies,true],
+  ['jardins-des-champs-elysees-2471','Jardins des Champs-Élysées',48.867887,2.315269,leashAllies,true],
+  ['promenade-de-l-avenue-de-breteuil-14917','Promenade de l’avenue de Breteuil',48.850572,2.311656,leashAllies,true],
+  ['jardin-nelson-mandela-1765','Jardin Nelson Mandela',48.861469,2.346304,leashAllies,true],
+  ['jardin-de-l-imperatrice-eugenie-2849','Jardin de l’Impératrice Eugénie',48.848625,2.392159,leashAllies],
+  ['square-alexandre-et-rene-parodi-2752','Square Alexandre et René Parodi',48.874975,2.278926,leashAllies],
+  ['square-du-caporal-peugeot-2632','Square du Caporal Peugeot',48.886947,2.289959,'Chiens admis en laisse.'],
+  ['square-nadar-2676','Square Nadar',48.886247,2.341457,'Chiens en laisse dans les allées menant à l’espace canin.'],
+  ['square-georges-melies-2592','Square Georges Méliès',48.841251,2.410279,leashAllies],
+  ['square-rejane-2711','Square Réjane',48.848855,2.40513,'Chiens en laisse dans l’allée principale menant à l’espace canin.'],
+  ['square-du-tchad-2622','Square du Tchad',48.846372,2.256026,leashAllies],
+  ['square-georges-cain-2435','Square Georges Cain',48.858052,2.362439,leashAllies],
+  ['square-robert-schuman-2610','Square Robert Schuman',48.868288,2.271132,leashAllies],
+  ['square-du-general-anselin-2611','Square du Général Anselin',48.868737,2.272963,leashAllies],
+  ['square-albert-besnard-2627','Square Albert Besnard',48.884847,2.296424,'Chiens en laisse dans les allées. Pelouses interdites aux chiens.'],
+  ['jardin-de-la-place-jean-paul-ii-1206','Jardin de la place Jean-Paul II',48.853774,2.34849,leashAllies],
+].map(([slug,name,lat,lng,access,short])=>({
+  id:slug,name,city:'Paris',cityId:'75056',area:'Paris',center:[lat,lng],
+  start:'Repère publié par la Ville de Paris',
+  duration:short?targetFifteen:freeDuration,distanceKm:null,terrain:'Allées d’un jardin public',
+  dogAccessDocumented:true,access,
+  summary:short?'Fais une courte boucle dans les allées autorisées, à ton rythme.':'Un repère pour une halte dans le quartier.',
+  caution:'Horaires et entrées sur la fiche municipale.',
+  source:{...paris(slug),checkedOn:parisAccessCheckedOn},
+  tags:short?['short','discover']:['discover'],
+}));
 
 export const outingFilters = {
   short: {label:'15 min'},
@@ -128,6 +157,7 @@ export const outings = [
     source:{name:'Ville de Paris',url:'https://www.paris.fr/lieux/parc-de-bercy-grandes-pelouses-5',checkedOn:'2026-12-01'},
     tags:['half','discover'],
   },
+  ...parisStops,
 ];
 
 function coordinates(center) {

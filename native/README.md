@@ -12,3 +12,5 @@ Depuis `native/`, exécuter `npm ci` puis `npm run sync`.
 Le carnet de l’application installée utilise un espace de stockage distinct du navigateur. La sauvegarde WOOF permet de transférer les balades terminées et les photos.
 
 Pour valider le suivi sur le terrain, démarre une balade, verrouille l’écran, avance quelques minutes, puis compare le tracé et le temps au déverrouillage. Répète avec une pause volontaire avant de verrouiller, puis termine la balade pour vérifier la sauvegarde et l’arrêt de la collecte. La fermeture forcée peut arrêter la session système.
+
+Pour le pilote, fais ces essais sur iPhone et Android avec un carnet neuf puis avec un carnet déjà rempli. Sur un même trajet, compare une sortie avec écran allumé, une avec l’écran verrouillé et une avec un passage sans réseau. Vérifie que le tracé indique les interruptions, que le compteur respecte les pauses et que chaque sortie apparaît une seule fois après la réouverture. Note la version du système, la durée de l’essai et la variation de batterie. Télécharge les compteurs WOOF depuis Paramètres lorsque le testeur souhaite les transmettre.

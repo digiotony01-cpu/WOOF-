@@ -1,4 +1,5 @@
-import {gpsMode} from './gps-session.js?v=29';
+import {gpsMode} from './gps-session.js?v=31';
+import {trackPointCount} from './footprint.js?v=31';
 
 const dayMs=86_400_000;
 const weekMs=7*dayMs;
@@ -38,7 +39,7 @@ export function fieldChallenges(profile,now=Date.now()) {
   const rotation=rotations[((turn%rotations.length)+rotations.length)%rotations.length];
   const relevant=Math.min(monday,month), thisWeek=[], monthDays=new Set();
   for(const walk of profile?.walks??[]) {
-    if(walk.mode!==gpsMode||walk.points?.length<2||!Array.isArray(walk.points)||
+    if(walk.mode!==gpsMode||trackPointCount(walk)<2||
       !(walk.meters>=8)||!Number.isSafeInteger(walk.ended)||walk.ended>now||walk.ended<relevant-dayMs) continue;
     const day=dayKey(new Date(walk.ended));
     if(day>=month) monthDays.add(day);

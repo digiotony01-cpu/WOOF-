@@ -48,6 +48,12 @@ Les photos d’illustration sont recadrées et compressées pour WOOF. [Licence 
 
 ## Pilote et choix d’interface
 
+Sur l’accueil, « Autour de moi » utilise la position pour cette session. « Choisir une ville » mémorise le secteur choisi. La proposition affiche les règles d’accès chiens documentées dans un rayon de 20 km et les distances à vol d’oiseau. Le catalogue garde les tracés publics et précise les accès à vérifier. Au lancement de la v31, la sélection documentée inclut vingt repères parisiens, dont certains correspondent à une halte à pied. La fiche de la Ville indique les entrées, les horaires et les conditions propres à chaque lieu.
+
+Une première balade GPS peut démarrer depuis l’accueil. L’association à un chien est proposée dans le récapitulatif. Sur un tracé préparé, la géométrie est conservée sur l’appareil quand le stockage est disponible. La carte de fond dépend du fournisseur en ligne. Les trajets terminés sont stockés dans IndexedDB et les anciens trajets sont migrés après l’ouverture. L’export JSON contient toujours leurs points et permet le transfert entre appareils. Les compteurs de test peuvent inclure les ouvertures de liens partagés, les copies de lien et les retours du menu de partage. Ils restent locaux jusqu’à l’export volontaire.
+
+Les liens de parcours ouvrent la fiche publique du départ. Les invitations « petite balade » ouvrent un défi pour la semaine locale. Chaque participant peut partager la durée et la distance de sa sortie par un lien distinct. En recevant le résultat d’un ami, on peut créer une carte commune avec les deux sorties. Dans Amis, le QR code encode les informations sélectionnées sur la fiche avant le partage. Les notes sur les rencontres sont privées et incluses dans l’export du carnet. Dans Entraide, « Aider un refuge » ouvre l’annuaire pour contacter directement un refuge.
+
 Le paramètre `?pilote=paris` ouvre la carte sur Paris. Les parcours documentés autour de Bercy, Montsouris et du jardin Tino Rossi sont des points de départ pour le test. Le signalement accessible dans la fiche d’un parcours produit un texte avec la source publique. Le testeur choisit son destinataire.
 
 | Référence | Parcours observé | Choix WOOF |

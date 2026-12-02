@@ -1,21 +1,24 @@
-import {gpsMode} from './gps-session.js?v=29';
-import {recordedDistance} from './footprint.js?v=29';
+import {gpsMode} from './gps-session.js?v=31';
+import {measuredTrackDistance} from './footprint.js?v=31';
 
 const key='woof-pilot-v1';
 const measures=['gpsPrepared','gpsStarted','gpsInterrupted'];
+const shareMeasures=['shareSheetsCompleted','shareLinksCopied','walkLinksOpened'];
 const weekMs=7*86_400_000;
 
 function localCounts() {
   try {
     const data=JSON.parse(localStorage.getItem(key)??'{}');
-    return Object.fromEntries(measures.map(name=>[name,Number.isSafeInteger(data?.[name])&&data[name]>=0?data[name]:0]));
+    const valid=name=>Number.isSafeInteger(data?.[name])&&data[name]>0?data[name]:0;
+    return {...Object.fromEntries(measures.map(name=>[name,valid(name)])),
+      ...Object.fromEntries(shareMeasures.filter(name=>valid(name)).map(name=>[name,valid(name)]))};
   } catch {return Object.fromEntries(measures.map(name=>[name,0]));}
 }
 
 export function recordPilotMeasure(name) {
-  if(!measures.includes(name)) return;
+  if(!measures.includes(name)&&!shareMeasures.includes(name)) return;
   const counts=localCounts();
-  counts[name]++;
+  counts[name]=(counts[name]??0)+1;
   try {localStorage.setItem(key,JSON.stringify(counts));} catch {}
 }
 
@@ -27,7 +30,7 @@ export function buildPilotReport(walks,{installed=false}={}) {
   const finishes=new Map();
   for(const walk of walks??[]) {
     if(walk.mode===gpsMode&&typeof walk.id==='string'&&Number.isFinite(walk.ended)&&
-      Array.isArray(walk.points)&&recordedDistance(walk.points)>=8) {
+      measuredTrackDistance(walk)>=8) {
       finishes.set(walk.id,walk.ended);
     }
   }

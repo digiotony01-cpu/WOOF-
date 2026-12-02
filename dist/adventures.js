@@ -1,3 +1,5 @@
+import {trackPointCount} from './footprint.js?v=31';
+
 const objectives = [
   {
     id:'first-walk',
@@ -35,7 +37,7 @@ function savedWalk(walk) {
   return typeof walk?.id==='string' && walk.id.trim()!=='' &&
     Number.isSafeInteger(walk.started) && walk.started>=0 &&
     Number.isSafeInteger(walk.ended) && walk.ended>=walk.started &&
-    (walk.mode!=='gps'||(array(walk.points).length>=2&&walk.meters>=8));
+    (walk.mode!=='gps'||(trackPointCount(walk)>=2&&walk.meters>=8));
 }
 
 function acceptedMark(mark) {

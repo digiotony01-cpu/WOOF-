@@ -42,3 +42,10 @@ export function footprintStatus(walk,position,marks,cell,now=Date.now()) {
   }
   return '';
 }
+export function trackPointCount(walk) {
+  return walk.points?.length??walk.pointCount??0;
+}
+
+export function measuredTrackDistance(walk) {
+  return Array.isArray(walk.points)?recordedDistance(walk.points):walk.trackDistance??0;
+}

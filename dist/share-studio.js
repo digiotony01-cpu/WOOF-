@@ -1,6 +1,7 @@
-import {publicWoofBase} from './native-location.js?v=29';
-import {canShareData,renderReport,storyFormats} from './share-walk.js?v=29';
-import {PHOTO_ACCEPT,preparePhoto} from './photo-store.js?v=29';
+import {publicWoofBase} from './native-location.js?v=31';
+import {canShareData,renderReport,storyFormats} from './share-walk.js?v=31';
+import {PHOTO_ACCEPT,preparePhoto} from './photo-store.js?v=31';
+import {recordPilotMeasure} from './pilot.js?v=31';
 
 export function reportOptions(report,styles,escape) {
   return '<div class="story-studio"><div class="story-preview"><img class="share-card-image" alt="Aperçu de la carte WOOF" hidden></div>'+
@@ -14,7 +15,7 @@ export function reportOptions(report,styles,escape) {
     '<button type="button" class="button outline" data-remove-cover hidden>Retirer la photo</button></div>'+
     '<div class="story-actions"><button class="button primary" type="button" data-share-card hidden>Partager sur mon téléphone</button>'+
     '<a class="button outline" data-download-card download hidden>Enregistrer l’image</a>'+
-    '<button class="button outline" type="button" data-copy-woof>Copier le lien WOOF</button></div>'+
+    '<button class="button outline" type="button" data-copy-woof>'+(report.publicUrl?'Copier le lien du parcours':'Copier le lien WOOF')+'</button></div>'+
     '<details class="story-help"><summary>Publier sur Instagram</summary><p>Choisis Instagram dans le menu de partage si ton téléphone le propose. Tu peux aussi enregistrer l’image puis ouvrir Instagram et l’ajouter depuis tes photos.</p>'+
     '<p>Pour que le lien soit cliquable, colle le lien WOOF dans un sticker Lien de la story.</p></details>'+
     '<details class="story-help"><summary>Partager en texte</summary><label>Résumé<textarea class="walk-share-preview" readonly rows="4">'+
@@ -92,13 +93,14 @@ export function mountShareStudio(dialog,report,styles) {
   });
   share.addEventListener('click',async()=>{
     if(!data) return;
-    try {await navigator.share(data);}
+    try {await navigator.share(data);recordPilotMeasure('shareSheetsCompleted');}
     catch(error) {if(error.name!=='AbortError') status.textContent='Enregistre l’image pour l’ajouter à ton réseau.';}
   });
   get('[data-copy-woof]').addEventListener('click',async()=>{
-    const link=new URL('/',publicWoofBase()).href;
+    const link=report.publicUrl??new URL('/',publicWoofBase()).href;
     try {
       await navigator.clipboard.writeText(link);
+      recordPilotMeasure('shareLinksCopied');
       status.textContent='Lien WOOF copié.';
     } catch {status.textContent=link;}
   });

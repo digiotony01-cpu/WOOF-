@@ -1,5 +1,5 @@
-import {recordedDistance} from './footprint.js?v=29';
-import {gpsMode} from './gps-session.js?v=29';
+import {measuredTrackDistance} from './footprint.js?v=31';
+import {gpsMode} from './gps-session.js?v=31';
 
 export const gpsWeekGoal=3;
 
@@ -24,7 +24,7 @@ export function gpsWeekProgress(profile,now=Date.now()) {
   for(const walk of profile?.walks??[]) {
     const dog=dogs.get(walk.dog);
     if(!dog||walk.mode!==gpsMode||!Number.isSafeInteger(walk.ended)||walk.ended<monday.getTime()||walk.ended>now||
-        !Array.isArray(walk.points)||recordedDistance(walk.points)<8) continue;
+        measuredTrackDistance(walk)<8) continue;
     const day=calendar.get(localDateKey(new Date(walk.ended)));
     if(day!==undefined) dog.days.add(day);
   }

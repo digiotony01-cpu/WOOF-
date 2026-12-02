@@ -1,5 +1,5 @@
-import {gpsWeekGoal} from './gps-week.js?v=29';
-import {mapBadges,missionPoints,reportStyles,trophies} from './rewards.js?v=29';
+import {gpsWeekGoal} from './gps-week.js?v=31';
+import {mapBadges,missionPoints,reportStyles,trophies} from './rewards.js?v=31';
 
 const art = {
   'first-walk': {icon:'footprints',tone:'blue'},
@@ -106,10 +106,10 @@ function trophyGallery(rewards) {
     (trail.length?'<ol class="trophy-grid">'+grid(trail)+'</ol>':'')+'</div></section>';
 }
 
-export function renderAdventurePage(progress,expedition,rewards,challenges=[]) {
+export function renderAdventurePage(progress,expedition,rewards,challenges=[],compact=false) {
   const total = progress.filter(mission => mission.unlocked).length;
   const dates = weekDate.format(expedition.startsAt)+' – '+weekDate.format(expedition.endsAt-1);
-  return '<section class="adventure-hero"><div><p class="week-dates">'+esc(dates)+'</p>'+
+  const weekly='<section class="adventure-hero"><div><p class="week-dates">'+esc(dates)+'</p>'+
     '<h2>Expédition de la semaine</h2>'+
     '<div class="adventure-hero-progress"><progress max="'+expedition.total+'" value="'+expedition.completed+'" aria-label="Missions terminées"></progress><strong>'+expedition.completed+' / '+expedition.total+'</strong></div>'+
     (rewards?'<button type="button" class="button outline adventure-trophy-link" data-action="trophies">'+icon('shield')+' Voir les trophées</button>':'')+
@@ -117,8 +117,10 @@ export function renderAdventurePage(progress,expedition,rewards,challenges=[]) {
     '<section class="expedition-list" aria-labelledby="week-title"><div class="mission-section-head"><h2 id="week-title">Trois missions</h2>'+
     '<span>Repart chaque lundi</span></div>'+expedition.missions.map((mission,index)=>weeklyCard(mission,index,Boolean(rewards))).join('')+
     (rewards?'<p class="expedition-bonus">'+icon('sparkles')+' +'+missionPoints['weekly-complete']+' points si les trois missions sont terminées.</p>':'')+
-    '<button class="button primary adventure-go" data-page="walk">'+icon('footprints')+' Aller en promenade</button></section>'+
-    (rewards?renderFieldChallenges(challenges)+trophyGallery(rewards)+rewardCollection(rewards):'')+
+    '<button class="button primary adventure-go" data-page="walk">'+icon('footprints')+' Aller en promenade</button></section>';
+  const collection=rewards?renderFieldChallenges(challenges)+trophyGallery(rewards)+rewardCollection(rewards):'';
+  return (compact?collection+'<details class="panel adventure-extra"><summary>Expédition et missions de simulation</summary>'+
+    '<p class="muted">L’expédition accepte les balades et les simulations. Les défis GPS suivent les sorties réelles.</p>'+weekly+'</details>':weekly+collection)+
     '<section class="mission-section" aria-labelledby="mission-title"><div class="mission-section-head"><h2 id="mission-title">Insignes de départ</h2>'+
     '<span>'+total+' sur '+progress.length+'</span></div><div class="mission-grid">'+
     progress.map(mission => '<button class="mission-card" data-action="adventure-detail" data-id="'+esc(mission.id)+'">'+
