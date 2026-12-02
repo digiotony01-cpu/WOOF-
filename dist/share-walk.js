@@ -82,8 +82,8 @@ export function cardFile(canvas,name) {
 }
 
 export const storyFormats={
-  story:{label:'Story',height:1920,top:232,photoY:350,photoHeight:600,bodyY:988,footer:1645},
-  feed:{label:'Publication',height:1350,top:58,photoY:166,photoHeight:466,bodyY:667,footer:1230},
+  story:{label:'Story',height:1920,top:232,photoY:350,photoHeight:600,extraPhoto:88,bodyY:988,footer:1645,cover:'woof-story-cover.webp?v=29'},
+  feed:{label:'Publication',height:1350,top:58,photoY:166,photoHeight:466,extraPhoto:100,bodyY:667,footer:1230,cover:'woof-feed-cover.webp?v=29'},
 };
 
 async function loadPicture(source) {
@@ -119,9 +119,10 @@ export async function renderReport(report,style,{format='story',cover}={}) {
   const frame=storyFormats[format];
   if(!frame) throw new Error('Choisis un format de carte.');
   const {height,top,photoY,footer}=frame;
-  const roomierStory=format==='story'&&report.metrics.length<=3;
-  const photoHeight=frame.photoHeight+(roomierStory?88:0);
-  const bodyY=frame.bodyY+(roomierStory?88:0);
+  const fewMetrics=report.metrics.length<=3;
+  const extraPhoto=fewMetrics?frame.extraPhoto:0;
+  const photoHeight=frame.photoHeight+extraPhoto;
+  const bodyY=frame.bodyY+extraPhoto;
   const {canvas,ctx}=makeCard(1080,height);
   const [ink,shade,highlight]=style?.colors??['#241949','#4e37bd','#d8f786'];
   const background=ctx.createLinearGradient(0,0,1080,height);
@@ -133,10 +134,10 @@ export async function renderReport(report,style,{format='story',cover}={}) {
     await Promise.all([document.fonts?.load('800 90px Bricolage'),document.fonts?.load('700 36px "DM Sans"')]);
   } catch {}
   ctx.textBaseline='top';
-  const image=await loadPicture(cover||'woof-story-cover.webp').catch(()=>{
+  const image=await loadPicture(cover||frame.cover).catch(()=>{
     if(cover) throw new Error('Impossible de lire la photo sélectionnée.');
   });
-  const logo=await loadPicture('woof-192.png?v=28').catch(()=>undefined);
+  const logo=await loadPicture('woof-192.png?v=29').catch(()=>undefined);
   if(logo) drawCover(ctx,logo,70,top,67,67);
   ctx.fillStyle='#fff';
   ctx.font='800 61px Bricolage,system-ui,sans-serif';
@@ -148,8 +149,16 @@ export async function renderReport(report,style,{format='story',cover}={}) {
   ctx.textAlign='left';
 
   roundBox(ctx,70,photoY,940,photoHeight,43,'#ffffff25');
-  if(image) drawCover(ctx,image,70,photoY,940,photoHeight);
-  else {
+  if(image) {
+    drawCover(ctx,image,70,photoY,940,photoHeight);
+    if(!cover) {
+      const label='Photo d’illustration';
+      ctx.font='650 23px "DM Sans",system-ui,sans-serif';
+      roundBox(ctx,91,photoY+photoHeight-68,ctx.measureText(label).width+36,44,22,'#1c182fe8');
+      ctx.fillStyle='#fff';
+      ctx.fillText(label,109,photoY+photoHeight-58);
+    }
+  } else {
     ctx.strokeStyle=highlight;
     ctx.lineWidth=7;
     for(const radius of [100,153,206]) {
@@ -173,11 +182,11 @@ export async function renderReport(report,style,{format='story',cover}={}) {
   for(const [index,[label,value]] of details.entries()) {
     const x=70+(index%2)*480, y=metricY+167+Math.floor(index/2)*83;
     ctx.fillStyle='#fff';
-    ctx.font=(roomierStory?'800 57px':'800 41px')+' Bricolage,system-ui,sans-serif';
+    ctx.font=(fewMetrics?'800 57px':'800 41px')+' Bricolage,system-ui,sans-serif';
     ctx.fillText(value,x,y,432);
     ctx.fillStyle='#f8f2ff';
     ctx.font='670 27px "DM Sans",system-ui,sans-serif';
-    ctx.fillText(label,x,y+(roomierStory?60:44),432);
+    ctx.fillText(label,x,y+(fewMetrics?60:44),432);
   }
   ctx.fillStyle='#fff';
   ctx.font='750 29px "DM Sans",system-ui,sans-serif';

@@ -1,4 +1,4 @@
-import {getOuting} from './outings.js?v=28';
+import {getOuting} from './outings.js?v=29';
 
 export const savedOutingsKey='woof-saved-outings';
 

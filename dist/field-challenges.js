@@ -1,4 +1,4 @@
-import {gpsMode} from './gps-session.js?v=28';
+import {gpsMode} from './gps-session.js?v=29';
 
 const dayMs=86_400_000;
 const weekMs=7*dayMs;

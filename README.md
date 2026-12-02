@@ -38,6 +38,14 @@ Dans Aventures, « Trois jours dehors » suit les jours de balade GPS pour chaqu
 
 Le logo éditable est dans `scripts/woof-mark.svg`. Dans Paramètres, « Sons et ambiance » permet de régler les sons, d’écouter la signature d’ouverture et d’activer séparément la musique. Le motif d’ouverture ré–la–mi et ses variations sont synthétisés dans `dist/sound-cues.js`. La boucle originale `dist/ambiance.mp3` peut être reconstruite avec `python3 scripts/make-ambience.py` (NumPy et ffmpeg). Quand le navigateur demande une interaction pour jouer du son, l’ouverture continue automatiquement et le bouton « Entrer » peut déclencher la signature si les sons sont activés.
 
+### Crédits photos
+
+Les photos d’illustration sont recadrées et compressées pour WOOF. [Licence Pexels](https://www.pexels.com/license/)
+
+- Accueil, Magda Ehlers. [Dog Running on Grass](https://www.pexels.com/photo/dog-running-on-grass-10597906/)
+- Album, Stephanie Casanova. [Dog Standing on Mountain Peak Overlooking River](https://www.pexels.com/photo/dog-standing-on-mountain-peak-overlooking-river-15347381/)
+- Cartes de partage, Вероника Сильченко. [Dog Sitting in Grass over a Lake](https://www.pexels.com/photo/dog-sitting-in-grass-over-a-lake-8963168/)
+
 ## Pilote et choix d’interface
 
 Le paramètre `?pilote=paris` ouvre la carte sur Paris. Les parcours documentés autour de Bercy, Montsouris et du jardin Tino Rossi sont des points de départ pour le test. Le signalement accessible dans la fiche d’un parcours produit un texte avec la source publique. Le testeur choisit son destinataire.
