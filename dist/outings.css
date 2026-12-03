@@ -11,10 +11,10 @@
   border-radius:10px;font-size:14px;font-weight:780;white-space:nowrap
 }
 .outings-choices button:hover{background:var(--soft)}
-.outing-icon{height:34px;width:34px;flex:none;display:grid;place-items:center;border-radius:8px;background:#ded6ff;color:#241e3d}
-.outings-choices button:nth-child(2) .outing-icon{background:#e1f4ac}
-.outings-choices button:nth-child(3) .outing-icon{background:#ffe0c8}
-.outings-choices button:nth-child(4) .outing-icon{background:#ebdfff}
+.outing-icon{height:34px;width:34px;flex:none;display:grid;place-items:center;border-radius:8px;background:#bbedd1;color:#142c2d}
+.outings-choices button:nth-child(2) .outing-icon{background:#fbd190}
+.outings-choices button:nth-child(3) .outing-icon{background:#9cd9dc}
+.outings-choices button:nth-child(4) .outing-icon{background:#f4b69f}
 .outings-choices i img{filter:none}
 .outings-choices i{width:18px;height:18px}
 #outings-dialog { width: min(615px, calc(100% - 26px)); }

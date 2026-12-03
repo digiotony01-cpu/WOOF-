@@ -1,4 +1,4 @@
-import {renderCue} from './sound-cues.js?v=34';
+import {renderCue} from './sound-cues.js?v=35';
 
 const storageKey = 'woof:sounds';
 const musicKey = 'woof:ambiance';
@@ -48,7 +48,7 @@ function startMusic(gesture=false) {
   primeSound(gesture);
   const active=context;
   if(!active||musicSource) return;
-  const track=musicBuffer || (musicLoading ??= fetch('ambiance.mp3?v=34').then(response=>{
+  const track=musicBuffer || (musicLoading ??= fetch('ambiance.mp3?v=35').then(response=>{
     if(!response.ok) throw new Error('Musique indisponible');
     return response.arrayBuffer();
   }).then(data=>active.decodeAudioData(data)).then(buffer=>{

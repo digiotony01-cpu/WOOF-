@@ -22,11 +22,11 @@
 .adventure-hero {
   position:relative;isolation:isolate;display:flex;align-items:center;min-height:230px;
   padding:clamp(20px,4vw,47px);overflow:hidden;
-  color:#fff;border-radius:26px;border:1px solid #463c76;background:#252044;
+  color:#fff;border-radius:26px;border:1px solid #37635e;background:#133e3c;
 }
 .adventure-hero>div { position:relative;z-index:1;max-width:min(100%,445px); }
 .adventure-hero::before {
-  position:absolute;inset:0;content:"";background:linear-gradient(92deg,#252044 27%,#252044ca 47%,#25204400 78%);pointer-events:none
+  position:absolute;inset:0;content:"";background:linear-gradient(92deg,#133e3c 27%,#133e3cca 47%,#133e3c00 78%);pointer-events:none
 }
 .adventure-compass {
   --dial-size:clamp(138px,24vw,296px);

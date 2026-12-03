@@ -9,8 +9,8 @@
   padding:24px;
   color:#fffdf2;
   background:
-    radial-gradient(ellipse at 50% 38%,#7255ef65,transparent 54%),
-    radial-gradient(ellipse at 50% 108%,#41327a,#18132e 78%);
+    radial-gradient(ellipse at 50% 38%,#46b18b65,transparent 54%),
+    radial-gradient(ellipse at 50% 108%,#194c4a,#0c252c 78%);
   animation:woof-launch-exit .74s cubic-bezier(.4,0,.2,1) both;
 }
 [data-launching] .launch-content { animation:none; }
@@ -38,11 +38,11 @@
 }
 .launch-mark::before {
   inset:-44%;
-  background:radial-gradient(circle,#c2b5fe45,transparent 66%);
+  background:radial-gradient(circle,#b2edcd45,transparent 66%);
 }
 .launch-mark::after {
   inset:-17%;
-  box-shadow:0 0 0 1px #e2d9ff7d,0 0 0 12px #c5b7fd22,0 0 0 24px #c5b7fd10;
+  box-shadow:0 0 0 1px #e2f9e37d,0 0 0 12px #bdeccb22,0 0 0 24px #bdeccb10;
   animation:woof-launch-halo .62s cubic-bezier(.17,.61,.29,1) both;
 }
 .launch-emblem img {
@@ -50,7 +50,7 @@
   width:100%;
   height:auto;
   border-radius:25%;
-  box-shadow:0 14px 46px #0e164e85;
+  box-shadow:0 14px 46px #071a2485;
 }
 .launch-emblem strong {
   font:800 clamp(50px,11vw,84px)/.88 var(--display);
@@ -66,7 +66,7 @@
   border:1px solid #e8f3df50;
   border-radius:11px;
   color:#f7faee;
-  background:#2018368a;
+  background:#0b302e8a;
   font-weight:750;
 }
 .launch-skip:focus-visible {outline-color:var(--lime);}

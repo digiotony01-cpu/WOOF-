@@ -66,20 +66,22 @@
 }
 
 .map-theme-switch .map-explore-button {
-  color:#fff;background:#4c3778;border-color:#604591;
+  color:#12302c;background:#ffca7b;border-color:#e8a455;
 }
 .map-theme-switch .map-explore-button[aria-pressed="true"] {
-  color:#211638;background:#eafa9c;border-color:#819647;
+  color:#fff9eb;background:#00624f;border-color:#56ac8f;
 }
-.map-explore-button[aria-pressed="false"] img {filter:brightness(0) invert(1)}
+.map-explore-button[aria-pressed="false"] img {filter:none}
+.map-explore-button[aria-pressed="true"] img {filter:brightness(0) invert(1)}
+#map-section-heading{scroll-margin-block-start:18px}
 .map-wrap.has-explore-map #map {visibility:hidden;height:clamp(410px,63dvh,670px)}
 .map-explore {
   position:absolute;z-index:3;inset:0;isolation:isolate;overflow:hidden;
-  background:#d0d5c1;
+  background:#23545a;
 }
-.map-explore-scene {position:absolute;inset:0;color:#28203d}
+.map-explore .map-explore-scene {position:absolute;inset:0;color:#103631}
 .map-explore[data-state="loading"] {
-  background:radial-gradient(ellipse at 60% 70%,#becdaa,transparent 58%),linear-gradient(170deg,#7a7996,#d4e4cb 66%);
+  background:radial-gradient(ellipse at 60% 70%,#38906d,transparent 58%),linear-gradient(170deg,#13383d,#23545a 66%);
 }
 .map-explore[data-state="loading"] :is(.map-explore-actions,.map-explore-hint) {visibility:hidden}
 .map-explore[data-state="loading"] .map-explore-scene {opacity:0}
@@ -88,45 +90,44 @@
 }
 .map-explore-actions button {
   display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:13px;
-  border:1px solid #fff8;background:#211a36;color:#fff;box-shadow:0 6px 14px #23153435;
+  border:1px solid #d5f6e8aa;background:#103331;color:#fff;box-shadow:0 6px 14px #081e2470;
   padding:0;font:750 22px/1 var(--display);
 }
-.map-explore-actions button:hover {background:#43306c}
+.map-explore-actions button:hover {background:#0b6655}
 .map-explore-actions button i {width:23px;height:23px;transform:rotate(var(--bearing,18deg))}
 .map-explore-actions img {filter:brightness(0) invert(1)}
 .map-explore-hint {
   position:absolute;left:11px;bottom:15px;z-index:1;pointer-events:none;
   max-width:min(215px,calc(100% - 65px));padding:6px 10px;border-radius:8px;
-  color:#fff;background:#28203de8;font-size:12px;font-weight:800;line-height:1.3;
+  color:#fff9ea;background:#102f34f4;font-size:12px;font-weight:800;line-height:1.3;
 }
 .map-wrap.has-explore-map .map-legend {top:11px;bottom:auto;z-index:4}
 .map-explore .maplibregl-ctrl-attrib {color:#302c36;background:#faf9f2ee}
 .map-explore .maplibregl-ctrl-attrib a {color:#302c36}
 .explore-pin {
-  color:#211433;display:grid;place-items:start center;min-width:44px;height:52px;padding:0;
+  color:#102f34;display:grid;place-items:start center;min-width:44px;height:52px;padding:0;
   background:none;border:0;border-radius:13px;isolation:isolate;
 }
 .explore-pin::after {
   content:"";position:absolute;z-index:-1;bottom:-2px;left:calc(50% - 15px);width:30px;height:8px;
-  border-radius:50%;background:#34244a58;filter:blur(2px);
+  border-radius:50%;background:#071d277c;filter:blur(2px);
 }
 .explore-pin-badge {
   display:grid;place-items:center;position:relative;width:35px;height:36px;border-radius:11px;
-  background:#f7ffe2;border:2px solid #42306a;color:#32214e;
-  box-shadow:0 4px 0 #42306a,0 6px 11px #24163855;
+  background:#b9f4d0;border:2px solid #123639;color:#092b30;
+  box-shadow:0 4px 0 #123639,0 6px 11px #0e263566;
 }
 .explore-pin-badge::after {
-  content:"";position:absolute;width:3px;height:13px;bottom:-15px;background:#42306a;border-radius:2px;
+  content:"";position:absolute;width:3px;height:13px;bottom:-15px;background:#123639;border-radius:2px;
 }
 .explore-pin-badge img {width:21px;height:21px}
-.explore-pin--outing .explore-pin-badge {background:#eadccf}
+.explore-pin--outing .explore-pin-badge {background:#feefd4}
 .explore-pin--companion {pointer-events:none}
-.explore-pin--companion .explore-pin-badge {background:#dff49e;box-shadow:0 4px 0 #42306a,0 0 0 5px #f4ffce88}
+.explore-pin--companion .explore-pin-badge {background:#ffc36f;box-shadow:0 4px 0 #123639,0 0 0 5px #ffcf82a3}
 .explore-pin--friend {pointer-events:none}
-.explore-pin--friend .explore-pin-badge {background:#e8d6ff;box-shadow:0 4px 0 #42306a,0 0 0 5px #ead5ff88}
-.explore-pin:is(:hover,:focus-visible) .explore-pin-badge {background:#dcf69c}
-.map-explore :is(button,.maplibregl-canvas):focus-visible {outline:3px solid #3b226d;outline-offset:2px}
-.map-explore-actions button:focus-visible {outline-color:#f1ffbd}
+.explore-pin--friend .explore-pin-badge {background:#d7e4ff;box-shadow:0 4px 0 #123639,0 0 0 5px #c5dcff8c}
+.explore-pin:is(:hover,:focus-visible) .explore-pin-badge {background:#fff1cf}
+.map-explore :is(button,.maplibregl-canvas):focus-visible {outline:3px solid #ffbd65;outline-offset:2px}
 @media (prefers-reduced-motion:no-preference) {
   .map-explore[data-state="ready"] .map-explore-scene {animation:explore-reveal .38s ease-out both}
   .explore-pin-badge {transition:translate .18s ease,background-color .18s ease}

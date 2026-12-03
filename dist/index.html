@@ -2,7 +2,7 @@
 <html lang="fr" data-mode="hosted">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6f5fb"><meta name="description" content="WOOF, la carte et le carnet de vos aventures avec votre chien.">
+<meta name="theme-color" content="#f9f6ec"><meta name="description" content="WOOF, la carte et le carnet de vos aventures avec votre chien.">
 <title>WOOF — Flaire l’aventure</title>
 <meta name="apple-mobile-web-app-title" content="WOOF">
 <script>
@@ -11,26 +11,26 @@
   try { theme = localStorage.getItem('woof-theme'); } catch {}
   const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#1d1b32' : '#f6f5fb';
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#0c252c' : '#f9f6ec';
   const navigationType=performance.getEntriesByType?.('navigation')[0]?.type;
   if (!location.hash && navigationType!=='back_forward' && navigationType!=='reload') {
     document.documentElement.setAttribute('data-launching', '');
   }
 })();
 </script>
-<link rel="icon" href="woof-192.png?v=34"><link rel="apple-touch-icon" href="woof-192.png?v=34"><link rel="manifest" href="manifest.webmanifest?v=34">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=34"><link rel="stylesheet" href="outings.css?v=34"><link rel="stylesheet" href="walk.css?v=34">
-<link rel="stylesheet" href="adventures.css?v=34"><link rel="stylesheet" href="play-feedback.css?v=34"><link rel="stylesheet" href="dogs.css?v=34"><link rel="stylesheet" href="help.css?v=34"><link rel="stylesheet" href="map.css?v=34">
-<link rel="stylesheet" href="photos.css?v=34"><link rel="stylesheet" href="experience.css?v=34">
-<link rel="stylesheet" href="launch.css?v=34"><link rel="stylesheet" href="directory.css?v=34">
-<script src="launch.js?v=34" type="module"></script>
-<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=34" type="module"></script>
+<link rel="icon" href="woof-192.png?v=35"><link rel="apple-touch-icon" href="woof-192.png?v=35"><link rel="manifest" href="manifest.webmanifest?v=35">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=35"><link rel="stylesheet" href="outings.css?v=35"><link rel="stylesheet" href="walk.css?v=35">
+<link rel="stylesheet" href="adventures.css?v=35"><link rel="stylesheet" href="play-feedback.css?v=35"><link rel="stylesheet" href="dogs.css?v=35"><link rel="stylesheet" href="help.css?v=35"><link rel="stylesheet" href="map.css?v=35">
+<link rel="stylesheet" href="photos.css?v=35"><link rel="stylesheet" href="experience.css?v=35">
+<link rel="stylesheet" href="launch.css?v=35"><link rel="stylesheet" href="directory.css?v=35">
+<script src="launch.js?v=35" type="module"></script>
+<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=35" type="module"></script>
 </head>
 <body>
 <div id="launch-screen" class="launch-screen">
   <div class="launch-emblem" role="img" aria-label="WOOF">
     <div class="launch-mark">
-      <img src="woof-192.png?v=34" alt="" width="192" height="192" fetchpriority="high">
+      <img src="woof-192.png?v=35" alt="" width="192" height="192" fetchpriority="high">
     </div>
     <strong aria-hidden="true">woof<span>.</span></strong>
   </div>
@@ -39,7 +39,7 @@
 <a class="skip" href="#content">Aller au contenu</a>
 <div class="shell">
   <aside class="rail">
-    <button class="brand" data-page="map" aria-label="WOOF, explorer la carte"><img src="woof-192.png?v=34" alt="" width="44" height="44"><strong>woof<span>.</span></strong></button>
+    <button class="brand" data-page="map" aria-label="WOOF, explorer la carte"><img src="woof-192.png?v=35" alt="" width="44" height="44"><strong>woof<span>.</span></strong></button>
     <nav aria-label="Navigation principale">
       <button data-page="map" aria-current="page"><i data-icon="compass" aria-hidden="true"></i><span>Explorer</span></button>
       <button data-page="adventures"><i data-icon="sparkles" aria-hidden="true"></i><span class="desktop-nav-label">Aventures</span><span class="mobile-nav-label">Défis</span></button>
@@ -54,7 +54,7 @@
   </aside>
   <main id="content">
     <header class="top">
-      <button class="brand brand-mobile" data-page="map" aria-label="WOOF, explorer la carte"><img src="woof-192.png?v=34" alt="" width="35" height="35"><strong>woof<span>.</span></strong></button>
+      <button class="brand brand-mobile" data-page="map" aria-label="WOOF, explorer la carte"><img src="woof-192.png?v=35" alt="" width="35" height="35"><strong>woof<span>.</span></strong></button>
       <div id="crumb"><i data-icon="compass" aria-hidden="true"></i><span>Explorer</span></div>
       <div class="top-actions"><button class="icon-button sound-toggle" data-action="sounds" aria-label="Sons de WOOF" aria-pressed="false" title="Sons coupés" hidden><span class="sound-glyph-on"><i data-icon="volume-2" aria-hidden="true"></i></span><span class="sound-glyph-off"><i data-icon="volume-x" aria-hidden="true"></i></span></button><button class="icon-button" data-page="album" aria-label="Album photos" title="Album photos"><i data-icon="camera" aria-hidden="true"></i></button><button class="icon-button mobile-help" data-page="sos" aria-label="SOS et entraide"><span aria-hidden="true">SOS</span></button><button class="icon-button mobile-settings" data-page="settings" aria-label="Paramètres"><i data-icon="settings" aria-hidden="true"></i></button><button class="account" data-action="account" aria-label="Mon espace"><i data-icon="user-round" aria-hidden="true"></i><span id="account-label">Mon espace</span></button></div>
     </header>
@@ -70,12 +70,13 @@
           <p>Une balade près de toi, au rythme de ton chien.</p>
         </div>
         <picture class="launch-visual">
-          <source media="(max-width: 690px)" srcset="woof-run-mobile-480.webp?v=34 480w, woof-run-mobile-900.webp?v=34 900w" sizes="calc(100vw - 26px)" width="900" height="675">
-          <img class="launch-image" src="woof-run-1380.webp?v=34" srcset="woof-run-780.webp?v=34 780w, woof-run-1380.webp?v=34 1380w" sizes="(max-width: 900px) 68vw, 58vw" alt="" width="1380" height="920" fetchpriority="high">
+          <source media="(max-width: 690px)" srcset="woof-run-mobile-480.webp?v=35 480w, woof-run-mobile-900.webp?v=35 900w" sizes="calc(100vw - 26px)" width="900" height="675">
+          <img class="launch-image" src="woof-run-1380.webp?v=35" srcset="woof-run-780.webp?v=35 780w, woof-run-1380.webp?v=35 1380w" sizes="(max-width: 900px) 68vw, 58vw" alt="" width="1380" height="920" fetchpriority="high">
         </picture>
         <div class="actions launch-actions">
           <button type="button" class="button bright" data-action="home-find"><i data-icon="compass" aria-hidden="true"></i> Trouver une balade</button>
           <button type="button" class="button launch-gps" id="home-walk-start" data-action="home-gps"><i data-icon="locate-fixed" aria-hidden="true"></i> <span>Commencer ma balade</span></button>
+          <button type="button" class="button launch-explore" data-action="home-explore"><i data-icon="hexagon" aria-hidden="true"></i> Explorer en 3D</button>
         </div>
       </section>
       <section class="panel home-outing" aria-labelledby="home-outing-heading">
@@ -101,7 +102,7 @@
         </section>
         <div class="map-main">
           <div class="heading map-heading">
-            <div><h2>Explorer la carte</h2></div>
+            <div><h2 id="map-section-heading">Explorer la carte</h2></div>
             <button class="button city-button" data-action="city-picker" aria-haspopup="dialog"><i data-icon="map-pin" aria-hidden="true"></i><span id="area">Genève</span><i data-icon="chevron-down" aria-hidden="true"></i></button>
           </div>
           <section class="map-card" aria-label="Carte interactive">
@@ -177,7 +178,7 @@
                 <button class="button outline" data-action="trophies">Voir les trophées</button>
               </div>
             </section>
-            <section class="album-cover album-teaser"><img src="walk-album-640.webp?v=34" alt="" width="640" height="427" loading="lazy" decoding="async"><h2>Album de balades</h2><button class="button bright" data-page="album">Ouvrir mes photos</button></section>
+            <section class="album-cover album-teaser"><img src="walk-album-640.webp?v=35" alt="" width="640" height="427" loading="lazy" decoding="async"><h2>Album de balades</h2><button class="button bright" data-page="album">Ouvrir mes photos</button></section>
             <section class="panel overview">
               <h2>Ton activité</h2>
               <div class="stats">

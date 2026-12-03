@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
 <defs>
-  <linearGradient id="blue" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox">
-    <stop stop-color="#486AFE"/><stop offset="1" stop-color="#1C36A8"/>
+  <linearGradient id="forest" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox">
+    <stop stop-color="#117D66"/><stop offset="1" stop-color="#0A343A"/>
   </linearGradient>
 </defs>
-<rect width="512" height="512" fill="url(#blue)"/>
-<path d="M37 424C135 484 341 502 471 415" fill="none" stroke="#92ADFF" stroke-opacity=".33" stroke-width="2"/>
-<path d="M-21 440C145 525 381 526 532 420" fill="none" stroke="#92ADFF" stroke-opacity=".22" stroke-width="2"/>
+<rect width="512" height="512" fill="url(#forest)"/>
+<path d="M37 424C135 484 341 502 471 415" fill="none" stroke="#AAE7C7" stroke-opacity=".33" stroke-width="2"/>
+<path d="M-21 440C145 525 381 526 532 420" fill="none" stroke="#AAE7C7" stroke-opacity=".22" stroke-width="2"/>
 <path d="M161 176C180 138 218 116 262 121C308 126 326 151 341 190C347 205 368 211 398 210C418 209 420 237 408 257C398 275 366 289 312 287C299 308 289 328 302 385C267 407 208 401 164 385C180 343 160 304 145 265C132 230 144 202 161 176Z" fill="#FFF6E5"/>
 <path d="M165 364C203 378 257 386 300 368L308 394C267 417 202 411 157 390Z" fill="#FEAF75"/>
-<circle cx="277" cy="403" r="13" fill="#FFE1A8" stroke="#22399B" stroke-width="5"/>
+<circle cx="277" cy="403" r="13" fill="#FFE1A8" stroke="#10494A" stroke-width="5"/>
 <path d="M219 155C198 142 175 151 155 177C132 208 103 274 117 314C125 338 153 340 177 328C207 313 213 277 220 246C227 216 242 171 219 155Z" fill="#FCAA72"/>
 <path d="M167 182C146 211 130 255 131 287" fill="none" stroke="#D27953" stroke-width="5" stroke-linecap="round"/>
 <path d="M275 193C285 184 296 185 306 191" fill="none" stroke="#18265B" stroke-width="5" stroke-linecap="round"/>

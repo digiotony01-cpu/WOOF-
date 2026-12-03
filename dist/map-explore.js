@@ -1,6 +1,7 @@
 const vectorStyle='https://tiles.openfreemap.org/styles/liberty';
 const assets=new URL('./vendor/maplibre/',import.meta.url);
 const cameraPitch=55;
+const exploreZoom=15.15;
 let engine;
 
 function loadEngine() {
@@ -24,13 +25,19 @@ function loadEngine() {
 }
 
 const palette={
-  background:['background-color','#ebe6da','#28253a'],
-  park:['fill-color','#a9d494','#345c4d'],
-  landcover_wood:['fill-color','#81c577','#34564e'],
-  landcover_grass:['fill-color','#b1d798','#35574b'],
-  water:['fill-color','#82bfd2','#265269'],
-  building:['fill-color','#d5d0e4','#45425b'],
-  'building-3d':['fill-extrusion-color','#cac0e0','#605979'],
+  background:['background-color','#23545a','#102f39'],
+  park:['fill-color','#4eb78a','#248767'],
+  park_outline:['line-color','#6acda0','#46ac81'],
+  landuse_residential:['fill-color','#326367','#1c464d'],
+  landcover_wood:['fill-color','#3aad75','#268757'],
+  landcover_grass:['fill-color','#70c78e','#3da577'],
+  water:['fill-color','#1388b4','#186c96'],
+  building:['fill-color','#a9bab0','#60888a'],
+  'building-3d':['fill-extrusion-color','#edcaa3','#a0c0b8'],
+  road_minor:['line-color','#77928c','#52747a'],
+  road_secondary_tertiary:['line-color','#adb9ad','#779b9d'],
+  road_trunk_primary:['line-color','#d2c49e','#96b3a5'],
+  road_path_pedestrian:['line-color','#c2dbad','#80af91'],
 };
 
 function dressStyle(previous,style) {
@@ -38,10 +45,12 @@ function dressStyle(previous,style) {
   for(const layer of style.layers) {
     const color=palette[layer.id];
     if(color) layer.paint={...layer.paint,[color[0]]:color[dark?2:1]};
-    if(dark&&layer.type==='symbol'&&layer.layout?.['text-field']) {
-      layer.paint={...layer.paint,'text-color':'#eeebf7','text-halo-color':'#302a40'};
+    if(layer.id==='building-3d') layer.paint['fill-extrusion-opacity']=.94;
+    if(layer.type==='symbol'&&layer.layout?.['text-field']) {
+      layer.paint={...layer.paint,'text-color':'#fff7dd','text-halo-color':'#173e42','text-halo-width':1.4};
     }
   }
+  style.light={anchor:'viewport',color:dark?'#bbdcf4':'#ffedd7',intensity:.52,position:[1.2,200,38]};
   return style;
 }
 
@@ -166,7 +175,7 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode}) {
   function syncPlanCamera() {
     if(!ready) return;
     const {lng,lat}=map.getCenter();
-    globe.easeTo({center:[lng,lat],zoom:Math.max(14.55,map.getZoom()-1),duration:motionAllowed()?410:0});
+    globe.easeTo({center:[lng,lat],zoom:Math.max(exploreZoom,map.getZoom()-1),duration:motionAllowed()?410:0});
   }
 
   for(const {group} of groups) group.on('layeradd layerremove',()=>{
@@ -193,7 +202,7 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode}) {
       lib=await loadEngine();
       if(attempt!==generation) return;
       const {lng,lat}=map.getCenter();
-      globe=new lib.Map({container:scene,center:[lng,lat],zoom:Math.max(14.55,map.getZoom()-1),
+      globe=new lib.Map({container:scene,center:[lng,lat],zoom:Math.max(exploreZoom,map.getZoom()-1),
         pitch:cameraPitch,bearing:-18,maxPitch:70,maxZoom:18,scrollZoom:false});
       globe.setStyle(vectorStyle,{transformStyle:dressStyle});
       globe.getCanvas().setAttribute('aria-label','Carte 3D interactive');
