@@ -15,7 +15,7 @@ import {findOutings,getOuting,outingFilters} from './outings.js?v=40';
 import {outingAccessLabel,outingDirections,outingSourceLabel} from './outing-details.js?v=40';
 import {loadSavedTrace,outingTrack} from './traced-outings.js?v=40';
 import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=40';
-import {parseBackup} from './backup.js?v=41';
+import {parseBackup} from './backup.js?v=43';
 import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=40';
 import {publicOutingId,readWalkLink,shortChallenge,shortWalkStats,walkLink} from './walk-links.js?v=40';
 import {filterWalkHistory,historyPageSize,historyPeriods,walkTitleLimit} from './walk-history.js?v=41';
@@ -36,8 +36,8 @@ import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,t
 import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=41';
 import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=40';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=41') : {};
-const {localWalkApi} = hosted ? await import('./walk-storage.js?v=41') : {};
+const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=43') : {};
+const {localWalkApi} = hosted ? await import('./walk-storage.js?v=43') : {};
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -106,7 +106,6 @@ const pageOffsets=new Map();
 if('scrollRestoration' in history) history.scrollRestoration='manual';
 let historyDog=null, historyPeriod='all', historyFavoritesOnly=false, historyQuery='', visibleWalks=historyPageSize;
 let chosenMode=gpsMode, historyMode, plannedOuting=hosted?readPlannedOuting():undefined, checkpointTimer, checkpointDelay, watchGeneration=0;
-let plannedOutingStored=Boolean(plannedOuting);
 const checkpointInterval=4000;
 let walkTiles, walkTerritories, pendingTerritory, walkMapStyle='plan';
 let guidePlan, guideGeometry, guideHint, followWalkCamera=true;
@@ -409,7 +408,7 @@ function dogsPage() {
     '<h2>Votre premier compagnon</h2><p class="muted">Crée sa fiche pour retrouver ses sorties, ses photos et ses aventures.</p>'+
     '<div class="actions">'+(hosted?action('add-local-dog','Ajouter mon chien','primary','dog'):
       action('account','Connexion','outline')+action('demo','Essayer la démo','primary'))+'</div></section>';
-  return renderDogs(me,{selectedDogId:selectedDog,social:hosted});
+  return renderDogs(me,{selectedDogId:selectedDog,social:hosted})+(hosted?walkHistoryPanel():'');
 }
 function guest(message) {
   return '<section class="panel"><p>'+message+'</p><div class="actions">'+(hosted?'':action('account','Connexion','outline'))+action('demo','Essayer la démo','primary')+'</div></section>';
@@ -475,7 +474,7 @@ function settingsPage() {
     action('demo','Essayer un trajet simulé','outline','footprints')+'</div></section>':'';
   return sounds+install+walkOptions+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.42.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.43.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les zones de pipi des balades GPS restent privées sur cet appareil.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -554,12 +553,9 @@ function readPlannedOuting() {
 }
 function keepPlannedOuting(plan) {
   plannedOuting=plan;
-  plannedOutingStored=false;
   try {
-    if(plan) {
-      localStorage.setItem(plannedKey,JSON.stringify(plan));
-      plannedOutingStored=true;
-    } else localStorage.removeItem(plannedKey);
+    if(plan) localStorage.setItem(plannedKey,JSON.stringify(plan));
+    else localStorage.removeItem(plannedKey);
   } catch {}
 }
 function outingPlan(outing,path=outingTrack(outing)) {
@@ -804,34 +800,39 @@ function walkDogNames(walk) {
   return attendees.map(dogId=>me?.dogs.find(dog=>dog.id===dogId)?.name).filter(Boolean).join(', ');
 }
 function walkDogControls(demo) {
-  const add='<button class="walk-dog-plus" type="button" data-action="add-local-dog" aria-label="Ajouter un chien" title="Ajouter un chien">'+icon('plus')+'</button>';
-  if(!me?.dogs.length) return hosted?'<div class="walk-dog-row"><span>Choisir mon chien</span>'+add+'</div>':'';
-  const primary=me.dogs.find(dog=>dog.id===selectedDog)??me.dogs[0];
-  const picker='<label>Choisir mon chien<select id="walk-dog">'+me.dogs.map(dog=>
-    '<option value="'+dog.id+'"'+(dog.id===primary.id?' selected':'')+'>'+escape(dog.name)+'</option>').join('')+'</select></label>';
+  const dogs=me?.dogs??[];
+  const smallButton=(name,label,symbol,attributes='')=>'<button class="walk-dog-plus" type="button" data-action="'+name+
+    '" aria-label="'+label+'" title="'+label+'"'+attributes+'>'+icon(symbol)+'</button>';
+  if(!dogs.length) return hosted?'<div class="walk-dog-row"><span>Ajouter un chien</span>'+
+    smallButton('add-local-dog','Ajouter un chien','plus')+'</div>':'';
+  const primary=dogs.find(dog=>dog.id===selectedDog)??dogs[0];
+  const options=(choices,selected)=>choices.map(dog=>'<option value="'+dog.id+'"'+
+    (dog.id===selected?' selected':'')+'>'+escape(dog.name)+'</option>').join('');
+  const picker='<label class="walk-dog-name"><span>Avec</span><select id="walk-dog" aria-label="Choisir le premier chien">'+
+    options(dogs,primary.id)+'</select></label>';
   if(demo||!hosted) return picker;
-  const toggle='<button type="button" class="walk-dog-plus" data-action="choose-walk-dogs" aria-label="Ajouter des chiens à la promenade" title="Ajouter des chiens à la promenade" aria-expanded="'+
-    choosingWalkDogs+'" aria-controls="extra-walk-dogs">'+icon('plus')+'</button>';
-  const companions=me.dogs.filter(dog=>dog.id!==primary.id).map(dog=>
-    '<label><input type="checkbox" name="extra-walk-dog" value="'+dog.id+'"'+(extraWalkDogs.includes(dog.id)?' checked':'')+
-    '> '+escape(dog.name)+'</label>').join('');
-  return '<div class="walk-dog-row">'+picker+toggle+'</div><fieldset id="extra-walk-dogs"'+(choosingWalkDogs?'':' hidden')+
-    '><legend>Chiens qui t’accompagnent</legend>'+companions+action('add-local-dog','Ajouter un chien au profil','outline','dog')+'</fieldset>';
+  const companions=dogs.filter(dog=>dog.id!==primary.id&&extraWalkDogs.includes(dog.id));
+  const remaining=dogs.filter(dog=>dog.id!==primary.id&&!extraWalkDogs.includes(dog.id));
+  const add=remaining.length?smallButton('choose-walk-dogs','Choisir un autre chien','plus',
+    ' aria-expanded="'+choosingWalkDogs+'" aria-controls="extra-walk-dog"'):smallButton('add-local-dog','Ajouter un chien au profil','plus');
+  return '<div class="walk-dog-row">'+picker+add+'</div>'+companions.map(dog=>
+    '<div class="walk-dog-row walk-dog-companion"><label class="walk-dog-name"><span>Et</span>'+
+    '<select aria-label="Changer de compagnon" data-walk-companion="'+dog.id+'">'+options([dog,...remaining],dog.id)+'</select></label>'+
+    smallButton('remove-walk-dog','Retirer '+escape(dog.name)+' de la promenade','x',' data-dog-id="'+dog.id+'"')+'</div>').join('')+
+    (remaining.length?'<select id="extra-walk-dog" aria-label="Choisir un autre chien"'+(choosingWalkDogs?'':' hidden')+
+      '><option value="" selected disabled>Choisir un autre chien</option>'+options(remaining)+'</select>':'');
 }
-function walkHistoryPanel(collapsed=false) {
-  const content='<h2>Historique privé</h2>'+(hosted&&me.walks.length?historyFilters():'')+
+function walkHistoryPanel() {
+  return '<section class="panel walk-history"><h2>Historique des balades</h2>'+(hosted&&me.walks.length?historyFilters():'')+
     '<div id="history-controls">'+historySearchControls()+'</div><div id="history-count" class="muted history-count" role="status">'+historyCount()+'</div>'+
     '<section id="walk-detail" class="walk-summary" aria-labelledby="walk-recap-title" hidden></section>'+
-    '<div class="history" id="history-results">'+historyRows()+'</div>'+progressPanel();
-  return collapsed?'<details class="walk-history walk-home-history"><summary>Mes promenades</summary>'+content+'</details>':
-    '<section class="panel walk-history">'+content+'</section>';
+    '<div class="history" id="history-results">'+historyRows()+'</div></section>'+progressPanel();
 }
 function walkHome() {
   return '<section class="walk-panel walk-home" aria-label="Lancer la promenade">'+
-    '<button class="walk-start-button" type="button" data-action="start"><span class="walk-start-paw">'+icon('paw-print')+'</span>'+
-    '<span>Lancer la promenade</span></button><div class="walk-home-dogs">'+walkDogControls(false)+'</div>'+
-    (plannedOuting?'<div class="walk-home-plan"><span>'+escape(plannedOuting.name)+'</span>'+action('clear-plan','Retirer')+'</div>':'')+'</section>'+
-    (me?.walks.length?walkHistoryPanel(true):'');
+    '<button class="walk-start-button" type="button" data-action="start"'+(me?.dogs.length?'':' disabled')+
+    '><span class="walk-start-paw">'+icon('paw-print')+'</span><span>Lancer la promenade</span></button>'+
+    '<div class="walk-home-dogs">'+walkDogControls(false)+'</div></section>';
 }
 function gpsWalkPage() {
   const tabs='<details class="gps-walk-tabs"><summary>Onglets</summary><nav aria-label="Changer d’onglet pendant la promenade">'+
@@ -849,7 +850,7 @@ function gpsWalkPage() {
     '<div class="walk-signal"><span class="walk-signal-dot" aria-hidden="true"></span><p id="gps-status" role="status"></p>'+
     '<span id="gps-accuracy" class="walk-signal-accuracy" hidden></span></div>'+
     '<button class="icon-button" type="button" data-action="center-walk-map" aria-label="Recentrer et suivre ma position" title="Recentrer et suivre ma position">'+icon('locate-fixed')+'</button></div>'+
-    '<div id="walk-territory-editor" hidden><p role="status">Place le repère sur la carte.</p><div class="actions">'+
+    '<div id="walk-territory-editor" hidden><p role="status">Place le repère sur la carte · '+walkTerritoryDiameter+' m de diamètre.</p><div class="actions">'+
     action('confirm-territory','Valider la zone','primary')+action('cancel-territory','Annuler')+'</div></div>'+
     '<div class="gps-walk-console"><div class="gps-walk-metrics"><span><strong id="clock"></strong><small>Durée</small></span>'+
     '<span><strong id="meters"></strong><small>Distance</small></span></div>'+walkDock()+'</div></div></section>';
@@ -912,7 +913,7 @@ function walkPage() {
   return (hero?'<div class="panel experience-adventures"><p><strong>Aventure de '+escape(hero.dog.name)+'</strong> · '+escape(hero.place.name)+'</p>'+
     action('experience-menu','Ouvrir le chapitre','outline','paw-print')+'</div>':'')+'<section class="panel walk-panel '+(draft?'walk-session':'walk-setup')+'" data-walk-state="'+walkState()+'">'+heading+
     '<div class="walk-session-body">'+controls+'</div></section>'+
-    walkHistoryPanel();
+    (hosted?'':walkHistoryPanel());
 }
 
 function progressPanel() {
@@ -1360,12 +1361,13 @@ function showCapturePulse(position,tone) {
   }).addTo(visibleMap);
   setTimeout(()=>pulse.remove(),760);
 }
-const walkTerritoryRadius=5;
+const walkTerritoryDiameter=50;
 function drawWalkTerritories(layer,walk) {
   for(const point of walk?.territoryPoints??[]) {
     if(!validPosition(point)) continue;
-    L.circle([point.lat,point.lng],{radius:walkTerritoryRadius,color:'#2d50d8',weight:2,fillOpacity:.35})
-      .bindTooltip('Zone de pipi · 10 m de diamètre').addTo(layer);
+    const diameter=point.diameter??10;
+    L.circle([point.lat,point.lng],{radius:diameter/2,color:'#2d50d8',weight:2,fillOpacity:.35})
+      .bindTooltip('Zone de pipi · '+diameter+' m de diamètre').addTo(layer);
   }
 }
 function setWalkMapStyle(style) {
@@ -1390,7 +1392,7 @@ function beginTerritory() {
   const wasFollowing=followWalkCamera;
   followWalkCamera=false;
   const position=[gpsFix.lat,gpsFix.lng];
-  const circle=L.circle(position,{radius:walkTerritoryRadius,color:'#2d50d8',weight:2,dashArray:'4 3',interactive:false}).addTo(activeMap);
+  const circle=L.circle(position,{radius:walkTerritoryDiameter/2,color:'#2d50d8',weight:2,dashArray:'4 3',interactive:false}).addTo(activeMap);
   const marker=L.marker(position,{draggable:true,autoPan:true,title:'Déplacer le point de pipi',alt:'Point de pipi'}).addTo(activeMap);
   const move=event=>{marker.setLatLng(event.latlng);circle.setLatLng(event.latlng);};
   marker.on('move',event=>circle.setLatLng(event.latlng));
@@ -1417,7 +1419,7 @@ function confirmTerritory() {
   if(!validPosition({lat,lng})) throw new Error('Place le repère sur une position valide.');
   const previous=draft.territoryPoints;
   if(previous?.length>=500) throw new Error('Cette promenade contient déjà 500 zones.');
-  draft.territoryPoints=[...(previous??[]),{lat,lng}];
+  draft.territoryPoints=[...(previous??[]),{lat,lng,diameter:walkTerritoryDiameter}];
   if(!saveGpsCheckpoint()) {
     draft.territoryPoints=previous;
     throw new Error('Impossible d’enregistrer la zone sur cet appareil.');
@@ -1428,7 +1430,7 @@ function confirmTerritory() {
   drawWalkTerritories(walkTerritories,draft);
   territories();
   $('[data-action="place-territory"]')?.focus({preventScroll:true});
-  notice('Zone enregistrée · 10 m de diamètre.');
+  notice('Zone enregistrée · '+walkTerritoryDiameter+' m de diamètre.');
 }
 function mountWalkMap() {
   const el=$('#live-walk-map');
@@ -1754,6 +1756,7 @@ async function start() {
   if(hosted&&!me) me=await api('auth/local','POST');
   if(draft) return;
   const dog=Number($('#walk-dog')?.value)||me.dogs[0]?.id||null;
+  if(hosted&&!me.dogs.some(item=>item.id===dog)) throw new Error('Ajoute un chien à ton profil pour lancer la promenade.');
   const demo=hosted?chosenMode===simulationMode:me.demo;
   if(!demo&&hosted&&!nativeLocation&&(!navigator.geolocation||!window.isSecureContext)) {
     throw new Error('Ce navigateur ne permet pas l’enregistrement GPS. Ouvre WOOF dans un navigateur compatible.');
@@ -2032,7 +2035,8 @@ async function finish() {
   const rewarded=Boolean(earned.length||missions.length||rewards.points);
   playCue(rewarded?'badge':'saved');
   territories();
-  if(page==='walk') {
+  if(page==='walk'||hosted&&page==='dogs') {
+    if(hosted&&page==='walk') nav('dogs');
     clearTimeout(noticeTimer);
     $('#notice').replaceChildren();
     renderWalkRecap({...completed,...saved},{earned,missions,rewards,gpsDay,challengeCompleted});
@@ -2193,8 +2197,6 @@ function renderWalkRecap(walk,{earned=[],missions=[],rewards=null,gpsDay,challen
   const box=$('#walk-detail');
   if(!box) return;
   clearRecap();
-  const history=box.closest('details.walk-history');
-  if(history) history.open=true;
   currentRecap=walk;
   for(const row of box.closest('.walk-history').querySelectorAll('.history-row')) row.setAttribute('aria-expanded',String(row.dataset.id===walk.id));
   box.hidden=false;
@@ -2500,7 +2502,6 @@ const handlers={
   'home-open-plan':async()=>{
     if(!plannedOuting||draft) return;
     await prepareGps();
-    $('.gps-plan')?.scrollIntoView({block:'nearest'});
     $('[data-action="start"]')?.focus({preventScroll:true});
   },
   'home-open-saved':button=>openPublicOuting(button.dataset.id),
@@ -2661,9 +2662,20 @@ const handlers={
   },
   start,pause,
   'choose-walk-dogs':button=>{
+    const picker=$('#extra-walk-dog');
+    if(!picker) return;
     choosingWalkDogs=!choosingWalkDogs;
-    $('#extra-walk-dogs').hidden=!choosingWalkDogs;
+    picker.hidden=!choosingWalkDogs;
     button.setAttribute('aria-expanded',String(choosingWalkDogs));
+    if(choosingWalkDogs) {
+      picker.focus();
+      try {picker.showPicker?.();} catch {}
+    }
+  },
+  'remove-walk-dog':button=>{
+    extraWalkDogs=extraWalkDogs.filter(dog=>dog!==Number(button.dataset.dogId));
+    render();
+    $('[data-action="choose-walk-dogs"]')?.focus();
   },
   'walk-map-style':button=>setWalkMapStyle(button.dataset.style),
   'place-territory':beginTerritory,
@@ -2679,7 +2691,6 @@ const handlers={
     $('[data-action="walk-mode"][aria-pressed="true"]')?.focus();
     playCue('select');
   },
-  'clear-plan':()=>{keepPlannedOuting(undefined);render();$('[data-action="start"]')?.focus();},
   'center-walk-map':()=>{
     if(!activeMap||!gpsFix) throw new Error('Attends une position GPS pour recentrer la carte.');
     followWalkCamera=true;
@@ -2918,13 +2929,24 @@ document.addEventListener('change',event=>{
     localStorage.setItem(screenPreferenceKey,preferScreenOn?'yes':'no');
     return;
   }
-  if(field.name==='extra-walk-dog') {
-    extraWalkDogs=[...document.querySelectorAll('[name="extra-walk-dog"]:checked')].map(input=>Number(input.value));
+  if(field.id==='extra-walk-dog') {
+    extraWalkDogs.push(Number(field.value));
+    choosingWalkDogs=false;
+    render();
+    $('.walk-dog-row [data-action]')?.focus();
+    return;
+  }
+  if(field.dataset.walkCompanion) {
+    const next=Number(field.value);
+    extraWalkDogs=extraWalkDogs.map(dog=>dog===Number(field.dataset.walkCompanion)?next:dog);
+    render();
+    $('[data-walk-companion="'+next+'"]')?.focus();
     return;
   }
   if(field.id==='walk-dog') {
+    const previous=me.dogs.find(dog=>dog.id===selectedDog)??me.dogs[0];
     selectedDog=Number(field.value);
-    extraWalkDogs=extraWalkDogs.filter(dog=>dog!==selectedDog);
+    extraWalkDogs=extraWalkDogs.map(dog=>dog===selectedDog?previous.id:dog);
     if(hosted&&chosenMode===gpsMode) {
       render();
       $('#walk-dog')?.focus();
@@ -2976,7 +2998,7 @@ document.addEventListener('submit',async event=>{
       selectedDog=walk.dog;
       $('#dialog').close();
       sync();
-      if(page==='walk') renderWalkRecap(walk);
+      if(page==='dogs') renderWalkRecap(walk);
       notice('Balade associée à ton chien.');
       return;
     }
@@ -3084,7 +3106,10 @@ mountLiveFriends({map,leaflet:L,layer:friendLayers,openMap:()=>nav('map',{update
 syncSounds();
 render();
 territories();
-api('me').then(profile=>{
+api('me').catch(error=>{
+  if(hosted&&error.message==='Connexion requise.') return api('auth/local','POST');
+  throw error;
+}).then(profile=>{
   me=profile;
   if(hosted&&profile.draft?.mode===gpsMode) {
     loadGpsDraft(profile.draft);

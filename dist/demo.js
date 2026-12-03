@@ -2,7 +2,7 @@ import {collectRewards,rewardProgress} from './rewards.js?v=41';
 import {cleanFriend,dogProfile} from './dog-friends.js?v=40';
 import {footprintStatus,pointDistance,recordedDistance,territoryDiameters,validPosition} from './footprint.js?v=40';
 import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=40';
-import {createBackup,mergeBackup} from './backup.js?v=41';
+import {createBackup,mergeBackup} from './backup.js?v=43';
 import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=40';
 import {cleanWalkTitle} from './walk-history.js?v=41';
 import {publicOutingId} from './walk-links.js?v=40';
@@ -10,8 +10,9 @@ import {publicOutingId} from './walk-links.js?v=40';
 export const localProfileKey = 'woof-demo-v1';
 const key = localProfileKey;
 const day = 86_400_000;
+const defaultDog = () => ({id:1,name:'Krakow',breed:'',birth:null,avatar:'sun'});
 const seed = () => ({email:'demo@woof.invalid', demo:true,game:true,hasPrivateZone:false,
-  dogs:[{id:1,name:'Moka',breed:'Croisé',birth:null,avatar:'sun'}],walks:[],claims:[],markLog:[],draft:null});
+  dogs:[defaultDog()],walks:[],claims:[],markLog:[],draft:null});
 const copy = value => structuredClone(value);
 
 
@@ -37,7 +38,7 @@ export function demoApi(path,method,data) {
     return updated;
   };
   if(path==='auth/demo'||path==='auth/local') {
-    state??=path==='auth/local'?{...seed(),dogs:[]}:seed();
+    state??=seed();
     identifyDogs();applyRewards();return save();
   }
   if(path==='saved-outings') {
@@ -69,8 +70,13 @@ export function demoApi(path,method,data) {
   state.draft ??= null;
   delete state.active;
   if(path==='me'&&method==='GET') {
+    const wasEmpty=!state.dogs.length;
+    if(wasEmpty) {
+      // Older local profiles started empty and can already have an unassigned walk.
+      state.dogs.push(defaultDog());
+    }
     const updated=identifyDogs();
-    return applyRewards()||updated?save():copy(state);
+    return applyRewards()||updated||wasEmpty?save():copy(state);
   }
   if(path==='export') return copy(state);
   if(path==='logout'||(path==='me'&&method==='DELETE')) {
@@ -127,6 +133,10 @@ export function demoApi(path,method,data) {
   }
   if(path==='walks/start') {
     if(state.draft && state.draft.id!==data.id) throw new Error('Une sortie est déjà en cours dans la démo.');
+    if(!state.draft&&(!state.dogs.some(dog=>dog.id===data?.dog)||
+      data.dogIds?.some(dogId=>!state.dogs.some(dog=>dog.id===dogId)))) {
+      throw new Error('Choisis un chien enregistré pour lancer la promenade.');
+    }
     state.draft ??= data;
     return save();
   }

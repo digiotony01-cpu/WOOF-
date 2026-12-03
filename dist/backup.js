@@ -63,12 +63,12 @@ function normalizeWalk(value,dogs) {
     new Set(dogIds).size!==dogIds.length||!dogIds.every(dog=>dogs.has(dog)))) invalid('chiens de la promenade');
   const territoryPoints=value.territoryPoints;
   if(territoryPoints!==undefined&&(!Array.isArray(territoryPoints)||territoryPoints.length>500||
-    !territoryPoints.every(validPosition))) invalid('zones de la promenade');
+    !territoryPoints.every(point=>validPosition(point)&&(point.diameter===undefined||[10,50].includes(point.diameter))))) invalid('zones de la promenade');
   const city=text(value.city,24), routeName=text(value.routeName,160);
   return {id:value.id,dog:value.dog,started:value.started,ended:value.ended,meters:value.meters,
     elapsed:value.elapsed??value.ended-value.started,mode:value.mode??simulationMode,points,
     ...(dogIds?{dogIds}:{}),
-    ...(territoryPoints?{territoryPoints:territoryPoints.map(({lat,lng})=>({lat,lng}))}:{}),
+    ...(territoryPoints?{territoryPoints:territoryPoints.map(({lat,lng,diameter})=>({lat,lng,...(diameter===undefined?{}:{diameter})}))}:{}),
     ...(timestamp(value.editedAt)?{editedAt:value.editedAt,title:cleanWalkTitle(value.title),favorite:value.favorite===true}:{}),
     ...(measurement(value.backgroundMs)&&value.backgroundMs>0?{backgroundMs:value.backgroundMs}:{}),
     ...(value.savedAt!==undefined?{savedAt:value.savedAt}:{}),

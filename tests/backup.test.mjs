@@ -15,7 +15,8 @@ const profile=(name,identity)=>({demo:true,dogs:[dog(name,identity)],walks:[],fr
 
 test('a backup preserves completed tracks and excludes the active draft',async()=>{
   const current=profile('Tan',firstIdentity);
-  current.walks=[walk('done')];
+  const territoryPoints=[{lat:46,lng:6},{lat:46.001,lng:6,diameter:50}];
+  current.walks=[{...walk('done'),territoryPoints}];
   current.draft=walk('pending');
   const file=createBackup(current,['parc-des-evaux'],time);
   const decoded=await parseBackup(JSON.stringify(file));
@@ -23,6 +24,7 @@ test('a backup preserves completed tracks and excludes the active draft',async()
   assert.equal(decoded.walks[0].id,'done');
   assert.equal(decoded.walks[0].points[1].lat,46.00017);
   assert.equal(decoded.walks[0].mode,'gps');
+  assert.deepEqual(decoded.walks[0].territoryPoints,territoryPoints);
   assert.deepEqual(decoded.savedOutings,['parc-des-evaux']);
   assert.equal(file.profile.draft,undefined);
 });
