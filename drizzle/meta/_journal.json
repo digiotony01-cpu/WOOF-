@@ -15,6 +15,13 @@
       "when": 1796309028621,
       "tag": "0001_woof_experiences",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796338800000,
+      "tag": "0002_woof_missing_dogs",
+      "breakpoints": true
     }
   ]
 }

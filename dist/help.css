@@ -66,3 +66,29 @@
   .help-service .button{justify-self:stretch}
   .help-form-actions .primary{flex:1 0 100%}
 }
+
+.sos-local { display: grid; gap: 12px; }
+.sos-lost-button, .sos-send-button {
+  background: #ad1f37;
+  border: 1px solid #ad1f37;
+  color: #fff;
+}
+.sos-lost-button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 14px;
+  padding: clamp(14px, 3vw, 22px);
+  border-radius: 17px;
+  width: 100%;
+}
+.sos-lost-button strong { display: block; font: 800 clamp(21px, 5vw, 30px)/1.1 var(--display); }
+.sos-lost-button small { display: block; font-size: .95rem; margin-top: 5px; }
+.sos-lost-button i { width: 33px; height: 33px; }
+.sos-lost-button img { filter: brightness(0) invert(1); }
+.sos-lost-button:hover, .sos-send-button:hover { background: #8d172d; }
+.sos-local [data-sos-status]:empty, .sos-local [data-sos-owner]:empty, .sos-local [data-sos-inbox]:empty { display: none; }
+.sos-owned { margin-bottom: 6px; }
+.sos-local [data-sos-inbox] { display: grid; gap: 6px; }
+.sos-dog-card { display: grid; gap: 8px; overflow-wrap: anywhere; }
+.sos-dog-card img { width: min(100%, 240px); border-radius: 14px; }

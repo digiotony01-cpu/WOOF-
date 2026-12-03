@@ -1,6 +1,6 @@
-const cacheName='woof-demo-shell-0.43.0';
+const cacheName='woof-demo-shell-0.44.0';
 const shell=[
-  '/','/app.js?v=43','/demo.js?v=43','/vendor/h3.js','/places.js?v=40','/style.css?v=40',
+  '/','/app.js?v=44','/demo.js?v=43','/vendor/h3.js','/places.js?v=40','/style.css?v=40',
   '/outings.js?v=40','/outing-panel.js?v=40','/outings.css?v=40','/walk.css?v=43','/share-walk.js?v=40','/share-studio.js?v=40',
   '/woof-story-cover.webp?v=40','/woof-feed-cover.webp?v=40','/walk-replay.js?v=40',
   '/traced-outings.js?v=40','/footprint.js?v=40','/gps-session.js?v=40','/native-location.js?v=40','/data/outings/index.json?v=40',
@@ -11,7 +11,7 @@ const shell=[
   '/relay-ui.js?v=40','/refuge-walks.js?v=40','/experiences.css?v=40',
   '/backup.js?v=43','/backup-photos.js?v=40','/walk-history.js?v=41','/favorites.js?v=40',
   '/adventure-ui.js?v=41','/adventures.js?v=40','/adventures.css?v=40','/rewards.js?v=41','/play-feedback.css?v=40',
-  '/dogs-ui.js?v=41','/dog-friends.js?v=40','/dogs.css?v=40','/help-ui.js?v=40','/help.css?v=40',
+  '/dogs-ui.js?v=41','/dog-friends.js?v=40','/dogs.css?v=40','/help-ui.js?v=44','/sos-alerts.js?v=44','/help.css?v=44',
   '/photos.css?v=40','/photo-store.js?v=40','/photo-ui.js?v=40','/photo-camera.js?v=40','/icons/camera.svg',
   '/directory.css?v=40','/directory.js?v=40','/data/lieux-utiles-france.json?v=40',
   '/launch.css?v=40','/launch.js?v=40',
@@ -51,4 +51,29 @@ self.addEventListener('fetch',event=>{
       return response;
     }));
   }
+});
+
+self.addEventListener('push',event=>{
+  event.waitUntil((async()=>{
+    let alert;
+    try {
+      const data=event.data?.json();
+      if(/^[a-f0-9]{32}$/.test(data?.id)&&typeof data.name==='string'&&typeof data.place==='string') alert=data;
+    } catch {}
+    await self.registration.showNotification(alert?alert.name+' est recherché':'Alerte SOS WOOF',{
+      body:alert?'Dernier lieu signalé · '+alert.place:'Ouvre WOOF pour consulter les alertes de ton secteur.',
+      icon:'/woof-192.png',tag:'woof-sos',data:{path:alert?'/#sos='+alert.id:'/#sos'},
+    });
+  })());
+});
+self.addEventListener('notificationclick',event=>{
+  if(event.notification.tag!=='woof-sos') return;
+  event.notification.close();
+  event.waitUntil((async()=>{
+    const url=new URL(event.notification.data?.path??'/#sos',self.location.origin);
+    const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const client=clients.find(item=>item.url.startsWith(self.location.origin+'/'));
+    if(client) {await client.navigate(url.href);await client.focus();}
+    else await self.clients.openWindow(url.href);
+  })());
 });

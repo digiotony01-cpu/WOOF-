@@ -7,9 +7,10 @@ const draftFields = [...requiredFields, 'behavior'];
 const photoLimit = 3;
 const dateFormat = new Intl.DateTimeFormat('fr-FR', {dateStyle: 'long'});
 
-export function renderHelp() {
+export function renderHelp(sos='') {
   return `
     <div class="help-hub" data-help>
+      ${sos}
       <section class="panel help-services" aria-labelledby="help-services-title">
         <div class="help-services-lead">
           <i data-icon="heart-handshake" aria-hidden="true"></i>

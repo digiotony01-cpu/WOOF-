@@ -25,7 +25,7 @@ import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=40';
 import {renderAdventurePage,renderAdventureDetail,renderGpsWeek,updateAdventureCard} from './adventure-ui.js?v=41';
 import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=41';
 import {dogTraits,friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=40';
-import {renderHelp, bindHelp} from './help-ui.js?v=40';
+import {renderHelp, bindHelp} from './help-ui.js?v=44';
 import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=40';
 import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=40';
 import {mountWalkReplay} from './walk-replay.js?v=40';
@@ -35,6 +35,7 @@ import {rewardGain,rewardProgress} from './rewards.js?v=41';
 import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,territoryDiameters,trackPointCount,validPosition} from './footprint.js?v=40';
 import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=41';
 import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=40';
+import {renderSosAlerts,mountSosAlerts,openSosReport} from './sos-alerts.js?v=44';
 const hosted = document.documentElement.dataset.mode === 'hosted';
 const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=43') : {};
 const {localWalkApi} = hosted ? await import('./walk-storage.js?v=43') : {};
@@ -81,6 +82,7 @@ const timer = ms => Math.floor(Math.max(0,ms)/60_000)+':'+String(Math.floor(Math
 function pageFromHash() {
   const route=location.hash.slice(1);
   if(hosted&&route.startsWith('ami=')) return 'community';
+  if(hosted&&/^sos=[a-f0-9]{32}$/.test(route)) return 'sos';
   if(route.startsWith('relais=')) return 'experiences';
   return Object.hasOwn(pages,route)?route:'walk';
 }
@@ -367,7 +369,7 @@ function render() {
     adventures:()=>'<section class="panel experience-adventures"><h2>Expériences</h2><p>Une balade à son rythme, un relais à deux ou un souvenir à garder.</p>'+action('experience-menu','Ouvrir les expériences','primary','paw-print')+'</section>'+adventurePage()+progressPanel(),
     experiences:()=>experiencesPage({dogs:me?.dogs,escape}),
     community:()=>hosted?renderFriends(me,incomingFriend):'<section class="panel"><h2>Les amis de ton chien</h2><p class="muted">Le carnet d’amis est disponible dans la démo.</p></section>',
-    sos:renderHelp};
+    sos:()=>renderHelp(hosted?renderSosAlerts():'')};
   const heading=page==='album'||page==='walk'&&hosted&&(!draft&&chosenMode===gpsMode||localGps())?'':'<div class="detail-head"><h1>'+pages[page]+'<span>.</span></h1></div>';
   $('#detail-page').innerHTML=heading+'<div class="stack">'+renderers[page]()+'</div>';
   icons($('#detail-page'));
@@ -396,7 +398,11 @@ function render() {
       mountedWalkPhotos={section,id:photoWalkId,scope};
     }
   }
-  if(page==='sos') disposeHelp=bindHelp($('#detail-page'));
+  if(page==='sos') {
+    const releaseHelp=bindHelp($('#detail-page'));
+    const releaseSos=hosted?mountSosAlerts($('[data-sos-local]'),{modal}):undefined;
+    disposeHelp=()=>{releaseHelp?.();releaseSos?.();};
+  }
   if(page==='experiences') bindExperiences($('#detail-page'),{dogs:me?.dogs,escape,modal,notice,
     center:()=>localOutingOrigin||selectedCity,prepare:prepareHeroGps,refresh:refreshExperiences});
   mountWalkMap();
@@ -474,7 +480,7 @@ function settingsPage() {
     action('demo','Essayer un trajet simulé','outline','footprints')+'</div></section>':'';
   return sounds+install+walkOptions+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.43.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.44.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les zones de pipi des balades GPS restent privées sur cet appareil.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -2463,6 +2469,11 @@ function previewTransfer() {
 }
 
 const handlers={
+  'sos-report':()=>openSosReport({dogs:me?.dogs??[],selectedDog,modal,escape,onPublished:alertId=>{
+    history.replaceState(null,'','#sos='+alertId);
+    render();
+    notice('Alerte publiée dans le secteur.');
+  }}),
   'walk-camera':()=>$('.walk-photo-panel [data-photo-camera]')?.click(),
   'album-camera':()=>{
     nav('walk');
@@ -3065,6 +3076,7 @@ window.addEventListener('popstate',()=>{
   if(hosted&&location.hash.startsWith('#ami=')) incomingFriend=friendFromHash(location.hash);
   const next=pageFromHash();
   if(next!==page&&location.hash!=='#content') nav(next,{updateUrl:false,restore:true});
+  else if(next==='sos'&&location.hash.startsWith('#sos=')) render();
   else if(next==='community') render();
   openIncomingWalkLink();
 });
