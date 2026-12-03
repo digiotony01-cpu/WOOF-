@@ -1,10 +1,10 @@
-import {collectRewards,rewardProgress} from './rewards.js?v=40';
+import {collectRewards,rewardProgress} from './rewards.js?v=41';
 import {cleanFriend,dogProfile} from './dog-friends.js?v=40';
 import {footprintStatus,pointDistance,recordedDistance,territoryDiameters,validPosition} from './footprint.js?v=40';
 import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=40';
-import {createBackup,mergeBackup} from './backup.js?v=40';
+import {createBackup,mergeBackup} from './backup.js?v=41';
 import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=40';
-import {cleanWalkTitle} from './walk-history.js?v=40';
+import {cleanWalkTitle} from './walk-history.js?v=41';
 import {publicOutingId} from './walk-links.js?v=40';
 
 export const localProfileKey = 'woof-demo-v1';
@@ -166,7 +166,7 @@ export function demoApi(path,method,data) {
     return save();
   }
   if(path==='walks/discard-empty'&&method==='POST') {
-    if(state.draft?.id!==data?.id||state.draft.mode!==gpsMode||state.draft.points.length) {
+    if(state.draft?.id!==data?.id||state.draft.mode!==gpsMode||(state.draft.points.length||state.draft.territoryPoints?.length)) {
       throw new Error('Cette balade contient déjà un trajet ou a été fermée.');
     }
     state.draft=null;
@@ -200,10 +200,12 @@ export function demoApi(path,method,data) {
           const dog={...dogProfile({name:data.newDog,avatar:'sun'}),id:(state.dogs.at(-1)?.id??0)+1,socialId:crypto.randomUUID()};
           state.dogs.push(dog);
           result.dog=dog.id;
+          if(result.dogIds) result.dogIds=[dog.id];
         } else {
           const dog=state.dogs.find(dog=>dog.id===data.dog);
           if(!dog) throw new Error('Choisis un chien de ton carnet.');
           result.dog=dog.id;
+          if(result.dogIds) result.dogIds=[dog.id];
         }
         applyRewards();
         return save();

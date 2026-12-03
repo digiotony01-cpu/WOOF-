@@ -3,8 +3,8 @@ import {parseBackupPhotos} from './backup-photos.js?v=40';
 import {cleanFavorites} from './favorites.js?v=40';
 import {territoryDiameters,validPosition} from './footprint.js?v=40';
 import {gpsMode,simulationMode} from './gps-session.js?v=40';
-import {mergeRewardLedgers} from './rewards.js?v=40';
-import {cleanWalkTitle} from './walk-history.js?v=40';
+import {mergeRewardLedgers} from './rewards.js?v=41';
+import {cleanWalkTitle} from './walk-history.js?v=41';
 import {publicOutingId} from './walk-links.js?v=40';
 
 const format='woof-backup';
@@ -58,9 +58,17 @@ function normalizeWalk(value,dogs) {
     const {lat,lng,t}=point;
     return {lat,lng,t,gap:Boolean(point.gap),...(measurement(point.accuracy)?{accuracy:point.accuracy}:{})};
   });
+  const dogIds=value.dogIds;
+  if(dogIds!==undefined&&(!Array.isArray(dogIds)||dogIds.length>12||
+    new Set(dogIds).size!==dogIds.length||!dogIds.every(dog=>dogs.has(dog)))) invalid('chiens de la promenade');
+  const territoryPoints=value.territoryPoints;
+  if(territoryPoints!==undefined&&(!Array.isArray(territoryPoints)||territoryPoints.length>500||
+    !territoryPoints.every(validPosition))) invalid('zones de la promenade');
   const city=text(value.city,24), routeName=text(value.routeName,160);
   return {id:value.id,dog:value.dog,started:value.started,ended:value.ended,meters:value.meters,
     elapsed:value.elapsed??value.ended-value.started,mode:value.mode??simulationMode,points,
+    ...(dogIds?{dogIds}:{}),
+    ...(territoryPoints?{territoryPoints:territoryPoints.map(({lat,lng})=>({lat,lng}))}:{}),
     ...(timestamp(value.editedAt)?{editedAt:value.editedAt,title:cleanWalkTitle(value.title),favorite:value.favorite===true}:{}),
     ...(measurement(value.backgroundMs)&&value.backgroundMs>0?{backgroundMs:value.backgroundMs}:{}),
     ...(value.savedAt!==undefined?{savedAt:value.savedAt}:{}),
@@ -130,7 +138,7 @@ export function mergeBackup(current,backup,savedOutings) {
     const index=walkIndices.get(walk.id);
     if(index===undefined) {
       walkIndices.set(walk.id,walks.length);
-      walks.push({...walk,dog});
+      walks.push({...walk,dog,...(walk.dogIds?{dogIds:walk.dogIds.map(id=>remap.get(id))}:{})});
     } else {
       const local=walks[index];
       const associated=local.dog===null&&dog!==null;

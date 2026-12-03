@@ -22,11 +22,12 @@ export function gpsWeekProgress(profile,now=Date.now()) {
   const calendar=new Map(days.map((day,index)=>[day.key,index]));
   const dogs=new Map((profile?.dogs??[]).map(dog=>[dog.id,{id:dog.id,name:dog.name,days:new Set()}]));
   for(const walk of profile?.walks??[]) {
-    const dog=dogs.get(walk.dog);
-    if(!dog||walk.mode!==gpsMode||!Number.isSafeInteger(walk.ended)||walk.ended<monday.getTime()||walk.ended>now||
+    if(walk.mode!==gpsMode||!Number.isSafeInteger(walk.ended)||walk.ended<monday.getTime()||walk.ended>now||
         measuredTrackDistance(walk)<8) continue;
     const day=calendar.get(localDateKey(new Date(walk.ended)));
-    if(day!==undefined) dog.days.add(day);
+    if(day!==undefined) {
+      for(const dogId of walk.dogIds??[walk.dog]) dogs.get(dogId)?.days.add(day);
+    }
   }
   const progress=[...dogs.values()];
   return {key:days[0].key,days,dogs:progress,complete:progress.some(dog=>dog.days.size>=gpsWeekGoal)};

@@ -97,7 +97,7 @@ function avatar(dog, extra = '') {
 }
 
 function activity(dog, walks) {
-  const journal = walks.filter(walk => walk.dog === dog.id);
+  const journal = walks.filter(walk => (walk.dogIds??[walk.dog]).includes(dog.id));
   if (!journal.length) {
     return '<section class="panel dog-activity"><h2>Activité de ' + escape(dog.name) +
       '</h2><p class="muted">Sa première sortie apparaîtra ici une fois enregistrée.</p></section>';
