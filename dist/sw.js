@@ -1,7 +1,7 @@
-const cacheName='woof-demo-shell-0.41.0';
+const cacheName='woof-demo-shell-0.42.0';
 const shell=[
-  '/','/app.js?v=41','/demo.js?v=41','/vendor/h3.js','/places.js?v=40','/style.css?v=40',
-  '/outings.js?v=40','/outing-panel.js?v=40','/outings.css?v=40','/walk.css?v=41','/share-walk.js?v=40','/share-studio.js?v=40',
+  '/','/app.js?v=42','/demo.js?v=41','/vendor/h3.js','/places.js?v=40','/style.css?v=40',
+  '/outings.js?v=40','/outing-panel.js?v=40','/outings.css?v=40','/walk.css?v=42','/share-walk.js?v=40','/share-studio.js?v=40',
   '/woof-story-cover.webp?v=40','/woof-feed-cover.webp?v=40','/walk-replay.js?v=40',
   '/traced-outings.js?v=40','/footprint.js?v=40','/gps-session.js?v=40','/native-location.js?v=40','/data/outings/index.json?v=40',
   '/route-guide.js?v=40','/gpx.js?v=40','/gps-week.js?v=41','/field-challenges.js?v=40','/pilot.js?v=40',
