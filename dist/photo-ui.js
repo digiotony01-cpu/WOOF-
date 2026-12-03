@@ -1,7 +1,7 @@
-import {PHOTO_ACCEPT,addPhoto,listPhotos,deletePhoto,sharePhoto,createPhotoUrls} from './photo-store.js?v=39';
-import {mountPhotoCamera} from './photo-camera.js?v=39';
+import {PHOTO_ACCEPT,addPhoto,listPhotos,deletePhoto,sharePhoto,createPhotoUrls} from './photo-store.js?v=40';
+import {mountPhotoCamera} from './photo-camera.js?v=40';
 
-import {playCue,reveal} from './feedback.js?v=39';
+import {playCue,reveal} from './feedback.js?v=40';
 
 const pageSize=24;
 const date=new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium'});

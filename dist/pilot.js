@@ -1,5 +1,5 @@
-import {gpsMode} from './gps-session.js?v=39';
-import {measuredTrackDistance} from './footprint.js?v=39';
+import {gpsMode} from './gps-session.js?v=40';
+import {measuredTrackDistance} from './footprint.js?v=40';
 
 const key='woof-pilot-v1';
 const measures=['gpsPrepared','gpsStarted','gpsInterrupted'];

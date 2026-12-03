@@ -1,5 +1,5 @@
-import {playCue,reveal} from './feedback.js?v=39';
-import {canShareData,cardFile,makeCard} from './share-walk.js?v=39';
+import {playCue,reveal} from './feedback.js?v=40';
+import {canShareData,cardFile,makeCard} from './share-walk.js?v=40';
 
 const draftKey = 'woof:missing-dog-draft:v1';
 const requiredFields = ['name', 'date', 'place', 'description'];
@@ -178,8 +178,9 @@ async function decodePhoto(photo) {
   }
 }
 
-export async function renderPoster(message,photos,format='poster') {
-  const results=await Promise.allSettled(Array.from(photos).slice(0,photoLimit).map(decodePhoto));
+export async function renderPoster(message,photos=[],format='poster') {
+  const selected=photos instanceof Blob?[photos]:Array.from(photos??[]);
+  const results=await Promise.allSettled(selected.slice(0,photoLimit).map(decodePhoto));
   const images=results.flatMap(result=>result.status==='fulfilled'?[result.value]:[]);
   const photoUnavailable=images.length!==results.length;
   const story=format==='story';

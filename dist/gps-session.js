@@ -1,4 +1,4 @@
-import {pointDistance,validPosition} from './footprint.js?v=39';
+import {pointDistance,validPosition} from './footprint.js?v=40';
 
 export const gpsMode='gps';
 export const simulationMode='simulation';

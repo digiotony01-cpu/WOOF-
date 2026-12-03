@@ -1,4 +1,4 @@
-import {publicWoofBase} from './native-location.js?v=39';
+import {publicWoofBase} from './native-location.js?v=40';
 export const traits = {
   sex:{label:'Sexe',options:{female:'Femelle',male:'Mâle'}},
   temperament:{label:'Tempérament',options:{calm:'Calme',curious:'Curieux',playful:'Joueur',active:'Très actif',shy:'Craintif',sensitive:'Sensible'}},

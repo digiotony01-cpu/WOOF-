@@ -1,5 +1,5 @@
-import {recordedDistance} from './footprint.js?v=39';
-import {demoApi,localProfileKey} from './demo.js?v=39';
+import {recordedDistance} from './footprint.js?v=40';
+import {demoApi,localProfileKey} from './demo.js?v=40';
 
 let opening;
 function openTracks() {

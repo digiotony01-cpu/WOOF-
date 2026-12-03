@@ -1,4 +1,4 @@
-import {mountMapDiscovery} from './map-discovery.js?v=39';
+import {mountMapDiscovery} from './map-discovery.js?v=40';
 
 const vectorStyle='https://tiles.openfreemap.org/styles/liberty';
 const assets=new URL('./vendor/maplibre/',import.meta.url);
@@ -82,7 +82,7 @@ function pinElement(icon,title,kind,action) {
   return element;
 }
 
-function approximateArea(layer,feature) {
+function circularArea(layer,feature,kind) {
   const [lng,lat]=feature.geometry.coordinates;
   const bounds=layer.getBounds();
   const width=(bounds.getEast()-bounds.getWest())/2;
@@ -92,7 +92,7 @@ function approximateArea(layer,feature) {
     return [lng+width*Math.cos(angle),lat+height*Math.sin(angle)];
   });
   feature.geometry={type:'Polygon',coordinates:[[...ring,ring[0]]]};
-  feature.properties={kind:'friend',color:layer.options.color};
+  feature.properties={kind,color:layer.options.color};
   return feature;
 }
 
@@ -158,8 +158,8 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
       const feature=layer.toGeoJSON?.();
       if(!feature) return;
       if(feature.geometry.type==='Point') {
-        if(kind==='friend'&&layer.getBounds) {
-          features.push(approximateArea(layer,feature));
+        if((kind==='friend'||kind==='zone')&&layer.getBounds) {
+          features.push(circularArea(layer,feature,kind));
           return;
         }
         const content=layer.getTooltip?.()?.getContent()??layer.getPopup?.()?.getContent();
