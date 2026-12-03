@@ -13,6 +13,9 @@
 .album-teaser{min-height:178px;padding:16px}.album-teaser>img{object-position:74% 44%}.album-teaser h2{font-size:25px;max-width:12ch}
 .photo-panel{padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:15px;margin-top:12px;color:var(--ink)}
 .photo-heading{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
+.photo-actions{display:flex;flex-wrap:wrap;gap:7px}
+.photo-camera video{display:block;width:100%;max-height:min(53dvh,520px);border-radius:14px;object-fit:contain;background:#0c292e;margin-bottom:10px}
+.photo-camera [role="status"]:empty{display:none}
 .photo-heading h2{font-size:20px;margin:0}.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,143px),1fr));gap:12px;margin-top:12px}
 .photo-grid>p{grid-column:1/-1}.button.photo-tile{padding:0;display:grid;overflow:hidden;justify-content:stretch;gap:0;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .photo-tile img{width:100%;aspect-ratio:4/3;object-fit:cover}.photo-tile span{padding:9px;text-align:left;font-size:14px}

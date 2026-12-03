@@ -1,11 +1,11 @@
-import {cleanFriend,dogProfile} from './dog-friends.js?v=37';
-import {parseBackupPhotos} from './backup-photos.js?v=37';
-import {cleanFavorites} from './favorites.js?v=37';
-import {validPosition} from './footprint.js?v=37';
-import {gpsMode,simulationMode} from './gps-session.js?v=37';
-import {mergeRewardLedgers} from './rewards.js?v=37';
-import {cleanWalkTitle} from './walk-history.js?v=37';
-import {publicOutingId} from './walk-links.js?v=37';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=38';
+import {parseBackupPhotos} from './backup-photos.js?v=38';
+import {cleanFavorites} from './favorites.js?v=38';
+import {validPosition} from './footprint.js?v=38';
+import {gpsMode,simulationMode} from './gps-session.js?v=38';
+import {mergeRewardLedgers} from './rewards.js?v=38';
+import {cleanWalkTitle} from './walk-history.js?v=38';
+import {publicOutingId} from './walk-links.js?v=38';
 
 const format='woof-backup';
 const version=1;

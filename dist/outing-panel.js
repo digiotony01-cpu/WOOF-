@@ -1,9 +1,9 @@
-import {findOutings, getOuting, outingFilters} from './outings.js?v=37';
+import {findOutings, getOuting, outingFilters} from './outings.js?v=38';
 
-import {playCue,reveal} from './feedback.js?v=37';
-import {loadSavedTrace,nearbyOutingRows,outingDurations,tracedOutings} from './traced-outings.js?v=37';
-import {outingAccessLabel,outingSourceLabel} from './outing-details.js?v=37';
-import {readLocalFavorites,writeLocalFavorites} from './favorites.js?v=37';
+import {playCue,reveal} from './feedback.js?v=38';
+import {loadSavedTrace,nearbyOutingRows,outingDurations,tracedOutings} from './traced-outings.js?v=38';
+import {outingAccessLabel,outingSourceLabel} from './outing-details.js?v=38';
+import {readLocalFavorites,writeLocalFavorites} from './favorites.js?v=38';
 
 const pageSize=12;
 const distanceFormat=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1});

@@ -1,4 +1,4 @@
-import {inspectPhoto} from './photo-store.js?v=37';
+import {inspectPhoto} from './photo-store.js?v=38';
 
 export const maxBackupMB=64;
 const maxPhotoBytes=36*1024*1024;
@@ -17,7 +17,8 @@ function references({dogs,walks}) {
 }
 
 function linkedTo({dogId,walkId},refs) {
-  return refs.dogs.has(dogId)&&(walkId===null||refs.walks.get(walkId)?.dog===dogId);
+  if(walkId===null) return refs.dogs.has(dogId);
+  return refs.walks.get(walkId)?.dog===dogId&&(dogId===null||refs.dogs.has(dogId));
 }
 
 function encode(bytes) {
@@ -31,7 +32,10 @@ function encode(bytes) {
 
 export async function includeBackupPhotos(backup,photos) {
   const refs=references(backup.profile);
-  const included=photos.filter(photo=>linkedTo(photo,refs));
+  const included=photos.map(photo=>{
+    const walk=photo.dogId===null&&photo.walkId!==null&&refs.walks.get(photo.walkId);
+    return walk?{...photo,dogId:walk.dog}:photo;
+  }).filter(photo=>linkedTo(photo,refs));
   checkBudget(included.length,included.reduce((total,photo)=>total+photo.blob.size,0));
   const items=[];
   for(const {id,dogId,walkId,createdAt,blob} of included) {
@@ -71,7 +75,8 @@ export function matchBackupPhotos(backup,profile,dogIds) {
   const target=references(profile), origin=references(backup);
   const matching=[];
   for(const photo of backup.photos??[]) {
-    const linked={...photo,dogId:dogIds[photo.dogId]};
+    const dogId=photo.dogId===null?target.walks.get(photo.walkId)?.dog:dogIds[photo.dogId];
+    const linked={...photo,dogId};
     if(!linkedTo(linked,target)) continue;
     if(photo.walkId!==null&&origin.walks.get(photo.walkId).started!==target.walks.get(photo.walkId).started) continue;
     matching.push(linked);

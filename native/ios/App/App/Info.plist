@@ -26,6 +26,8 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>WOOF utilise ta position seulement pour enregistrer la balade que tu démarres, même si tu ranges ton téléphone.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>WOOF ouvre l’appareil photo quand tu choisis de prendre une photo de ta balade.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>

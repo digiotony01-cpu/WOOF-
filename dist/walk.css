@@ -18,6 +18,18 @@
   touch-action: manipulation;
 }
 
+.walk-dock-actions:has(.walk-camera) {
+  grid-template-columns:repeat(2,minmax(0,1fr)) 48px;
+}
+.walk-dock-actions:has(.walk-camera):has([data-action="mark"]) {
+  grid-template-columns:repeat(3,minmax(0,1fr)) 48px;
+}
+.walk-dock .walk-camera {
+  color:var(--ink);background:var(--lime);border-color:#b78144;padding:0;
+}
+.walk-dock .walk-camera i {width:22px;height:22px}
+.walk-dock .walk-camera img {filter:none}
+
 .walk-dock-main {
   width: 100%;
 }
@@ -132,6 +144,7 @@
     padding-inline: 6px;
     font-size: 13px;
   }
+  .walk-dock-actions:has(.walk-camera):has([data-action="mark"]) .button:not(.walk-camera) i {display:none}
 
   .walk-dock .button i {
     width: 15px;

@@ -1,5 +1,5 @@
-import {validPosition} from './footprint.js?v=37';
-import {prepareRoute} from './route-guide.js?v=37';
+import {validPosition} from './footprint.js?v=38';
+import {prepareRoute} from './route-guide.js?v=38';
 
 const xml={ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&apos;' };
 const escape=value=>String(value).replace(/[&<>"']/g,char=>xml[char]);

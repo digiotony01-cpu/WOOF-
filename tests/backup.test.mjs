@@ -151,3 +151,17 @@ test('a corrupt, duplicate or orphaned photo is rejected before any restore',asy
   }
   await assert.rejects(includeBackupPhotos(createBackup(source,[],time),Array(501).fill(photo('pic'))),/500 photos/);
 });
+
+test('a photo taken before choosing a dog survives backup and later assignment',async()=>{
+  const source=profile('Tan',otherIdentity);
+  source.walks=[{...walk('solo'),dog:null}];
+  const savedPhoto={...photo('scene','solo'),dogId:null};
+  const archive=await includeBackupPhotos(createBackup(source,[],time),[savedPhoto]);
+  const backup=await parseBackup(JSON.stringify(archive));
+  assert.equal(backup.photos[0].dogId,null);
+  assert.equal(matchBackupPhotos(backup,source,{})[0].dogId,null);
+  source.walks[0].dog=1;
+  assert.equal(matchBackupPhotos(backup,source,{})[0].dogId,1);
+  const assigned=await includeBackupPhotos(createBackup(source,[],time),[savedPhoto]);
+  assert.equal((await parseBackup(JSON.stringify(assigned))).photos[0].dogId,1);
+});

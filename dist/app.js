@@ -1,43 +1,43 @@
-import {nativeLocation} from './native-location.js?v=37';
-import {mountLiveFriends} from './live-friends.js?v=37';
-import {mountMapExplore} from './map-explore.js?v=37';
-import {bindExperiences,experiencesPage} from './experiences-ui.js?v=37';
-import {clearExperiences,experiencesState} from './experience-data.js?v=37';
-import {mountSensoryMap} from './sensory-map.js?v=37';
-import {fieldChallenges} from './field-challenges.js?v=37';
-import {buildPilotReport,clearPilotMeasures,recordPilotMeasure} from './pilot.js?v=37';
-import {reportOptions,mountShareStudio} from './share-studio.js?v=37';
-import {mountPhotos} from './photo-ui.js?v=37';
-import {photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=37';
-import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=37';
-import {mountOutingPanel} from './outing-panel.js?v=37';
-import {findOutings,getOuting,outingFilters} from './outings.js?v=37';
-import {outingAccessLabel,outingDirections,outingSourceLabel} from './outing-details.js?v=37';
-import {loadSavedTrace,outingTrack} from './traced-outings.js?v=37';
-import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=37';
-import {parseBackup} from './backup.js?v=37';
-import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=37';
-import {publicOutingId,readWalkLink,shortChallenge,shortWalkStats,walkLink} from './walk-links.js?v=37';
-import {filterWalkHistory,historyPageSize,historyPeriods,walkTitleLimit} from './walk-history.js?v=37';
-import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=37';
-import {averageWalkSpeed,canShareData,duoReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=37';
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=37';
-import {renderAdventurePage,renderAdventureDetail,renderGpsWeek,updateAdventureCard} from './adventure-ui.js?v=37';
-import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=37';
-import {dogTraits,friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=37';
-import {renderHelp, bindHelp} from './help-ui.js?v=37';
-import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=37';
-import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=37';
-import {mountWalkReplay} from './walk-replay.js?v=37';
-import {bindInstallCard,isInstalled} from './launch.js?v=37';
-import {mountDirectory} from './directory.js?v=37';
-import {rewardGain,rewardProgress} from './rewards.js?v=37';
-import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,trackPointCount,validPosition} from './footprint.js?v=37';
-import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=37';
-import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=37';
+import {nativeLocation} from './native-location.js?v=38';
+import {mountLiveFriends} from './live-friends.js?v=38';
+import {mountMapExplore} from './map-explore.js?v=38';
+import {bindExperiences,experiencesPage} from './experiences-ui.js?v=38';
+import {clearExperiences,experiencesState} from './experience-data.js?v=38';
+import {mountSensoryMap} from './sensory-map.js?v=38';
+import {fieldChallenges} from './field-challenges.js?v=38';
+import {buildPilotReport,clearPilotMeasures,recordPilotMeasure} from './pilot.js?v=38';
+import {reportOptions,mountShareStudio} from './share-studio.js?v=38';
+import {mountPhotos} from './photo-ui.js?v=38';
+import {photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=38';
+import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=38';
+import {mountOutingPanel} from './outing-panel.js?v=38';
+import {findOutings,getOuting,outingFilters} from './outings.js?v=38';
+import {outingAccessLabel,outingDirections,outingSourceLabel} from './outing-details.js?v=38';
+import {loadSavedTrace,outingTrack} from './traced-outings.js?v=38';
+import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=38';
+import {parseBackup} from './backup.js?v=38';
+import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=38';
+import {publicOutingId,readWalkLink,shortChallenge,shortWalkStats,walkLink} from './walk-links.js?v=38';
+import {filterWalkHistory,historyPageSize,historyPeriods,walkTitleLimit} from './walk-history.js?v=38';
+import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=38';
+import {averageWalkSpeed,canShareData,duoReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=38';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=38';
+import {renderAdventurePage,renderAdventureDetail,renderGpsWeek,updateAdventureCard} from './adventure-ui.js?v=38';
+import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=38';
+import {dogTraits,friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=38';
+import {renderHelp, bindHelp} from './help-ui.js?v=38';
+import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=38';
+import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=38';
+import {mountWalkReplay} from './walk-replay.js?v=38';
+import {bindInstallCard,isInstalled} from './launch.js?v=38';
+import {mountDirectory} from './directory.js?v=38';
+import {rewardGain,rewardProgress} from './rewards.js?v=38';
+import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,trackPointCount,validPosition} from './footprint.js?v=38';
+import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=38';
+import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=38';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=37') : {};
-const {localWalkApi} = hosted ? await import('./walk-storage.js?v=37') : {};
+const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=38') : {};
+const {localWalkApi} = hosted ? await import('./walk-storage.js?v=38') : {};
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -341,7 +341,7 @@ function render() {
     return;
   }
   $('#detail-page').dataset.section=page;
-  const renderers={album:()=>'<header class="album-cover album-feature"><img src="walk-album-1100.webp?v=37" srcset="walk-album-640.webp?v=37 640w, walk-album-1100.webp?v=37 1100w" sizes="(max-width: 690px) calc(100vw - 26px), 1050px" alt="" width="1100" height="733" decoding="async"><h1>Balades<br>en images<span>.</span></h1></header>'+
+  const renderers={album:()=>'<header class="album-cover album-feature"><img src="walk-album-1100.webp?v=38" srcset="walk-album-640.webp?v=38 640w, walk-album-1100.webp?v=38 1100w" sizes="(max-width: 690px) calc(100vw - 26px), 1050px" alt="" width="1100" height="733" decoding="async"><h1>Balades<br>en images<span>.</span></h1></header>'+
     (me?'<section class="panel photo-panel" id="photos-album"></section>':guest('Ouvre ta démo ou ton compte pour créer ton album.')),walk:walkPage,dogs:dogsPage,settings:settingsPage,
     adventures:()=>'<section class="panel experience-adventures"><h2>Expériences</h2><p>Une balade à son rythme, un relais à deux ou un souvenir à garder.</p>'+action('experience-menu','Ouvrir les expériences','primary','paw-print')+'</section>'+adventurePage()+progressPanel(),
     experiences:()=>experiencesPage({dogs:me?.dogs,escape}),
@@ -367,7 +367,7 @@ function render() {
         disposePhotos=mountPhotos(section,{scope,dogId:dog.id,portrait:true});
       }
     }
-    if(page==='walk'&&draft&&draft.dog!==null) {
+    if(page==='walk'&&draft) {
       const section=document.createElement('section');
       section.className='photo-panel walk-photo-panel';
       $('.walk-panel').append(section);
@@ -429,7 +429,7 @@ function settingsPage() {
     icon('volume-2')+' Musique <span class="sound-state" aria-hidden="true"></span></button>'+
     '<p class="muted">L’ambiance s’efface sous les sons de confirmation et se met en pause quand tu quittes WOOF.</p></div></div></section>':'';
   const install='<section class="panel install-card" id="install-card" hidden>'+
-    '<img src="woof-192.png?v=37" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
+    '<img src="woof-192.png?v=38" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
     '<p class="muted">Ouvre WOOF comme une application.</p></div>'+
     '<button type="button" class="button primary" data-install hidden>Installer WOOF</button>'+
     '<p class="muted install-instructions">Dans le menu du navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p></section>';
@@ -447,7 +447,7 @@ function settingsPage() {
     action('pilot-clear','Effacer les compteurs de test')+'</div></section>':'';
   return sounds+install+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.37.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.38.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les empreintes de territoire se jouent dans les simulations.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -469,7 +469,8 @@ function walkDock() {
       '<div class="walk-dock-actions">'+
       action('pause',draft.paused?'Reprendre':'Pause',draft.paused?'primary':'outline','pause')+
       (canTryMark?'<button class="button outline" data-action="mark" aria-describedby="footprint-status" aria-label="Poser une empreinte">'+icon('hexagon')+' Empreinte</button>':'')+
-      action('finish','Terminer',!canAdvance&&demo&&!draft.paused?'primary':'outline','square')+'</div>';
+      action('finish','Terminer',!canAdvance&&demo&&!draft.paused?'primary':'outline','square')+
+      '<button class="button outline walk-camera" type="button" data-action="walk-camera" aria-label="Prendre une photo" title="Prendre une photo">'+icon('camera')+'</button></div>';
   return '<section class="walk-dock" aria-label="Commandes de promenade">'+controls+
     (canTryMark?'<p id="footprint-status" class="footprint-status" role="status"></p>':'')+'</section>';
 }
@@ -899,7 +900,7 @@ function shareDog(dog) {
     const url=field.value;
     qrButton.disabled=true;
     try {
-      const {default:qrcode}=await import('./vendor/qrcode.js?v=37');
+      const {default:qrcode}=await import('./vendor/qrcode.js?v=38');
       if(!field.isConnected||field.value!==url) return;
       const qr=qrcode(0,'M');
       qr.addData(url);
@@ -1756,12 +1757,21 @@ function tick() {
 setInterval(tick,1000);
 async function confirmFinish() {
   if(!draft||savingWalk) return;
+  if($('.walk-session [data-photo-saving]')) throw new Error('Attends que la photo soit enregistrée.');
   stopDemoPlayback();
   if(draft.ended) return finish();
   const walkId=draft.id;
   if(deviceGps()&&!draft.paused) await readNativeGps();
   if(draft?.id!==walkId||savingWalk) return;
   if(localGps()&&!draft.points.length) {
+    const photos=await listPhotos(photoAccountKey(me,{hosted}),{walkId}).catch(()=>null);
+    if(draft?.id!==walkId||savingWalk) return;
+    if(!photos||photos.length) {
+      modal('Garder le souvenir de la balade','<p>Tu peux enregistrer cette sortie sans tracé GPS et retrouver tes photos dans l’album.</p>'+
+        '<div class="actions walk-confirm-actions">'+action('close','Revenir à la sortie')+
+        action('finish-confirm','Enregistrer la sortie','primary','square')+'</div>');
+      return;
+    }
     modal('Quitter la sortie','<p>Aucun point GPS n’a été enregistré. Tu peux reprendre la balade ou quitter cette sortie vide.</p>'+
       '<div class="actions walk-confirm-actions">'+action('close','Revenir à la sortie')+
       action('finish-empty','Quitter la sortie','primary')+'</div>');
@@ -1864,6 +1874,9 @@ function clearActiveWalk() {
 async function discardEmptyGps() {
   if(!draft||savingWalk) return;
   const walkId=draft.id;
+  const photos=await listPhotos(photoAccountKey(me,{hosted}),{walkId}).catch(()=>null);
+  if(draft?.id!==walkId||savingWalk) return;
+  if(!photos||photos.length) return confirmFinish();
   if(deviceGps()&&!draft.paused) {
     await readNativeGps({stop:true});
     if(draft?.id!==walkId||savingWalk) return;
@@ -2030,8 +2043,8 @@ function renderWalkRecap(walk,{earned=[],missions=[],rewards=null,gpsDay,challen
     (firstPlace?'<p class="walk-gap-note">'+icon('map-pin')+' Première sortie ici · '+escape(walk.routeName)+'</p>':'')+
     (challengeCompleted?'<p class="walk-gap-note">'+icon('circle-check')+' Le défi de la petite balade est terminé.</p>':'')+
     '<div class="walk-recap-route"></div>'+
-    (walk.dog===null&&hosted?'<section class="panel walk-assign"><h4>Un souvenir avec ton chien</h4><p>Associe ce trajet à sa fiche pour retrouver la balade et y ajouter tes photos.</p>'+
-      action('history-assign','Associer à mon chien','outline','dog')+'</section>':'<section class="photo-panel walk-photo-panel"></section>')+
+    (walk.dog===null&&hosted?'<section class="panel walk-assign"><h4>Un souvenir avec ton chien</h4><p>Associe ce trajet à sa fiche pour retrouver la balade dans son carnet.</p>'+
+      action('history-assign','Associer à mon chien','outline','dog')+'</section>':'')+'<section class="photo-panel walk-photo-panel"></section>'+
     '<div class="actions walk-recap-actions">'+action('history-share','Partager cette balade','primary')+
       (canRepeat?action('history-repeat','Refaire ce parcours','outline','route'):'')+
       (canExport?action('history-gpx','Exporter le trajet GPX','outline','route'):'')+
@@ -2249,6 +2262,7 @@ function previewTransfer() {
 }
 
 const handlers={
+  'walk-camera':()=>$('.walk-session .walk-photo-panel [data-photo-camera]')?.click(),
   'experience-menu':()=>nav('experiences'),
   'sensory-map':()=>sensoryMap.toggle(),
   'open-sensory':()=>{nav('map');$('.map-heading').scrollIntoView({block:'start'});sensoryMap.toggle(true);},

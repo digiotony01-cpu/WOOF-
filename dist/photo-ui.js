@@ -1,6 +1,7 @@
-import {PHOTO_ACCEPT,addPhoto,listPhotos,deletePhoto,sharePhoto,createPhotoUrls} from './photo-store.js?v=37';
+import {PHOTO_ACCEPT,addPhoto,listPhotos,deletePhoto,sharePhoto,createPhotoUrls} from './photo-store.js?v=38';
+import {mountPhotoCamera} from './photo-camera.js?v=38';
 
-import {playCue,reveal} from './feedback.js?v=37';
+import {playCue,reveal} from './feedback.js?v=38';
 
 const pageSize=24;
 const date=new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium'});
@@ -34,7 +35,14 @@ export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false}
     item.addEventListener('click',fn,{signal});
     return item;
   }
-  const add=button(portrait?'Choisir un portrait':'Ajouter des photos',()=>picker.click(),'primary');
+  const add=button(portrait?'Choisir un portrait':'Choisir des photos',()=>picker.click(),portrait?'primary':'outline');
+  const controls=make('div','','photo-actions');
+  const camera=walkId&&!portrait&&!album?button('Prendre une photo',mountPhotoCamera({attach:controls,signal,save,openGallery:()=>picker.click()}),'primary'):null;
+  if(camera) {
+    camera.setAttribute('data-photo-camera','');
+    controls.append(camera);
+  }
+  controls.append(add,picker);
   const more=button('Afficher plus de photos',()=>{
     const first=grid.children.length;
     visible+=pageSize;
@@ -42,11 +50,16 @@ export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false}
     grid.children[first]?.focus();
   },'outline photo-more');
   more.hidden=true;
-  picker.addEventListener('change',async()=>{
+  picker.addEventListener('change',()=>{
     const files=Array.from(picker.files);
     picker.value='';
-    if(!files.length) return;
+    save(files);
+  },{signal});
+  async function save(files) {
+    if(!files.length||add.disabled||signal.aborted) return;
+    root.toggleAttribute('data-photo-saving',true);
     add.disabled=true;
+    if(camera) camera.disabled=true;
     status.textContent=files.length===1?'Préparation de la photo…':'Préparation des photos…';
     const errors=[];
     let saved=0;
@@ -59,15 +72,17 @@ export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false}
       catch(error) {errors.push(error.message);}
     }
     if(signal.aborted) return;
-    add.disabled=false;
     await refresh();
     if(signal.aborted) return;
+    root.removeAttribute('data-photo-saving');
+    add.disabled=false;
+    if(camera) camera.disabled=false;
     if(saved) {
       reveal(grid,{distance:4});
       playCue('saved');
     }
     status.textContent=errors.join(' ')||(saved===1?'Photo enregistrée sur cet appareil.':'Photos enregistrées sur cet appareil.');
-  },{signal});
+  }
   function show(photo) {
     const head=make('div','','dialog-head');
     head.append(make('h2','Souvenir'),button('Fermer',()=>dialog.close()));
@@ -122,7 +137,7 @@ export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false}
   }
   const header=make('div','','photo-heading');
   header.append(make('h2',portrait?'Portrait':album?'Souvenirs de balade':'Photos de la sortie'));
-  if(!album) header.append(add,picker);
+  if(!album) header.append(controls);
   root.replaceChildren(header,make('p','Photos conservées dans ce navigateur.','muted'),status,grid,more);
   refresh();
   return ()=>{life.abort();urls.clear();dialog.remove();};
