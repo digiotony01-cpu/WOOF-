@@ -8,6 +8,13 @@
       "when": 1796239293903,
       "tag": "0000_live_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796309028621,
+      "tag": "0001_woof_experiences",
+      "breakpoints": true
     }
   ]
 }

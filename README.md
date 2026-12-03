@@ -14,6 +14,14 @@ La « Vue 3D » utilise MapLibre GL JS 5.24.1 (licence BSD-3-Clause dans `dist/v
 
 « Voir les balades » propose jusqu’à six départs ou repères dans un rayon de 8 km autour du centre de la carte 3D. Déplace la carte puis sélectionne « Chercher ici » pour explorer un autre secteur. Les repères dont l’accès chiens est documenté et les tracés publics simplifiés ont des libellés différents. Si un tracé est disponible, sélectionner sa carte cadre l’itinéraire en 3D. La fiche du parcours permet de préparer la balade, consulter sa source ou la garder pour plus tard.
 
+## Expériences
+
+La balade en héros propose deux suites à choisir sur place. Elle utilise un repère documenté quand il en existe autour du secteur choisi. L’observation au retour et les timbres du passeport restent sur l’appareil. Les cartes souvenir peuvent être téléchargées ou partagées depuis un navigateur compatible.
+
+La carte sensorielle agrège quatre types d’observations pendant 28 jours par repère public et moment de la journée. Elle enregistre un identifiant pseudonyme dérivé d’un jeton aléatoire du navigateur et du jour pour limiter les répétitions. La publication ne transmet aucune position GPS, prénom ou adresse. Les deux chapitres du relais sont chiffrés sur les appareils et accessibles pendant sept jours par invitation privée. L’auteur peut effacer le relais. Les références aux relais sont conservées sur l’appareil. La migration `drizzle/0001_woof_experiences.sql` ajoute les tables D1.
+
+Les quatre programmes de refuge renvoient à leur organisation officielle. Les inscriptions, l’éligibilité et les créneaux sont gérés par les associations.
+
 Les tags `sites-v*` identifient les versions sauvegardées dans Sites. Le projet [WOOF sur téléphone](native/README.md) contient les versions de test Android et iOS pour le suivi GPS écran verrouillé.
 
 ## Données des lieux utiles

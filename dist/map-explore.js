@@ -1,4 +1,4 @@
-import {mountMapDiscovery} from './map-discovery.js?v=36';
+import {mountMapDiscovery} from './map-discovery.js?v=37';
 
 const vectorStyle='https://tiles.openfreemap.org/styles/liberty';
 const assets=new URL('./vendor/maplibre/',import.meta.url);
@@ -163,10 +163,11 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
           return;
         }
         const content=layer.getTooltip?.()?.getContent()??layer.getPopup?.()?.getContent();
-        const title=typeof content==='string'?content:kind==='friend'?content?.textContent:content?.querySelector('strong')?.textContent;
+        const title=typeof content==='string'?content:kind==='outing'?content?.querySelector('strong')?.textContent:content?.textContent;
         if(!title) return;
-        const action=kind==='friend'?undefined:()=>returnToPlace(layer);
-        const element=pinElement(kind==='friend'?'users-round':kind==='outing'?'footprints':'trees',title,kind,action);
+        const actions={sense:()=>layer.fire('click'),outing:()=>returnToPlace(layer),place:()=>returnToPlace(layer)};
+        const icons={friend:'users-round',outing:'footprints',place:'trees',sense:'paw-print'};
+        const element=pinElement(icons[kind],title,kind,actions[kind]);
         pins.push(new lib.Marker({element,anchor:'bottom'}).setLngLat(feature.geometry.coordinates).addTo(globe));
       } else {
         feature.properties={color:layer.options.color,weight:layer.options.weight,kind};

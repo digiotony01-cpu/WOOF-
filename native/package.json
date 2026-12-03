@@ -1,6 +1,6 @@
 {
   "name": "woof-mobile",
-  "version": "0.36.0",
+  "version": "0.37.0",
   "private": true,
   "scripts": {"sync": "cap sync", "android": "cap open android", "ios": "cap open ios"},
   "dependencies": {

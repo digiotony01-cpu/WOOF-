@@ -1,5 +1,5 @@
-import {playCue,reveal} from './feedback.js?v=36';
-import {canShareData,cardFile,makeCard} from './share-walk.js?v=36';
+import {playCue,reveal} from './feedback.js?v=37';
+import {canShareData,cardFile,makeCard} from './share-walk.js?v=37';
 
 const draftKey = 'woof:missing-dog-draft:v1';
 const draftFields = ['name', 'date', 'place', 'description'];
@@ -43,7 +43,7 @@ export function renderHelp() {
         <p>Les refuges indiquent sur leur site comment devenir bénévole. Si tu veux promener un chien du refuge, demande d’abord quelles sorties sont encadrées et comment y participer.</p>
         <div class="actions"><button type="button" class="button outline" data-action="directory-refuges">
           <i data-icon="heart-handshake" aria-hidden="true"></i> Trouver un refuge
-        </button></div>
+        </button><button type="button" class="button primary" data-action="refuge-programs">Voir les programmes de promenade</button></div>
       </section>
 
       <section class="panel help-editor" aria-labelledby="help-editor-title">

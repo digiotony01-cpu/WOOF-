@@ -13,9 +13,13 @@ await cp(resolve(source,'.openai'),resolve(dist,'.openai'),{recursive:true});
 await cp(resolve(source,'drizzle'),resolve(dist,'.openai/drizzle'),{recursive:true});
 await cp(resolve(source,'dist'),resolve(dist,'client'),{recursive:true});
 const live=await readFile(resolve(source,'worker/live.js'),'utf8');
+const experiences=await readFile(resolve(source,'worker/experiences.js'),'utf8');
+const outings=await readFile(resolve(source,'dist/outings.js'),'utf8');
 const entry=await readFile(resolve(source,'worker/index.js'),'utf8');
-const bundle=live.replace('export async function liveRequest','async function liveRequest')+
-  '\n'+entry.replace("import {liveRequest} from './live.js';",'');
+const bundle=[live,outings,experiences,entry].map(module=>module
+  .replace(/^import .*;$/gm,'')
+  .replace(/^export \{.*\};$/gm,'')
+  .replace(/^export (?!default)/gm,'')).join('\n');
 await writeFile(resolve(dist,'server/index.js'),bundle);
 await writeFile(resolve(dist,'server/wrangler.json'),JSON.stringify({
   name:'woof',main:'index.js',compatibility_date:'2026-03-01',

@@ -27,7 +27,7 @@ function cors(request,result) {
   return new Response(result.body,{status:result.status,headers});
 }
 
-async function body(request) {
+async function body(request,limit=900) {
   if(request.headers.get('Content-Type')?.split(';')[0]!=='application/json') return null;
   const reader=request.body?.getReader();
   if(!reader) return null;
@@ -38,7 +38,7 @@ async function body(request) {
       const {value,done}=await reader.read();
       if(done) break;
       size+=value.byteLength;
-      if(size>900) {await reader.cancel();return null;}
+      if(size>limit) {await reader.cancel();return null;}
       text+=decoder.decode(value,{stream:true});
     }
     return JSON.parse(text+decoder.decode());
@@ -120,3 +120,5 @@ export async function liveRequest(request,db,now=Date.now()) {
     return cors(request,response({error:'Le service de partage est momentanément indisponible.'},503));
   }
 }
+
+export {body,cors,digest,originAllowed,response,secret,sessionId,token};

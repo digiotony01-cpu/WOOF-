@@ -1,0 +1,95 @@
+.experience-entry {
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin-bottom:22px;padding:17px clamp(15px,3vw,26px);border:1px solid #477872;border-radius:20px;
+  background:#15423c;color:#fff4db;box-shadow:0 12px 26px #162c2522;
+}
+.experience-entry h2 {margin:0 0 5px}
+.experience-entry p {color:#daf2e4}
+.experience-adventures {padding:16px;display:grid;justify-items:start;gap:6px}
+.experience-adventures h2 {margin:0}
+.experiences-grid {display:grid;gap:16px}
+.experiences-grid>section {min-width:0;padding:clamp(16px,3.8vw,33px);scroll-margin-block-start:18px}
+.experiences-grid>section>p {line-height:1.55;max-width:65ch}
+.experience-switch {display:flex;flex-wrap:wrap;gap:6px}
+.experience-switch a,.experience-switch .button {
+  display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--line);
+  border-radius:12px;background:var(--panel);color:var(--forest);font-size:14px;font-weight:800;text-decoration:none;
+}
+.experience-switch a:hover,.experience-switch .button:hover {background:var(--soft)}
+.experiences-grid .hero-quest {
+  position:relative;isolation:isolate;overflow:hidden;background:#103a37;color:#fff5e0;border-color:#416f65;
+  display:grid;gap:17px;
+}
+.hero-quest::before {
+  position:absolute;z-index:-1;inset:0;content:"";
+  background:linear-gradient(90deg,#103a37 20%,#123b37f5 54%,#123b3785 100%),url(walk-album-640.webp?v=37) right 36%/cover;
+}
+.hero-quest-heading {display:flex;align-items:center;gap:12px}
+.hero-quest-heading h2 {font-size:clamp(23px,3vw,36px);margin:0 0 5px;color:#fff3dc}
+.hero-quest-heading p {color:#e2f6e8}
+.hero-quest-heading i {
+  display:grid;place-items:center;flex:none;width:47px;height:47px;border-radius:15px;background:#ffca81;color:#123831;
+  box-shadow:0 4px 0 #9e6d3e;
+}
+.hero-quest-heading img {width:26px;height:26px;filter:none}
+.experience-form {display:grid;gap:9px;margin-top:12px;min-width:0}
+.experience-form label,.experience-country {display:grid;gap:4px;font-size:14px;font-weight:750;min-width:0}
+.experience-form :is(input,textarea,select),.experience-country select {
+  width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--line);
+  background:var(--panel);border-radius:11px;color:var(--ink);font:500 16px/1.3 "DM Sans",system-ui,sans-serif;
+}
+.experience-form button {justify-self:start}
+.experience-form [role="status"]:empty {display:none}
+.experience-form [role="status"] {margin:0;min-height:18px;font-size:14px}
+.experience-form.hero-choose,.passport-form {grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));align-items:end;gap:8px}
+.hero-quest .muted {color:#d2f0de}
+.hero-quest .experience-form .primary {background:#ffc67d;color:#11382f}
+.hero-quest .button.outline {background:#234c45;border-color:#86b39f;color:#fff7e2}
+.hero-route,.hero-chapter,.experience-last {
+  padding:13px;border:1px solid #83a29a8c;border-radius:14px;background:#102e2dec;display:grid;gap:8px;
+}
+.hero-route h3,.hero-chapter h3 {margin:3px 0 5px;font:780 21px/1.1 var(--display)}
+.hero-route p,.hero-chapter p {line-height:1.45}
+.hero-route a:not(.button) {color:#ffdcad}
+.hero-route .actions {margin:0}
+.experience-meta {font-size:14px;font-weight:750;color:#c1e6d4}
+.hero-branches {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:7px}
+.hero-branches .button {display:grid;gap:4px;text-align:left;justify-content:stretch}
+.hero-branches .button span {font-size:13px;font-weight:540}
+.experience-text-button {justify-self:start;color:#fff0d4;background:none;border-color:#8fac9c}
+.relay-panel {background:color-mix(in srgb,var(--warm) 46%,var(--panel))}
+.relay-panel [data-relay-list] {display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.relay-panel [data-relay-list]:empty {display:none}
+.experience-story {display:block;width:min(100%,460px);height:auto;margin:0 auto 12px;border-radius:15px}
+.passport-grid,.refuge-programs,.sensory-notes {list-style:none;padding:0;margin:13px 0 0}
+.passport-grid,.refuge-programs {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:9px}
+.passport-stamp {
+  position:relative;display:grid;align-content:start;justify-items:start;gap:5px;padding:14px;
+  border:2px dashed #7e6043;border-radius:16px;background:#ffe5bd;color:#213b35;
+}
+.passport-stamp[data-tone="pine"] {background:#d8f0d7;border-color:#547059}
+.passport-stamp[data-tone="blue"] {background:#deebf9;border-color:#567487}
+.passport-stamp h3,.refuge-programs h3 {margin:1px 0;font:800 21px/1.1 var(--display);letter-spacing:-.02em}
+.passport-icon {
+  display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#fffaf0;border:1px solid currentColor;
+}
+.passport-icon img {filter:none}
+.passport-stamp .button {color:#213b35;background:#fff9eb;border-color:#89765d}
+.experience-country {width:min(220px,100%);margin-top:12px}
+.refuge-programs li {
+  display:grid;gap:11px;align-content:space-between;justify-items:start;padding:13px;
+  border:1px solid var(--line);border-radius:13px;background:var(--bg);
+}
+.refuge-programs p {font-size:14px;line-height:1.45}
+.refuge-programs .muted {font-size:13px}
+.sensory-notes {display:grid;gap:5px}
+.sensory-notes li {padding:7px 9px;border-radius:9px;background:var(--soft);font-size:14px;line-height:1.4}
+.explore-pin--sense .explore-pin-badge {background:#f2deb6;border-color:#1b544a;box-shadow:0 4px 0 #123639}
+@media(max-width:550px) {
+  .experience-entry .button {width:100%}
+  .experience-form.hero-choose,.passport-form {grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .hero-chapter,.passport-stamp {animation:experience-reveal .25s ease-out both}
+  @keyframes experience-reveal {from{opacity:.55;translate:0 6px}}
+}
