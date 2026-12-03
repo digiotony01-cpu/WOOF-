@@ -1,7 +1,7 @@
 import {cleanFriend,dogProfile} from './dog-friends.js?v=39';
 import {parseBackupPhotos} from './backup-photos.js?v=39';
 import {cleanFavorites} from './favorites.js?v=39';
-import {validPosition} from './footprint.js?v=39';
+import {territoryDiameters,validPosition} from './footprint.js?v=39';
 import {gpsMode,simulationMode} from './gps-session.js?v=39';
 import {mergeRewardLedgers} from './rewards.js?v=39';
 import {cleanWalkTitle} from './walk-history.js?v=39';
@@ -72,7 +72,8 @@ function normalizeMark(value) {
   if(!isRecord(value)||!recordId(value.id)||typeof value.cell!=='string'||!cellPattern.test(value.cell)||
     !timestamp(value.at)||!markKinds.has(value.kind)) invalid('empreinte');
   return {id:value.id,cell:value.cell.toLowerCase(),at:value.at,kind:value.kind,
-    ...(validPosition(value)?{lat:value.lat,lng:value.lng}:{})};
+    ...(validPosition(value)?{lat:value.lat,lng:value.lng}:{}),
+    ...(Object.values(territoryDiameters).includes(value.diameter)?{diameter:value.diameter}:{})};
 }
 
 function normalizeFriend(value,dogs) {

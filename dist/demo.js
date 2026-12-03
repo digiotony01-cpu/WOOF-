@@ -1,6 +1,6 @@
 import {collectRewards,rewardProgress} from './rewards.js?v=39';
 import {cleanFriend,dogProfile} from './dog-friends.js?v=39';
-import {footprintStatus,pointDistance,recordedDistance,validPosition} from './footprint.js?v=39';
+import {footprintStatus,pointDistance,recordedDistance,territoryDiameters,validPosition} from './footprint.js?v=39';
 import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=39';
 import {createBackup,mergeBackup} from './backup.js?v=39';
 import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=39';
@@ -221,12 +221,18 @@ export function demoApi(path,method,data) {
     if(!state.game) return [];
     const h3=window.h3;
     const [south,west,north,east]=path.split('bounds=')[1].split(',').map(Number);
-    return state.claims.filter(c=>c.score>4*Math.floor((now-c.at)/day))
-      .filter(c=>{
-        const [lat,lng]=h3.cellToLatLng(c.cell);
-        return lat>=south&&lat<=north&&lng>=west&&lng<=east;
-      }).map(c=>({cell:c.cell,boundary:h3.cellToBoundary(c.cell),mine:true,contested:false,
-        score:c.score-4*Math.floor((now-c.at)/day)}));
+    const marks=new Map(state.markLog.map(mark=>[mark.id,mark]));
+    return state.claims.flatMap(claim=>{
+      const score=claim.score-4*Math.floor((now-claim.at)/day);
+      if(score<=0) return [];
+      const mark=marks.get(claim.id);
+      const [lat,lng]=validPosition(mark)?[mark.lat,mark.lng]:h3.cellToLatLng(claim.cell);
+      const diameter=Object.values(territoryDiameters).includes(mark?.diameter)?mark.diameter:territoryDiameters.busy;
+      const latMargin=(diameter/2)/111_195;
+      const lngMargin=latMargin/Math.max(.000001,Math.cos(lat*Math.PI/180));
+      if(lat+latMargin<south||lat-latMargin>north||lng+lngMargin<west||lng-lngMargin>east) return [];
+      return [{cell:claim.cell,lat,lng,diameter,mine:true,contested:false,score}];
+    });
   }
   if(path==='marks') {
     if(typeof data?.id!=='string'||!data.id.trim()) throw new Error('Empreinte invalide.');
@@ -250,7 +256,9 @@ export function demoApi(path,method,data) {
     const kind=remaining?'renforcé':'conquis';
     state.claims=state.claims.filter(c=>c.cell!==cell);
     state.claims.push({cell,kind,id:data.id,at:now,score:Math.min(30,10+remaining)});
-    const accepted={cell,kind,id:data.id,at:now,lat:position.lat,lng:position.lng};
+    const diameter=Object.hasOwn(territoryDiameters,data.attendance)?
+      territoryDiameters[data.attendance]:territoryDiameters.busy;
+    const accepted={cell,kind,id:data.id,at:now,lat:position.lat,lng:position.lng,diameter};
     state.markLog.push(accepted);
     state.draft.marks=(state.draft.marks||0)+1;
     applyRewards();

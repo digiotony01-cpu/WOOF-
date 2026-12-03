@@ -1,3 +1,5 @@
+export const territoryDiameters=Object.freeze({quiet:20,busy:10,crowded:5});
+
 export const minWalkMeters=100;
 export const minSpacingMeters=150;
 export const cellCooldown=20*3_600_000;

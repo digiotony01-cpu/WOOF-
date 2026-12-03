@@ -32,7 +32,7 @@ import {mountWalkReplay} from './walk-replay.js?v=39';
 import {bindInstallCard,isInstalled} from './launch.js?v=39';
 import {mountDirectory} from './directory.js?v=39';
 import {rewardGain,rewardProgress} from './rewards.js?v=39';
-import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,trackPointCount,validPosition} from './footprint.js?v=39';
+import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,territoryDiameters,trackPointCount,validPosition} from './footprint.js?v=39';
 import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=39';
 import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=39';
 const hosted = document.documentElement.dataset.mode === 'hosted';
@@ -168,17 +168,11 @@ function drawLandmarks(){
   }
 }
 drawLandmarks();
-function polygon(points,kind,label) {
+function territoryCircle(lat,lng,diameter,kind,label) {
   const color={owned:'#2d50d8',other:'#228c7f',contested:'#ca462b'}[kind];
-  L.polygon(points,{color,weight:2.4,fillOpacity:.33,dashArray:kind==='contested'?'4 3':null,
+  L.circle([lat,lng],{radius:diameter/2,color,weight:2,fillOpacity:.33,dashArray:kind==='contested'?'4 3':null,
     className:'map-territory map-territory--'+kind})
     .bindPopup(label).addTo(zones);
-}
-function sampleHex(lat,lng) {
-  return Array.from({length:6},(_,i)=>{
-    const angle=i*Math.PI/3;
-    return [lat+Math.sin(angle)*.0011,lng+Math.cos(angle)*.0016];
-  });
 }
 async function api(path,method='GET',data) {
   if (hosted) return localWalkApi(path,method,data);
@@ -218,11 +212,21 @@ async function territories() {
   shownTerritories=key;
   zones.clearLayers();
   if(showExamples) {
-    for(const [lat,lng,kind] of examples) polygon(sampleHex(lat,lng),kind,'Zone fictive de présentation');
+    for(const [lat,lng,kind] of examples) territoryCircle(lat,lng,10,kind,'Zone fictive · 10 m de diamètre');
   }
   for (const record of records) {
-    polygon(record.boundary,record.contested?'contested':record.mine?'owned':'other',
-      (record.mine?'Votre zone':'Autre joueur')+(record.contested?' · Contestée':'')+' · '+record.score+' pts');
+    let {lat,lng,diameter}=record;
+    // Older servers provide a cell boundary and keep the original position private.
+    if(!validPosition(record)&&record.boundary?.length) {
+      const corners=record.boundary;
+      lat=corners.reduce((sum,point)=>sum+point[0],0)/corners.length;
+      lng=corners.reduce((sum,point)=>sum+point[1],0)/corners.length;
+    }
+    if(!validPosition({lat,lng})) continue;
+    if(!Object.values(territoryDiameters).includes(diameter)) diameter=territoryDiameters.busy;
+    territoryCircle(lat,lng,diameter,record.contested?'contested':record.mine?'owned':'other',
+      (record.mine?'Votre zone':'Autre joueur')+(record.contested?' · Contestée':'')+
+      ' · '+record.score+' pts · '+diameter+' m de diamètre');
   }
   $('#cell-count').textContent=records.filter(r=>r.mine).length;
 }
@@ -1948,7 +1952,17 @@ function progressFeedback(earned,missions,rewards) {
     missions.map(item=>item.label).join(', ')+'.':'';
   return [earned.length?adventureUnlockText(earned):'',missionText].filter(Boolean).join(' ');
 }
-async function mark() {
+function chooseMarkAttendance() {
+  if(!hosted||markReplay) return mark();
+  stopDemoPlayback();
+  const blocked=markStatus(draft?.points?.at(-1));
+  if(blocked) throw new Error(blocked);
+  modal('Poser une empreinte','<p>Combien de personnes fréquentent habituellement ce lieu ?</p>'+
+    '<div class="actions">'+[['quiet','Peu fréquenté'],['busy','Fréquenté'],['crowded','Très fréquenté']]
+      .map(([value,label])=>'<button type="button" class="button outline" data-action="mark-attendance" data-attendance="'+
+        value+'">'+label+' · '+territoryDiameters[value]+' m</button>').join('')+'</div>');
+}
+async function mark(attendance) {
   if(!draft||draft.paused||draft.ended) throw new Error('Démarrez une promenade pour poser une empreinte.');
   if(localGps()) return;
   stopDemoPlayback();
@@ -1958,7 +1972,7 @@ async function mark() {
     if(draft!==active||active.paused||active.ended) return;
     const blocked=markStatus(position);
     if(blocked) throw new Error(blocked);
-    markReplay={id:id(),dog:draft.dog,walk:draft.id,...position};
+    markReplay={id:id(),dog:draft.dog,walk:draft.id,...position,attendance};
   }
   const request=markReplay;
   const account=me.email;
@@ -2401,6 +2415,7 @@ const handlers={
   },
   'map-rules':()=>modal('Les territoires',
     '<section class="map-rules"><p>Pose une empreinte pendant une balade. Une zone libre devient la tienne. Une zone occupée peut être renforcée ou contestée.</p>'+
+    (hosted?'<p>Choisis la fréquentation du lieu pour régler le diamètre du cercle : 20 m en zone peu fréquentée, 10 m en zone fréquentée et 5 m en zone très fréquentée.</p>':'')+
     '<p>Parcours au moins '+minWalkMeters+' m avant ta première empreinte. Pour les suivantes, change de zone et éloigne-toi d’au moins '+minSpacingMeters+
     ' m des empreintes récentes. Limite de quatre empreintes sur 24 h et d’une par zone sur 20 h.</p>'+
     '<p>Les points de territoire servent à la carte. Les trophées avancent avec les points d’aventure des missions.</p>'+
@@ -2525,7 +2540,11 @@ const handlers={
     if(keepScreenOn&&draft.paused) screenHoldStatus('S’active à la reprise de la balade.');
   },
   'demo-step':()=>{stopDemoPlayback();return demoStep(true);},'demo-autoplay':toggleDemoPlayback,
-  finish:confirmFinish,'finish-confirm':finish,'finish-empty':discardEmptyGps,mark,
+  finish:confirmFinish,'finish-confirm':finish,'finish-empty':discardEmptyGps,mark:chooseMarkAttendance,
+  'mark-attendance':button=>{
+    $('#dialog').close();
+    return mark(button.dataset.attendance);
+  },
   history:button=>showHistory(button.dataset.id),
   'history-mode':button=>{
     if(!hosted||activeHistory()===button.dataset.mode) return;

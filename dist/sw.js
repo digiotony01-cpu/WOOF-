@@ -1,4 +1,4 @@
-const cacheName='woof-demo-shell-0.39.0';
+const cacheName='woof-demo-shell-0.39.1';
 const shell=[
   '/','/app.js?v=39','/demo.js?v=39','/vendor/h3.js','/places.js?v=39','/style.css?v=39',
   '/outings.js?v=39','/outing-panel.js?v=39','/outings.css?v=39','/walk.css?v=39','/share-walk.js?v=39','/share-studio.js?v=39',

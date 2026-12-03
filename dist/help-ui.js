@@ -2,7 +2,9 @@ import {playCue,reveal} from './feedback.js?v=39';
 import {canShareData,cardFile,makeCard} from './share-walk.js?v=39';
 
 const draftKey = 'woof:missing-dog-draft:v1';
-const draftFields = ['name', 'date', 'place', 'description'];
+const requiredFields = ['name', 'date', 'place', 'description'];
+const draftFields = [...requiredFields, 'behavior'];
+const photoLimit = 3;
 const dateFormat = new Intl.DateTimeFormat('fr-FR', {dateStyle: 'long'});
 
 export function renderHelp() {
@@ -48,8 +50,8 @@ export function renderHelp() {
 
       <section class="panel help-editor" aria-labelledby="help-editor-title">
         <div class="help-editor-heading">
-          <h2 id="help-editor-title">Créer une affiche de disparition</h2>
-          <p>Prépare une affiche à partager avec tes proches ou auprès d’un réseau comme <a href="https://www.petalert.fr/fr" target="_blank" rel="noopener noreferrer">Pet Alert France</a>.</p>
+          <h2 id="help-editor-title">Signaler un chien disparu</h2>
+          <p>Prépare un avis à partager dans les groupes de ton secteur ou auprès d’un réseau comme <a href="https://www.petalert.fr/fr" target="_blank" rel="noopener noreferrer">Pet Alert France</a>.</p>
         </div>
         <form data-help-form aria-describedby="help-privacy">
           <div class="help-fields">
@@ -63,17 +65,20 @@ export function renderHelp() {
               <input name="place" required maxlength="120" autocomplete="off" placeholder="Ex. Lyon 6e, près du parc">
             </label>
             <label class="help-field-wide">Description et signes distinctifs
-              <textarea name="description" required maxlength="600" rows="4" placeholder="Ex. Petit chien fauve, collier bleu, timide."></textarea>
+              <textarea name="description" required maxlength="600" rows="4" placeholder="Ex. Petit chien fauve, collier bleu."></textarea>
+            </label>
+            <label class="help-field-wide">Comportement et consignes (facultatif)
+              <textarea name="behavior" maxlength="240" rows="2" placeholder="Ex. Craintif. Ne pas courir après lui. Notez le lieu et l’heure si vous le voyez."></textarea>
             </label>
             <label class="help-field-wide">Contact à partager (facultatif)
               <input name="contact" maxlength="120" autocomplete="off" placeholder="Téléphone, e-mail ou profil public" aria-describedby="help-contact">
             </label>
-            <label class="help-field-wide">Photo du chien (facultative)
-              <input name="photo" type="file" accept="image/*">
+            <label class="help-field-wide">Photos du chien (jusqu’à trois)
+              <input name="photo" type="file" accept="image/*" multiple>
             </label>
           </div>
           <p id="help-contact" class="help-note">Le contact saisi figure dans l’aperçu. Choisis uniquement des coordonnées que tu souhaites diffuser.</p>
-          <p id="help-privacy" class="help-note">Le brouillon conserve les quatre premiers champs dans ce navigateur. Le partage se fait uniquement à ton initiative. Évite d’indiquer ton adresse privée ou le numéro de puce.</p>
+          <p id="help-privacy" class="help-note">Le brouillon conserve la fiche dans ce navigateur. Les photos et le contact sont à ajouter lors de la préparation de l’avis. Évite d’indiquer ton adresse privée ou le numéro de puce.</p>
           <div class="help-form-actions">
             <button type="submit" class="button primary">Voir l’aperçu</button>
             <button type="button" class="button outline" data-help-save>Enregistrer le brouillon</button>
@@ -134,9 +139,10 @@ function localDateString(date) {
   return [year, String(month).padStart(2, '0'), String(day).padStart(2, '0')].join('-');
 }
 
-function composeMessage({name, date, place, description, contact}) {
+export function composeMessage({name, date, place, description, behavior, contact}) {
   const when = dateFormat.format(new Date(date + 'T12:00:00'));
   const lines = ['Chien perdu · ' + name, 'Disparu le ' + when + ' à ' + place + '.', '', description.replace(/\s+/g,' ')];
+  if (behavior) lines.push('', 'Comportement et consignes · ' + behavior.replace(/\s+/g,' '));
   if (contact) lines.push('', 'Contact · ' + contact);
   return lines.join('\n');
 }
@@ -160,18 +166,26 @@ function lines(ctx,text,width) {
   });
 }
 
-export async function renderPoster(message,photo,format='poster') {
-  let image,photoUnavailable=false;
-  if(photo?.size) {
-    const url=URL.createObjectURL(photo);
-    try {image=new Image();image.src=url;await image.decode();}
-    catch {image=undefined;photoUnavailable=true;}
-    finally {URL.revokeObjectURL(url);}
+async function decodePhoto(photo) {
+  const url=URL.createObjectURL(photo);
+  try {
+    const image=new Image();
+    image.src=url;
+    await image.decode();
+    return image;
+  } finally {
+    URL.revokeObjectURL(url);
   }
+}
+
+export async function renderPoster(message,photos,format='poster') {
+  const results=await Promise.allSettled(Array.from(photos).slice(0,photoLimit).map(decodePhoto));
+  const images=results.flatMap(result=>result.status==='fulfilled'?[result.value]:[]);
+  const photoUnavailable=images.length!==results.length;
   const story=format==='story';
   const {canvas,ctx}=makeCard(1080,story?1920:1);
   const top=story?205:0, photoTop=top+188, photoHeight=story?410:505;
-  const start=top+(image?photoHeight+255:232);
+  const start=top+(images.length?photoHeight+255:232);
   let fontSize=story?37:34, text;
   do {
     ctx.font=fontSize+'px system-ui,sans-serif';
@@ -191,12 +205,17 @@ export async function renderPoster(message,photo,format='poster') {
   ctx.fillText('CHIEN PERDU',80,top+111,785);
   ctx.font='bold 34px system-ui,sans-serif';
   ctx.fillText('woof.',898,top+111,112);
-  if(image) {
-    const scale=Math.min(920/image.naturalWidth,photoHeight/image.naturalHeight);
-    const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
+  if(images.length) {
+    const gap=12;
+    const slot=(920-gap*(images.length-1))/images.length;
     ctx.fillStyle='#eee8fb';
-    ctx.fillRect(80,photoTop,920,photoHeight);
-    ctx.drawImage(image,Math.round((1080-width)/2),Math.round(photoTop+(photoHeight-height)/2),width,height);
+    for(const [index,image] of images.entries()) {
+      const left=80+index*(slot+gap);
+      const scale=Math.min(slot/image.naturalWidth,photoHeight/image.naturalHeight);
+      const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
+      ctx.fillRect(left,photoTop,slot,photoHeight);
+      ctx.drawImage(image,left+(slot-width)/2,photoTop+(photoHeight-height)/2,width,height);
+    }
   }
   ctx.fillStyle='#271e44';
   ctx.font=fontSize+'px system-ui,sans-serif';
@@ -251,10 +270,16 @@ export function bindHelp(container) {
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const data = draftData(form);
-    for (const field of draftFields) {
+    for (const field of requiredFields) {
       if (data[field]) continue;
       form.elements.namedItem(field).setCustomValidity('Complète ce champ pour préparer le message.');
       form.elements.namedItem(field).reportValidity();
+      return;
+    }
+    const photoInput=form.elements.namedItem('photo');
+    if(photoInput.files.length>photoLimit) {
+      photoInput.setCustomValidity('Choisis trois photos maximum.');
+      photoInput.reportValidity();
       return;
     }
     clearPreview();
@@ -273,7 +298,7 @@ export function bindHelp(container) {
     const textData={text:message};
     previewStatus.textContent='Préparation de l’image…';
     try {
-      const {file,photoUnavailable}=await renderPoster(message,form.elements.namedItem('photo').files[0],format);
+      const {file,photoUnavailable}=await renderPoster(message,form.elements.namedItem('photo').files,format);
       if(request!==revision||!preview.isConnected) return;
       posterUrl=URL.createObjectURL(file);
       poster.src=download.href=posterUrl;
@@ -281,9 +306,9 @@ export function bindHelp(container) {
       poster.hidden=download.hidden=false;
       const imageData={files:[file]};
       shareData=canShareData(imageData)?imageData:canShareData(textData)?textData:undefined;
-      share.textContent=shareData?.files?'Partager l’image':'Partager le texte';
+      share.textContent=shareData?.files?'Partager l’avis':'Partager le texte';
       share.hidden=!shareData;
-      previewStatus.textContent=photoUnavailable?'La photo n’a pas pu être ouverte. Choisis une autre image.':'';
+      previewStatus.textContent=photoUnavailable?'Certaines photos n’ont pas pu être ouvertes. Vérifie l’aperçu avant de partager.':'';
     } catch(error) {
       if(request!==revision) return;
       shareData=canShareData(textData)?textData:undefined;
@@ -329,7 +354,7 @@ export function bindHelp(container) {
       return;
     }
     form.reset();
-    for (const field of draftFields) form.elements.namedItem(field).setCustomValidity('');
+    for (const field of [...draftFields, 'photo']) form.elements.namedItem(field).setCustomValidity('');
     saved = false;
     clearPreview();
     erase.hidden = true;
