@@ -1,5 +1,5 @@
-import {publicWoofBase} from './native-location.js?v=35';
-import {decryptLive,encryptLive,liveInvite,newLiveKey,pointToShare} from './live-crypto.js?v=35';
+import {publicWoofBase} from './native-location.js?v=36';
+import {decryptLive,encryptLive,liveInvite,newLiveKey,pointToShare} from './live-crypto.js?v=36';
 
 const ownerKey='woof-live:owner';
 const viewerKey='woof-live:viewer';

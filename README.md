@@ -12,6 +12,8 @@ Le partage commence en mode fantôme. Une session activée dure 15, 30 ou 60 min
 
 La « Vue 3D » utilise MapLibre GL JS 5.24.1 (licence BSD-3-Clause dans `dist/vendor/maplibre/LICENSE.txt`) et les données cartographiques d’OpenFreeMap et d’OpenStreetMap. Les bâtiments en volume dépendent de la couverture et du niveau de zoom. Le moteur 3D se charge à l’activation et le plan reste disponible si WebGL ou le fond vectoriel ne répond pas. [Attribution OpenFreeMap](https://openfreemap.org/quick_start/)
 
+« Voir les balades » propose jusqu’à six départs ou repères dans un rayon de 8 km autour du centre de la carte 3D. Déplace la carte puis sélectionne « Chercher ici » pour explorer un autre secteur. Les repères dont l’accès chiens est documenté et les tracés publics simplifiés ont des libellés différents. Si un tracé est disponible, sélectionner sa carte cadre l’itinéraire en 3D. La fiche du parcours permet de préparer la balade, consulter sa source ou la garder pour plus tard.
+
 Les tags `sites-v*` identifient les versions sauvegardées dans Sites. Le projet [WOOF sur téléphone](native/README.md) contient les versions de test Android et iOS pour le suivi GPS écran verrouillé.
 
 ## Données des lieux utiles
