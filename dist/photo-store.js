@@ -8,7 +8,7 @@ const photoName='woof-photo.jpg';
 const idPattern=/^[a-z0-9:_-]{1,96}$/i;
 
 export function photoAccountKey(profile,{hosted=false}={}) {
-  if (profile?.demo===true && hosted) return 'hosted:demo';
+  if (hosted) return 'hosted:demo';
   const email=typeof profile?.email==='string' ? profile.email.trim().toLowerCase() : '';
   return email ? 'local:'+email : null;
 }

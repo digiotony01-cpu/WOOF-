@@ -1,6 +1,6 @@
-import {findOutings} from './outings.js?v=38';
-import {nearbyOutingRows,outingTrack,tracedOutings} from './traced-outings.js?v=38';
-import {outingAccessLabel,outingDirections} from './outing-details.js?v=38';
+import {findOutings} from './outings.js?v=39';
+import {nearbyOutingRows,outingTrack,tracedOutings} from './traced-outings.js?v=39';
+import {outingAccessLabel,outingDirections} from './outing-details.js?v=39';
 
 const radiusKm=8;
 const maxSuggestions=6;

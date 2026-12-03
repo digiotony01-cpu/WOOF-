@@ -1,4 +1,4 @@
-import {mountMapDiscovery} from './map-discovery.js?v=38';
+import {mountMapDiscovery} from './map-discovery.js?v=39';
 
 const vectorStyle='https://tiles.openfreemap.org/styles/liberty';
 const assets=new URL('./vendor/maplibre/',import.meta.url);

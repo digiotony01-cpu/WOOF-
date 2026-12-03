@@ -14,6 +14,11 @@
 .photo-panel{padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:15px;margin-top:12px;color:var(--ink)}
 .photo-heading{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
 .photo-actions{display:flex;flex-wrap:wrap;gap:7px}
+.photo-actions .photo-capture-icon{width:18px;height:18px;flex:none}
+.photo-actions .primary .photo-capture-icon{filter:brightness(0) invert(1)}
+.walk-next-photos{margin-top:0;padding:16px;border-color:#528578;background:color-mix(in srgb,var(--soft) 64%,var(--panel))}
+.walk-next-photos .photo-heading{gap:9px}
+.walk-next-photos .photo-grid:empty,.photo-panel [role="status"]:empty{display:none}
 .photo-camera video{display:block;width:100%;max-height:min(53dvh,520px);border-radius:14px;object-fit:contain;background:#0c292e;margin-bottom:10px}
 .photo-camera [role="status"]:empty{display:none}
 .photo-heading h2{font-size:20px;margin:0}.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,143px),1fr));gap:12px;margin-top:12px}

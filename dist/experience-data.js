@@ -1,5 +1,5 @@
-import {findOutings} from './outings.js?v=38';
-import {publicWoofBase} from './native-location.js?v=38';
+import {findOutings} from './outings.js?v=39';
+import {publicWoofBase} from './native-location.js?v=39';
 
 const stateKey='woof-experiences-v1';
 const apiPrefix='/api/experiences/v1';

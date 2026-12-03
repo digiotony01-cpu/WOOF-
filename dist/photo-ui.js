@@ -1,7 +1,7 @@
-import {PHOTO_ACCEPT,addPhoto,listPhotos,deletePhoto,sharePhoto,createPhotoUrls} from './photo-store.js?v=38';
-import {mountPhotoCamera} from './photo-camera.js?v=38';
+import {PHOTO_ACCEPT,addPhoto,listPhotos,deletePhoto,sharePhoto,createPhotoUrls} from './photo-store.js?v=39';
+import {mountPhotoCamera} from './photo-camera.js?v=39';
 
-import {playCue,reveal} from './feedback.js?v=38';
+import {playCue,reveal} from './feedback.js?v=39';
 
 const pageSize=24;
 const date=new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium'});
@@ -12,7 +12,7 @@ const make=(tag,text,classes) => {
   return node;
 };
 
-export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false}) {
+export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false,beforeWalk=false}) {
   const urls=createPhotoUrls();
   const life=new AbortController();
   const {signal}=life;
@@ -28,18 +28,22 @@ export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false}
   const dialog=make('dialog');
   dialog.setAttribute('aria-label','Aperçu de la photo');
   document.body.append(dialog);
-  let renderId=0, visible=pageSize, items=[];
+  let renderId=0, visible=beforeWalk?2:pageSize, items=[];
   function button(label,fn,kind='outline') {
     const item=make('button',label,'button '+kind);
     item.type='button';
     item.addEventListener('click',fn,{signal});
     return item;
   }
-  const add=button(portrait?'Choisir un portrait':'Choisir des photos',()=>picker.click(),portrait?'primary':'outline');
+  const add=button(portrait?'Choisir un portrait':beforeWalk?'Galerie':'Choisir des photos',()=>picker.click(),portrait?'primary':'outline');
   const controls=make('div','','photo-actions');
-  const camera=walkId&&!portrait&&!album?button('Prendre une photo',mountPhotoCamera({attach:controls,signal,save,openGallery:()=>picker.click()}),'primary'):null;
+  const camera=walkId&&!portrait&&!album?button('Prendre une photo',mountPhotoCamera({attach:controls,signal,save,openGallery:()=>picker.click()}),beforeWalk?'bright':'primary'):null;
   if(camera) {
     camera.setAttribute('data-photo-camera','');
+    const icon=make('img','','photo-capture-icon');
+    icon.src='icons/camera.svg';
+    icon.alt='';
+    camera.prepend(icon);
     controls.append(camera);
   }
   controls.append(add,picker);
@@ -132,13 +136,14 @@ export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false}
       urls.clear();
       grid.replaceChildren();
       appendPhotos();
-      if(!items.length) grid.append(make('p',portrait?'Ajoute le portrait de ton compagnon.':'Les photos ajoutées à tes sorties apparaîtront ici.','muted'));
+      if(!items.length&&!beforeWalk) grid.append(make('p',portrait?'Ajoute le portrait de ton compagnon.':'Les photos ajoutées à tes sorties apparaîtront ici.','muted'));
     } catch(error) {if(!signal.aborted)status.textContent=error.message;}
   }
   const header=make('div','','photo-heading');
-  header.append(make('h2',portrait?'Portrait':album?'Souvenirs de balade':'Photos de la sortie'));
+  header.append(make('h2',portrait?'Portrait':album?'Souvenirs de balade':beforeWalk?'Appareil photo':'Photos de la sortie'));
   if(!album) header.append(controls);
-  root.replaceChildren(header,make('p','Photos conservées dans ce navigateur.','muted'),status,grid,more);
+  const caption=beforeWalk?'Les photos vont dans ton album et rejoignent ta prochaine balade GPS.':'Photos conservées dans ce navigateur.';
+  root.replaceChildren(header,make('p',caption,'muted'),status,grid,more);
   refresh();
   return ()=>{life.abort();urls.clear();dialog.remove();};
 }

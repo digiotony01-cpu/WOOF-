@@ -19,13 +19,14 @@
 }
 
 .walk-dock-actions:has(.walk-camera) {
-  grid-template-columns:repeat(2,minmax(0,1fr)) 48px;
+  grid-template-columns:repeat(2,minmax(0,1fr)) 54px;
 }
 .walk-dock-actions:has(.walk-camera):has([data-action="mark"]) {
-  grid-template-columns:repeat(3,minmax(0,1fr)) 48px;
+  grid-template-columns:repeat(3,minmax(0,1fr)) 54px;
 }
 .walk-dock .walk-camera {
-  color:var(--ink);background:var(--lime);border-color:#b78144;padding:0;
+  color:#142c2d;background:var(--lime);border-color:#b78144;padding:0;
+  flex-direction:column;gap:1px;font-size:12px;
 }
 .walk-dock .walk-camera i {width:22px;height:22px}
 .walk-dock .walk-camera img {filter:none}
