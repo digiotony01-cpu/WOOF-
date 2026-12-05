@@ -90,8 +90,8 @@ export function cardFile(canvas,name) {
 }
 
 export const storyFormats={
-  story:{label:'Story',height:1920,top:232,photoY:350,photoHeight:600,extraPhoto:88,bodyY:988,footer:1645,cover:'woof-story-cover.webp?v=40'},
-  feed:{label:'Publication',height:1350,top:58,photoY:166,photoHeight:466,extraPhoto:100,bodyY:667,footer:1230,cover:'woof-feed-cover.webp?v=40'},
+  story:{label:'Story',height:1920,top:232,photoY:350,photoHeight:600,extraPhoto:88,bodyY:988,footer:1645,cover:'woof-story-cover.webp?v=45'},
+  feed:{label:'Publication',height:1350,top:58,photoY:166,photoHeight:466,extraPhoto:100,bodyY:667,footer:1230,cover:'woof-feed-cover.webp?v=45'},
 };
 
 async function loadPicture(source) {
@@ -142,10 +142,10 @@ export async function renderReport(report,style,{format='story',cover}={}) {
     await Promise.all([document.fonts?.load('800 90px Bricolage'),document.fonts?.load('700 36px "DM Sans"')]);
   } catch {}
   ctx.textBaseline='top';
-  const image=await loadPicture(cover||frame.cover).catch(()=>{
+  const image=cover===null?undefined:await loadPicture(cover??frame.cover).catch(()=>{
     if(cover) throw new Error('Impossible de lire la photo sélectionnée.');
   });
-  const logo=await loadPicture('woof-192.png?v=40').catch(()=>undefined);
+  const logo=await loadPicture('woof-192.png?v=45').catch(()=>undefined);
   if(logo) drawCover(ctx,logo,70,top,67,67);
   ctx.fillStyle='#fff';
   ctx.font='800 61px Bricolage,system-ui,sans-serif';
@@ -167,10 +167,23 @@ export async function renderReport(report,style,{format='story',cover}={}) {
       ctx.fillText(label,109,photoY+photoHeight-58);
     }
   } else {
-    ctx.strokeStyle=highlight;
-    ctx.lineWidth=7;
-    for(const radius of [100,153,206]) {
-      ctx.beginPath();ctx.arc(540,photoY+photoHeight/2,radius,0,Math.PI*2);ctx.stroke();
+    const centerY=photoY+photoHeight/2;
+    const glow=ctx.createRadialGradient(540,centerY,40,540,centerY,photoHeight/2);
+    glow.addColorStop(0,highlight+'80');
+    glow.addColorStop(1,'#ffffff00');
+    roundBox(ctx,70,photoY,940,photoHeight,43,glow);
+    ctx.strokeStyle='#ffffff38';
+    ctx.lineWidth=3;
+    for(const [radius,rotation] of [[152,-.35],[196,.2],[258,-.2]]) {
+      ctx.beginPath();
+      ctx.ellipse(540,centerY,radius,radius*.7,rotation,0,Math.PI*2);
+      ctx.stroke();
+    }
+    if(logo) drawCover(ctx,logo,455,centerY-85,170,170);
+    else {
+      ctx.font='800 61px Bricolage,system-ui,sans-serif';
+      ctx.fillStyle=highlight;
+      ctx.fillText('woof.',465,centerY-30);
     }
   }
 

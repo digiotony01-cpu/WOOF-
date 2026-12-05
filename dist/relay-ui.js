@@ -1,7 +1,7 @@
-import {chapters,experienceRequest,experiencesState,saveExperience,randomSecret,relayFromHash,relayLink,sealRelay,openRelayPart} from './experience-data.js?v=40';
-import {showExperienceStory,storyPhoto} from './experience-cards.js?v=40';
-import {canShareData} from './share-walk.js?v=40';
-import {playCue} from './feedback.js?v=40';
+import {chapters,experienceRequest,experiencesState,saveExperience,randomSecret,relayFromHash,relayLink,sealRelay,openRelayPart} from './experience-data.js?v=45';
+import {showExperienceStory,storyPhoto} from './experience-cards.js?v=45';
+import {canShareData} from './share-walk.js?v=45';
+import {playCue} from './feedback.js?v=45';
 
 const dueDate=new Intl.DateTimeFormat('fr-FR',{dateStyle:'long'});
 const fields=`<label>Prénom à afficher<input name="name" maxlength="40" required></label>

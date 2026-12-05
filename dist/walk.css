@@ -575,10 +575,39 @@
 .story-controls {display:grid;gap:10px;overflow-wrap:anywhere}
 .story-formats,.story-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .story-actions {grid-template-columns:minmax(0,1fr)}
-.story-formats .chip {justify-content:center;min-height:44px}
-.story-formats [aria-pressed="true"] {background:var(--soft);border-color:var(--forest);color:var(--forest)}
-.story-cover-actions {margin:0}
-.story-cover-actions .button {flex:1}
+.story-formats .chip,.story-cover-actions .chip {justify-content:center;min-height:44px}
+.story-formats [aria-pressed="true"],.story-cover-actions [aria-pressed="true"] {
+  background:var(--soft);border-color:var(--forest);color:var(--forest)
+}
+.story-cover {min-width:0;display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:16px}
+.story-cover h3 {margin:0;font:750 1rem/1.2 var(--display)}
+.story-cover-actions {display:flex;flex-wrap:wrap;gap:6px}
+.story-cover-actions .chip {flex:1;white-space:nowrap;padding-inline:8px}
+.story-walk-photos p {margin:0 0 4px;color:var(--muted);font-size:.875rem}
+.story-photo-list {display:flex;gap:6px;overflow-x:auto;padding:4px;scroll-padding-inline:4px}
+.story-photo-choice {
+  flex:none;display:block;width:60px;height:60px;padding:3px;
+  border:2px solid var(--line);border-radius:12px;background:var(--panel)
+}
+.story-photo-choice img {width:100%;height:100%;display:block;object-fit:cover;border-radius:7px}
+.story-photo-choice[aria-pressed="true"] {border-color:var(--brand);background:var(--brand)}
+.story-photo-choice:focus-visible {outline-offset:1px}
+.walk-keepsake {
+  display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;
+  gap:10px;padding:12px;margin:12px 0;border:1px solid var(--line);
+  border-radius:17px;background:var(--panel)
+}
+.walk-keepsake-icon {
+  display:grid;place-items:center;width:42px;height:42px;border-radius:13px;
+  background:var(--soft);color:var(--forest)
+}
+.walk-keepsake h4,.walk-keepsake p {margin:0}
+.walk-keepsake h4 {font:800 1.06rem/1.15 var(--display)}
+.walk-keepsake p {margin-top:3px;color:var(--muted);font-size:.87rem}
+@media(max-width:480px){
+  .walk-keepsake {grid-template-columns:42px minmax(0,1fr)}
+  .walk-keepsake .button {grid-column:1/-1;width:100%}
+}
 .story-help {border-top:1px solid var(--line);padding-top:8px}
 .story-help summary {min-height:38px;display:list-item;padding-block:8px;cursor:pointer;font-weight:750}
 .story-help p {font-size:.875rem;line-height:1.4;color:var(--muted)}
@@ -664,6 +693,7 @@ body[data-walk-home] :is(#crumb, .top-actions [data-page="album"]) {
 .walk-start-paw img { filter: none !important; }
 
 .walk-home-dogs { margin-top: 20px; }
+.walk-home-camera {display:flex;justify-content:center;margin-top:12px}
 .walk-dog-row {
   display: flex;
   gap: 10px;

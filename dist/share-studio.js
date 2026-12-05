@@ -1,18 +1,23 @@
-import {publicWoofBase} from './native-location.js?v=40';
-import {canShareData,renderReport,storyFormats} from './share-walk.js?v=40';
-import {PHOTO_ACCEPT,preparePhoto} from './photo-store.js?v=40';
-import {recordPilotMeasure} from './pilot.js?v=40';
+import {publicWoofBase} from './native-location.js?v=45';
+import {canShareData,renderReport,storyFormats} from './share-walk.js?v=45';
+import {PHOTO_ACCEPT,createPhotoUrls,preparePhoto} from './photo-store.js?v=45';
+import {recordPilotMeasure} from './pilot.js?v=45';
 
-export function reportOptions(report,styles,escape) {
+export function reportOptions(report,styles,escape,walkPhotos=false) {
   return '<div class="story-studio"><div class="story-preview"><img class="share-card-image" alt="Aperçu de la carte WOOF" hidden></div>'+
     '<div class="story-controls"><div role="group" class="story-formats" aria-label="Format de partage">'+
     Object.entries(storyFormats).map(([id,{label}])=>'<button type="button" class="chip" data-report-format="'+id+
       '" aria-pressed="'+(id==='story')+'">'+label+'</button>').join('')+'</div>'+
     (styles.length>1?'<label>Couleurs<select data-report-style>'+styles.map(style=>
       '<option value="'+style.id+'">'+escape(style.label)+'</option>').join('')+'</select></label>':'')+
+    '<section class="story-cover"><h3>Image de la carte</h3>'+
+    (walkPhotos?'<div class="story-walk-photos" data-walk-photos hidden><p>Photos de cette balade</p>'+
+      '<div class="story-photo-list" role="group" aria-label="Photos de cette balade"></div></div>':'')+
     '<input type="file" data-report-photo accept="'+PHOTO_ACCEPT+'" hidden>'+
-    '<div class="actions story-cover-actions"><button type="button" class="button outline" data-add-cover>Ajouter ma photo</button>'+
-    '<button type="button" class="button outline" data-remove-cover hidden>Retirer la photo</button></div>'+
+    '<div role="group" aria-label="Couverture" class="story-cover-actions">'+
+    '<button type="button" class="chip" data-cover-mode="illustration" aria-pressed="true">Illustration</button>'+
+    '<button type="button" class="chip" data-cover-mode="plain" aria-pressed="false">Sans photo</button>'+
+    '<button type="button" class="chip" data-add-cover aria-pressed="false">Importer</button></div></section>'+
     '<div class="story-actions"><button class="button primary" type="button" data-share-card hidden>Partager sur mon téléphone</button>'+
     '<a class="button outline" data-download-card download hidden>Enregistrer l’image</a>'+
     '<button class="button outline" type="button" data-copy-woof>'+(report.publicUrl?'Copier le lien du parcours':'Copier le lien WOOF')+'</button></div>'+
@@ -23,15 +28,26 @@ export function reportOptions(report,styles,escape) {
     '<p class="muted" data-share-status role="status">Préparation de l’image…</p></div></div>';
 }
 
-export function mountShareStudio(dialog,report,styles) {
+export function mountShareStudio(dialog,report,styles,{loadPhotos,initialPhoto}={}) {
   const panel=dialog.querySelector('.story-studio');
   const get=selector=>panel.querySelector(selector);
-  const status=get('[data-share-status]'), preview=get('img');
+  const status=get('[data-share-status]'), preview=get('.share-card-image');
   const download=get('[data-download-card]'), share=get('[data-share-card]');
   const formats=Array.from(panel.querySelectorAll('[data-report-format]'));
   const style=get('[data-report-style]'), photo=get('[data-report-photo]');
-  const add=get('[data-add-cover]'), remove=get('[data-remove-cover]');
-  let url, data, cover, format='story', revision=0, photoRevision=0;
+  const add=get('[data-add-cover]'), stock=get('[data-cover-mode="illustration"]');
+  const plain=get('[data-cover-mode="plain"]'), photos=get('[data-walk-photos]');
+  const thumbs=new Map(), photoUrls=createPhotoUrls();
+  let url,data,cover=initialPhoto?.blob,selected=initialPhoto?.id??'illustration';
+  let format='story',revision=0,photoRevision=0,importing=false;
+
+  const isOpen=()=>panel.isConnected&&dialog.open;
+  function showSelection() {
+    stock.setAttribute('aria-pressed',String(selected==='illustration'));
+    plain.setAttribute('aria-pressed',String(selected==='plain'));
+    add.setAttribute('aria-pressed',String(selected==='import'));
+    for(const [id,button] of thumbs) button.setAttribute('aria-pressed',String(id===selected));
+  }
   function releaseImage() {
     if(url) URL.revokeObjectURL(url);
     url=data=undefined;
@@ -43,9 +59,10 @@ export function mountShareStudio(dialog,report,styles) {
     const request=++revision;
     releaseImage();
     status.textContent='Préparation de l’image…';
+    if(importing) return;
     try {
       const file=await renderReport(report,styles.find(item=>item.id===style?.value)??styles[0],{format,cover});
-      if(request!==revision||!panel.isConnected||!dialog.open) return;
+      if(request!==revision||!isOpen()) return;
       url=URL.createObjectURL(file);
       preview.src=download.href=url;
       preview.hidden=download.hidden=false;
@@ -56,10 +73,48 @@ export function mountShareStudio(dialog,report,styles) {
       download.classList.toggle('outline',!share.hidden);
       status.textContent=share.hidden?'Enregistre l’image pour l’ajouter à ton réseau.':'';
     } catch(error) {
-      if(request===revision&&panel.isConnected) status.textContent=error.message;
+      if(request===revision&&isOpen()) status.textContent=error.message;
     }
   }
-  dialog.addEventListener('close',()=>{revision++;photoRevision++;releaseImage();},{once:true});
+  function selectCover(key,source) {
+    photoRevision++;
+    selected=key;
+    cover=source;
+    importing=false;
+    add.disabled=false;
+    showSelection();
+    return updateImage();
+  }
+  async function loadWalkPhotos() {
+    let items;
+    try {items=await loadPhotos();} catch {items=[];}
+    if(!isOpen()) return;
+    const list=photos.querySelector('.story-photo-list');
+    for(const [index,item] of items.entries()) {
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='story-photo-choice';
+      button.setAttribute('aria-label','Photo '+(index+1)+' de cette balade');
+      const thumbnail=new Image();
+      thumbnail.alt='';
+      thumbnail.loading='lazy';
+      thumbnail.src=photoUrls.url(item);
+      button.append(thumbnail);
+      thumbs.set(item.id,button);
+      button.addEventListener('click',()=>selectCover(item.id,item.blob));
+      list.append(button);
+    }
+    photos.hidden=!items.length;
+    if(!initialPhoto&&!photoRevision&&items.length) return selectCover(items[0].id,items[0].blob);
+    showSelection();
+    if(!initialPhoto&&!revision) return updateImage();
+  }
+  dialog.addEventListener('close',()=>{
+    revision++;
+    photoRevision++;
+    releaseImage();
+    photoUrls.clear();
+  },{once:true});
   for(const button of formats) button.addEventListener('click',()=>{
     format=button.dataset.reportFormat;
     for(const choice of formats) choice.setAttribute('aria-pressed',String(choice===button));
@@ -67,29 +122,29 @@ export function mountShareStudio(dialog,report,styles) {
   });
   style?.addEventListener('change',updateImage);
   add.addEventListener('click',()=>photo.click());
-  remove.addEventListener('click',()=>{
-    photoRevision++;
-    cover=undefined;
-    add.textContent='Ajouter ma photo';
-    remove.hidden=true;
-    updateImage();
-  });
+  stock.addEventListener('click',()=>selectCover('illustration',undefined));
+  plain.addEventListener('click',()=>selectCover('plain',null));
   photo.addEventListener('change',async()=>{
     const file=photo.files[0];
     photo.value='';
     if(!file) return;
     const request=++photoRevision;
+    importing=true;
     add.disabled=true;
+    updateImage();
     try {
       const result=await preparePhoto(file);
-      if(request!==photoRevision||!panel.isConnected||!dialog.open) return;
-      cover=result.blob;
-      add.textContent='Changer ma photo';
-      remove.hidden=false;
-      updateImage();
+      if(request!==photoRevision||!isOpen()) return;
+      await selectCover('import',result.blob);
     } catch(error) {
-      if(request===photoRevision&&panel.isConnected) status.textContent=error.message;
-    } finally {add.disabled=false;}
+      if(request!==photoRevision||!isOpen()) return;
+      importing=false;
+      add.disabled=false;
+      const fallback=updateImage();
+      const fallbackRevision=revision;
+      await fallback;
+      if(fallbackRevision===revision&&isOpen()) status.textContent=error.message;
+    }
   });
   share.addEventListener('click',async()=>{
     if(!data) return;
@@ -115,5 +170,7 @@ export function mountShareStudio(dialog,report,styles) {
       status.textContent='Texte sélectionné pour être copié.';
     }
   });
+  showSelection();
+  if(loadPhotos&&photos) return initialPhoto?Promise.all([updateImage(),loadWalkPhotos()]):loadWalkPhotos();
   return updateImage();
 }

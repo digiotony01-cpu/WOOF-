@@ -1,7 +1,7 @@
-import {PHOTO_ACCEPT,addPhoto,listPhotos,deletePhoto,sharePhoto,createPhotoUrls} from './photo-store.js?v=40';
-import {mountPhotoCamera} from './photo-camera.js?v=40';
+import {PHOTO_ACCEPT,addPhoto,listPhotos,deletePhoto,sharePhoto,createPhotoUrls} from './photo-store.js?v=45';
+import {mountPhotoCamera} from './photo-camera.js?v=45';
 
-import {playCue,reveal} from './feedback.js?v=40';
+import {playCue,reveal} from './feedback.js?v=45';
 
 const pageSize=24;
 const date=new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium'});
@@ -12,7 +12,7 @@ const make=(tag,text,classes) => {
   return node;
 };
 
-export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false,beforeWalk=false}) {
+export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false,beforeWalk=false,storyForPhoto,onSaveMessage}) {
   const urls=createPhotoUrls();
   const life=new AbortController();
   const {signal}=life;
@@ -86,6 +86,7 @@ export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false,
       playCue('saved');
     }
     status.textContent=errors.join(' ')||(saved===1?'Photo enregistrée sur cet appareil.':'Photos enregistrées sur cet appareil.');
+    onSaveMessage?.(status.textContent);
   }
   function show(photo) {
     const head=make('div','','dialog-head');
@@ -97,9 +98,14 @@ export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false,
     const actions=make('div','','actions');
     const message=make('p','','muted');
     message.setAttribute('role','status');
+    const createStory=storyForPhoto?.(photo);
+    if(createStory) actions.append(button('Créer une story avec cette photo',()=>{
+      dialog.close();
+      createStory();
+    },'primary'));
     actions.append(button('Partager ou télécharger',async()=>{
       try {await sharePhoto(photo);} catch(error) {message.textContent=error.message;}
-    },'primary'),button('Supprimer',()=>{
+    },createStory?'outline':'primary'),button('Supprimer',()=>{
       message.textContent='Retirer cette photo de cet appareil ?';
       actions.replaceChildren(button('Annuler',()=>show(photo)),button('Confirmer la suppression',async()=>{
         try {await deletePhoto(scope,photo.id);dialog.close();await refresh();}

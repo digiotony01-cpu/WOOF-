@@ -1,5 +1,5 @@
-import {gpsWeekGoal} from './gps-week.js?v=41';
-import {mapBadges,missionPoints,reportStyles,trophies} from './rewards.js?v=41';
+import {gpsWeekGoal} from './gps-week.js?v=45';
+import {mapBadges,missionPoints,reportStyles,trophies} from './rewards.js?v=45';
 
 const art = {
   'first-walk': {icon:'footprints',tone:'blue'},
