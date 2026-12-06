@@ -655,47 +655,72 @@ body[data-walk-home] :is(#crumb, .top-actions [data-page="album"]) {
 
 .walk-home {
   box-sizing: border-box;
-  width: min(100%, 440px);
+  width: min(100%, 580px);
   margin: 0 auto;
-  padding: clamp(24px, 10dvh, 105px) 0 18px;
+  padding: clamp(0px, 2dvh, 18px) 0 18px;
 }
 
-.walk-start-button {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 20px;
-  min-height: clamp(208px, 34dvh, 310px);
-  width: 100%;
-  border: 0;
-  border-radius: 32px;
-  background: var(--hero);
-  color: #fff;
-  padding: 24px 12px;
-  box-shadow: 0 10px 24px #291b4829;
-  font: 800 clamp(28px, 6vw, 43px)/1.04 var(--display);
-  letter-spacing: -.05em;
-}
-
-.walk-start-button:hover { box-shadow: 0 13px 30px #291b4842; }
-.walk-start-button:active { transform: translateY(2px); }
-
-.walk-start-paw {
+.walk-companion-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   place-items: center;
-  width: 92px;
-  aspect-ratio: 1;
-  background: var(--lime);
-  border-radius: 32px;
-  transform: rotate(-8deg);
+  height: clamp(240px, 47dvh, 390px);
+  margin: 0 0 14px;
+  border-radius: 30px;
+  background:
+    radial-gradient(ellipse at 68% 12%, #fff8df 0, transparent 48%),
+    radial-gradient(ellipse at 7% 117%, #8da289 0 49%, transparent 50%),
+    radial-gradient(ellipse at 95% 115%, #a9bb93 0 52%, transparent 53%),
+    linear-gradient(168deg, #cce2d2, #f8edcc 71%);
+  border: 1px solid #87977b50;
 }
-.walk-start-paw i { width: 51px; height: 51px; }
-.walk-start-paw img { filter: none !important; }
+.walk-companion-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.walk-companion-stage[data-ready] { cursor: grab; touch-action: pan-y; }
+.walk-companion-stage[data-ready]:active { cursor: grabbing; }
+.walk-companion-poster { display: block; width: 85%; height: 75%; object-fit: contain; }
+.walk-companion-stage[data-ready] .walk-companion-poster { visibility: hidden; }
+.walk-companion-stage figcaption {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  text-align: center;
+  font-size: .82rem;
+  color: #233832;
+  background: #fffaf0e8;
+  border: 1px solid #65745c45;
+  border-radius: 999px;
+  padding: 5px 11px;
+  pointer-events: none;
+  display: none;
+}
+.walk-companion-stage[data-ready] figcaption { display: block; }
+.walk-start-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  width: 100%;
+  border: 0;
+  border-radius: 18px;
+  background: var(--hero);
+  color: #fff;
+  padding: 13px 15px;
+  box-shadow: 0 6px 16px #163c3b25;
+  font: 800 clamp(18px, 4.7vw, 25px)/1.08 var(--display);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.walk-start-button i { width: 22px; height: 22px; flex: 0 0 22px; }
+.walk-start-button img { filter: brightness(0) invert(1); }
+.walk-start-button:hover { box-shadow: 0 8px 20px #163c3b42; }
+.walk-start-button:active { transform: translateY(2px); }
 
-.walk-gps-purpose {
-  margin:12px auto 0;max-width:34ch;color:var(--muted);
-  font-size:.875rem;line-height:1.35;text-align:center;
-}
 .walk-home-dogs { margin-top: 16px; }
 .walk-home-camera {display:flex;justify-content:center;margin-top:12px}
 .walk-dog-row {

@@ -361,7 +361,13 @@ function updateAdventureTeaser() {
   updateAdventureCard(getExpeditionProgress(me),dog);
 }
 let disposePhotos, mountedWalkPhotos, disposeRecap, disposeHelp, historyVersion=0;
+let walkCompanionScene;
 function render() {
+  const walkHomeVisible=page==='walk'&&hosted&&!draft&&chosenMode===gpsMode;
+  if(!walkHomeVisible) {
+    walkCompanionScene?.controller.abort();
+    walkCompanionScene=undefined;
+  }
   const scope=photoAccountKey(me,{hosted});
   const beforeWalk=page==='walk'&&hosted&&!draft&&chosenMode===gpsMode;
   const photoWalkId=page==='walk'&&scope?(draft?.id??(beforeWalk?photoWalkForNext(true):undefined)):undefined;
@@ -419,6 +425,14 @@ function render() {
   const heading=page==='album'||page==='walk'&&hosted&&(!draft&&chosenMode===gpsMode||localGps())?'':'<div class="detail-head"><h1>'+pages[page]+'<span>.</span></h1></div>';
   $('#detail-page').innerHTML=heading+'<div class="stack">'+renderers[page]()+'</div>';
   icons($('#detail-page'));
+  const companionHost=$('.walk-companion-stage');
+  if(companionHost&&walkCompanionScene) companionHost.replaceWith(walkCompanionScene.host);
+  else if(companionHost) {
+    const controller=new AbortController();
+    walkCompanionScene={host:companionHost,controller};
+    import('./walk-companion.js?v=49').then(({mountWalkCompanion})=>
+      mountWalkCompanion(companionHost,controller.signal)).catch(()=>{});
+  }
   if(page==='settings') {
     syncSounds();
     bindInstallCard($('#install-card'));
@@ -527,7 +541,7 @@ function settingsPage() {
     action('demo','Essayer un trajet simulé','outline','footprints')+'</div></section>':'';
   return sounds+install+walkOptions+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.48.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.49.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les zones de pipi des balades GPS restent privées sur cet appareil.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -882,11 +896,15 @@ function walkHistoryPanel() {
     '<div class="history" id="history-results">'+historyRows()+'</div></section>'+progressPanel();
 }
 function walkHome() {
+  const dog=me?.dogs.find(item=>item.id===selectedDog)??me?.dogs[0];
   return '<section class="walk-panel walk-home" aria-label="Lancer la promenade">'+
-    '<button class="walk-start-button" type="button" data-action="start"'+(me?.dogs.length?'':' disabled')+
-    '><span class="walk-start-paw">'+icon('paw-print')+'</span><span>Lancer la promenade</span></button>'+
-    '<p class="walk-gps-purpose">La localisation place ton chien sur la carte et enregistre ton trajet.</p>'+
+    '<figure class="walk-companion-stage" role="group">'+
+      '<img class="walk-companion-poster" src="models/moka.webp" alt="Golden retriever au parc" width="720" height="480">'+
+      '<figcaption>Glisse pour tourner autour du chien</figcaption></figure>'+
+    '<button class="walk-start-button" type="button" data-action="start"'+(dog?'':' disabled')+
+    '>'+icon('footprints')+'<span>Lancer la promenade'+(dog?' avec '+escape(dog.name):'')+'</span></button>'+
     '<div class="walk-home-dogs">'+walkDogControls(false)+'</div>'+
+    '<p class="walk-gps-purpose">La localisation place ton chien sur la carte et enregistre ton trajet.</p>'+
     '<div class="walk-home-camera">'+action('walk-camera','Prendre une photo','outline','camera')+'</div></section>';
 }
 function gpsWalkPage() {
