@@ -1,4 +1,4 @@
-import {pointDistance,validPosition} from './footprint.js?v=45';
+import {pointDistance,validPosition} from './footprint.js?v=46';
 
 export const gpsMode='gps';
 export const simulationMode='simulation';
@@ -55,7 +55,10 @@ export function classifyFix(walk,point,lastSeen) {
   const meters=pointDistance(previous,point);
   if(meters/((point.t-previous.t)/1000)>8) return {kind:'jump'};
   // A larger noise floor when uncertainty is high avoids accumulating distance while stopped.
-  const floor=Math.max(8,Math.min(16,(point.accuracy+(previous.accuracy??point.accuracy))/3));
+  const priorAccuracy=previous.accuracy??point.accuracy;
+  const floor=point.accuracy<=8&&priorAccuracy<=8?
+    Math.max(4,(point.accuracy+priorAccuracy)*.6):
+    Math.max(8,Math.min(26,(point.accuracy+priorAccuracy)/2));
   if(meters<floor) return {kind:'near'};
   return {kind:'record',gap:false,meters};
 }

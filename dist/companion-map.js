@@ -38,6 +38,21 @@ export function companionAccuracyText(accuracy) {
   return '± '+radiusFormat.format(accuracy/1000)+' km';
 }
 
+export function attachDogFigure(host,color,reducedMotion) {
+  let figure, pose, destroyed=false;
+  if(typeof WebGL2RenderingContext!=='undefined') {
+    import('./dog-figure.js?v=46').then(({mountDogFigure})=>{
+      if(destroyed||!host.isConnected) return;
+      figure=mountDogFigure(host,{color,reducedMotion});
+      if(pose) figure?.pose(...pose);
+    }).catch(()=>{});
+  }
+  return {
+    update(...next) {pose=next;figure?.pose(...pose);},
+    destroy() {destroyed=true;figure?.destroy();},
+  };
+}
+
 export function createMapCompanion(map,{
   leaflet=globalThis.L,
   requestFrame=callback=>globalThis.requestAnimationFrame(callback),
@@ -45,7 +60,7 @@ export function createMapCompanion(map,{
   reducedMotion=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
 }={}) {
   const doc=map.getContainer().ownerDocument;
-  let marker, accuracy, previous, style, frame;
+  let marker, accuracy, previous, style, frame, figure, figureHost;
   let generation=0, destroyed=false;
 
   function cancelSlide() {
@@ -56,9 +71,10 @@ export function createMapCompanion(map,{
 
   function clear() {
     cancelSlide();
+    figure?.destroy();
     accuracy?.remove();
     marker?.remove();
-    marker=accuracy=previous=style=undefined;
+    marker=accuracy=previous=style=figure=figureHost=undefined;
   }
 
   function destroy() {
@@ -81,7 +97,8 @@ export function createMapCompanion(map,{
       className:'companion-pin companion-pin--'+next.color+
         ' companion-pin--'+next.kind+' companion-pin--'+next.source,
       html:'<span class="companion-pin-body"><img class="companion-pin-avatar" src="icons/'+
-        next.icon+'.svg" alt="" draggable="false"></span>'+badge,
+        next.icon+'.svg" alt="" draggable="false"></span>'+
+        (next.kind==='dog'?'<span class="map-dog-model" aria-hidden="true"></span>':'')+badge,
       iconSize:[markerSize,markerSize],
       iconAnchor:[markerSize/2,markerSize/2],
     });
@@ -124,7 +141,7 @@ export function createMapCompanion(map,{
         opacity:.52,fillColor:'#4065de',fillOpacity:.12,interactive:false,
       }).addTo(map);
       accuracy.getElement()?.setAttribute('aria-hidden','true');
-    } else accuracy.setRadius(radius);
+    } else if(accuracy.getRadius()!==radius) accuracy.setRadius(radius);
   }
 
   function move(position) {
@@ -151,7 +168,7 @@ export function createMapCompanion(map,{
     frame=requestFrame(step);
   }
 
-  function update(point,{dog,badge,mode='dog',simulated=true,animate=true}={}) {
+  function update(point,{dog,badge,mode='dog',simulated=true,animate=true,stale=false,model=true}={}) {
     if (destroyed) return;
     if (point===null || point===undefined) return clear();
     if (!isPoint(point)) return;
@@ -160,12 +177,22 @@ export function createMapCompanion(map,{
     const oldSource=style?.source;
     const next=appearance({dog,badge,mode,simulated});
     setAppearance(next,position);
+    const markerEl=marker.getElement();
+    const host=model?markerEl?.querySelector('.map-dog-model'):null;
+    if(host!==figureHost) {
+      figure?.destroy();
+      figure=host?attachDogFigure(host,next.color,reducedMotion):undefined;
+      figureHost=host;
+    }
+    if(markerEl) markerEl.dataset.stale=String(stale);
+    const freshMovement=point.t!==prior?.t&&!stale;
+    if(freshMovement||!animate||stale) figure?.update(point.heading,freshMovement?point.pace:0,animate&&!stale);
     setAccuracy(simulated ? undefined : point.accuracy);
     previous={lat:point.lat,lng:point.lng,t:point.t};
 
     const longGap=Number.isFinite(prior?.t) && Number.isFinite(point.t) &&
       (point.t<prior.t || point.t-prior.t>maxSlideGap);
-    const canSlide=animate && prior && oldSource===next.source && !point.gap && !longGap && !reducedMotion();
+    const canSlide=animate&&prior&&oldSource===next.source&&!point.gap&&(simulated||!longGap)&&!reducedMotion();
     if (canSlide && prior.lat===point.lat && prior.lng===point.lng) return;
     cancelSlide();
     const from=marker.getLatLng();

@@ -825,6 +825,9 @@ body[data-walk-fullscreen] .shell { display: block; }
   gap: 6px;
 }
 .gps-walk-location .icon-button { flex: 0 0 44px; }
+.gps-walk-location [data-action="center-walk-map"][aria-pressed="true"] {
+  color:var(--forest);background:var(--soft);border-color:var(--forest);
+}
 .gps-walk-location .walk-signal {
   margin: 0 auto 0 0;
   padding: 7px 10px;

@@ -365,6 +365,24 @@
   pointer-events: none;
 }
 
+.map-dog-model {
+  position:absolute;display:none;width:100px;height:100px;left:50%;bottom:50%;
+  transform:translate(-50%,41%);pointer-events:none;
+}
+.map-dog-model[data-ready] {display:block}
+.map-dog-model canvas {display:block;width:100%;height:100%}
+.companion-pin:has(.map-dog-model[data-ready]) .companion-pin-body {
+  width:24px;height:13px;border-width:2px;border-radius:50%;
+  background:#d5f8e0ab;box-shadow:0 0 0 2px var(--pin-border),0 0 15px #b1eac78a;
+}
+.companion-pin:has(.map-dog-model[data-ready]) .companion-pin-avatar,
+.explore-pin--companion:has(.map-dog-model[data-ready]) .explore-pin-badge {visibility:hidden}
+.explore-pin--companion .map-dog-model {bottom:0;transform:translate(-50%,40%)}
+.explore-pin--companion:has(.map-dog-model[data-ready])::after {
+  border:2px solid #fff;background:#b1eac7a6;filter:none;
+}
+.companion-pin[data-stale="true"],.explore-pin--companion[data-stale="true"] {opacity:.68}
+
 .companion-pin-reward {
   position:absolute;
   display:grid;

@@ -1,4 +1,6 @@
-import {mountMapDiscovery} from './map-discovery.js?v=45';
+import {mountMapDiscovery} from './map-discovery.js?v=46';
+import {attachDogFigure} from './companion-map.js?v=46';
+import {accuracyArea} from './map-motion.js?v=46';
 
 const vectorStyle='https://tiles.openfreemap.org/styles/liberty';
 const assets=new URL('./vendor/maplibre/',import.meta.url);
@@ -41,7 +43,7 @@ const palette={
   road_minor:['line-color','#77928c','#52747a'],
   road_secondary_tertiary:['line-color','#adb9ad','#779b9d'],
   road_trunk_primary:['line-color','#d2c49e','#96b3a5'],
-  road_path_pedestrian:['line-color','#c2dbad','#80af91'],
+  road_path_pedestrian:['line-color','#fff0bb','#efd08d'],
 };
 
 function dressStyle(previous,style) {
@@ -52,6 +54,9 @@ function dressStyle(previous,style) {
     const color=palette[layer.id];
     if(color) layer.paint={...layer.paint,[color[0]]:color[dark?2:1]};
     if(layer.id==='building-3d') layer.paint['fill-extrusion-opacity']=.94;
+    if(layer.id==='road_path_pedestrian') {
+      layer.paint['line-width']=['interpolate',['linear'],['zoom'],14,1.4,17,2.4,20,5];
+    }
     if(layer.type==='symbol'&&layer.layout?.['text-field']) {
       layer.paint={...layer.paint,'text-color':'#fff7dd','text-halo-color':'#173e42','text-halo-width':1.4};
     }
@@ -105,6 +110,7 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
   const hint=section.querySelector('[data-explore-hint]');
   const planar=map.getContainer();
   let globe,lib,pins=[],discoveryPins=[],companion,position,ready=false,generation=0,frame,timeout;
+  let figure,companionKey,lastPose,accuracyKey,companionFrame,lastBearing;
   const discovery=mountMapDiscovery({getCenter:()=>globe.getCenter(),onUpdate:drawDiscovery,
     onSelect:selectDiscovery,onDetails:onOutingDetails,showMap() {
       section.scrollIntoView({block:'nearest',behavior:motionAllowed()?'smooth':'instant'});
@@ -128,7 +134,7 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
     for(const pin of pins) pin.remove();
     for(const {marker} of discoveryPins) marker.remove();
     discovery.close();
-    companion?.remove();
+    clearCompanion();
     globe?.remove();
     globe=companion=undefined;
     pins=[];
@@ -177,15 +183,65 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
     globe.getSource('woof-exploration').setData({type:'FeatureCollection',features});
   }
 
+  function clearCompanion() {
+    cancelAnimationFrame(companionFrame);
+    figure?.destroy();
+    companion?.remove();
+    companion=figure=companionKey=lastPose=lastBearing=undefined;
+  }
+
+  function orientFigure(point,speed=0,animate=true) {
+    const bearing=globe.getBearing();
+    lastBearing=bearing;
+    figure?.update(Number.isFinite(point.heading)?point.heading-bearing:undefined,speed,animate);
+  }
+
   function drawCompanion() {
     if(!ready) return;
-    companion?.remove();
-    if(!position?.point) return;
-    const {point,dog,mode,simulated}=position;
+    const {point,dog,mode,simulated,stale,animate}=position??{};
+    const nextAccuracy=point&&!simulated?[point.lat,point.lng,point.accuracy].join(','):'';
+    if(nextAccuracy!==accuracyKey) {
+      const feature=nextAccuracy?accuracyArea(point):null;
+      globe.getSource('woof-position-accuracy').setData({type:'FeatureCollection',features:feature?[feature]:[]});
+      accuracyKey=nextAccuracy;
+    }
+    if(!point) {clearCompanion();return;}
     const person=mode==='person';
     const name=person?'Vous':dog?.name||'Votre chien';
-    const element=pinElement(person?'user-round':'paw-print',name+(simulated?' · position simulée':' · position GPS'),'companion');
-    companion=new lib.Marker({element,anchor:'bottom'}).setLngLat([point.lng,point.lat]).addTo(globe);
+    const color=dog?.color??dog?.avatar??'sun';
+    const key=[mode,name,simulated,color].join('|');
+    const next=[point.lng,point.lat];
+    if(key!==companionKey) {
+      clearCompanion();
+      const element=pinElement(person?'user-round':'paw-print',name+(simulated?' · position simulée':' · position GPS'),'companion');
+      companion=new lib.Marker({element,anchor:'bottom'}).setLngLat(next).addTo(globe);
+      if(!person) {
+        const host=document.createElement('span');
+        host.className='map-dog-model';
+        host.setAttribute('aria-hidden','true');
+        element.append(host);
+        figure=attachDogFigure(host,color,()=>!motionAllowed());
+      }
+      companionKey=key;
+    }
+    companion.getElement().dataset.stale=String(Boolean(stale));
+    if(lastPose===point&&!stale) return;
+    const freshMovement=point.t!==lastPose?.t&&!stale;
+    const from=companion.getLngLat();
+    cancelAnimationFrame(companionFrame);
+    if(freshMovement&&animate&&motionAllowed()&&!point.gap&&point.pace&&Math.abs(from.lng-point.lng)<.002&&
+      Math.abs(from.lat-point.lat)<.002) {
+      let start;
+      function move(now) {
+        start??=now;
+        const fraction=1-(1-Math.min(1,(now-start)/280))**3;
+        companion.setLngLat([from.lng+(point.lng-from.lng)*fraction,from.lat+(point.lat-from.lat)*fraction]);
+        if(fraction<1) companionFrame=requestAnimationFrame(move);
+      }
+      companionFrame=requestAnimationFrame(move);
+    } else companion.setLngLat(next);
+    orientFigure(point,freshMovement?point.pace:0,animate&&!stale);
+    lastPose=point;
   }
 
   function drawDiscovery(items) {
@@ -256,7 +312,11 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
       globe.getCanvas().setAttribute('aria-label','Carte 3D interactive');
       globe.getCanvas().addEventListener('webglcontextlost',handleError,{once:true});
       hint.textContent=matchMedia('(pointer: coarse)').matches?'Incline et pivote avec deux doigts':'Pivote en glissant avec le clic droit';
-      globe.on('rotate',()=>{north.style.setProperty('--bearing',-globe.getBearing()+'deg');});
+      globe.on('rotate',()=>{
+        const bearing=globe.getBearing();
+        north.style.setProperty('--bearing',-bearing+'deg');
+        if(position?.point&&Math.abs(bearing-lastBearing)>3) orientFigure(position.point);
+      });
       globe.once('load',()=>{
         if(attempt!==generation) return;
         const source=globe.getSource('openmaptiles');
@@ -264,6 +324,12 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
         clearTimeout(timeout);
         globe.addSource('woof-exploration',{type:'geojson',data:emptyCollection()});
         globe.addSource('woof-discovery',{type:'geojson',data:emptyCollection()});
+        globe.addSource('woof-position-accuracy',{type:'geojson',data:emptyCollection()});
+        accuracyKey=undefined;
+        globe.addLayer({id:'woof-position-accuracy-fill',type:'fill',source:'woof-position-accuracy',
+          paint:{'fill-color':'#75c6ff','fill-opacity':.21}});
+        globe.addLayer({id:'woof-position-accuracy-edge',type:'line',source:'woof-position-accuracy',
+          paint:{'line-color':'#75c6ff','line-width':2,'line-dasharray':[2,2]}});
         globe.addLayer({id:'woof-territories',type:'fill',source:'woof-exploration',filter:['in',['get','kind'],['literal',['zone','friend']]],
           paint:{'fill-color':['get','color'],'fill-opacity':0.26,'fill-outline-color':['get','color']}});
         globe.addLayer({id:'woof-paths',type:'line',source:'woof-exploration',filter:['==',['get','kind'],'outing'],
