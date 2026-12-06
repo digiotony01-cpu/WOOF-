@@ -94,7 +94,8 @@
   padding:0;font:750 22px/1 var(--display);
 }
 .map-explore-actions button:hover {background:#0b6655}
-.map-explore-actions button i {width:23px;height:23px;transform:rotate(var(--bearing,18deg))}
+.map-explore-actions button i {width:23px;height:23px}
+.map-explore-actions [data-explore-north] i {transform:rotate(var(--bearing,18deg))}
 .map-explore-actions img {filter:brightness(0) invert(1)}
 .map-explore-hint {
   position:absolute;left:11px;bottom:94px;z-index:1;pointer-events:none;

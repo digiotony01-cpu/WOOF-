@@ -105,6 +105,7 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
   const section=document.querySelector('#map-explore');
   const scene=section.querySelector('[data-explore-scene]');
   const north=section.querySelector('[data-explore-north]');
+  const centerPosition=section.querySelector('[data-explore-center]');
   const toggle=document.querySelector('[data-explore-toggle]');
   const status=document.querySelector('[data-explore-status]');
   const hint=section.querySelector('[data-explore-hint]');
@@ -199,6 +200,7 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
   function drawCompanion() {
     if(!ready) return;
     const {point,dog,mode,simulated,stale,animate}=position??{};
+    centerPosition.disabled=!point;
     const nextAccuracy=point&&!simulated?[point.lat,point.lng,point.accuracy].join(','):'';
     if(nextAccuracy!==accuracyKey) {
       const feature=nextAccuracy?accuracyArea(point):null;
@@ -305,8 +307,11 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
     try {
       lib=await loadEngine();
       if(attempt!==generation) return;
-      const {lng,lat}=map.getCenter();
-      globe=new lib.Map({container:scene,center:[lng,lat],zoom:Math.max(exploreZoom,map.getZoom()-1),
+      const zoom=map.getZoom()-1;
+      const point=position?.point;
+      const focus=zoom<exploreZoom&&point&&map.getBounds().contains([point.lat,point.lng]);
+      const {lng,lat}=focus?point:map.getCenter();
+      globe=new lib.Map({container:scene,center:[lng,lat],zoom:Math.max(exploreZoom,zoom),
         pitch:cameraPitch,bearing:-18,maxPitch:70,maxZoom:18,scrollZoom:false,canvasContextAttributes:{antialias:true}});
       globe.setStyle(vectorStyle,{transformStyle:dressStyle});
       globe.getCanvas().setAttribute('aria-label','Carte 3D interactive');
@@ -356,6 +361,10 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
   toggle.disabled=false;
   north.addEventListener('click',()=>{
     if(ready) globe.easeTo({bearing:0,pitch:cameraPitch,duration:motionAllowed()?350:0});
+  });
+  centerPosition.addEventListener('click',()=>{
+    const point=position?.point;
+    if(ready&&point) globe.easeTo({center:[point.lng,point.lat],duration:motionAllowed()?400:0});
   });
   section.querySelector('[data-explore-discover]').addEventListener('click',()=>{if(ready) discovery.focus();});
   for(const button of section.querySelectorAll('[data-explore-zoom]')) button.addEventListener('click',()=>{
