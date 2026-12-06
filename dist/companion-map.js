@@ -12,14 +12,14 @@ function dogName(dog) {
   return Array.from(name).slice(0,40).join('') || 'Votre compagnon';
 }
 
-function appearance({dog,badge,mode,simulated}) {
+function appearance({dog,badge,mode,simulated,approximate}) {
   const person=mode==='person';
   const avatar=Object.hasOwn(avatars,dog?.avatar) ? dog.avatar : 'sun';
   const color=colors.has(dog?.color) ? dog.color : avatar;
   const icon=person ? 'user-round' : avatars[avatar];
   const kind=person ? 'person' : 'dog';
   const source=simulated ? 'simulated' : 'gps';
-  const title=(person ? 'Vous' : dogName(dog))+' · '+(simulated ? 'position simulée' : 'position GPS');
+  const title=(person ? 'Vous' : dogName(dog))+' · '+(simulated ? 'position simulée' : approximate ? 'position approximative' : 'position GPS');
   return {color,icon,kind,source,title,badge:person?undefined:badge};
 }
 
@@ -106,11 +106,12 @@ export function createMapCompanion(map,{
   function divIcon(next) {
     const badge=next.badge ? '<span aria-hidden="true" class="companion-pin-reward reward-tone-'+next.badge.tone+'">'+
       '<img src="icons/'+next.badge.icon+'.svg" alt=""></span>' : '';
+    const avatar=figureModel==='moka'&&next.kind==='dog'?'models/moka.webp':'icons/'+next.icon+'.svg';
     return leaflet.divIcon({
       className:'companion-pin companion-pin--'+next.color+
         ' companion-pin--'+next.kind+' companion-pin--'+next.source,
-      html:'<span class="companion-pin-body"><img class="companion-pin-avatar" src="icons/'+
-        next.icon+'.svg" alt="" draggable="false"></span>'+
+      html:'<span class="companion-pin-body"><img class="companion-pin-avatar" src="'+
+        avatar+'" alt="" draggable="false"></span>'+
         (next.kind==='dog'?'<span class="map-dog-model" aria-hidden="true"></span>':'')+badge,
       iconSize:[markerSize,markerSize],
       iconAnchor:[markerSize/2,markerSize/2],
@@ -182,14 +183,14 @@ export function createMapCompanion(map,{
     frame=requestFrame(step);
   }
 
-  function update(point,{dog,badge,mode='dog',simulated=true,animate=true,stale=false,model=true}={}) {
+  function update(point,{dog,badge,mode='dog',simulated=true,animate=true,stale=false,model=true,approximate=false}={}) {
     if (destroyed) return;
     if (point===null || point===undefined) return clear();
     if (!isPoint(point)) return;
     const position=[point.lat,point.lng];
     const prior=previous;
     const oldSource=style?.source;
-    const next=appearance({dog,badge,mode,simulated});
+    const next=appearance({dog,badge,mode,simulated,approximate});
     setAppearance(next,position);
     const markerEl=marker.getElement();
     const host=model?markerEl?.querySelector('.map-dog-model'):null;

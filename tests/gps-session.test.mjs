@@ -87,18 +87,21 @@ test('an automatic GPS resume keeps the gap off the clock and requires the same 
   assert.equal(walkElapsed(afterManual,start+150_000),45_000);
 });
 
-test('an older demo gets Shadow alongside Moka without changing the existing dog',()=>{
+test('an older demo removes Moka from the picker and keeps the original walk',()=>{
   const originalStorage=globalThis.localStorage;
   let stored;
   globalThis.localStorage={getItem:()=>stored??null,setItem:(key,value)=>{stored=value;}};
   try {
     const original=demoApi('auth/local','POST');
-    const moka={...original.dogs[0],name:'Moka',breed:'Croisé'};
-    globalThis.localStorage.setItem(localProfileKey,JSON.stringify({...original,dogs:[moka]}));
+    const shadow={...original.dogs[0],id:2};
+    const moka={...original.dogs[0],name:'Moka',breed:'Croisé',socialId:crypto.randomUUID()};
+    const walk={...base,ended:start+10_000};
+    globalThis.localStorage.setItem(localProfileKey,JSON.stringify({...original,dogs:[moka,shadow],walks:[walk]}));
     const profile=demoApi('me','GET');
-    assert.deepEqual(profile.dogs[0],moka);
-    assert.equal(profile.dogs[1].name,'Shadow');
-    assert.equal(profile.preferredDogId,profile.dogs[1].id);
-    assert.equal(demoApi('me','GET').dogs.length,2);
+    assert.deepEqual(profile.dogs,[shadow]);
+    assert.deepEqual(profile.walks,[walk]);
+    assert.equal(profile.archivedDogNames[moka.id],'Moka');
+    assert.equal(profile.preferredDogId,shadow.id);
+    assert.deepEqual(demoApi('me','GET').dogs,[shadow]);
   } finally {globalThis.localStorage=originalStorage;}
 });

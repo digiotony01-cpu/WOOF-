@@ -75,15 +75,22 @@ export function demoApi(path,method,data) {
       // Older local profiles started empty and can already have an unassigned walk.
       state.dogs.push(defaultDog());
     }
-    const [firstDog]=state.dogs;
-    const needsShadow=state.demo&&!state.preferredDogId&&state.dogs.length===1&&firstDog.id===1&&
-      ['Moka','Krakow'].includes(firstDog.name);
-    if(needsShadow) {
-      state.dogs.push(defaultDog(2));
-      state.preferredDogId=2;
+    const moka=state.demo&&state.dogs.find(dog=>dog.id===1&&/^mo[kc]a$/i.test(dog.name));
+    let removedMoka=false;
+    if(moka&&!state.archivedDogNames?.[moka.id]) {
+      const shadow=state.dogs.find(dog=>dog.name.toLowerCase()==='shadow');
+      if(shadow) {
+        state.archivedDogNames={...state.archivedDogNames,[moka.id]:moka.name};
+        state.dogs=state.dogs.filter(dog=>dog.id!==moka.id);
+        state.preferredDogId=shadow.id;
+      } else {
+        moka.name='Shadow';
+        state.preferredDogId=moka.id;
+      }
+      removedMoka=true;
     }
     const updated=identifyDogs();
-    return applyRewards()||updated||wasEmpty||needsShadow?save():copy(state);
+    return applyRewards()||updated||wasEmpty||removedMoka?save():copy(state);
   }
   if(path==='export') return copy(state);
   if(path==='logout'||(path==='me'&&method==='DELETE')) {

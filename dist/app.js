@@ -27,7 +27,7 @@ import {renderAdventurePage,renderAdventureDetail,renderGpsWeek,updateAdventureC
 import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=48';
 import {dogTraits,friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=48';
 import {renderHelp, bindHelp} from './help-ui.js?v=48';
-import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=54';
+import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=56';
 import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map-motion.js?v=48';
 import {mountWalkRelief} from './walk-relief.js?v=54';
 import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=48';
@@ -40,8 +40,8 @@ import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=48';
 import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=48';
 import {renderSosAlerts,mountSosAlerts,openSosReport} from './sos-alerts.js?v=48';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=55') : {};
-const {localWalkApi} = hosted ? await import('./walk-storage.js?v=55') : {};
+const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=56') : {};
+const {localWalkApi} = hosted ? await import('./walk-storage.js?v=56') : {};
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -112,7 +112,7 @@ if('scrollRestoration' in history) history.scrollRestoration='manual';
 let historyDog=null, historyPeriod='all', historyFavoritesOnly=false, historyQuery='', visibleWalks=historyPageSize;
 let chosenMode=gpsMode, historyMode, plannedOuting=hosted?readPlannedOuting():undefined, checkpointTimer, checkpointDelay, watchGeneration=0;
 const checkpointInterval=4000;
-let walkTiles,walkTileStyle,walkTerritories,pendingTerritory,walkRelief,walkDisplayStyle,walkApproximate,walkEstimateLayer,walkHasLocation;
+let walkTiles,walkTileStyle,walkTerritories,pendingTerritory,walkRelief,walkDisplayStyle,walkApproximate,walkHasLocation;
 const walkViewKey='woof-live-map-view';
 const savedWalkView=localStorage.getItem(walkViewKey);
 let walkMapStyle=['plan','satellite','relief'].includes(savedWalkView)?savedWalkView:'plan';
@@ -401,7 +401,7 @@ function render() {
     walkRelief?.close();
     walkCompanion?.destroy();
     activeMap.remove();
-    walkRelief=walkCompanion=activeMap=walkTrace=walkEstimateLayer=null;
+    walkRelief=walkCompanion=activeMap=walkTrace=null;
   }
   updateActiveWalk();
   applyMapStyle();
@@ -540,7 +540,7 @@ function settingsPage() {
     action('demo','Essayer un trajet simulé','outline','footprints')+'</div></section>':'';
   return sounds+install+walkOptions+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.55.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.56.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les zones de pipi des balades GPS restent privées sur cet appareil.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -863,7 +863,7 @@ function refreshHistory(reset=true) {
 }
 function walkDogNames(walk) {
   const attendees=walk.dogIds??[walk.dog];
-  return attendees.map(dogId=>me?.dogs.find(dog=>dog.id===dogId)?.name).filter(Boolean).join(', ');
+  return attendees.map(dogId=>me?.dogs.find(dog=>dog.id===dogId)?.name??me?.archivedDogNames?.[dogId]).filter(Boolean).join(', ');
 }
 function walkDogControls(demo) {
   const dogs=me?.dogs??[];
@@ -902,9 +902,11 @@ function walkCompanionPreview() {
     '<button class="button outline" type="button" data-page="walk">Retour à Balade</button></section>';
 }
 const walkBackgrounds=[
+  {id:'park',name:'Parc',image:'walk-park-open.webp'},
   {id:'forest',name:'Forêt',image:'walk-forest.webp'},
   {id:'coast',name:'Bord de mer',image:'walk-coast.webp'},
-  {id:'park',name:'Parc',image:'walk-park-open.webp'},
+  {id:'snow',name:'Neige',image:'walk-snow.webp'},
+  {id:'city',name:'Ville',image:'walk-city.webp'},
 ];
 let walkBackground=walkBackgrounds.find(item=>item.id===localStorage.getItem('woof-walk-background'))??walkBackgrounds[0];
 function walkBackgroundPicker() {
@@ -1452,7 +1454,7 @@ function mapPositionStale(point) {
   return Boolean(point&&((draft&&(draft.paused||draft.ended))||Date.now()-point.t>locationFreshness));
 }
 function updateCompanions(animate=true) {
-  const live=draft?(walkPose??gpsFix):(homeFix??gpsFix);
+  const live=draft?(walkPose??gpsFix??(page==='walk'&&localGps()?walkApproximate:undefined)):(homeFix??gpsFix);
   const simulation=draft?isSimulation(draft):Boolean(hosted||me?.demo)&&!live;
   const preview=simulation&&!last;
   const point=simulation?(walkPose??last??simulatedStart()):live;
@@ -1460,7 +1462,7 @@ function updateCompanions(animate=true) {
   const badge=hosted&&me?.rewards?rewardProgress(me.rewards).equipped:undefined;
   const stale=!simulation&&mapPositionStale(point);
   shownPositionStale=stale;
-  const settings={dog,badge,mode:page==='walk'&&localGps()?'dog':avatarMode,simulated:simulation,animate,stale};
+  const settings={dog,badge,approximate:point===walkApproximate&&Boolean(point),mode:page==='walk'&&localGps()?'dog':avatarMode,simulated:simulation,animate,stale};
   if(page==='map') {
     if(exploringMap) mapCompanion.clear();
     else mapCompanion.update(point,settings);
@@ -1745,11 +1747,10 @@ function paintRouteGuide() {
 function showWalkEstimate() {
   if(!activeMap||!walkApproximate||walkHasLocation) return;
   const {lat,lng,accuracy}=walkApproximate;
-  const point=[lat,lng];
-  walkEstimateLayer?.remove();
-  walkEstimateLayer=L.circle(point,{radius:accuracy,color:'#ceb965',fillOpacity:.16,interactive:false}).addTo(activeMap);
-  activeMap.fitBounds(walkEstimateLayer.getBounds(),{maxZoom:17,padding:[42,42],animate:false});
+  activeMap.fitBounds(L.latLng(lat,lng).toBounds(Math.max(1,accuracy)*2),{maxZoom:17,padding:[42,42],animate:false});
+  activeMap.getContainer().inert=false;
   setWalkTileLayer('plan');
+  updateCompanions(false);
   const waiting=$('#walk-gps-waiting');
   if(waiting) waiting.hidden=true;
 }
@@ -1770,7 +1771,7 @@ function addPoint(p,batch=false) {
   if(result.kind==='weak') {
     acceptWalkEstimate(p);
     gpsSignal='weak';
-    draft.status=walkApproximate?'Position approximative · En attente d’un GPS plus précis.':'Précision GPS faible. En attente d’une meilleure position.';
+    draft.status=walkApproximate?'Position approximative · Recherche d’un GPS plus précis.':'Précision GPS faible. En attente d’une meilleure position.';
     updateRouteGuide(p);
     if(!batch) tick();
     return;
@@ -1791,8 +1792,6 @@ function addPoint(p,batch=false) {
     walkApproximate=undefined;
     if(localGps()&&activeMap&&!walkHasLocation) {
       walkHasLocation=true;
-      walkEstimateLayer?.remove();
-      walkEstimateLayer=null;
       activeMap.setView([p.lat,p.lng],18,{animate:false});
       activeMap.getContainer().inert=false;
       setWalkMapStyle(walkMapStyle);
@@ -1841,7 +1840,9 @@ function watchGPS() {
   }
   function onError(error) {
     if(generation!==watchGeneration||!draft) return;
-    gpsIssue=browserGpsIssue(error);
+    const issue=browserGpsIssue(error);
+    if(issue!=='denied'&&localGps()&&(gpsFix||walkApproximate)) return;
+    gpsIssue=issue;
     if(gpsIssue==='denied'&&localGps()) suspendGps(gpsMessages[gpsIssue]);
     else {gpsSignal='weak';draft.status=gpsError(error);tick();}
   }
@@ -1857,7 +1858,10 @@ function watchGPS() {
   }
   if(localGps()) {
     checkpointTimer=setInterval(checkpointGps,12_000);
-    // Acquire a coarse position quickly while the independent precise watch starts.
+    // A one-shot precise request can return a fix even when the device is stationary.
+    navigator.geolocation.getCurrentPosition(raw=>{
+      if(generation===watchGeneration) addPoint(fix(raw));
+    },()=>{}, {...gpsOptions,timeout:25_000});
     navigator.geolocation.getCurrentPosition(raw=>{
       if(generation!==watchGeneration||!draft||draft.paused||draft.ended||gpsFix) return;
       const point=fix(raw);
@@ -1865,7 +1869,7 @@ function watchGPS() {
       else if(acceptWalkEstimate(point)) {
         gpsIssue=undefined;
         gpsSignal='weak';
-        draft.status='Position approximative · En attente d’un GPS plus précis.';
+        draft.status='Position approximative · Recherche d’un GPS plus précis.';
         tick();
       }
     },()=>{}, {enableHighAccuracy:false,timeout:6500,maximumAge:45_000});
@@ -2217,7 +2221,7 @@ function markStatus(position) {
   return footprintStatus(draft,position,me?.markLog,cell);
 }
 function tick() {
-  const point=draft?(walkPose??gpsFix):(homeFix??gpsFix);
+  const point=draft?(walkPose??gpsFix??(page==='walk'&&localGps()?walkApproximate:undefined)):(homeFix??gpsFix);
   if((page==='map'||page==='walk')&&(!draft||!isSimulation(draft))&&mapPositionStale(point)!==shownPositionStale) {
     updateCompanions(false);
   }
@@ -2242,7 +2246,7 @@ function tick() {
   const accuracy=$('#gps-accuracy');
   const gpsHelp=$('.gps-walk-location [data-action="walk-gps-help"]');
   if(gpsHelp) gpsHelp.hidden=Boolean(savingWalk||draft.ended||phase==='tracking'||phase==='paused'&&!gpsIssue);
-  const precision=phase==='tracking'&&!simulation&&Number.isFinite(last?.accuracy)?'± '+Math.ceil(last.accuracy)+' m':'';
+  const precision=simulation?'':companionAccuracyText(phase==='tracking'?last?.accuracy:walkApproximate?.accuracy);
   if(accuracy.textContent!==precision) accuracy.textContent=precision;
   accuracy.hidden=!precision;
   const items={
