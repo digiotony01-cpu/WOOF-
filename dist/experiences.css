@@ -22,7 +22,7 @@
 }
 .hero-quest::before {
   position:absolute;z-index:-1;inset:0;content:"";
-  background:linear-gradient(90deg,#103a37 20%,#123b37f5 54%,#123b3785 100%),url(walk-album-640.webp?v=46) right 36%/cover;
+  background:linear-gradient(90deg,#103a37 20%,#123b37f5 54%,#123b3785 100%),url(walk-album-640.webp?v=47) right 36%/cover;
 }
 .hero-quest-heading {display:flex;align-items:center;gap:12px}
 .hero-quest-heading h2 {font-size:clamp(23px,3vw,36px);margin:0 0 5px;color:#fff3dc}

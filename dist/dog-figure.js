@@ -1,6 +1,6 @@
 import {
-  AmbientLight,DirectionalLight,Group,HemisphereLight,Mesh,MeshBasicMaterial,
-  MeshStandardMaterial,OrthographicCamera,Scene,SphereGeometry,WebGLRenderer,
+  AmbientLight,DirectionalLight,ExtrudeGeometry,Group,HemisphereLight,Mesh,MeshBasicMaterial,
+  MeshStandardMaterial,OrthographicCamera,Scene,Shape,SphereGeometry,Vector3,WebGLRenderer,
 } from './vendor/three/three.module.min.js';
 
 const coats={
@@ -18,18 +18,21 @@ export function mountDogFigure(container,{color='sun',reducedMotion}={}) {
   const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
   if(!context) return;
   const renderer=new WebGLRenderer({canvas,context,alpha:true,antialias:true});
-  renderer.setPixelRatio(Math.min(1.75,window.devicePixelRatio||1));
-  renderer.setSize(112,112,false);
+  renderer.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));
+  renderer.setSize(192,192,false);
   renderer.setClearColor(0,0);
   const scene=new Scene();
-  const camera=new OrthographicCamera(-1.72,1.72,1.72,-1.72,.1,30);
-  camera.position.set(0,3.8,7.4);
-  camera.lookAt(0,1,0);
-  scene.add(new HemisphereLight('#fff8e4','#726b88',2.2),new AmbientLight('#f8ebdd',.22));
-  const sun=new DirectionalLight('#fff3d4',2.5);
+  const camera=new OrthographicCamera(-1.45,1.45,1.45,-1.45,.1,30);
+  camera.position.set(0,3.45,7.7);
+  camera.lookAt(0,.98,0);
+  camera.updateMatrixWorld();
+  const ground=50*(1+new Vector3().project(camera).y);
+  container.style.setProperty('--dog-ground',ground+'%');
+  scene.add(new HemisphereLight('#fff8e4','#726b88',1.8),new AmbientLight('#f8ebdd',.18));
+  const sun=new DirectionalLight('#fff3d4',2.25);
   sun.position.set(-4,7,5);
   scene.add(sun);
-  const rim=new DirectionalLight('#c2edff',1.25);
+  const rim=new DirectionalLight('#c3f5eb',1.15);
   rim.position.set(3,3,-4);
   scene.add(rim);
 
@@ -43,7 +46,7 @@ export function mountDogFigure(container,{color='sun',reducedMotion}={}) {
   const [main,trim,muzzle]=coats[color]??coats.sun;
   const coat=material(main),ears=material(trim),cream=material(muzzle);
   const nose=material('#332329',.48),eyes=material('#251f2b',.36),glint=material('#fff3df',.25);
-  const collar=material('#388574',.7),tag=material('#f9b951',.42);
+  const collar=material('#27695d',.72),tag=material('#efb04e',.44);
   function part(parent,surface,position,scale) {
     const mesh=new Mesh(geometry,surface);
     mesh.position.set(...position);
@@ -64,17 +67,30 @@ export function mountDogFigure(container,{color='sun',reducedMotion}={}) {
   const head=joint(body,0,.47,.62);
   part(head,coat,[0,.04,0],[.57,.51,.47]);
   part(head,collar,[0,-.315,-.095],[.41,.10,.335]);
-  part(head,tag,[0,-.375,.235],[.095,.10,.038]);
   part(head,cream,[0,-.14,.33],[.395,.272,.325]);
   part(head,cream,[0,.24,.374],[.114,.207,.057]);
   part(head,nose,[0,-.064,.617],[.136,.09,.093]);
-  part(head,nose,[0,-.219,.59],[.079,.024,.033]);
+  part(head,nose,[0,-.225,.592],[.087,.025,.039]);
+  const scarf=new Shape();
+  scarf.moveTo(-.25,.034);
+  scarf.quadraticCurveTo(0,-.055,.25,.034);
+  scarf.quadraticCurveTo(.185,-.19,.035,-.285);
+  scarf.quadraticCurveTo(0,-.306,-.035,-.285);
+  scarf.quadraticCurveTo(-.185,-.19,-.25,.034);
+  scarf.closePath();
+  const scarfGeometry=new ExtrudeGeometry(scarf,{depth:.02,bevelSize:.014,bevelThickness:.014,bevelSegments:2});
+  const neckerchief=new Mesh(scarfGeometry,collar);
+  neckerchief.position.set(0,-.315,.338);
+  neckerchief.rotation.x=.24;
+  neckerchief.scale.set(1.05,1,1);
+  head.add(neckerchief);
+  part(neckerchief,tag,[0,-.147,.026],[.052,.052,.014]);
   const floppy=[];
   for(const side of [-1,1]) {
-    part(head,eyes,[side*.237,.09,.367],[.079,.093,.071]);
-    part(head,glint,[side*.237-.017,.12,.424],[.021,.025,.014]);
-    const ear=joint(head,side*.463,.185,.002);
-    part(ear,ears,[side*.075,-.217,.01],[.153,.325,.172]);
+    part(head,eyes,[side*.244,.09,.375],[.087,.098,.073]);
+    part(head,glint,[side*.244-.017,.121,.437],[.023,.025,.013]);
+    const ear=joint(head,side*.468,.185,-.005);
+    part(ear,ears,[side*.093,-.208,.005],[.171,.339,.188]);
     floppy.push(ear);
   }
 
@@ -94,7 +110,7 @@ export function mountDogFigure(container,{color='sun',reducedMotion}={}) {
     part(root,shadow,[0,.015,-.03],[scale,.016,scale*1.48]);
   }
 
-  let heading=-.47,target=heading,started=0,until=0,pace=0,frame,lastPaint=0,destroyed=false;
+  let heading=-.62,target=heading,started=0,until=0,pace=0,frame,lastPaint=0,destroyed=false;
   const draw=()=>{
     root.rotation.y=heading;
     renderer.render(scene,camera);
@@ -152,6 +168,7 @@ export function mountDogFigure(container,{color='sun',reducedMotion}={}) {
     if(frame!==undefined) cancelAnimationFrame(frame);
     canvas.removeEventListener('webglcontextlost',lost);
     geometry.dispose();
+    scarfGeometry.dispose();
     materials.forEach(surface=>surface.dispose());
     renderer.dispose();
     if(release) renderer.forceContextLoss();

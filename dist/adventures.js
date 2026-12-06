@@ -1,4 +1,4 @@
-import {trackPointCount} from './footprint.js?v=46';
+import {trackPointCount} from './footprint.js?v=47';
 
 const objectives = [
   {

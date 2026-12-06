@@ -1,69 +1,12 @@
-import {mountMapDiscovery} from './map-discovery.js?v=46';
-import {attachDogFigure} from './companion-map.js?v=46';
-import {accuracyArea} from './map-motion.js?v=46';
+import {mountMapDiscovery} from './map-discovery.js?v=47';
+import {createReliefCompanion} from './relief-companion.js?v=47';
+import {accuracyArea} from './map-motion.js?v=47';
 
-const vectorStyle='https://tiles.openfreemap.org/styles/liberty';
-const assets=new URL('./vendor/maplibre/',import.meta.url);
+import {loadReliefEngine,reliefStyleUrl,styleRelief} from './map-scenery.js?v=47';
+
 const cameraPitch=55;
 const exploreZoom=15.15;
-const lessDetail=new Set(['road_area_pattern','poi_r20','poi_r7','poi_r1']);
 const emptyCollection=()=>({type:'FeatureCollection',features:[]});
-let engine;
-
-function loadEngine() {
-  if(engine) return engine;
-  const css=document.createElement('link');
-  css.rel='stylesheet';
-  css.href=new URL('maplibre-gl.css',assets);
-  const script=document.createElement('script');
-  script.src=new URL('maplibre-gl.js',assets);
-  engine=new Promise((resolve,reject)=>{
-    script.onload=()=>window.maplibregl?resolve(window.maplibregl):reject(new Error('WebGL'));
-    script.onerror=()=>reject(new Error('Carte 3D'));
-    document.head.append(css,script);
-  }).catch(error=>{
-    engine=undefined;
-    css.remove();
-    script.remove();
-    throw error;
-  });
-  return engine;
-}
-
-const palette={
-  background:['background-color','#23545a','#102f39'],
-  park:['fill-color','#4eb78a','#248767'],
-  park_outline:['line-color','#6acda0','#46ac81'],
-  landuse_residential:['fill-color','#326367','#1c464d'],
-  landcover_wood:['fill-color','#3aad75','#268757'],
-  landcover_grass:['fill-color','#70c78e','#3da577'],
-  water:['fill-color','#1388b4','#186c96'],
-  building:['fill-color','#a9bab0','#60888a'],
-  'building-3d':['fill-extrusion-color','#edcaa3','#a0c0b8'],
-  road_minor:['line-color','#77928c','#52747a'],
-  road_secondary_tertiary:['line-color','#adb9ad','#779b9d'],
-  road_trunk_primary:['line-color','#d2c49e','#96b3a5'],
-  road_path_pedestrian:['line-color','#fff0bb','#efd08d'],
-};
-
-function dressStyle(previous,style) {
-  const dark=document.documentElement.dataset.theme==='dark';
-  for(const layer of style.layers) {
-    if(lessDetail.has(layer.id)) layer.layout={...layer.layout,visibility:'none'};
-    if(layer.id==='poi_transit') layer.minzoom=16.5;
-    const color=palette[layer.id];
-    if(color) layer.paint={...layer.paint,[color[0]]:color[dark?2:1]};
-    if(layer.id==='building-3d') layer.paint['fill-extrusion-opacity']=.94;
-    if(layer.id==='road_path_pedestrian') {
-      layer.paint['line-width']=['interpolate',['linear'],['zoom'],14,1.4,17,2.4,20,5];
-    }
-    if(layer.type==='symbol'&&layer.layout?.['text-field']) {
-      layer.paint={...layer.paint,'text-color':'#fff7dd','text-halo-color':'#173e42','text-halo-width':1.4};
-    }
-  }
-  style.light={anchor:'viewport',color:dark?'#bbdcf4':'#ffedd7',intensity:.52,position:[1.2,200,38]};
-  return style;
-}
 
 function pinElement(icon,title,kind,action) {
   const element=document.createElement(action?'button':'span');
@@ -111,7 +54,7 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
   const hint=section.querySelector('[data-explore-hint]');
   const planar=map.getContainer();
   let globe,lib,pins=[],discoveryPins=[],companion,position,ready=false,generation=0,frame,timeout;
-  let figure,companionKey,lastPose,accuracyKey,companionFrame,lastBearing;
+  let accuracyKey;
   const discovery=mountMapDiscovery({getCenter:()=>globe.getCenter(),onUpdate:drawDiscovery,
     onSelect:selectDiscovery,onDetails:onOutingDetails,showMap() {
       section.scrollIntoView({block:'nearest',behavior:motionAllowed()?'smooth':'instant'});
@@ -135,7 +78,7 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
     for(const pin of pins) pin.remove();
     for(const {marker} of discoveryPins) marker.remove();
     discovery.close();
-    clearCompanion();
+    companion?.destroy();
     globe?.remove();
     globe=companion=undefined;
     pins=[];
@@ -184,22 +127,9 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
     globe.getSource('woof-exploration').setData({type:'FeatureCollection',features});
   }
 
-  function clearCompanion() {
-    cancelAnimationFrame(companionFrame);
-    figure?.destroy();
-    companion?.remove();
-    companion=figure=companionKey=lastPose=lastBearing=undefined;
-  }
-
-  function orientFigure(point,speed=0,animate=true) {
-    const bearing=globe.getBearing();
-    lastBearing=bearing;
-    figure?.update(Number.isFinite(point.heading)?point.heading-bearing:undefined,speed,animate);
-  }
-
   function drawCompanion() {
     if(!ready) return;
-    const {point,dog,mode,simulated,stale,animate}=position??{};
+    const {point,simulated}=position??{};
     centerPosition.disabled=!point;
     const nextAccuracy=point&&!simulated?[point.lat,point.lng,point.accuracy].join(','):'';
     if(nextAccuracy!==accuracyKey) {
@@ -207,43 +137,7 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
       globe.getSource('woof-position-accuracy').setData({type:'FeatureCollection',features:feature?[feature]:[]});
       accuracyKey=nextAccuracy;
     }
-    if(!point) {clearCompanion();return;}
-    const person=mode==='person';
-    const name=person?'Vous':dog?.name||'Votre chien';
-    const color=dog?.color??dog?.avatar??'sun';
-    const key=[mode,name,simulated,color].join('|');
-    const next=[point.lng,point.lat];
-    if(key!==companionKey) {
-      clearCompanion();
-      const element=pinElement(person?'user-round':'paw-print',name+(simulated?' · position simulée':' · position GPS'),'companion');
-      companion=new lib.Marker({element,anchor:'bottom'}).setLngLat(next).addTo(globe);
-      if(!person) {
-        const host=document.createElement('span');
-        host.className='map-dog-model';
-        host.setAttribute('aria-hidden','true');
-        element.append(host);
-        figure=attachDogFigure(host,color,()=>!motionAllowed());
-      }
-      companionKey=key;
-    }
-    companion.getElement().dataset.stale=String(Boolean(stale));
-    if(lastPose===point&&!stale) return;
-    const freshMovement=point.t!==lastPose?.t&&!stale;
-    const from=companion.getLngLat();
-    cancelAnimationFrame(companionFrame);
-    if(freshMovement&&animate&&motionAllowed()&&!point.gap&&point.pace&&Math.abs(from.lng-point.lng)<.002&&
-      Math.abs(from.lat-point.lat)<.002) {
-      let start;
-      function move(now) {
-        start??=now;
-        const fraction=1-(1-Math.min(1,(now-start)/280))**3;
-        companion.setLngLat([from.lng+(point.lng-from.lng)*fraction,from.lat+(point.lat-from.lat)*fraction]);
-        if(fraction<1) companionFrame=requestAnimationFrame(move);
-      }
-      companionFrame=requestAnimationFrame(move);
-    } else companion.setLngLat(next);
-    orientFigure(point,freshMovement?point.pace:0,animate&&!stale);
-    lastPose=point;
+    companion.update(point,position);
   }
 
   function drawDiscovery(items) {
@@ -305,7 +199,7 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
     message('Chargement de la vue 3D…');
     timeout=setTimeout(handleError,14_000);
     try {
-      lib=await loadEngine();
+      lib=await loadReliefEngine();
       if(attempt!==generation) return;
       const zoom=map.getZoom()-1;
       const point=position?.point;
@@ -313,14 +207,13 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
       const {lng,lat}=focus?point:map.getCenter();
       globe=new lib.Map({container:scene,center:[lng,lat],zoom:Math.max(exploreZoom,zoom),
         pitch:cameraPitch,bearing:-18,maxPitch:70,maxZoom:18,scrollZoom:false,canvasContextAttributes:{antialias:true}});
-      globe.setStyle(vectorStyle,{transformStyle:dressStyle});
+      globe.setStyle(reliefStyleUrl,{transformStyle:styleRelief});
       globe.getCanvas().setAttribute('aria-label','Carte 3D interactive');
       globe.getCanvas().addEventListener('webglcontextlost',handleError,{once:true});
       hint.textContent=matchMedia('(pointer: coarse)').matches?'Incline et pivote avec deux doigts':'Pivote en glissant avec le clic droit';
       globe.on('rotate',()=>{
         const bearing=globe.getBearing();
         north.style.setProperty('--bearing',-bearing+'deg');
-        if(position?.point&&Math.abs(bearing-lastBearing)>3) orientFigure(position.point);
       });
       globe.once('load',()=>{
         if(attempt!==generation) return;
@@ -343,6 +236,7 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
           globe.addLayer({id:'woof-discovery-'+id,type:'line',source:'woof-discovery',
             layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':color,'line-width':width}});
         }
+        companion=createReliefCompanion(globe,lib,motionAllowed);
         ready=true;
         draw();
         drawCompanion();
@@ -371,5 +265,9 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
     if(ready) globe.zoomTo(globe.getZoom()+Number(button.dataset.exploreZoom),{duration:motionAllowed()?260:0});
   });
 
-  return {close,updateCompanion(point,settings) {position={point,...settings};drawCompanion();}};
+  return {
+    close,
+    resize(){globe?.resize();},
+    updateCompanion(point,settings) {position={point,...settings};drawCompanion();},
+  };
 }

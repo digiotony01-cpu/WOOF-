@@ -1,0 +1,71 @@
+import {attachDogFigure} from './companion-map.js?v=47';
+
+export function createReliefCompanion(map,leaflet,motionAllowed) {
+  let marker,figure,key,lastPose,lastBearing,frame;
+
+  function clear() {
+    cancelAnimationFrame(frame);
+    figure?.destroy();
+    marker?.remove();
+    marker=figure=key=lastPose=lastBearing=undefined;
+  }
+
+  function orient(point,speed=0,animate=true) {
+    const bearing=map.getBearing();
+    lastBearing=bearing;
+    figure?.update(Number.isFinite(point.heading)?point.heading-bearing:undefined,speed,animate);
+  }
+
+  function rotate() {
+    if(lastPose&&Math.abs(map.getBearing()-lastBearing)>3) orient(lastPose);
+  }
+  map.on('rotate',rotate);
+
+  function update(point,{dog,mode='dog',simulated=false,stale=false,animate=true}={}) {
+    if(!point) {clear();return;}
+    const person=mode==='person';
+    const name=person?'Vous':dog?.name||'Votre chien';
+    const color=dog?.color??dog?.avatar??'sun';
+    const nextKey=JSON.stringify([mode,name,simulated,color]);
+    const next=[point.lng,point.lat];
+    if(nextKey!==key) {
+      clear();
+      const element=document.createElement('span');
+      element.className='explore-pin explore-pin--companion';
+      element.setAttribute('role','img');
+      element.title=name+(simulated?' · position simulée':' · position GPS');
+      element.setAttribute('aria-label',element.title);
+      element.innerHTML='<span class="explore-pin-badge"><img src="icons/'+
+        (person?'user-round':'paw-print')+'.svg" alt="" draggable="false"></span>';
+      marker=new leaflet.Marker({element,anchor:'bottom'}).setLngLat(next).addTo(map);
+      if(!person) {
+        const host=document.createElement('span');
+        host.className='map-dog-model';
+        host.setAttribute('aria-hidden','true');
+        element.append(host);
+        figure=attachDogFigure(host,color,()=>!motionAllowed());
+      }
+      key=nextKey;
+    }
+    marker.getElement().dataset.stale=String(stale);
+    if(lastPose===point&&!stale) return;
+    const freshMovement=point.t!==lastPose?.t&&!stale;
+    const from=marker.getLngLat();
+    cancelAnimationFrame(frame);
+    if(freshMovement&&animate&&motionAllowed()&&!point.gap&&point.pace&&Math.abs(from.lng-point.lng)<.002&&
+      Math.abs(from.lat-point.lat)<.002) {
+      let start;
+      function move(now) {
+        start??=now;
+        const fraction=1-(1-Math.min(1,(now-start)/280))**3;
+        marker.setLngLat([from.lng+(point.lng-from.lng)*fraction,from.lat+(point.lat-from.lat)*fraction]);
+        if(fraction<1) frame=requestAnimationFrame(move);
+      }
+      frame=requestAnimationFrame(move);
+    } else marker.setLngLat(next);
+    orient(point,freshMovement?point.pace:0,animate&&!stale);
+    lastPose=point;
+  }
+
+  return {update,destroy(){map.off('rotate',rotate);clear();}};
+}

@@ -41,7 +41,7 @@ export function companionAccuracyText(accuracy) {
 export function attachDogFigure(host,color,reducedMotion) {
   let figure, pose, destroyed=false;
   if(typeof WebGL2RenderingContext!=='undefined') {
-    import('./dog-figure.js?v=46').then(({mountDogFigure})=>{
+    import('./dog-figure.js?v=47').then(({mountDogFigure})=>{
       if(destroyed||!host.isConnected) return;
       figure=mountDogFigure(host,{color,reducedMotion});
       if(pose) figure?.pose(...pose);

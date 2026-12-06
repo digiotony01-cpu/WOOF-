@@ -1,6 +1,7 @@
-import {pointDistance,validPosition} from './footprint.js?v=46';
+import {pointDistance,validPosition} from './footprint.js?v=47';
 
 export const locationFreshness=30_000;
+export const walkCameraBias=.61;
 const radians=Math.PI/180;
 
 function direction(from,to) {
@@ -45,8 +46,8 @@ export function accuracyArea(point) {
   return {type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[[...ring,ring[0]]]}};
 }
 
-export function followCameraOffset(size,position,viewport,force=false) {
-  const centerX=size.x/2, centerY=(viewport.top+viewport.bottom)/2;
+export function followCameraOffset(size,position,viewport,force=false,bias=.5) {
+  const centerX=size.x/2, centerY=viewport.top+(viewport.bottom-viewport.top)*bias;
   const holdX=Math.min(56,Math.max(18,size.x*.13));
   const holdY=Math.min(52,Math.max(18,(viewport.bottom-viewport.top)*.15));
   const dx=position.x-centerX,dy=position.y-centerY;

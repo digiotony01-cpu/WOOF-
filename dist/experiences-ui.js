@@ -1,10 +1,10 @@
-import {chooseHero,completeHero,experiencesState,heroModes,repeatHero,saveExperience,addStamp,slots,stamps} from './experience-data.js?v=46';
-import {showExperienceStory} from './experience-cards.js?v=46';
-import {bindRelays,relayMarkup} from './relay-ui.js?v=46';
-import {bindRefugeWalks,refugeWalks} from './refuge-walks.js?v=46';
-import {getOuting} from './outings.js?v=46';
-import {outingDirections} from './outing-details.js?v=46';
-import {playCue} from './feedback.js?v=46';
+import {chooseHero,completeHero,experiencesState,heroModes,repeatHero,saveExperience,addStamp,slots,stamps} from './experience-data.js?v=47';
+import {showExperienceStory} from './experience-cards.js?v=47';
+import {bindRelays,relayMarkup} from './relay-ui.js?v=47';
+import {bindRefugeWalks,refugeWalks} from './refuge-walks.js?v=47';
+import {getOuting} from './outings.js?v=47';
+import {outingDirections} from './outing-details.js?v=47';
+import {playCue} from './feedback.js?v=47';
 
 const branchLabels={pause:'Lui laisser le temps',continue:'Continuer à explorer'};
 const branchNotes={pause:'Reste dans un endroit autorisé et libre de passage. Laisse ton chien sentir à son rythme, puis reviens par le chemin connu.',

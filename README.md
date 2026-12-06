@@ -14,6 +14,8 @@ La « Vue 3D » utilise MapLibre GL JS 5.24.1 (licence BSD-3-Clause dans `dist/v
 
 En mode « Mon chien », le compagnon est un modèle articulé chargé à la demande sur le plan, dans la vue en relief et sur la carte GPS. La foulée et l’orientation suivent les déplacements mesurés. Un repère fixe prend le relais quand le rendu 3D est indisponible. Le cercle reflète l’incertitude autour de la position affichée. Les déplacements courts et imprécis sont filtrés à l’affichage. En cours de sortie, déplacer la carte coupe le suivi automatique jusqu’au prochain recentrage manuel. [Three.js 0.179.1 · licence MIT](https://github.com/mrdoob/three.js/tree/r179)
 
+La carte GPS occupe tout l’écran et ouvre le relief par défaut. Le modèle agrandi apparaît dès l’attente du GPS et rejoint la position réelle au premier point valide. Un choix de fond est mémorisé et le plan prend le relais si le relief est indisponible. Le placement précis d’une zone ouvre temporairement le plan. Explorer dispose également d’un bouton plein écran.
+
 « Voir les balades » propose jusqu’à six départs ou repères dans un rayon de 8 km autour du centre de la carte 3D. Déplace la carte puis sélectionne « Chercher ici » pour explorer un autre secteur. Les repères dont l’accès chiens est documenté et les tracés publics simplifiés ont des libellés différents. Si un tracé est disponible, sélectionner sa carte cadre l’itinéraire en 3D. La fiche du parcours permet de préparer la balade, consulter sa source ou la garder pour plus tard.
 
 ## Expériences
