@@ -7,7 +7,7 @@ import {GLTFLoader} from './vendor/three/GLTFLoader.js';
 
 const up = new Vector3(0, 1, 0);
 const sideways = new Vector3(0, 0, 1);
-const defaultAngle = -1.02;
+const defaultAngle = -.95;
 const modelUrl = new URL('./models/moka.glb', import.meta.url);
 
 function makePark(scene) {
@@ -50,6 +50,14 @@ function makePark(scene) {
   }
 }
 
+const walkStart = 1.4;
+const walkEnd = 11;
+const groundHeight = .019;
+const cycleLength = 21;
+const strideTime = .98;
+const stance = .65;
+const pathRadius = .35;
+
 export function createDogMotion(dog,parked) {
   const joints=new Map();
   dog.traverse(node=>{if(node.isBone) joints.set(node.userData.name??node.name,node);});
@@ -68,24 +76,35 @@ export function createDogMotion(dog,parked) {
   }
   const pitch=joint('Root',sideways);
   const head=joint('Head_0',up);
-  const tilt=joint('Head_1',sideways);
+  const neck=joint('Head_1',sideways);
   const tail=joint('Tail_0',up);
   const tip=joint('Tail_1',up);
-
   const legs=[
-    ['0_Right_Limb_5',['0_Right_Limb_3','0_Right_Limb_2','0_Right_Limb_1']],
-    ['0_Left_Limb_5',['0_Left_Limb_3','0_Left_Limb_2','0_Left_Limb_1']],
-    ['1_Right_Limb_2',['1_Right_Limb_1','1_Right_Limb_0']],
-    ['1_Left_Limb_3',['1_Left_Limb_2','1_Left_Limb_1','1_Left_Limb_0']],
-  ].map(([end,names])=>{
+    ['1_Left_Limb_3',['1_Left_Limb_2','1_Left_Limb_1','1_Left_Limb_0'],0,true],
+    ['0_Left_Limb_5',['0_Left_Limb_3','0_Left_Limb_2','0_Left_Limb_1'],.24,false],
+    ['1_Right_Limb_2',['1_Right_Limb_1','1_Right_Limb_0'],.5,true],
+    ['0_Right_Limb_5',['0_Right_Limb_3','0_Right_Limb_2','0_Right_Limb_1'],.74,false],
+  ].map(([end,names,offset,rear])=>{
     const foot=getBone(end);
-    const bones=names.map(name=>getBone(name)).filter(Boolean);
-    return foot&&{foot,target:foot.getWorldPosition(new Vector3()),bones:bones.map(bone=>({bone,rest:bone.quaternion.clone()}))};
+    const bones=names.map(getBone).filter(Boolean);
+    return foot&&{foot,rest:foot.getWorldPosition(new Vector3()),offset,rear,
+      bones:bones.map(bone=>({bone,rest:bone.quaternion.clone()}))};
   }).filter(Boolean);
-  const a=new Vector3(), b=new Vector3(), pivot=new Vector3(), target=new Vector3(), turn=new Quaternion();
-  function place(leg,amount) {
-    target.copy(leg.target);
-    for(let pass=0;pass<3;pass++) {
+
+  function headingAt(time) {
+    return -MathUtils.smoothstep(time,walkStart,walkEnd)*2*Math.PI;
+  }
+  function footAt(rest,time,out) {
+    const yaw=headingAt(time);
+    return out.copy(rest).applyAxisAngle(up,yaw)
+      .add(position.set(pathRadius*Math.sin(yaw),groundHeight,pathRadius*(Math.cos(yaw)-1)));
+  }
+  const position=new Vector3(), a=new Vector3(), b=new Vector3(), pivot=new Vector3(), target=new Vector3();
+  const next=new Vector3(), neutral=new Vector3(), turn=new Quaternion();
+  function place(leg) {
+    // Solve from the paw back to the shoulder/hip, so the planted foot stays in world space.
+    for(let pass=0;pass<4;pass++) {
+      if(leg.foot.getWorldPosition(a).distanceToSquared(target)<.000015) break;
       for(const {bone} of leg.bones) {
         bone.getWorldPosition(pivot);
         leg.foot.getWorldPosition(a).sub(pivot).normalize();
@@ -93,26 +112,47 @@ export function createDogMotion(dog,parked) {
         pivot.copy(a).cross(b);
         if(pivot.lengthSq()<1e-8) continue;
         pivot.normalize().applyQuaternion(bone.getWorldQuaternion(turn).invert());
-        const angle=Math.min(.29,Math.acos(MathUtils.clamp(a.dot(b),-1,1)))*amount;
+        const angle=Math.min(.27,Math.acos(MathUtils.clamp(a.dot(b),-1,1)));
         bone.quaternion.multiply(turn.setFromAxisAngle(pivot,angle));
       }
     }
   }
 
   return time=>{
-    const beat=time%15;
-    const sit=MathUtils.smoothstep(beat,3.8,5.15)*(1-MathUtils.smoothstep(beat,7.15,8.35));
-    const jump=beat>10.9&&beat<11.63?Math.sin((beat-10.9)/.73*Math.PI):0;
+    const beat=time%cycleLength;
+    const walking=MathUtils.smoothstep(beat,walkStart,walkStart+.8)*(1-MathUtils.smoothstep(beat,walkEnd-.8,walkEnd));
+    const sniff=MathUtils.smoothstep(beat,11.3,12.25)*(1-MathUtils.smoothstep(beat,13.55,14.4));
+    const sit=MathUtils.smoothstep(beat,14.5,15.7)*(1-MathUtils.smoothstep(beat,18.1,19.35));
+    const yaw=headingAt(beat);
+    parked.rotation.y=yaw;
+    parked.position.set(pathRadius*Math.sin(yaw),groundHeight,pathRadius*(Math.cos(yaw)-1));
     for(const leg of legs) for(const {bone,rest} of leg.bones) bone.quaternion.copy(rest);
     root.position.copy(start);
-    root.position.y-=sit*.12;
-    pitch(-.32*sit);
-    if(sit>.002) for(const leg of legs) place(leg,Math.min(1,sit*2));
-    head(Math.sin(time*1.35)*.12);
-    tilt(Math.sin(time*1.7)*.055+.12*sit);
-    tail(Math.sin(time*8)*(.23+.1*sit));
-    tip(Math.sin(time*8-.7)*.13);
-    parked.position.y=.019+.19*jump;
+    root.position.y+=walking*(.007*Math.cos((beat-walkStart)/strideTime*4*Math.PI)-.016)-sit*.125-sniff*.035;
+    pitch(-.32*sit+.13*sniff);
+    head(Math.sin(time*1.35)*(.06+.13*sniff));
+    neck(.33*sniff+.045*Math.sin(time*2.15)-.12*sit);
+    tail(MathUtils.lerp(Math.sin(time*8),Math.sin(time*6),walking)*(.21+.1*sit));
+    tip(Math.sin(time*7-.7)*.15);
+
+    if(walking+sit+sniff<.002) return;
+    for(const leg of legs) {
+      const cycle=(beat-walkStart)/strideTime+leg.offset;
+      const phase=MathUtils.euclideanModulo(cycle,1);
+      const startOfStride=walkStart+(Math.floor(cycle)-leg.offset)*strideTime;
+      const supportTime=startOfStride+strideTime*stance/2;
+      footAt(leg.rest,supportTime,target);
+      if(phase>stance) {
+        const swing=(phase-stance)/(1-stance);
+        target.lerp(footAt(leg.rest,supportTime+strideTime,next),MathUtils.smoothstep(swing,0,1));
+        target.y+=.105*Math.sin(Math.PI*swing);
+      }
+      footAt(leg.rest,beat,neutral);
+      target.lerp(neutral,1-walking);
+      if(leg.rear) target.x-=.10*sit;
+      else target.x-=.05*sniff;
+      place(leg);
+    }
   };
 }
 
@@ -145,7 +185,7 @@ export async function mountWalkCompanion(host,signal) {
   const scene=new Scene();
   const camera=new OrthographicCamera(-2,2,1.6,-1.6,.1,30);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let angle=defaultAngle,elevation=.43, frame=0, motion, active=true, freed=false, pointer, elapsed=0, before;
+  let angle=defaultAngle,elevation=.34, frame=0, motion, active=true, freed=false, pointer, elapsed=0, before;
   const light=new DirectionalLight(0xfff0d7,2.1);
   light.position.set(-5,7,3);
   const rim=new DirectionalLight(0xffecd0,1);
@@ -255,7 +295,7 @@ export async function mountWalkCompanion(host,signal) {
     if(!rotation) return;
     event.preventDefault();
     angle=event.key==='Home'?defaultAngle:angle+rotation[0];
-    elevation=event.key==='Home'?.43:MathUtils.clamp(elevation+rotation[1],.12,1.03);
+    elevation=event.key==='Home'?.34:MathUtils.clamp(elevation+rotation[1],.12,1.03);
     render();
   },{signal});
 }
