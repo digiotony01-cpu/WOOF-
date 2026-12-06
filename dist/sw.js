@@ -1,11 +1,11 @@
-const cacheName='woof-demo-shell-0.54.0';
+const cacheName='woof-demo-shell-0.55.0';
 const shell=[
-  '/','/app.js?v=54','/walk-park.webp','/walk-forest.webp','/walk-coast.webp','/demo.js?v=48','/vendor/h3.js','/places.js?v=48','/style.css?v=48',
-  '/outings.js?v=48','/outing-panel.js?v=48','/outings.css?v=48','/walk.css?v=54','/share-walk.js?v=48','/share-studio.js?v=48',
+  '/','/app.js?v=55','/walk-park-open.webp','/walk-forest.webp','/walk-coast.webp','/demo.js?v=55','/vendor/h3.js','/places.js?v=48','/style.css?v=48',
+  '/outings.js?v=48','/outing-panel.js?v=48','/outings.css?v=48','/walk.css?v=55','/share-walk.js?v=48','/share-studio.js?v=48',
   '/woof-story-cover.webp?v=48','/woof-feed-cover.webp?v=48','/walk-replay.js?v=48',
   '/traced-outings.js?v=48','/footprint.js?v=48','/gps-session.js?v=48','/native-location.js?v=48','/data/outings/index.json?v=48',
   '/route-guide.js?v=48','/gpx.js?v=48','/gps-week.js?v=48','/field-challenges.js?v=48','/pilot.js?v=48',
-  '/walk-links.js?v=48','/walk-storage.js?v=48','/outing-details.js?v=48','/vendor/qrcode.js?v=48',
+  '/walk-links.js?v=48','/walk-storage.js?v=55','/outing-details.js?v=48','/vendor/qrcode.js?v=48',
   '/live-friends.js?v=48','/live-crypto.js?v=48','/map-explore.js?v=48','/map-discovery.js?v=48',
   '/experiences-ui.js?v=48','/experience-data.js?v=48','/experience-cards.js?v=48','/sensory-map.js?v=48',
   '/relay-ui.js?v=48','/refuge-walks.js?v=48','/experiences.css?v=48',
@@ -19,7 +19,7 @@ const shell=[
   '/map.css?v=48','/companion-map.js?v=54','/map-motion.js?v=48','/map-scenery.js?v=48',
   '/walk-relief.js?v=54','/relief-companion.js?v=54','/explore-fullscreen.js?v=48','/icons/user-round.svg','/icons/dog.svg',
   '/icons/calendar-days.svg','/icons/timer.svg','/icons/sparkles.svg','/icons/lock-keyhole.svg','/icons/circle-check.svg',
-  '/icons/footprints.svg','/icons/compass.svg','/icons/paw-print.svg',
+  '/icons/dog-paw.svg','/icons/footprints.svg','/icons/compass.svg','/icons/paw-print.svg',
   '/icons/chevron-down.svg','/icons/heart-handshake.svg','/icons/hexagon.svg','/icons/locate-fixed.svg',
   '/icons/map-pin.svg','/icons/map.svg','/icons/moon.svg','/icons/pause.svg','/icons/plus.svg','/icons/route.svg',
   '/icons/search.svg','/icons/settings.svg','/icons/shield.svg','/icons/square.svg','/icons/trees.svg',

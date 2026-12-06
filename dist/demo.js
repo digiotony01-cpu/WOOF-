@@ -10,7 +10,7 @@ import {publicOutingId} from './walk-links.js?v=48';
 export const localProfileKey = 'woof-demo-v1';
 const key = localProfileKey;
 const day = 86_400_000;
-const defaultDog = () => ({id:1,name:'Krakow',breed:'',birth:null,avatar:'sun'});
+const defaultDog = (id=1) => ({id,name:'Shadow',breed:'',birth:null,avatar:'sun'});
 const seed = () => ({email:'demo@woof.invalid', demo:true,game:true,hasPrivateZone:false,
   dogs:[defaultDog()],walks:[],claims:[],markLog:[],draft:null});
 const copy = value => structuredClone(value);
@@ -75,8 +75,15 @@ export function demoApi(path,method,data) {
       // Older local profiles started empty and can already have an unassigned walk.
       state.dogs.push(defaultDog());
     }
+    const [firstDog]=state.dogs;
+    const needsShadow=state.demo&&!state.preferredDogId&&state.dogs.length===1&&firstDog.id===1&&
+      ['Moka','Krakow'].includes(firstDog.name);
+    if(needsShadow) {
+      state.dogs.push(defaultDog(2));
+      state.preferredDogId=2;
+    }
     const updated=identifyDogs();
-    return applyRewards()||updated||wasEmpty?save():copy(state);
+    return applyRewards()||updated||wasEmpty||needsShadow?save():copy(state);
   }
   if(path==='export') return copy(state);
   if(path==='logout'||(path==='me'&&method==='DELETE')) {

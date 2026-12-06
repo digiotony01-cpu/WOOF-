@@ -43,7 +43,7 @@ test('a resumed local walk rejects stale writers and is saved once after recover
     let now=start+30_000;
     Date.now=()=>now;
     let profile=demoApi('auth/local','POST');
-    assert.equal(profile.dogs[0].name,'Krakow');
+    assert.equal(profile.dogs[0].name,'Shadow');
     assert.throws(()=>demoApi('walks/start','POST',{...base,dog:null}),/chien enregistré/);
     const walk={...base,dog:profile.dogs[0].id};
     demoApi('walks/start','POST',walk);
@@ -85,4 +85,20 @@ test('an automatic GPS resume keeps the gap off the clock and requires the same 
   const afterManual=resumeGps(pauseGps(resumed,start+110_000),'tab1',start+150_000);
   assert.equal(afterManual.backgroundMs,65_000);
   assert.equal(walkElapsed(afterManual,start+150_000),45_000);
+});
+
+test('an older demo gets Shadow alongside Moka without changing the existing dog',()=>{
+  const originalStorage=globalThis.localStorage;
+  let stored;
+  globalThis.localStorage={getItem:()=>stored??null,setItem:(key,value)=>{stored=value;}};
+  try {
+    const original=demoApi('auth/local','POST');
+    const moka={...original.dogs[0],name:'Moka',breed:'Croisé'};
+    globalThis.localStorage.setItem(localProfileKey,JSON.stringify({...original,dogs:[moka]}));
+    const profile=demoApi('me','GET');
+    assert.deepEqual(profile.dogs[0],moka);
+    assert.equal(profile.dogs[1].name,'Shadow');
+    assert.equal(profile.preferredDogId,profile.dogs[1].id);
+    assert.equal(demoApi('me','GET').dogs.length,2);
+  } finally {globalThis.localStorage=originalStorage;}
 });
