@@ -4,21 +4,23 @@ import test from 'node:test';
 import {GLTFLoader} from '../dist/vendor/three/GLTFLoader.js';
 import {AnimationMixer,Vector3} from '../dist/vendor/three/three.module.min.js';
 
-test('Moka uses a baked quadruped clip with alternating paws, body travel and a rigid skull', async () => {
+test('Moka bows, sits and curls up without travelling or deforming its skull', async () => {
   // Node has no image decoder. The geometry, skin and clip still pass through the browser's real loader.
   globalThis.self=globalThis;
   globalThis.createImageBitmap=async()=>({width:1,height:1});
-  const bytes=await readFile(new URL('../dist/models/moka-rig.glb',import.meta.url));
+  const bytes=await readFile(new URL('../dist/models/moka-idle.glb',import.meta.url));
   const {scene:dog,animations}=await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer,'');
   const mesh=dog.getObjectByProperty('isSkinnedMesh',true);
   const body=dog.getObjectByName('Body');
   const head=dog.getObjectByName('Head');
   assert.equal(mesh.skeleton.bones.length,24);
   assert.equal(animations.length,1);
-  assert.equal(animations[0].duration,16);
+  assert.equal(animations[0].duration,22);
   const mixer=new AnimationMixer(dog);
   mixer.clipAction(animations[0]).play();
-  const feet=['Front_L','Front_R','Rear_L','Rear_R'].map(name=>dog.getObjectByName(name+'_paw'));
+  const chest=dog.getObjectByName('Chest');
+  const hips=dog.getObjectByName('Hips');
+  const tail=dog.getObjectByName('Tail_middle');
   const position=mesh.geometry.attributes.position;
   const joints=mesh.geometry.attributes.skinIndex;
   const headIndex=mesh.skeleton.bones.indexOf(head);
@@ -36,23 +38,25 @@ test('Moka uses a baked quadruped clip with alternating paws, body travel and a 
   mixer.setTime(0);
   dog.updateMatrixWorld(true);
   const before=distance();
-  const rest=feet.map(foot=>foot.getWorldPosition(new Vector3()).y);
-  const lifts=new Set();
-  for(let t=2.2;t<3.4;t+=.04) {
-    mixer.setTime(t);
-    dog.updateMatrixWorld(true);
-    feet.forEach((foot,index)=>{
-      if(foot.getWorldPosition(new Vector3()).y>rest[index]+.007) lifts.add(index);
-    });
-  }
-  assert.equal(lifts.size,4);
-  mixer.setTime(6);
+  const uprightChest=chest.getWorldPosition(new Vector3()).y;
+  const uprightHips=hips.getWorldPosition(new Vector3()).y;
+  mixer.setTime(4.5);
   dog.updateMatrixWorld(true);
-  assert.ok(body.position.x<-.25);
-  assert.ok(Math.abs(distance()-before)<1e-5);
-  mixer.setTime(8.8);
-  assert.ok(body.position.y<-.055);
+  assert.ok(chest.getWorldPosition(new Vector3()).y<uprightChest-.12);
+  assert.ok(hips.getWorldPosition(new Vector3()).y>uprightHips-.09);
+  mixer.setTime(9);
+  dog.updateMatrixWorld(true);
+  assert.ok(hips.getWorldPosition(new Vector3()).y<uprightHips-.08);
   mixer.setTime(15);
-  assert.ok(Math.abs(body.position.x)<1e-4);
-  assert.ok(Math.abs(body.position.y)<1e-4);
+  dog.updateMatrixWorld(true);
+  assert.ok(chest.getWorldPosition(new Vector3()).y<uprightChest-.20);
+  assert.ok(tail.rotation.y>.6);
+  assert.ok(Math.abs(distance()-before)<1e-5);
+  mixer.setTime(20);
+  dog.updateMatrixWorld(true);
+  assert.ok(Math.abs(chest.getWorldPosition(new Vector3()).y-uprightChest)<.005);
+  for(let t=0;t<22;t+=.1) {
+    mixer.setTime(t);
+    assert.ok(Math.abs(body.position.x)+Math.abs(body.position.z)<1e-6);
+  }
 });

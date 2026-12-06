@@ -6,7 +6,7 @@ import {
 import {GLTFLoader} from './vendor/three/GLTFLoader.js';
 
 const defaultAngle = -.95;
-const modelUrl = new URL('./models/moka-rig.glb', import.meta.url);
+const modelUrl = new URL('./models/moka-idle.glb', import.meta.url);
 
 function makePark(scene) {
   const materials = {
