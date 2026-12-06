@@ -1,7 +1,7 @@
-const cacheName='woof-demo-shell-0.52.0';
+const cacheName='woof-demo-shell-0.53.0';
 const shell=[
-  '/','/app.js?v=52','/walk-companion.js?v=52','/models/moka.webp','/demo.js?v=48','/vendor/h3.js','/places.js?v=48','/style.css?v=48',
-  '/outings.js?v=48','/outing-panel.js?v=48','/outings.css?v=48','/walk.css?v=49','/share-walk.js?v=48','/share-studio.js?v=48',
+  '/','/app.js?v=53','/walk-park.webp','/demo.js?v=48','/vendor/h3.js','/places.js?v=48','/style.css?v=48',
+  '/outings.js?v=48','/outing-panel.js?v=48','/outings.css?v=48','/walk.css?v=53','/share-walk.js?v=48','/share-studio.js?v=48',
   '/woof-story-cover.webp?v=48','/woof-feed-cover.webp?v=48','/walk-replay.js?v=48',
   '/traced-outings.js?v=48','/footprint.js?v=48','/gps-session.js?v=48','/native-location.js?v=48','/data/outings/index.json?v=48',
   '/route-guide.js?v=48','/gpx.js?v=48','/gps-week.js?v=48','/field-challenges.js?v=48','/pilot.js?v=48',
@@ -44,7 +44,7 @@ self.addEventListener('fetch',event=>{
   } else if(shell.includes(url.pathname+url.search)) {
     event.respondWith(caches.match(request).then(entry=>entry||fetch(request)));
   } else if(/^\/data\/outings\/-?\d{1,2}_-?\d{1,2}\.json$/.test(url.pathname)||
-    url.pathname==='/dog-figure.js'||url.pathname==='/models/moka-idle.glb'||/^\/vendor\/(?:three|maplibre)\//.test(url.pathname)) {
+    url.pathname==='/dog-figure.js'||['/models/moka-idle.glb','/models/moka.webp','/walk-companion.js'].includes(url.pathname)||/^\/vendor\/(?:three|maplibre)\//.test(url.pathname)) {
     event.respondWith(caches.open(cacheName).then(async cache=>{
       const saved=await cache.match(request);
       if(saved) return saved;

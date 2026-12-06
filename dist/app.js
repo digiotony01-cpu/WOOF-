@@ -65,9 +65,9 @@ const examples = [
   [46.2127,6.1551,'contested'],[46.2106,6.1537,'other'],[46.2085,6.1524,'other'],
   [46.2061,6.1617,'other'],[46.2082,6.1627,'other'],[46.2017,6.1373,'owned']
 ];
-const pages={map:'Explorer',adventures:'Aventures',album:'Album',community:'Amis',walk:'Balade',sos:'SOS et entraide',dogs:'Mon chien',settings:'Paramètres',experiences:'Expériences'};
+const pages={map:'Explorer',adventures:'Aventures',album:'Album',community:'Amis',walk:'Balade',sos:'SOS et entraide',dogs:'Mon chien',settings:'Paramètres',experiences:'Expériences','test-3d':'Test 3D'};
 const pageIcons={map:'compass',adventures:'sparkles',album:'camera',community:'users-round',
-  walk:'footprints',sos:'heart-handshake',dogs:'dog',settings:'settings',experiences:'paw-print'};
+  walk:'footprints',sos:'heart-handshake',dogs:'dog',settings:'settings',experiences:'paw-print','test-3d':'hexagon'};
 const icon = name => '<i data-icon="'+name+'" aria-hidden="true"></i>';
 function icons(node=document) {
   for (const el of node.querySelectorAll('i[data-icon]:empty')) {
@@ -363,8 +363,8 @@ function updateAdventureTeaser() {
 let disposePhotos, mountedWalkPhotos, disposeRecap, disposeHelp, historyVersion=0;
 let walkCompanionScene;
 function render() {
-  const walkHomeVisible=page==='walk'&&hosted&&!draft&&chosenMode===gpsMode;
-  if(!walkHomeVisible) {
+  const showCompanion=page==='test-3d';
+  if(!showCompanion) {
     walkCompanionScene?.controller.abort();
     walkCompanionScene=undefined;
   }
@@ -417,7 +417,7 @@ function render() {
   $('#detail-page').dataset.section=page;
   const renderers={album:()=>'<header class="album-cover album-feature"><img src="walk-album-1100.webp?v=48" srcset="walk-album-640.webp?v=48 640w, walk-album-1100.webp?v=48 1100w" sizes="(max-width: 690px) calc(100vw - 26px), 1050px" alt="" width="1100" height="733" decoding="async"><h1>Balades<br>en images<span>.</span></h1>'+
     (hosted?action('album-camera','Prendre une photo','bright','camera'):'')+'</header>'+
-    (scope?'<section class="panel photo-panel" id="photos-album"></section>':guest('Ouvre ta démo ou ton compte pour créer ton album.')),walk:walkPage,dogs:dogsPage,settings:settingsPage,
+    (scope?'<section class="panel photo-panel" id="photos-album"></section>':guest('Ouvre ta démo ou ton compte pour créer ton album.')),walk:walkPage,dogs:dogsPage,settings:settingsPage,'test-3d':walkCompanionPreview,
     adventures:()=>'<section class="panel experience-adventures"><h2>Expériences</h2><p>Une balade à son rythme, un relais à deux ou un souvenir à garder.</p>'+action('experience-menu','Ouvrir les expériences','primary','paw-print')+'</section>'+adventurePage()+progressPanel(),
     experiences:()=>experiencesPage({dogs:me?.dogs,escape}),
     community:()=>hosted?renderFriends(me,incomingFriend):'<section class="panel"><h2>Les amis de ton chien</h2><p class="muted">Le carnet d’amis est disponible dans la démo.</p></section>',
@@ -541,7 +541,7 @@ function settingsPage() {
     action('demo','Essayer un trajet simulé','outline','footprints')+'</div></section>':'';
   return sounds+install+walkOptions+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.52.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.53.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les zones de pipi des balades GPS restent privées sur cet appareil.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -895,17 +895,23 @@ function walkHistoryPanel() {
     '<section id="walk-detail" class="walk-summary" aria-labelledby="walk-recap-title" hidden></section>'+
     '<div class="history" id="history-results">'+historyRows()+'</div></section>'+progressPanel();
 }
-function walkHome() {
-  const dog=me?.dogs.find(item=>item.id===selectedDog)??me?.dogs[0];
-  return '<section class="walk-panel walk-home" aria-label="Lancer la promenade">'+
+function walkCompanionPreview() {
+  return '<section class="walk-home walk-companion-preview">'+
     '<figure class="walk-companion-stage" role="group">'+
       '<img class="walk-companion-poster" src="models/moka.webp" alt="Golden retriever au parc" width="720" height="480">'+
       '<figcaption>Glisse pour tourner autour du chien</figcaption></figure>'+
+    '<button class="button outline" type="button" data-page="walk">Retour à Balade</button></section>';
+}
+function walkHome() {
+  const dog=me?.dogs.find(item=>item.id===selectedDog)??me?.dogs[0];
+  return '<section class="walk-panel walk-home" aria-label="Lancer la promenade">'+
+    '<img class="walk-home-photo" src="walk-park.webp" alt="" width="960" height="640" fetchpriority="high">'+
     '<button class="walk-start-button" type="button" data-action="start"'+(dog?'':' disabled')+
     '>'+icon('footprints')+'<span>Lancer la promenade'+(dog?' avec '+escape(dog.name):'')+'</span></button>'+
     '<div class="walk-home-dogs">'+walkDogControls(false)+'</div>'+
     '<p class="walk-gps-purpose">La localisation place ton chien sur la carte et enregistre ton trajet.</p>'+
-    '<div class="walk-home-camera">'+action('walk-camera','Prendre une photo','outline','camera')+'</div></section>';
+    '<div class="walk-home-actions">'+action('walk-camera','Prendre une photo','outline','camera')+
+      '<button class="button outline" type="button" data-page="test-3d">'+icon('hexagon')+'Test 3D</button></div></section>';
 }
 function gpsWalkPage() {
   const tabs='<details class="gps-walk-tabs"><summary>Onglets</summary><nav aria-label="Changer d’onglet pendant la promenade">'+
