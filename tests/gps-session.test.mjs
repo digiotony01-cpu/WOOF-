@@ -35,6 +35,14 @@ test('rejects GPS drift, weak fixes and impossible jumps without charging distan
   assert.equal(classifyFix(base,{...origin,lat:46.2002,t:start+160_000},{...origin,t:start+140_000}).gap,false);
 });
 
+test('a web walk resumes a lost signal in a new segment without adding distance',()=>{
+  const noisy={...origin,lat:46.26,accuracy:120,t:origin.t+21_000};
+  const recovered={...noisy,accuracy:8,t:origin.t+46_000};
+  assert.equal(classifyFix(base,noisy,origin,45_000).kind,'weak');
+  assert.deepEqual(classifyFix(base,recovered,origin,45_000),{kind:'record',gap:true,meters:0});
+  assert.equal(classifyFix(base,recovered,origin).kind,'jump');
+});
+
 test('a resumed local walk rejects stale writers and is saved once after recovery',()=>{
   const records=new Map();
   globalThis.localStorage={getItem:key=>records.get(key)??null,setItem:(key,value)=>records.set(key,value)};

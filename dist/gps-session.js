@@ -43,14 +43,14 @@ export function canAutoResumeGps(walk,recorder) {
     walk.recorder===recorder&&walk.ended===undefined&&walk.points.length<5000;
 }
 
-export function classifyFix(walk,point,lastSeen) {
+export function classifyFix(walk,point,lastSeen,silenceLimit=maxSilence) {
   if(!validPosition(point)||!Number.isFinite(point.t)||point.t<walk.started||
     (lastSeen && point.t<=lastSeen.t)) return {kind:'ignore'};
   if(!Number.isFinite(point.accuracy)||point.accuracy>50||point.accuracy<0) return {kind:'weak'};
   const previous=walk.points.at(-1);
   if(previous && point.t<=previous.t) return {kind:'ignore'};
   const recent=lastSeen??previous;
-  const gap=Boolean(walk.gap || recent&&point.t-recent.t>=maxSilence);
+  const gap=Boolean(walk.gap || recent&&point.t-recent.t>=silenceLimit);
   if(!previous||gap) return {kind:'record',gap,meters:0};
   const meters=pointDistance(previous,point);
   if(meters/((point.t-previous.t)/1000)>8) return {kind:'jump'};

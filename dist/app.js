@@ -37,7 +37,7 @@ import {mountDirectory} from './directory.js?v=48';
 import {rewardGain,rewardProgress} from './rewards.js?v=48';
 import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,territoryDiameters,trackPointCount,validPosition} from './footprint.js?v=48';
 import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=48';
-import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=48';
+import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=57';
 import {renderSosAlerts,mountSosAlerts,openSosReport} from './sos-alerts.js?v=48';
 const hosted = document.documentElement.dataset.mode === 'hosted';
 const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=56') : {};
@@ -110,7 +110,7 @@ let incomingWalkLink;
 const pageOffsets=new Map();
 if('scrollRestoration' in history) history.scrollRestoration='manual';
 let historyDog=null, historyPeriod='all', historyFavoritesOnly=false, historyQuery='', visibleWalks=historyPageSize;
-let chosenMode=gpsMode, historyMode, plannedOuting=hosted?readPlannedOuting():undefined, checkpointTimer, checkpointDelay, watchGeneration=0;
+let chosenMode=gpsMode, historyMode, plannedOuting=hosted?readPlannedOuting():undefined, checkpointTimer, checkpointDelay, watchGeneration=0, nextGpsProbe=0;
 const checkpointInterval=4000;
 let walkTiles,walkTileStyle,walkTerritories,pendingTerritory,walkRelief,walkDisplayStyle,walkApproximate,walkHasLocation;
 const walkViewKey='woof-live-map-view';
@@ -540,7 +540,7 @@ function settingsPage() {
     action('demo','Essayer un trajet simulé','outline','footprints')+'</div></section>':'';
   return sounds+install+walkOptions+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.56.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.57.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les zones de pipi des balades GPS restent privées sur cet appareil.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -1144,6 +1144,8 @@ const gpsError=error=>browserGpsIssue(error)==='denied'?
   browserGpsIssue(error)==='timeout'?'Le GPS met du temps à répondre. Réessaie dans un endroit dégagé.':
     'Position indisponible. Vérifie que la localisation est activée sur ton appareil.';
 const gpsOptions={enableHighAccuracy:true,timeout:12_000,maximumAge:0};
+const gpsProbeInterval=20_000;
+const estimateFreshness=60_000;
 async function browserGpsPermission() {
   try {return (await navigator.permissions?.query({name:'geolocation'}))?.state;} catch {return undefined;}
 }
@@ -1498,7 +1500,7 @@ function walkCameraViewport(height) {
   return bottom-top>=64?{top,bottom}:{top:0,bottom:height};
 }
 function followWalkPosition(force=false) {
-  const point=walkPose??last;
+  const point=walkPose??last??walkApproximate;
   if(!activeMap||!followWalkCamera||!point||(!force&&mapPositionStale(point)&&!isSimulation(draft))) return;
   if(walkRelief?.ready) return walkRelief.follow(point,force);
   const position=[point.lat,point.lng];
@@ -1756,8 +1758,9 @@ function showWalkEstimate() {
 }
 function acceptWalkEstimate(point) {
   if(!localGps()||gpsFix||!validPosition(point)||!Number.isFinite(point.t)||
-    Date.now()-point.t>60_000||!Number.isFinite(point.accuracy)||point.accuracy<0||point.accuracy>10_000||
-    (walkApproximate&&walkApproximate.accuracy<=point.accuracy)) return false;
+    Date.now()-point.t>estimateFreshness||!Number.isFinite(point.accuracy)||point.accuracy<0||point.accuracy>10_000||
+    (walkApproximate&&(point.t<walkApproximate.t||
+      Date.now()-walkApproximate.t<locationFreshness&&walkApproximate.accuracy<=point.accuracy))) return false;
   walkApproximate=point;
   showWalkEstimate();
   return true;
@@ -1765,10 +1768,11 @@ function acceptWalkEstimate(point) {
 function addPoint(p,batch=false) {
   if(!draft||draft.paused||draft.ended||draft.points.length>=5000) return;
   const demo=isSimulation(draft);
-  const result=classifyFix(draft,p,demo?undefined:gpsFix);
+  const result=classifyFix(draft,p,demo?undefined:gpsFix,localGps()&&!deviceGps()?45_000:undefined);
   if(result.kind==='ignore') return;
   if(!demo) gpsIssue=undefined;
   if(result.kind==='weak') {
+    if(localGps()&&gpsFix&&p.t-gpsFix.t<locationFreshness&&gpsSignal==='tracking') return;
     acceptWalkEstimate(p);
     gpsSignal='weak';
     draft.status=walkApproximate?'Position approximative · Recherche d’un GPS plus précis.':'Précision GPS faible. En attente d’une meilleure position.';
@@ -1777,6 +1781,7 @@ function addPoint(p,batch=false) {
     return;
   }
   if(result.kind==='jump') {
+    if(localGps()&&gpsFix&&p.t-gpsFix.t<locationFreshness&&gpsSignal==='tracking') return;
     gpsSignal='weak';
     draft.status='Position incohérente. En attente d’un point fiable.';
     if(draft.routePlan) guideHint={phase:'checking'};
@@ -1823,11 +1828,24 @@ function stopWatch() {
   watchGeneration++;
   if(watch!==null) navigator.geolocation?.clearWatch(watch);
   watch=null;
+  nextGpsProbe=0;
   clearInterval(checkpointTimer);
   clearTimeout(checkpointDelay);
   clearInterval(nativeTimer);
   checkpointTimer=checkpointDelay=nativeTimer=undefined;
   refreshScreenHold();
+}
+function refreshBrowserGps(now=Date.now()) {
+  if(!localGps()||deviceGps()||watch===null||draft.paused||draft.ended||savingWalk||document.hidden||
+    now<nextGpsProbe||gpsFix&&now-gpsFix.t<locationFreshness) return;
+  nextGpsProbe=now+gpsProbeInterval;
+  const generation=watchGeneration;
+  navigator.geolocation.getCurrentPosition(raw=>{
+    if(generation!==watchGeneration) return;
+    const point=fix(raw);
+    const age=Date.now()-point.t;
+    if(age>=-2000&&age<=locationFreshness) addPoint(point);
+  },()=>{},gpsOptions);
 }
 function watchGPS() {
   const generation=++watchGeneration;
@@ -1848,7 +1866,10 @@ function watchGPS() {
   }
   try {
     const id=navigator.geolocation.watchPosition(p=>{
-      if(generation===watchGeneration) addPoint(fix(p));
+      if(generation!==watchGeneration) return;
+      const point=fix(p);
+      const age=Date.now()-point.t;
+      if(age>=-2000&&age<=locationFreshness) addPoint(point);
     },onError,gpsOptions);
     if(generation!==watchGeneration) {navigator.geolocation.clearWatch(id);return;}
     watch=id;
@@ -1858,10 +1879,7 @@ function watchGPS() {
   }
   if(localGps()) {
     checkpointTimer=setInterval(checkpointGps,12_000);
-    // A one-shot precise request can return a fix even when the device is stationary.
-    navigator.geolocation.getCurrentPosition(raw=>{
-      if(generation===watchGeneration) addPoint(fix(raw));
-    },()=>{}, {...gpsOptions,timeout:25_000});
+    refreshBrowserGps();
     navigator.geolocation.getCurrentPosition(raw=>{
       if(generation!==watchGeneration||!draft||draft.paused||draft.ended||gpsFix) return;
       const point=fix(raw);
@@ -2221,13 +2239,14 @@ function markStatus(position) {
   return footprintStatus(draft,position,me?.markLog,cell);
 }
 function tick() {
+  refreshBrowserGps();
   const point=draft?(walkPose??gpsFix??(page==='walk'&&localGps()?walkApproximate:undefined)):(homeFix??gpsFix);
   if((page==='map'||page==='walk')&&(!draft||!isSimulation(draft))&&mapPositionStale(point)!==shownPositionStale) {
     updateCompanions(false);
   }
   if(!draft||page!=='walk'||!$('#clock')) return;
   const simulation=isSimulation(draft);
-  const stale=!simulation&&gpsSignal==='tracking'&&Date.now()-last?.t>locationFreshness;
+  const stale=!simulation&&Boolean(gpsFix)&&Date.now()-gpsFix.t>=locationFreshness;
   const phase=savingWalk||draft.ended?'idle':draft.paused?'paused':simulation?'tracking':stale?'searching':gpsSignal;
   const waiting=$('#walk-gps-waiting');
   if(waiting) {
@@ -2246,7 +2265,7 @@ function tick() {
   const accuracy=$('#gps-accuracy');
   const gpsHelp=$('.gps-walk-location [data-action="walk-gps-help"]');
   if(gpsHelp) gpsHelp.hidden=Boolean(savingWalk||draft.ended||phase==='tracking'||phase==='paused'&&!gpsIssue);
-  const precision=simulation?'':companionAccuracyText(phase==='tracking'?last?.accuracy:walkApproximate?.accuracy);
+  const precision=simulation?'':companionAccuracyText(gpsFix?.accuracy??walkApproximate?.accuracy);
   if(accuracy.textContent!==precision) accuracy.textContent=precision;
   accuracy.hidden=!precision;
   const items={
@@ -2910,6 +2929,11 @@ const handlers={
       if(draft&&last) return center(last);
       return locateHome();
     }
+    if(localGps()) {
+      if(gpsFix??walkApproximate) center(gpsFix??walkApproximate);
+      else notice('Recherche de ta position…');
+      return;
+    }
     const position=draft&&gpsFix?gpsFix:fix(await oneFix());
     gpsFix=position;
     localOutingOrigin={name:'votre position',lat:position.lat,lng:position.lng};
@@ -3076,7 +3100,7 @@ const handlers={
     playCue('select');
   },
   'center-walk-map':()=>{
-    if(!activeMap||!gpsFix) throw new Error('Attends une position GPS pour recentrer la carte.');
+    if(!activeMap||!(gpsFix??walkApproximate)) throw new Error('Attends une position GPS pour recentrer la carte.');
     setWalkFollow(true);
     followWalkPosition(true);
   },

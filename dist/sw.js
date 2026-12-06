@@ -1,9 +1,9 @@
-const cacheName='woof-demo-shell-0.56.0';
+const cacheName='woof-demo-shell-0.57.0';
 const shell=[
-  '/','/app.js?v=56','/walk-park-open.webp','/walk-forest.webp','/walk-coast.webp','/walk-snow.webp','/walk-city.webp','/models/moka.webp','/demo.js?v=56','/vendor/h3.js','/places.js?v=48','/style.css?v=48',
+  '/','/app.js?v=57','/walk-park-open.webp','/walk-forest.webp','/walk-coast.webp','/walk-snow.webp','/walk-city.webp','/models/moka.webp','/demo.js?v=56','/vendor/h3.js','/places.js?v=48','/style.css?v=48',
   '/outings.js?v=48','/outing-panel.js?v=48','/outings.css?v=48','/walk.css?v=55','/share-walk.js?v=48','/share-studio.js?v=48',
   '/woof-story-cover.webp?v=48','/woof-feed-cover.webp?v=48','/walk-replay.js?v=48',
-  '/traced-outings.js?v=48','/footprint.js?v=48','/gps-session.js?v=48','/native-location.js?v=48','/data/outings/index.json?v=48',
+  '/traced-outings.js?v=48','/footprint.js?v=48','/gps-session.js?v=48','/gps-session.js?v=57','/native-location.js?v=48','/data/outings/index.json?v=48',
   '/route-guide.js?v=48','/gpx.js?v=48','/gps-week.js?v=48','/field-challenges.js?v=48','/pilot.js?v=48',
   '/walk-links.js?v=48','/walk-storage.js?v=56','/outing-details.js?v=48','/vendor/qrcode.js?v=48',
   '/live-friends.js?v=48','/live-crypto.js?v=48','/map-explore.js?v=48','/map-discovery.js?v=48',
