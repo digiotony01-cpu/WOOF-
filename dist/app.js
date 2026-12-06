@@ -430,7 +430,7 @@ function render() {
   else if(companionHost) {
     const controller=new AbortController();
     walkCompanionScene={host:companionHost,controller};
-    import('./walk-companion.js?v=50').then(({mountWalkCompanion})=>
+    import('./walk-companion.js?v=51').then(({mountWalkCompanion})=>
       mountWalkCompanion(companionHost,controller.signal)).catch(()=>{});
   }
   if(page==='settings') {
@@ -541,7 +541,7 @@ function settingsPage() {
     action('demo','Essayer un trajet simulé','outline','footprints')+'</div></section>':'';
   return sounds+install+walkOptions+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.50.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.51.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les zones de pipi des balades GPS restent privées sur cet appareil.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
