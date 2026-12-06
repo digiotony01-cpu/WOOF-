@@ -1,4 +1,4 @@
-import {around,experienceRequest,experiencesState,saveExperience,randomSecret,sensations,slots} from './experience-data.js?v=47';
+import {around,experienceRequest,experiencesState,saveExperience,randomSecret,sensations,slots} from './experience-data.js?v=48';
 
 const dateLabel=new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeZone:'UTC'});
 

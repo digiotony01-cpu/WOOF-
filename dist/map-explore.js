@@ -1,8 +1,8 @@
-import {mountMapDiscovery} from './map-discovery.js?v=47';
-import {createReliefCompanion} from './relief-companion.js?v=47';
-import {accuracyArea} from './map-motion.js?v=47';
+import {mountMapDiscovery} from './map-discovery.js?v=48';
+import {createReliefCompanion} from './relief-companion.js?v=48';
+import {accuracyArea} from './map-motion.js?v=48';
 
-import {loadReliefEngine,reliefStyleUrl,styleRelief} from './map-scenery.js?v=47';
+import {loadReliefEngine,reliefStyleUrl,styleRelief} from './map-scenery.js?v=48';
 
 const cameraPitch=55;
 const exploreZoom=15.15;

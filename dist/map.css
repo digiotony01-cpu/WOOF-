@@ -406,27 +406,30 @@ body:has(#explore-map-surface[data-fullscreen]) {overflow:hidden;overscroll-beha
 
 .companion-pin--dog .companion-pin-body {
   position:absolute;left:50%;top:50%;translate:-50% -50%;
-  width:52px;height:52px;border-radius:18px;
+  width:44px;height:44px;border-radius:15px;
+  scale:clamp(.65,var(--dog-zoom,1),1.12);
 }
-.companion-pin--dog .companion-pin-avatar {width:34px;height:34px}
-.explore-pin--companion:has(.map-dog-model) .explore-pin-badge {width:48px;height:42px}
-.explore-pin--companion:has(.map-dog-model) .explore-pin-badge img {width:31px;height:31px}
+.companion-pin--dog .companion-pin-avatar {width:29px;height:29px}
+.explore-pin--dog .explore-pin-badge {
+  width:44px;height:39px;transform-origin:50% 100%;scale:clamp(.65,var(--dog-zoom,1),1.12);
+}
+.explore-pin--dog .explore-pin-badge img {width:28px;height:28px}
 
 .map-dog-model {
-  --dog-size:clamp(150px,45vw,216px);
+  --dog-size:clamp(98px,29vw,140px);
   position:absolute;display:none;left:50%;bottom:0;
-  width:min(var(--dog-size),46dvh);aspect-ratio:1;
+  width:clamp(38px,calc(var(--dog-size) * var(--dog-zoom,1)),min(200px,40dvh));aspect-ratio:1;
   transform:translate(-50%,var(--dog-ground,18%));pointer-events:none;
 }
 :is(#live-walk-map,.gps-walk,#explore-map-surface[data-fullscreen]) .map-dog-model {
-  --dog-size:clamp(176px,55vw,248px);
+  --dog-size:clamp(112px,35vw,158px);
 }
 :is(.gps-walk,#explore-map-surface[data-fullscreen])
   .companion-pin--dog:not(:has(.map-dog-model[data-ready])) .companion-pin-body {
-  width:66px;height:66px;border-radius:22px;
+  width:50px;height:50px;border-radius:17px;
 }
 :is(.gps-walk,#explore-map-surface[data-fullscreen])
-  .companion-pin--dog:not(:has(.map-dog-model[data-ready])) .companion-pin-avatar {width:44px;height:44px}
+  .companion-pin--dog:not(:has(.map-dog-model[data-ready])) .companion-pin-avatar {width:32px;height:32px}
 .companion-pin .map-dog-model {bottom:50%}
 .map-dog-model[data-ready] {display:block}
 .map-dog-model canvas {
@@ -435,14 +438,17 @@ body:has(#explore-map-surface[data-fullscreen]) {overflow:hidden;overscroll-beha
 }
 .companion-pin:has(.map-dog-model[data-ready]) .companion-pin-body,
 .explore-pin--companion:has(.map-dog-model[data-ready])::after {
-  width:54px;height:20px;border:2px solid #fff9e6;border-radius:50%;
+  width:37px;height:14px;border:2px solid #fff9e6;border-radius:50%;
   background:#f6cb7470;box-shadow:0 0 0 2px #1e514eab,0 1px 5px #143c394b;
 }
 .companion-pin:has(.map-dog-model[data-ready]) .companion-pin-avatar,
 .explore-pin--companion:has(.map-dog-model[data-ready]) .explore-pin-badge {visibility:hidden}
 .explore-pin--companion:has(.map-dog-model[data-ready]) {z-index:3}
 .explore-pin--companion:has(.map-dog-model[data-ready])::after {
-  left:50%;bottom:0;translate:-50% 50%;filter:none;
+  left:50%;bottom:0;translate:-50% 50%;filter:none;scale:clamp(.5,var(--dog-zoom,1),1.3);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .leaflet-zoom-anim .map-dog-model {transition:width .25s ease}
 }
 .companion-pin[data-stale="true"],.explore-pin--companion[data-stale="true"] {opacity:.72}
 

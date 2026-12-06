@@ -1,47 +1,47 @@
-import {nativeLocation} from './native-location.js?v=47';
-import {mountLiveFriends} from './live-friends.js?v=47';
-import {mountMapExplore} from './map-explore.js?v=47';
-import {mountExploreFullscreen} from './explore-fullscreen.js?v=47';
-import {bindExperiences,experiencesPage} from './experiences-ui.js?v=47';
-import {clearExperiences,experiencesState} from './experience-data.js?v=47';
-import {mountSensoryMap} from './sensory-map.js?v=47';
-import {fieldChallenges} from './field-challenges.js?v=47';
-import {buildPilotReport,clearPilotMeasures,recordPilotMeasure} from './pilot.js?v=47';
-import {reportOptions,mountShareStudio} from './share-studio.js?v=47';
-import {mountPhotos} from './photo-ui.js?v=47';
-import {photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=47';
-import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=47';
-import {mountOutingPanel} from './outing-panel.js?v=47';
-import {findOutings,getOuting,outingFilters} from './outings.js?v=47';
-import {outingAccessLabel,outingDirections,outingSourceLabel} from './outing-details.js?v=47';
-import {loadSavedTrace,outingTrack} from './traced-outings.js?v=47';
-import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=47';
-import {parseBackup} from './backup.js?v=47';
-import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=47';
-import {publicOutingId,readWalkLink,shortChallenge,shortWalkStats,walkLink} from './walk-links.js?v=47';
-import {filterWalkHistory,historyPageSize,historyPeriods,walkTitleLimit} from './walk-history.js?v=47';
-import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=47';
-import {averageWalkSpeed,canShareData,duoReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=47';
-import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=47';
-import {renderAdventurePage,renderAdventureDetail,renderGpsWeek,updateAdventureCard} from './adventure-ui.js?v=47';
-import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=47';
-import {dogTraits,friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=47';
-import {renderHelp, bindHelp} from './help-ui.js?v=47';
-import {attachDogFigure,createMapCompanion,companionAccuracyText} from './companion-map.js?v=47';
-import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map-motion.js?v=47';
-import {mountWalkRelief} from './walk-relief.js?v=47';
-import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=47';
-import {mountWalkReplay} from './walk-replay.js?v=47';
-import {bindInstallCard,isInstalled} from './launch.js?v=47';
-import {mountDirectory} from './directory.js?v=47';
-import {rewardGain,rewardProgress} from './rewards.js?v=47';
-import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,territoryDiameters,trackPointCount,validPosition} from './footprint.js?v=47';
-import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=47';
-import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=47';
-import {renderSosAlerts,mountSosAlerts,openSosReport} from './sos-alerts.js?v=47';
+import {nativeLocation} from './native-location.js?v=48';
+import {mountLiveFriends} from './live-friends.js?v=48';
+import {mountMapExplore} from './map-explore.js?v=48';
+import {mountExploreFullscreen} from './explore-fullscreen.js?v=48';
+import {bindExperiences,experiencesPage} from './experiences-ui.js?v=48';
+import {clearExperiences,experiencesState} from './experience-data.js?v=48';
+import {mountSensoryMap} from './sensory-map.js?v=48';
+import {fieldChallenges} from './field-challenges.js?v=48';
+import {buildPilotReport,clearPilotMeasures,recordPilotMeasure} from './pilot.js?v=48';
+import {reportOptions,mountShareStudio} from './share-studio.js?v=48';
+import {mountPhotos} from './photo-ui.js?v=48';
+import {photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=48';
+import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=48';
+import {mountOutingPanel} from './outing-panel.js?v=48';
+import {findOutings,getOuting,outingFilters} from './outings.js?v=48';
+import {outingAccessLabel,outingDirections,outingSourceLabel} from './outing-details.js?v=48';
+import {loadSavedTrace,outingTrack} from './traced-outings.js?v=48';
+import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=48';
+import {parseBackup} from './backup.js?v=48';
+import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=48';
+import {publicOutingId,readWalkLink,shortChallenge,shortWalkStats,walkLink} from './walk-links.js?v=48';
+import {filterWalkHistory,historyPageSize,historyPeriods,walkTitleLimit} from './walk-history.js?v=48';
+import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=48';
+import {averageWalkSpeed,canShareData,duoReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=48';
+import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=48';
+import {renderAdventurePage,renderAdventureDetail,renderGpsWeek,updateAdventureCard} from './adventure-ui.js?v=48';
+import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=48';
+import {dogTraits,friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=48';
+import {renderHelp, bindHelp} from './help-ui.js?v=48';
+import {attachDogFigure,createMapCompanion,companionAccuracyText} from './companion-map.js?v=48';
+import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map-motion.js?v=48';
+import {mountWalkRelief} from './walk-relief.js?v=48';
+import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=48';
+import {mountWalkReplay} from './walk-replay.js?v=48';
+import {bindInstallCard,isInstalled} from './launch.js?v=48';
+import {mountDirectory} from './directory.js?v=48';
+import {rewardGain,rewardProgress} from './rewards.js?v=48';
+import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,territoryDiameters,trackPointCount,validPosition} from './footprint.js?v=48';
+import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=48';
+import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=48';
+import {renderSosAlerts,mountSosAlerts,openSosReport} from './sos-alerts.js?v=48';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=47') : {};
-const {localWalkApi} = hosted ? await import('./walk-storage.js?v=47') : {};
+const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=48') : {};
+const {localWalkApi} = hosted ? await import('./walk-storage.js?v=48') : {};
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -99,7 +99,7 @@ let homeDuration='', homeQuiet=false, homeChoice, homePositionRequest;
 let selectedRoute=routeCity(localStorage.getItem('woof-walk-city')).id;
 let selectedDog=null, extraWalkDogs=[], choosingWalkDogs=false, savingWalk=false, currentRecap=null, lastCelebratedMark=null;
 let demoPlayback=false, demoTimer=null;
-let gpsFix=null,gpsSignal='searching',walkCompanion=null,walkPose,shownPositionStale=false;
+let gpsFix=null,gpsSignal='searching',gpsIssue,walkCompanion=null,walkPose,shownPositionStale=false;
 const plannedKey='woof-planned-outing';
 const nextPhotoWalkKey='woof-walk-photos-next';
 let temporaryPhotoWalk;
@@ -409,7 +409,7 @@ function render() {
   }
   mapCompanion.clear();
   $('#detail-page').dataset.section=page;
-  const renderers={album:()=>'<header class="album-cover album-feature"><img src="walk-album-1100.webp?v=47" srcset="walk-album-640.webp?v=47 640w, walk-album-1100.webp?v=47 1100w" sizes="(max-width: 690px) calc(100vw - 26px), 1050px" alt="" width="1100" height="733" decoding="async"><h1>Balades<br>en images<span>.</span></h1>'+
+  const renderers={album:()=>'<header class="album-cover album-feature"><img src="walk-album-1100.webp?v=48" srcset="walk-album-640.webp?v=48 640w, walk-album-1100.webp?v=48 1100w" sizes="(max-width: 690px) calc(100vw - 26px), 1050px" alt="" width="1100" height="733" decoding="async"><h1>Balades<br>en images<span>.</span></h1>'+
     (hosted?action('album-camera','Prendre une photo','bright','camera'):'')+'</header>'+
     (scope?'<section class="panel photo-panel" id="photos-album"></section>':guest('Ouvre ta démo ou ton compte pour créer ton album.')),walk:walkPage,dogs:dogsPage,settings:settingsPage,
     adventures:()=>'<section class="panel experience-adventures"><h2>Expériences</h2><p>Une balade à son rythme, un relais à deux ou un souvenir à garder.</p>'+action('experience-menu','Ouvrir les expériences','primary','paw-print')+'</section>'+adventurePage()+progressPanel(),
@@ -504,7 +504,7 @@ function settingsPage() {
     icon('volume-2')+' Musique <span class="sound-state" aria-hidden="true"></span></button>'+
     '<p class="muted">L’ambiance s’efface sous les sons de confirmation et se met en pause quand tu quittes WOOF.</p></div></div></section>':'';
   const install='<section class="panel install-card" id="install-card" hidden>'+
-    '<img src="woof-192.png?v=47" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
+    '<img src="woof-192.png?v=48" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
     '<p class="muted">Ouvre WOOF comme une application.</p></div>'+
     '<button type="button" class="button primary" data-install hidden>Installer WOOF</button>'+
     '<p class="muted install-instructions">Dans le menu du navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p></section>';
@@ -527,7 +527,7 @@ function settingsPage() {
     action('demo','Essayer un trajet simulé','outline','footprints')+'</div></section>':'';
   return sounds+install+walkOptions+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.47.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.48.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les zones de pipi des balades GPS restent privées sur cet appareil.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -885,6 +885,7 @@ function walkHome() {
   return '<section class="walk-panel walk-home" aria-label="Lancer la promenade">'+
     '<button class="walk-start-button" type="button" data-action="start"'+(me?.dogs.length?'':' disabled')+
     '><span class="walk-start-paw">'+icon('paw-print')+'</span><span>Lancer la promenade</span></button>'+
+    '<p class="walk-gps-purpose">La localisation place ton chien sur la carte et enregistre ton trajet.</p>'+
     '<div class="walk-home-dogs">'+walkDogControls(false)+'</div>'+
     '<div class="walk-home-camera">'+action('walk-camera','Prendre une photo','outline','camera')+'</div></section>';
 }
@@ -902,10 +903,14 @@ function gpsWalkPage() {
     '<div id="walk-awaiting-dog" role="img" aria-label="Mon chien, en attente du GPS" hidden>'+
     '<span class="walk-awaiting-pin"><img src="icons/paw-print.svg" alt=""></span><span class="map-dog-model" aria-hidden="true"></span></div>'+
     '<div class="gps-walk-top">'+tabs+styles+'</div><p id="walk-relief-status" role="status" hidden></p>'+
+    '<div class="walk-map-zoom" role="group" aria-label="Zoom de la carte">'+
+    '<button class="icon-button" type="button" data-action="walk-zoom" data-step="1" aria-label="Zoom avant">+</button>'+
+    '<button class="icon-button" type="button" data-action="walk-zoom" data-step="-1" aria-label="Zoom arrière">−</button></div>'+
     '<div class="gps-walk-bottom">'+
     '<div class="gps-walk-location">'+
     '<div class="walk-signal"><span class="walk-signal-dot" aria-hidden="true"></span><p id="gps-status" role="status"></p>'+
     '<span id="gps-accuracy" class="walk-signal-accuracy" hidden></span></div>'+
+    '<button class="button outline walk-gps-help" type="button" data-action="walk-gps-help" hidden>Aide GPS</button>'+
     '<button class="icon-button" type="button" data-action="center-walk-map" aria-label="Suivre ma position" aria-pressed="'+
     followWalkCamera+'" title="Recentrer sur ma position">'+icon('locate-fixed')+'</button></div>'+
     '<div id="walk-territory-editor" hidden><p role="status">Place le repère sur le plan · '+walkTerritoryDiameter+' m de diamètre.</p><div class="actions">'+
@@ -1057,7 +1062,7 @@ function shareDog(dog) {
     const url=field.value;
     qrButton.disabled=true;
     try {
-      const {default:qrcode}=await import('./vendor/qrcode.js?v=47');
+      const {default:qrcode}=await import('./vendor/qrcode.js?v=48');
       if(!field.isConnected||field.value!==url) return;
       const qr=qrcode(0,'M');
       qr.addData(url);
@@ -1082,11 +1087,44 @@ function shareDog(dog) {
     finally {qrButton.disabled=false;}
   });
 }
-const gpsError = error => ({1:'Localisation refusée. Autorisez-la dans le navigateur pour réessayer.',
-  2:'Position indisponible. Essayez dans un endroit dégagé.',3:'Le GPS met trop de temps à répondre.'})[error.code]||'Localisation indisponible.';
+const gpsMessages={
+  denied:'Localisation bloquée',
+  prompt:'Localisation à confirmer',
+  unavailable:'Position GPS indisponible',
+  timeout:'GPS en attente',
+};
+const browserGpsIssue=error=>error?.code===1||error?.name==='SecurityError'?'denied':error?.code===3?'timeout':'unavailable';
+function savedGpsIssue(status) {
+  if(typeof status!=='string') return undefined;
+  if(status.startsWith('Localisation refusée')||status.startsWith('Autorise la position précise')) return 'denied';
+  if(status.startsWith('Active la localisation')) return 'unavailable';
+  return Object.keys(gpsMessages).find(key=>gpsMessages[key]===status);
+}
+const gpsError=error=>browserGpsIssue(error)==='denied'?
+  'Autorise la localisation pour WOOF dans ton navigateur, puis réessaie.':
+  browserGpsIssue(error)==='timeout'?'Le GPS met du temps à répondre. Réessaie dans un endroit dégagé.':
+    'Position indisponible. Vérifie que la localisation est activée sur ton appareil.';
 const gpsOptions={enableHighAccuracy:true,timeout:12_000,maximumAge:0};
+async function browserGpsPermission() {
+  try {return (await navigator.permissions?.query({name:'geolocation'}))?.state;} catch {return undefined;}
+}
+function openGpsHelp() {
+  const reason={
+    denied:deviceGps()?'Autorise WOOF à utiliser la position dans les réglages du téléphone.':
+      'Vérifie que la localisation est activée sur ton appareil. Dans les autorisations du site WOOF, choisis « Autoriser » pour la localisation.',
+    prompt:'Touche « Reprendre la balade » puis accepte la demande de localisation du navigateur.',
+    unavailable:'Vérifie que la localisation est activée sur ton appareil. Si elle est déjà active, essaie dans un endroit dégagé.',
+    timeout:'Le téléphone cherche encore ta position. Garde WOOF à l’écran et essaie dans un endroit dégagé.',
+  }[gpsIssue]??(gpsSignal==='weak'?
+    'Le signal est encore trop imprécis. Garde WOOF à l’écran et essaie dans un endroit dégagé. Active la position précise si ton téléphone propose cette option.':
+    'Si ton téléphone te demande une autorisation, choisis « Autoriser » ou « Pendant l’utilisation ».');
+  modal('Localisation de la balade','<p>WOOF utilise le GPS pour placer ton chien, dessiner le trajet et calculer la distance.</p>'+
+    '<p>'+escape(reason)+'</p><div class="actions walk-confirm-actions">'+
+    (gpsIssue?action('walk-gps-retry',draft?.paused?'Reprendre la balade':'Réessayer le GPS','primary'):'')+
+    action('close','Fermer')+'</div>');
+}
 function oneFix() {
-  if(!navigator.geolocation) return Promise.reject(new Error('Localisation disponible sur HTTPS ou localhost.'));
+  if(!navigator.geolocation) return Promise.reject(new Error('Ouvre WOOF dans ton navigateur pour utiliser la localisation.'));
   return new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,e=>reject(new Error(gpsError(e))),gpsOptions));
 }
 const fix = p => ({lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy,t:Math.round(p.timestamp)});
@@ -1662,6 +1700,7 @@ function addPoint(p,batch=false) {
   const demo=isSimulation(draft);
   const result=classifyFix(draft,p,demo?undefined:gpsFix);
   if(result.kind==='ignore') return;
+  if(!demo) gpsIssue=undefined;
   if(result.kind==='weak') {
     gpsSignal='weak';
     draft.status='Précision GPS faible. En attente d’une meilleure position.';
@@ -1707,7 +1746,7 @@ function addPoint(p,batch=false) {
 }
 function stopWatch() {
   watchGeneration++;
-  if(watch!==null) navigator.geolocation.clearWatch(watch);
+  if(watch!==null) navigator.geolocation?.clearWatch(watch);
   watch=null;
   clearInterval(checkpointTimer);
   clearTimeout(checkpointDelay);
@@ -1718,18 +1757,28 @@ function stopWatch() {
 function watchGPS() {
   const generation=++watchGeneration;
   if(!navigator.geolocation) {
-    const status='GPS indisponible dans ce navigateur.';
+    gpsIssue='unavailable';
+    const status=gpsMessages[gpsIssue];
     if(localGps()) suspendGps(status);
     else draft.status=status;
     return;
   }
-  watch=navigator.geolocation.watchPosition(p=>{
-    if(generation===watchGeneration) addPoint(fix(p));
-  },e=>{
+  function onError(error) {
     if(generation!==watchGeneration||!draft) return;
-    if(e.code===1&&localGps()) suspendGps('Localisation refusée. Autorise-la dans le navigateur, puis reprends la balade.');
-    else {gpsSignal='weak';draft.status=gpsError(e);tick();}
-  },gpsOptions);
+    gpsIssue=browserGpsIssue(error);
+    if(gpsIssue==='denied'&&localGps()) suspendGps(gpsMessages[gpsIssue]);
+    else {gpsSignal='weak';draft.status=gpsError(error);tick();}
+  }
+  try {
+    const id=navigator.geolocation.watchPosition(p=>{
+      if(generation===watchGeneration) addPoint(fix(p));
+    },onError,gpsOptions);
+    if(generation!==watchGeneration) {navigator.geolocation.clearWatch(id);return;}
+    watch=id;
+  } catch(error) {
+    onError(error);
+    return;
+  }
   if(localGps()) checkpointTimer=setInterval(checkpointGps,12_000);
   refreshScreenHold();
 }
@@ -1788,7 +1837,10 @@ async function startNativeGps() {
     if(draft===snapshot&&!snapshot.paused) mountNativeGps();
     else await nativeLocation.stop(nativeParameters(snapshot));
   } catch(error) {
-    if(draft===snapshot) suspendGps(error.message||'Impossible de lancer le GPS sur le téléphone.');
+    if(draft===snapshot) {
+      gpsIssue=savedGpsIssue(error.message);
+      suspendGps(error.message||'Impossible de lancer le GPS sur le téléphone.');
+    }
   }
 }
 function saveGpsCheckpoint() {
@@ -1949,6 +2001,7 @@ async function start() {
   gpsFix=null;
   walkPose=undefined;
   gpsSignal='searching';
+  gpsIssue=undefined;
   guideHint=undefined;
   followWalkCamera=true;
   if(page==='walk') playCue('start');
@@ -1992,11 +2045,21 @@ async function resumeLocalGps(automatic=false) {
   if(automatic&&!canAutoResumeGps(snapshot,recorderId)) return;
   if(snapshot.points.length>=5000) throw new Error('Limite de points atteinte. Enregistre cette promenade.');
   gpsResumeTask=(async()=>{
+    if(automatic&&!deviceGps()) {
+      const permission=await browserGpsPermission();
+      if(draft!==snapshot||document.hidden) return;
+      if(permission==='prompt'||permission==='denied') {
+        gpsIssue=permission;
+        updateWalkControls();
+        return;
+      }
+    }
     const updated=await api('walks/resume','POST',{id:snapshot.id,recorder:recorderId,automatic});
     if(draft!==snapshot) return;
     draft=updated.draft;
     me=updated;
     gpsSignal='searching';
+    gpsIssue=undefined;
     guideHint=undefined;
     if(draft.routeGuide) draft.routeGuide.away=0;
     if(deviceGps()) await startNativeGps();
@@ -2065,6 +2128,8 @@ function tick() {
   const signal=$('.walk-signal');
   if(signal.dataset.phase!==phase) signal.dataset.phase=phase;
   const accuracy=$('#gps-accuracy');
+  const gpsHelp=$('[data-action="walk-gps-help"]');
+  if(gpsHelp) gpsHelp.hidden=Boolean(savingWalk||draft.ended||phase==='tracking'||phase==='paused'&&!gpsIssue);
   const precision=phase==='tracking'&&!simulation&&Number.isFinite(last?.accuracy)?'± '+Math.ceil(last.accuracy)+' m':'';
   if(accuracy.textContent!==precision) accuracy.textContent=precision;
   accuracy.hidden=!precision;
@@ -2073,7 +2138,7 @@ function tick() {
     '#meters':localGps()&&draft.meters<1000?Math.round(draft.meters)+' m':km(draft.meters),
     '#fix-count':String(draft.marks||0),
     '#gps-status':savingWalk?'Sauvegarde en cours…':draft.ended?'Sauvegarde à reprendre.':
-      phase==='searching'?(stale?'Dernière position connue':'Recherche du signal GPS…'):
+      localGps()&&gpsIssue?gpsMessages[gpsIssue]:phase==='searching'?(stale?'Dernière position connue':'Recherche du signal GPS…'):
       localGps()&&phase==='tracking'?(last.accuracy<=10?'GPS précis':'GPS estimé'):draft.status||'',
   };
   for(const [selector,value] of Object.entries(items)) {
@@ -2861,6 +2926,14 @@ const handlers={
     $('[data-action="choose-walk-dogs"]')?.focus();
   },
   'walk-map-style':button=>setWalkMapStyle(button.dataset.style,{persist:true}),
+  'walk-zoom':button=>{
+    if(!activeMap) return;
+    const step=Number(button.dataset.step);
+    const point=followWalkCamera?(walkPose??gpsFix):null;
+    if(walkRelief?.ready) walkRelief.zoom(step,point);
+    else if(point) activeMap.setZoomAround([point.lat,point.lng],activeMap.getZoom()+step,{animate:motionAllowed()});
+    else activeMap.setZoom(activeMap.getZoom()+step,{animate:motionAllowed()});
+  },
   'place-territory':beginTerritory,
   'confirm-territory':confirmTerritory,
   'cancel-territory':()=>{cancelTerritory();$('[data-action="place-territory"]')?.focus();},
@@ -2878,6 +2951,19 @@ const handlers={
     if(!activeMap||!gpsFix) throw new Error('Attends une position GPS pour recentrer la carte.');
     setWalkFollow(true);
     followWalkPosition(true);
+  },
+  'walk-gps-help':openGpsHelp,
+  'walk-gps-retry':async()=>{
+    $('#dialog').close();
+    if(!localGps()||draft.ended||savingWalk||document.hidden) return;
+    if(draft.paused) return resumeLocalGps();
+    if(deviceGps()) return;
+    stopWatch();
+    gpsIssue=undefined;
+    gpsSignal='searching';
+    draft.gap=true;
+    watchGPS();
+    tick();
   },
   'fit-walk-map':()=>{
     if(!activeMap||!draft?.routePlan) return;
@@ -3047,6 +3133,7 @@ window.addEventListener('pageshow',returnToForeground);
 function loadGpsDraft(snapshot) {
   stopWatch();
   gpsSignal='searching';
+  gpsIssue=snapshot.paused?savedGpsIssue(snapshot.status):undefined;
   if(nativeLocation&&snapshot.native&&!snapshot.ended) {
     me=demoApi('walks/native-attach','POST',{id:snapshot.id,recorder:recorderId});
     draft=me.draft;

@@ -1,7 +1,7 @@
-import {publicWoofBase} from './native-location.js?v=47';
-import {canShareData,renderReport,storyFormats} from './share-walk.js?v=47';
-import {PHOTO_ACCEPT,createPhotoUrls,preparePhoto} from './photo-store.js?v=47';
-import {recordPilotMeasure} from './pilot.js?v=47';
+import {publicWoofBase} from './native-location.js?v=48';
+import {canShareData,renderReport,storyFormats} from './share-walk.js?v=48';
+import {PHOTO_ACCEPT,createPhotoUrls,preparePhoto} from './photo-store.js?v=48';
+import {recordPilotMeasure} from './pilot.js?v=48';
 
 export function reportOptions(report,styles,escape,walkPhotos=false) {
   return '<div class="story-studio"><div class="story-preview"><img class="share-card-image" alt="Aperçu de la carte WOOF" hidden></div>'+

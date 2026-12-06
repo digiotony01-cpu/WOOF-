@@ -1,3 +1,5 @@
+import {dogZoomScale} from './map-motion.js?v=48';
+
 const avatars = Object.freeze({sun:'dog',moss:'paw-print',lilac:'sparkles'});
 const colors = new Set(['sun','moss','lilac','coral','blue']);
 const maxSlideMeters = 120;
@@ -41,7 +43,7 @@ export function companionAccuracyText(accuracy) {
 export function attachDogFigure(host,color,reducedMotion) {
   let figure, pose, destroyed=false;
   if(typeof WebGL2RenderingContext!=='undefined') {
-    import('./dog-figure.js?v=47').then(({mountDogFigure})=>{
+    import('./dog-figure.js?v=48').then(({mountDogFigure})=>{
       if(destroyed||!host.isConnected) return;
       figure=mountDogFigure(host,{color,reducedMotion});
       if(pose) figure?.pose(...pose);
@@ -81,7 +83,14 @@ export function createMapCompanion(map,{
     if (destroyed) return;
     destroyed=true;
     map.off('unload',destroy);
+    map.off('zoom zoomanim',resizeDog);
     clear();
+  }
+
+  function resizeDog(event) {
+    const element=marker?.getElement();
+    if(!element?.classList.contains('companion-pin--dog')) return;
+    element.style.setProperty('--dog-zoom',dogZoomScale(event?.zoom??map.getZoom()));
   }
 
   function tooltip(title) {
@@ -127,6 +136,7 @@ export function createMapCompanion(map,{
     }
     labelMarker(next.title);
     style=next;
+    resizeDog();
   }
 
   function setAccuracy(radius) {
@@ -203,5 +213,6 @@ export function createMapCompanion(map,{
   }
 
   map.on('unload',destroy);
+  map.on('zoom zoomanim',resizeDog);
   return {update,clear,destroy};
 }

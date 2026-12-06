@@ -1,7 +1,11 @@
-import {pointDistance,validPosition} from './footprint.js?v=47';
+import {pointDistance,validPosition} from './footprint.js?v=48';
 
 export const locationFreshness=30_000;
 export const walkCameraBias=.61;
+
+export function dogZoomScale(zoom) {
+  return Math.max(.27,Math.min(1.48,2**((zoom-18)/2)));
+}
 const radians=Math.PI/180;
 
 function direction(from,to) {

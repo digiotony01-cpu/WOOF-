@@ -1,4 +1,5 @@
-import {attachDogFigure} from './companion-map.js?v=47';
+import {attachDogFigure} from './companion-map.js?v=48';
+import {dogZoomScale} from './map-motion.js?v=48';
 
 export function createReliefCompanion(map,leaflet,motionAllowed) {
   let marker,figure,key,lastPose,lastBearing,frame;
@@ -19,7 +20,14 @@ export function createReliefCompanion(map,leaflet,motionAllowed) {
   function rotate() {
     if(lastPose&&Math.abs(map.getBearing()-lastBearing)>3) orient(lastPose);
   }
+  function resizeDog() {
+    const element=marker?.getElement();
+    if(!element?.classList.contains('explore-pin--dog')) return;
+    // MapLibre uses 512 px tiles at the same scale as Leaflet one zoom level higher.
+    element.style.setProperty('--dog-zoom',dogZoomScale(map.getZoom()+1));
+  }
   map.on('rotate',rotate);
+  map.on('zoom',resizeDog);
 
   function update(point,{dog,mode='dog',simulated=false,stale=false,animate=true}={}) {
     if(!point) {clear();return;}
@@ -32,6 +40,7 @@ export function createReliefCompanion(map,leaflet,motionAllowed) {
       clear();
       const element=document.createElement('span');
       element.className='explore-pin explore-pin--companion';
+      if(!person) element.classList.add('explore-pin--dog');
       element.setAttribute('role','img');
       element.title=name+(simulated?' · position simulée':' · position GPS');
       element.setAttribute('aria-label',element.title);
@@ -46,6 +55,7 @@ export function createReliefCompanion(map,leaflet,motionAllowed) {
         figure=attachDogFigure(host,color,()=>!motionAllowed());
       }
       key=nextKey;
+      resizeDog();
     }
     marker.getElement().dataset.stale=String(stale);
     if(lastPose===point&&!stale) return;
@@ -67,5 +77,5 @@ export function createReliefCompanion(map,leaflet,motionAllowed) {
     lastPose=point;
   }
 
-  return {update,destroy(){map.off('rotate',rotate);clear();}};
+  return {update,destroy(){map.off('rotate',rotate);map.off('zoom',resizeDog);clear();}};
 }

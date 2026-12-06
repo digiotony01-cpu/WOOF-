@@ -1,7 +1,7 @@
-import {loadReliefEngine,reliefStyleUrl,styleRelief} from './map-scenery.js?v=47';
-import {createReliefCompanion} from './relief-companion.js?v=47';
-import {accuracyArea,followCameraOffset,walkCameraBias} from './map-motion.js?v=47';
-import {splitTrack} from './route-guide.js?v=47';
+import {loadReliefEngine,reliefStyleUrl,styleRelief} from './map-scenery.js?v=48';
+import {createReliefCompanion} from './relief-companion.js?v=48';
+import {accuracyArea,followCameraOffset,walkCameraBias} from './map-motion.js?v=48';
+import {splitTrack} from './route-guide.js?v=48';
 
 const collection=features=>({type:'FeatureCollection',features});
 const line=path=>({type:'Feature',geometry:{type:'LineString',coordinates:path.map(([lat,lng])=>[lng,lat])},properties:{}});
@@ -127,6 +127,12 @@ export function mountWalkRelief(root,{motionAllowed,planView,viewport,onReady,on
       if(!followCameraOffset(size,globe.project(target),bounds,force,walkCameraBias)) return;
       const shift=bounds.top+(bounds.bottom-bounds.top)*walkCameraBias-size.y/2;
       globe.easeTo({center:target,offset:[0,shift],duration:motionAllowed()&&!point.gap?360:0});
+    },
+    zoom(step,point) {
+      if(!ready()) return;
+      globe.zoomTo(globe.getZoom()+step,{
+        around:point?[point.lng,point.lat]:undefined,duration:motionAllowed()?260:0,
+      });
     },
   };
 }
