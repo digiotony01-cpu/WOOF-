@@ -1,5 +1,5 @@
 import {loadReliefEngine,reliefStyleUrl,styleRelief} from './map-scenery.js?v=48';
-import {createReliefCompanion} from './relief-companion.js?v=48';
+import {createReliefCompanion} from './relief-companion.js?v=54';
 import {accuracyArea,followCameraOffset,walkCameraBias} from './map-motion.js?v=48';
 import {splitTrack} from './route-guide.js?v=48';
 
@@ -101,7 +101,7 @@ export function mountWalkRelief(root,{motionAllowed,planView,viewport,onReady,on
           globe.addLayer({id:'woof-live-'+id,type:'line',source:'woof-live-track',layout:{'line-cap':'round','line-join':'round'},
             paint:{'line-color':color,'line-width':width}});
         }
-        companion=createReliefCompanion(globe,lib,motionAllowed);
+        companion=createReliefCompanion(globe,lib,motionAllowed,'moka');
         root.dataset.state='ready';
         drawWalk();
         drawPosition();

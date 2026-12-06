@@ -40,12 +40,15 @@ export function companionAccuracyText(accuracy) {
   return '± '+radiusFormat.format(accuracy/1000)+' km';
 }
 
-export function attachDogFigure(host,color,reducedMotion) {
+export function attachDogFigure(host,color,reducedMotion,model='classic') {
   let figure, pose, destroyed=false;
   if(typeof WebGL2RenderingContext!=='undefined') {
-    import('./dog-figure.js?v=48').then(({mountDogFigure})=>{
+    const load=model==='moka'?
+      import('./walk-companion.js?v=54').then(({mountMokaMarker})=>()=>mountMokaMarker(host,reducedMotion)):
+      import('./dog-figure.js?v=48').then(({mountDogFigure})=>()=>mountDogFigure(host,{color,reducedMotion}));
+    load.then(mount=>{
       if(destroyed||!host.isConnected) return;
-      figure=mountDogFigure(host,{color,reducedMotion});
+      figure=mount();
       if(pose) figure?.pose(...pose);
     }).catch(()=>{});
   }
@@ -57,6 +60,7 @@ export function attachDogFigure(host,color,reducedMotion) {
 
 export function createMapCompanion(map,{
   leaflet=globalThis.L,
+  figureModel='classic',
   requestFrame=callback=>globalThis.requestAnimationFrame(callback),
   cancelFrame=id=>globalThis.cancelAnimationFrame(id),
   reducedMotion=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
@@ -191,7 +195,7 @@ export function createMapCompanion(map,{
     const host=model?markerEl?.querySelector('.map-dog-model'):null;
     if(host!==figureHost) {
       figure?.destroy();
-      figure=host?attachDogFigure(host,next.color,reducedMotion):undefined;
+      figure=host?attachDogFigure(host,next.color,reducedMotion,figureModel):undefined;
       figureHost=host;
     }
     if(markerEl) markerEl.dataset.stale=String(stale);

@@ -8,13 +8,15 @@ test('Moka bows, sits and curls up without travelling or deforming its skull', a
   // Node has no image decoder. The geometry, skin and clip still pass through the browser's real loader.
   globalThis.self=globalThis;
   globalThis.createImageBitmap=async()=>({width:1,height:1});
-  const bytes=await readFile(new URL('../dist/models/moka-idle.glb',import.meta.url));
+  const bytes=await readFile(new URL('../dist/models/moka-companion.glb',import.meta.url));
   const {scene:dog,animations}=await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer,'');
   const mesh=dog.getObjectByProperty('isSkinnedMesh',true);
   const body=dog.getObjectByName('Body');
   const head=dog.getObjectByName('Head');
   assert.equal(mesh.skeleton.bones.length,24);
-  assert.equal(animations.length,1);
+  assert.equal(animations.length,2);
+  const walking=animations.find(clip=>clip.name==='Marche');
+  assert.equal(walking.duration,1);
   assert.equal(animations[0].duration,22);
   const mixer=new AnimationMixer(dog);
   mixer.clipAction(animations[0]).play();
@@ -57,6 +59,22 @@ test('Moka bows, sits and curls up without travelling or deforming its skull', a
   assert.ok(Math.abs(chest.getWorldPosition(new Vector3()).y-uprightChest)<.005);
   for(let t=0;t<22;t+=.1) {
     mixer.setTime(t);
+    assert.ok(Math.abs(body.position.x)+Math.abs(body.position.z)<1e-6);
+  }
+  mixer.stopAllAction();
+  const walk=mixer.clipAction(walking);
+  walk.play();
+  const front=dog.getObjectByName('Front_L_paw');
+  const rear=dog.getObjectByName('Rear_L_paw');
+  const sample=(paw,t)=>{
+    mixer.setTime(t);
+    dog.updateMatrixWorld(true);
+    return paw.getWorldPosition(new Vector3());
+  };
+  assert.ok(sample(front,.62).distanceTo(sample(front,.12))>.025);
+  assert.ok(sample(rear,.81).y-sample(rear,.4).y>.012);
+  for(const time of [0,.25,.5,.75]) {
+    mixer.setTime(time);
     assert.ok(Math.abs(body.position.x)+Math.abs(body.position.z)<1e-6);
   }
 });

@@ -1,7 +1,7 @@
-import {attachDogFigure} from './companion-map.js?v=48';
+import {attachDogFigure} from './companion-map.js?v=54';
 import {dogZoomScale} from './map-motion.js?v=48';
 
-export function createReliefCompanion(map,leaflet,motionAllowed) {
+export function createReliefCompanion(map,leaflet,motionAllowed,figureModel='classic') {
   let marker,figure,key,lastPose,lastBearing,frame;
 
   function clear() {
@@ -52,7 +52,7 @@ export function createReliefCompanion(map,leaflet,motionAllowed) {
         host.className='map-dog-model';
         host.setAttribute('aria-hidden','true');
         element.append(host);
-        figure=attachDogFigure(host,color,()=>!motionAllowed());
+        figure=attachDogFigure(host,color,()=>!motionAllowed(),figureModel);
       }
       key=nextKey;
       resizeDog();

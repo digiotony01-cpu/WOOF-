@@ -6,7 +6,7 @@ import {
 import {GLTFLoader} from './vendor/three/GLTFLoader.js';
 
 const defaultAngle = -.95;
-const modelUrl = new URL('./models/moka-idle.glb', import.meta.url);
+const modelUrl = new URL('./models/moka-companion.glb', import.meta.url);
 
 function makePark(scene) {
   const materials = {
@@ -206,4 +206,91 @@ export async function mountWalkCompanion(host,signal) {
     elevation=event.key==='Home'?.34:MathUtils.clamp(elevation+rotation[1],.12,1.03);
     render();
   },{signal});
+}
+
+export function mountMokaMarker(host,reducedMotion) {
+  const life=new AbortController();
+  const canvas=document.createElement('canvas');
+  canvas.setAttribute('aria-hidden','true');
+  const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
+  if(!context) return;
+  const renderer=new WebGLRenderer({canvas,context,alpha:true,antialias:true});
+  renderer.setSize(160,160,false);
+  renderer.setClearColor(0,0);
+  const scene=new Scene();
+  const camera=new OrthographicCamera(-.63,.63,.63,-.63,.1,15);
+  camera.position.set(0,3.8,4.2);
+  camera.lookAt(0,.27,0);
+  camera.updateMatrixWorld();
+  const ground=50*(1+new Vector3().project(camera).y);
+  const light=new DirectionalLight(0xffeed2,2.4);
+  light.position.set(-4,6,3);
+  scene.add(new HemisphereLight(0xfff8ec,0x829790,1.8),light);
+  const body=new Group();
+  scene.add(body);
+  let frame=0, mixer, walk, heading, pace=0, until=0, before;
+  function paint() {
+    renderer.render(scene,camera);
+  }
+  function tick(now) {
+    frame=0;
+    if(document.hidden||life.signal.aborted) {before=undefined;return;}
+    if(now>=until||reducedMotion()) {
+      if(walk?.isRunning()) {walk.stop();mixer.update(0);}
+      before=undefined;
+      paint();
+      return;
+    }
+    const dt=before===undefined?0:Math.min(.045,(now-before)/1000);
+    before=now;
+    mixer.update(dt);
+    paint();
+    frame=requestAnimationFrame(tick);
+  }
+  function pose(bearing,speed,animate=true) {
+    if(Number.isFinite(bearing)) heading=bearing;
+    pace=animate&&Number.isFinite(speed)?speed:0;
+    if(!walk) return;
+    body.rotation.y=heading===undefined?-.49:-MathUtils.degToRad(heading+90);
+    if(pace>.24&&!reducedMotion()&&!document.hidden) {
+      until=performance.now()+MathUtils.clamp(460+pace*145,500,850);
+      walk.timeScale=MathUtils.clamp(pace,.7,1.85);
+      if(!walk.isRunning()) walk.reset().play();
+      if(!frame) frame=requestAnimationFrame(tick);
+    } else {
+      until=0;
+      walk.stop();
+      mixer.update(0);
+    }
+    paint();
+  }
+  function destroy() {
+    if(life.signal.aborted) return;
+    life.abort();
+    cancelAnimationFrame(frame);
+    mixer?.stopAllAction();
+    freeScene(scene);
+    renderer.dispose();
+    renderer.forceContextLoss();
+    canvas.remove();
+    delete host.dataset.ready;
+  }
+  void new GLTFLoader().loadAsync(modelUrl.href).then(gltf=>{
+    if(life.signal.aborted||!host.isConnected) {freeScene(gltf.scene);destroy();return;}
+    const dog=gltf.scene;
+    const bounds=new Box3().setFromObject(dog,true);
+    const center=bounds.getCenter(new Vector3());
+    dog.position.set(-center.x,-bounds.min.y,-center.z);
+    const clip=gltf.animations.find(item=>item.name==='Marche');
+    if(!clip) {freeScene(dog);destroy();return;}
+    body.add(dog);
+    mixer=new AnimationMixer(dog);
+    walk=mixer.clipAction(clip);
+    host.style.setProperty('--dog-ground',ground+'%');
+    host.append(canvas);
+    host.dataset.ready='';
+    pose(heading,pace);
+  }).catch(destroy);
+  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();destroy();},{signal:life.signal});
+  return {pose,destroy};
 }

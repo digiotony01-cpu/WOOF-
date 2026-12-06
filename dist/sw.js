@@ -1,7 +1,7 @@
-const cacheName='woof-demo-shell-0.53.0';
+const cacheName='woof-demo-shell-0.54.0';
 const shell=[
-  '/','/app.js?v=53','/walk-park.webp','/demo.js?v=48','/vendor/h3.js','/places.js?v=48','/style.css?v=48',
-  '/outings.js?v=48','/outing-panel.js?v=48','/outings.css?v=48','/walk.css?v=53','/share-walk.js?v=48','/share-studio.js?v=48',
+  '/','/app.js?v=54','/walk-park.webp','/walk-forest.webp','/walk-coast.webp','/demo.js?v=48','/vendor/h3.js','/places.js?v=48','/style.css?v=48',
+  '/outings.js?v=48','/outing-panel.js?v=48','/outings.css?v=48','/walk.css?v=54','/share-walk.js?v=48','/share-studio.js?v=48',
   '/woof-story-cover.webp?v=48','/woof-feed-cover.webp?v=48','/walk-replay.js?v=48',
   '/traced-outings.js?v=48','/footprint.js?v=48','/gps-session.js?v=48','/native-location.js?v=48','/data/outings/index.json?v=48',
   '/route-guide.js?v=48','/gpx.js?v=48','/gps-week.js?v=48','/field-challenges.js?v=48','/pilot.js?v=48',
@@ -16,8 +16,8 @@ const shell=[
   '/directory.css?v=48','/directory.js?v=48','/data/lieux-utiles-france.json?v=48',
   '/launch.css?v=48','/launch.js?v=48',
   '/experience.css?v=48','/feedback.js?v=48','/sound-cues.js?v=48','/ambiance.mp3?v=48','/icons/volume-2.svg','/icons/volume-x.svg',
-  '/map.css?v=48','/companion-map.js?v=48','/map-motion.js?v=48','/map-scenery.js?v=48',
-  '/walk-relief.js?v=48','/relief-companion.js?v=48','/explore-fullscreen.js?v=48','/icons/user-round.svg','/icons/dog.svg',
+  '/map.css?v=48','/companion-map.js?v=54','/map-motion.js?v=48','/map-scenery.js?v=48',
+  '/walk-relief.js?v=54','/relief-companion.js?v=54','/explore-fullscreen.js?v=48','/icons/user-round.svg','/icons/dog.svg',
   '/icons/calendar-days.svg','/icons/timer.svg','/icons/sparkles.svg','/icons/lock-keyhole.svg','/icons/circle-check.svg',
   '/icons/footprints.svg','/icons/compass.svg','/icons/paw-print.svg',
   '/icons/chevron-down.svg','/icons/heart-handshake.svg','/icons/hexagon.svg','/icons/locate-fixed.svg',
@@ -44,7 +44,7 @@ self.addEventListener('fetch',event=>{
   } else if(shell.includes(url.pathname+url.search)) {
     event.respondWith(caches.match(request).then(entry=>entry||fetch(request)));
   } else if(/^\/data\/outings\/-?\d{1,2}_-?\d{1,2}\.json$/.test(url.pathname)||
-    url.pathname==='/dog-figure.js'||['/models/moka-idle.glb','/models/moka.webp','/walk-companion.js'].includes(url.pathname)||/^\/vendor\/(?:three|maplibre)\//.test(url.pathname)) {
+    url.pathname==='/dog-figure.js'||['/models/moka-companion.glb','/models/moka.webp','/walk-companion.js'].includes(url.pathname)||/^\/vendor\/(?:three|maplibre)\//.test(url.pathname)) {
     event.respondWith(caches.open(cacheName).then(async cache=>{
       const saved=await cache.match(request);
       if(saved) return saved;
