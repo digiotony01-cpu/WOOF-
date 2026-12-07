@@ -1,5 +1,5 @@
-import {cleanDogCosmetics,dogCosmetics} from './dog-cosmetics.js?v=58';
-import {breedInfo,breedNames,cleanFriend,traits} from './dog-friends.js?v=58';
+import {cleanDogCosmetics,dogCosmetics} from './dog-cosmetics.js?v=59';
+import {breedInfo,breedNames,cleanFriend,traits} from './dog-friends.js?v=59';
 
 const colors = {
   coral: 'Corail',
@@ -75,6 +75,14 @@ function decoration(dog) {
       (selected?.background?' data-dog-background="'+selected.background+'"':''),
     title:title?'<p class="dog-unlocked-title">'+escape(title.label)+'</p>':'',
   };
+}
+
+export function dogShopPreview(dog,item) {
+  const subject={...dog,cosmetics:{...dog?.cosmetics,[item.kind]:item.id}};
+  const flair=decoration(subject);
+  return '<div class="dog-profile dog-shop-preview dog-color-'+colorKey(subject)+'"'+flair.themes+'>'+
+    '<div class="dog-profile-body">'+avatar(subject,'dog-profile-avatar')+
+    '<div class="dog-profile-info"><h3>'+escape(subject.name??'Ton chien')+'</h3>'+flair.title+'</div></div></div>';
 }
 
 export function friendCard(dog) {

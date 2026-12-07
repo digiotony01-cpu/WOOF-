@@ -21,3 +21,10 @@ export function cleanDogCosmetics(input) {
     items.some(item=>item.id===input?.[key])?[[key,input[key]]]:[]);
   return selected.length?Object.fromEntries(selected):undefined;
 }
+
+export const dogShopItems = Object.entries(dogCosmetics).flatMap(([kind,{items}])=>
+  items.map(item=>({...item,kind})));
+
+export function shopIds(value) {
+  return [...new Set((Array.isArray(value)?value:[]).filter(id=>dogShopItems.some(item=>item.id===id)))];
+}

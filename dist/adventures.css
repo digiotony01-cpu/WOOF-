@@ -346,3 +346,12 @@
 .reward-style-preview img,.dog-cosmetic-sample img { width: 23px; height: 23px; }
 .reward-style-preview img { filter: brightness(0) invert(1); }
 .dog-cosmetic-reward h4 { margin: .55rem 0; }
+
+.adventure-shortcuts { gap: 8px; }
+#dog-rewards-title { scroll-margin-block-start: 5rem; }
+.dog-cosmetic-reward .button { min-height: 36px; }
+.dog-shop-preview { margin: 0 0 12px; }
+.dog-shop-preview .dog-profile-body { margin: 0; }
+.shop-preview-price { font-weight: 750; margin: 8px 0; }
+.walk-trophy-card .trophy-art { min-height: 118px; }
+.walk-trophy-card .trophy-art img { max-width: min(112px, 100%); }

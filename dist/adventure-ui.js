@@ -1,6 +1,6 @@
-import {dogCosmetics} from './dog-cosmetics.js?v=58';
+import {dogCosmetics} from './dog-cosmetics.js?v=59';
 import {gpsWeekGoal} from './gps-week.js?v=48';
-import {mapBadges,missionPoints,reportStyles} from './rewards.js?v=58';
+import {mapBadges,missionPoints,reportStyles} from './rewards.js?v=59';
 
 const art = {
   'first-walk': {icon:'footprints',tone:'blue'},
@@ -64,16 +64,18 @@ function weeklyCard(mission,index,showReward) {
     '<strong class="expedition-count">'+(mission.unlocked?icon('circle-check')+'<span class="visually-hidden">Terminée</span>':mission.progress+' / '+mission.goal)+'</strong></article>';
 }
 
-function dogRewardCollection(balance) {
+function dogRewardCollection(rewards) {
+  const {balance,owned}=rewards;
   return '<section class="reward-collection" aria-labelledby="dog-rewards-title"><div class="reward-head"><div>'+
-    '<h2 id="dog-rewards-title">Personnaliser sa fiche chien</h2><p>Les points des défis débloquent des titres, cadres et fonds pour la fiche de ton chien.</p></div>'+
-    '<strong class="reward-balance">'+points.format(balance)+'<span> points d’aventure</span></strong></div>'+
+    '<h2 id="dog-rewards-title" tabindex="-1">Boutique WOOF</h2><p>Aperçois chaque titre, cadre et fond sur la fiche de ton chien avant de l’acheter.</p></div>'+
+    '<strong class="reward-balance">'+points.format(balance)+'<span> points disponibles</span></strong></div>'+
     Object.entries(dogCosmetics).map(([key,{label,items}])=>'<h3>'+esc(label)+'</h3><div class="reward-grid">'+items.map(item=>
       '<article class="reward-card dog-cosmetic-reward"><span class="dog-cosmetic-sample"'+
       (key==='title'?'':(' data-dog-'+key+'="'+item.id+'"'))+'>'+icon(key==='title'?'sparkles':key==='frame'?'hexagon':'trees')+
-      '</span><h4>'+esc(item.label)+'</h4><p class="reward-lock">'+(balance>=item.points?'Disponible':item.points+' pts')+'</p></article>'
+      '</span><h4>'+esc(item.label)+'</h4><p class="reward-lock">'+(owned.has(item.id)?'Acheté':item.points+' pts')+'</p>'+
+      '<button class="button outline" type="button" data-action="shop-preview" data-id="'+item.id+'" aria-label="Aperçu de '+esc(item.label)+'">Aperçu</button></article>'
     ).join('')+'</div>').join('')+
-    '<button class="button primary" type="button" data-page="dogs">Ouvrir Mon chien</button></section>';
+    '<p class="muted">Les achats utilisent ton solde. Ton total cumulé reste la référence pour les écussons de carte et les styles de partage.</p></section>';
 }
 
 function rewardCollection(rewards) {
@@ -108,7 +110,7 @@ export function trophyGallery(groups) {
         const distance=trophy.key==='total'||trophy.key==='longest';
         const show=value=>distance?points.format(value/1000)+' km':points.format(value)+(trophy.key==='area'?' m²':'');
         return '<li class="trophy-card walk-trophy-card"'+(trophy.earned?' data-earned':'')+'>'+
-          '<div class="trophy-art" data-tier="'+(tier%4)+'"><img loading="lazy" src="trophies/'+art+'.webp" alt="" width="112" height="112"></div>'+
+          '<div class="trophy-art" data-tier="'+(tier%4)+'"><img loading="lazy" src="trophies/badges/'+trophy.id+'.webp" alt="" width="112" height="112"></div>'+
           '<div class="trophy-body"><h3>'+esc(trophy.label)+'</h3><p>'+esc(trophy.description)+'</p>'+
           '<p class="trophy-state">'+icon(trophy.earned?'circle-check':'lock-keyhole')+
           (trophy.earned?'Obtenu':show(trophy.value)+' / '+show(trophy.goal))+'</p>'+
@@ -129,8 +131,10 @@ export function renderAdventurePage(progress,expedition,rewards,challenges=[],co
     '<span>Repart chaque lundi</span></div>'+expedition.missions.map((mission,index)=>weeklyCard(mission,index,Boolean(rewards))).join('')+
     (rewards?'<p class="expedition-bonus">'+icon('sparkles')+' +'+missionPoints['weekly-complete']+' points si les trois missions sont terminées.</p>':'')+
     '<button class="button primary adventure-go" data-page="walk">'+icon('footprints')+' Aller en promenade</button></section>';
-  const collection=rewards?renderFieldChallenges(challenges)+trophyGallery(walkTrophies)+dogRewardCollection(rewards.points)+rewardCollection(rewards):'';
-  return (compact?collection+'<details class="panel adventure-extra"><summary>Expédition et missions de simulation</summary>'+
+  const collection=rewards?renderFieldChallenges(challenges)+trophyGallery(walkTrophies)+dogRewardCollection(rewards)+rewardCollection(rewards):'';
+  const shopLink=rewards?'<div class="actions adventure-shortcuts"><button class="button outline" type="button" data-action="trophies">'+icon('shield')+' Trophées</button>'+
+    '<button class="button primary" type="button" data-action="adventure-shop">'+icon('sparkles')+' Boutique WOOF</button></div>':'';
+  return shopLink+(compact?collection+'<details class="panel adventure-extra"><summary>Expédition et missions de simulation</summary>'+
     '<p class="muted">L’expédition accepte les balades et les simulations. Les défis GPS suivent les sorties réelles.</p>'+weekly+'</details>':weekly+collection)+
     '<section class="mission-section" aria-labelledby="mission-title"><div class="mission-section-head"><h2 id="mission-title">Insignes de départ</h2>'+
     '<span>'+total+' sur '+progress.length+'</span></div><div class="mission-grid">'+

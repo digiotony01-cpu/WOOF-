@@ -1,4 +1,4 @@
-import {dogCosmetics} from './dog-cosmetics.js?v=58';
+import {dogCosmetics,dogShopItems} from './dog-cosmetics.js?v=59';
 import {walkTrophies} from './walk-trophies.js?v=58';
 import {nativeLocation,publicWoofBase} from './native-location.js?v=48';
 import {mountLiveFriends} from './live-friends.js?v=58';
@@ -18,16 +18,16 @@ import {findOutings,getOuting,outingFilters} from './outings.js?v=48';
 import {outingAccessLabel,outingDirections,outingSourceLabel} from './outing-details.js?v=48';
 import {loadSavedTrace,outingTrack} from './traced-outings.js?v=48';
 import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=48';
-import {parseBackup} from './backup.js?v=58';
+import {parseBackup} from './backup.js?v=59';
 import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=48';
 import {publicOutingId,readWalkLink,shortChallenge,shortWalkStats,walkLink} from './walk-links.js?v=48';
 import {filterWalkHistory,historyPageSize,historyPeriods,walkTitleLimit} from './walk-history.js?v=48';
 import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=48';
 import {averageWalkSpeed,canShareData,duoReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=48';
 import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=48';
-import {renderAdventurePage,renderAdventureDetail,renderGpsWeek,trophyGallery,updateAdventureCard} from './adventure-ui.js?v=58';
-import {dogForm as renderDogForm,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=58';
-import {dogTraits,friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=58';
+import {renderAdventurePage,renderAdventureDetail,renderGpsWeek,trophyGallery,updateAdventureCard} from './adventure-ui.js?v=59';
+import {dogForm as renderDogForm,dogShopPreview,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=59';
+import {dogTraits,friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=59';
 import {renderHelp, bindHelp} from './help-ui.js?v=48';
 import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=56';
 import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map-motion.js?v=48';
@@ -36,14 +36,14 @@ import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabl
 import {mountWalkReplay} from './walk-replay.js?v=48';
 import {bindInstallCard,isInstalled} from './launch.js?v=48';
 import {mountDirectory} from './directory.js?v=48';
-import {rewardGain,rewardProgress} from './rewards.js?v=58';
+import {rewardGain,rewardProgress} from './rewards.js?v=59';
 import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,territoryDiameters,trackPointCount,validPosition} from './footprint.js?v=48';
 import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=48';
 import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=57';
 import {renderSosAlerts,mountSosAlerts,openSosReport} from './sos-alerts.js?v=48';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=58') : {};
-const {localWalkApi} = hosted ? await import('./walk-storage.js?v=58') : {};
+const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=59') : {};
+const {localWalkApi} = hosted ? await import('./walk-storage.js?v=59') : {};
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -561,7 +561,7 @@ function settingsPage() {
     action('demo','Essayer un trajet simulé','outline','footprints')+'</div></section>':'';
   return sounds+install+walkOptions+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.58.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.59.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les zones de pipi des balades GPS restent privées sur cet appareil.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -3088,6 +3088,53 @@ const handlers={
     title?.scrollIntoView({block:'start',behavior:motionAllowed()?'smooth':'instant'});
     title?.focus({preventScroll:true});
   },
+  'adventure-shop':()=>{
+    if($('#dialog').open) $('#dialog').close();
+    if(page!=='adventures') nav('adventures');
+    const title=$('#dog-rewards-title');
+    title?.scrollIntoView({block:'start',behavior:motionAllowed()?'smooth':'instant'});
+    title?.focus({preventScroll:true});
+  },
+  'shop-preview':button=>{
+    if(!me) return;
+    const item=dogShopItems.find(option=>option.id===button.dataset.id);
+    if(!item) return;
+    const dog=me.dogs.find(dog=>dog.id===selectedDog)??me.dogs[0];
+    const {balance,owned}=rewardProgress(me.rewards);
+    const purchased=owned.has(item.id);
+    modal(escape(item.label),
+      dogShopPreview(dog,item)+'<p class="shop-preview-price">'+(purchased?'Dans ta collection':
+      item.points+' pts · '+balance+' pts disponibles')+'</p>'+
+      '<div class="actions">'+(purchased
+        ?(dog?'<button type="button" class="button primary" data-action="shop-equip" data-id="'+item.id+
+          '" data-dog-id="'+dog.id+'">'+icon('circle-check')+' Équiper</button>':'')
+        :'<button type="button" class="button primary" data-action="shop-buy" data-id="'+item.id+'"'+
+          (balance<item.points?' disabled':'')+'>Acheter · '+item.points+' pts</button>')+
+      action('close','Fermer')+'</div>'+
+      (!purchased&&balance<item.points?'<p class="muted">Il te manque '+(item.points-balance)+' pts.</p>':''));
+  },
+  'shop-buy':async button=>{
+    button.disabled=true;
+    try {
+      me=await api('rewards/shop','POST',{id:button.dataset.id});
+      render();
+      handlers['shop-preview'](button);
+      notice('Article ajouté à ta collection.');
+    } finally {button.disabled=false;}
+  },
+  'shop-equip':async button=>{
+    const item=dogShopItems.find(option=>option.id===button.dataset.id);
+    const dog=me?.dogs.find(dog=>dog.id===Number(button.dataset.dogId));
+    if(!item||!dog) return;
+    button.disabled=true;
+    try {
+      me=await api('dogs/'+dog.id+'/cosmetics','PATCH',{...dog.cosmetics,[item.kind]:item.id});
+      $('#dialog').close();
+      render();
+      $('[data-action="shop-preview"][data-id="'+item.id+'"]')?.focus({preventScroll:true});
+      notice('Équipé sur la fiche de '+dog.name+'.');
+    } finally {button.disabled=false;}
+  },
   'equip-reward':async button=>{
     if(!hosted||!me) return;
     const badge=rewardProgress(me.rewards).unlocked.find(item=>item.id===button.dataset.id);
@@ -3108,12 +3155,13 @@ const handlers={
   'dog-cosmetics':button=>{
     const dog=me?.dogs.find(item=>item.id===Number(button.dataset.dogId));
     if(!dog) return;
-    const points=rewardProgress(me.rewards).points;
+    const {owned}=rewardProgress(me.rewards);
     modal('Personnaliser '+escape(dog.name),'<form id="dog-cosmetics-form">'+Object.entries(dogCosmetics).map(([key,{label,items}])=>
       '<label>'+escape(label)+'<select aria-label="'+escape(label)+'" name="'+key+'"><option value="">Par défaut</option>'+items.map(item=>
-        '<option value="'+item.id+'"'+(dog.cosmetics?.[key]===item.id?' selected':'')+(points<item.points?' disabled':'')+'>'+
-        escape(item.label)+(points<item.points?' · '+item.points+' pts':'')+'</option>').join('')+'</select></label>'
-    ).join('')+'<div class="actions"><button type="submit" class="button primary">Enregistrer</button></div><p class="form-error" role="alert"></p></form>');
+        '<option value="'+item.id+'"'+(dog.cosmetics?.[key]===item.id?' selected':'')+(!owned.has(item.id)?' disabled':'')+'>'+
+        escape(item.label)+(!owned.has(item.id)?' · Disponible en boutique':'')+'</option>').join('')+'</select></label>'
+    ).join('')+'<div class="actions"><button type="submit" class="button primary">Enregistrer</button>'+
+      action('adventure-shop','Ouvrir la boutique','outline','sparkles')+'</div><p class="form-error" role="alert"></p></form>');
     const form=$('#dog-cosmetics-form');
     form.addEventListener('submit',async event=>{
       event.preventDefault();

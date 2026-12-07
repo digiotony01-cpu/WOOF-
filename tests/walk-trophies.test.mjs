@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {walkTrophies} from '../dist/walk-trophies.js';
+import {trophyGroups,walkTrophies} from '../dist/walk-trophies.js';
+import {rewardProgress} from '../dist/rewards.js';
 import {demoApi,localProfileKey} from '../dist/demo.js';
 import {territoriesRequest} from '../worker/territories.js';
 
@@ -33,7 +34,7 @@ test('walk trophies use true distance, local time, consecutive days and circle u
   assert.equal(trophies['photos-1'].value,1);
 });
 
-test('dog cosmetics use existing points without spending them',()=>{
+test('a shop purchase spends points once and enables equipping the item',()=>{
   const original=globalThis.localStorage;
   let stored;
   globalThis.localStorage={getItem:()=>stored??null,setItem:(key,value)=>{stored=value;}};
@@ -42,6 +43,11 @@ test('dog cosmetics use existing points without spending them',()=>{
     assert.throws(()=>demoApi('dogs/1/cosmetics','PATCH',{title:'trail'}),/verrouillée/);
     const awards=['first-walk','walk-again'];
     globalThis.localStorage.setItem(localProfileKey,JSON.stringify({...profile,rewards:{awards}}));
+    assert.throws(()=>demoApi('rewards/shop','POST',{id:'gold'}),/assez de points/);
+    const bought=demoApi('rewards/shop','POST',{id:'trail'});
+    assert.equal(rewardProgress(bought.rewards).balance,20);
+    const again=demoApi('rewards/shop','POST',{id:'trail'});
+    assert.equal(rewardProgress(again.rewards).balance,20);
     const updated=demoApi('dogs/1/cosmetics','PATCH',{title:'trail'});
     assert.deepEqual(updated.dogs[0].cosmetics,{title:'trail'});
     assert.deepEqual(updated.rewards.awards,awards);
@@ -79,4 +85,11 @@ test('public territory detects only another owner and expires after seven days',
   assert.equal(marks.filter(mark=>mark.mine).length,2);
   assert.ok(marks.every(mark=>!mark.actor));
   assert.deepEqual(await (await territoriesRequest(list,db,now+7*86_400_000)).json(),{marks:[]});
+});
+
+test('every trophy has a distinct badge asset',()=>{
+  const images=trophyGroups.flatMap(([, ,trophies])=>trophies.map(({id})=>
+    readFileSync(new URL('../dist/trophies/badges/'+id+'.webp',import.meta.url)).toString('base64')));
+  assert.equal(images.length,61);
+  assert.equal(new Set(images).size,images.length);
 });

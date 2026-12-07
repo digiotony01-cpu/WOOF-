@@ -1,9 +1,9 @@
-import {cleanDogCosmetics,dogCosmetics} from './dog-cosmetics.js?v=58';
-import {collectRewards,rewardProgress} from './rewards.js?v=58';
-import {cleanFriend,dogProfile} from './dog-friends.js?v=58';
+import {cleanDogCosmetics,dogShopItems,shopIds} from './dog-cosmetics.js?v=59';
+import {collectRewards,rewardProgress} from './rewards.js?v=59';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=59';
 import {footprintStatus,pointDistance,recordedDistance,territoryDiameters,validPosition} from './footprint.js?v=48';
 import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=48';
-import {createBackup,mergeBackup} from './backup.js?v=58';
+import {createBackup,mergeBackup} from './backup.js?v=59';
 import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=48';
 import {cleanWalkTitle} from './walk-history.js?v=48';
 import {publicOutingId} from './walk-links.js?v=48';
@@ -91,7 +91,14 @@ export function demoApi(path,method,data) {
       removedMoka=true;
     }
     const updated=identifyDogs();
-    return applyRewards()||updated||wasEmpty||removedMoka?save():copy(state);
+    const points=rewardProgress(state.rewards).points;
+    const equipped=state.dogs.flatMap(dog=>Object.values(cleanDogCosmetics(dog.cosmetics)??{}));
+    const legacy=dogShopItems.filter(item=>equipped.includes(item.id)&&item.points<=points).map(item=>item.id);
+    const purchases=shopIds(state.rewards?.purchases);
+    const beforeGifts=shopIds(state.rewards?.gifts);
+    const gifts=shopIds([...beforeGifts,...legacy.filter(id=>!purchases.includes(id))]);
+    if(gifts.length>beforeGifts.length) state.rewards={...state.rewards,gifts};
+    return applyRewards()||updated||wasEmpty||removedMoka||gifts.length>beforeGifts.length?save():copy(state);
   }
   if(path==='export') return copy(state);
   if(path==='logout'||(path==='me'&&method==='DELETE')) {
@@ -117,14 +124,22 @@ export function demoApi(path,method,data) {
     state.dogs.push({...dogProfile({...data,cosmetics:undefined}),id:(state.dogs.at(-1)?.id ?? 0)+1,socialId:crypto.randomUUID()});
     return save();
   }
+  if(path==='rewards/shop'&&method==='POST') {
+    const item=dogShopItems.find(option=>option.id===data?.id);
+    if(!item) throw new Error('Cet article est introuvable.');
+    applyRewards();
+    const {balance,owned}=rewardProgress(state.rewards);
+    if(owned.has(item.id)) return save();
+    if(balance<item.points) throw new Error('Tu n’as pas encore assez de points.');
+    state.rewards.purchases=[...shopIds(state.rewards.purchases),item.id];
+    return save();
+  }
   if(/^dogs\/\d+\/cosmetics$/.test(path)&&method==='PATCH') {
     const dog=state.dogs.find(item=>item.id===Number(path.split('/')[1]));
     if(!dog) throw new Error('Ce chien est introuvable.');
     const cosmetics=cleanDogCosmetics(data);
-    const points=rewardProgress(state.rewards).points;
-    for(const [key,value] of Object.entries(cosmetics??{})) {
-      if(dogCosmetics[key].items.find(item=>item.id===value).points>points) throw new Error('Personnalisation encore verrouillée.');
-    }
+    const {owned}=rewardProgress(state.rewards);
+    if(Object.values(cosmetics??{}).some(value=>!owned.has(value))) throw new Error('Personnalisation encore verrouillée.');
     if(cosmetics) dog.cosmetics=cosmetics;
     else delete dog.cosmetics;
     return save();

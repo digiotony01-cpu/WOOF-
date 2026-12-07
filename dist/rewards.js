@@ -1,3 +1,4 @@
+import {dogShopItems,shopIds} from './dog-cosmetics.js?v=59';
 import {fieldChallenges} from './field-challenges.js?v=48';
 import {gpsWeekProgress} from './gps-week.js?v=48';
 import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=48';
@@ -49,7 +50,9 @@ export function mergeRewardLedgers(previous,incoming) {
   const awards=[...new Set([...awardKeys(previous?.awards),...awardKeys(incoming?.awards)])];
   const unlocked=rewardProgress({awards}).unlocked;
   const equipped=[previous?.equipped,incoming?.equipped].find(id=>unlocked.some(badge=>badge.id===id));
-  return {awards,equipped:equipped??null};
+  const purchases=shopIds([...shopIds(previous?.purchases),...shopIds(incoming?.purchases)]);
+  const gifts=shopIds([...shopIds(previous?.gifts),...shopIds(incoming?.gifts)]);
+  return {awards,equipped:equipped??null,...(purchases.length?{purchases}:{}),...(gifts.length?{gifts}:{})};
 }
 
 export function rewardProgress(ledger) {
@@ -59,7 +62,10 @@ export function rewardProgress(ledger) {
   const next=mapBadges.find(badge=>badge.threshold>points);
   const equipped=unlocked.find(badge=>badge.id===ledger?.equipped);
   const styles=reportStyles.filter(style=>style.threshold<=points);
-  return {points,unlocked,next,equipped,styles};
+  const purchases=shopIds(ledger?.purchases);
+  const owned=new Set([...purchases,...shopIds(ledger?.gifts)]);
+  const spent=dogShopItems.filter(item=>purchases.includes(item.id)).reduce((sum,item)=>sum+item.points,0);
+  return {points,unlocked,next,equipped,styles,owned,balance:Math.max(0,points-spent)};
 }
 
 export function collectRewards(profile,now=Date.now()) {
@@ -79,7 +85,10 @@ export function collectRewards(profile,now=Date.now()) {
   for(const mission of fieldChallenges(profile,now)) {
     if(mission.unlocked) awards.add(mission.id+'@'+mission.startsAt);
   }
-  return {awards:[...awards],equipped:rewardProgress(profile.rewards).equipped?.id ?? null};
+  const purchases=shopIds(profile.rewards?.purchases);
+  const gifts=shopIds(profile.rewards?.gifts);
+  return {awards:[...awards],equipped:rewardProgress(profile.rewards).equipped?.id ?? null,
+    ...(purchases.length?{purchases}:{}),...(gifts.length?{gifts}:{})};
 }
 
 export function rewardGain(before,after) {
