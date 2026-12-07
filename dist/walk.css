@@ -1094,3 +1094,12 @@ body[data-walk-fullscreen] .shell { display: block; }
 .walk-small-control i { width: 17px; height: 17px; }
 .walk-small-control:hover { background: var(--soft); }
 body[data-walk-fullscreen] #notice { bottom: calc(148px + env(safe-area-inset-bottom)); }
+
+.walk-territory-public {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 7px 0;
+  text-align: start;
+  font-size: .78rem;
+}

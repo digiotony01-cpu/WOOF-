@@ -323,3 +323,26 @@
   .field-challenge-points{grid-column:2;text-align:left;display:flex;align-items:center;gap:8px}
   .field-challenge-points .mission-points{margin:0}
 }
+
+.walk-trophy-gallery .trophy-head { margin-bottom: 12px; }
+.walk-trophy-group { border: 1px solid var(--line); border-radius: 17px; margin: 8px 0; overflow: hidden; background: var(--panel); }
+.walk-trophy-group summary { display: flex; align-items: center; gap: 12px; padding: 8px 13px; cursor: pointer; }
+.walk-trophy-group summary img { object-fit: cover; border-radius: 11px; }
+.walk-trophy-group summary span { margin-inline-start: auto; font-weight: 750; white-space: nowrap; }
+.walk-trophy-group summary::after { content: '⌄'; font-size: 1.15rem; }
+.walk-trophy-group[open] summary::after { rotate: 180deg; }
+.walk-trophy-group .trophy-grid { padding: 0 10px 10px; grid-template-columns: repeat(auto-fit,minmax(min(150px,48%),1fr)); }
+.walk-trophy-card .trophy-art { background: #102c23; display: grid; place-items: center; }
+.walk-trophy-card .trophy-art img { display: block; object-fit: contain; max-width: 100%; }
+.walk-trophy-card .trophy-art[data-tier="1"] { border-bottom: 3px solid #aa7247; }
+.walk-trophy-card .trophy-art[data-tier="2"] { border-bottom: 3px solid #b8cbd0; }
+.walk-trophy-card .trophy-art[data-tier="3"] { border-bottom: 3px solid #e8ba59; }
+.walk-trophy-card:not([data-earned]) .trophy-art img { filter: grayscale(.75); opacity: .7; }
+.walk-trophy-card .trophy-body p { margin: 6px 0; font-size: .79rem; }
+.walk-trophy-card progress { width: 100%; height: 6px; accent-color: #127052; }
+.trophy-notes { font-size: .82rem; }
+.reward-style-preview,.dog-cosmetic-sample { display: grid; place-items: center; min-height: 46px; border-radius: 9px; }
+.reward-style-preview { background: linear-gradient(130deg,var(--reward-start),var(--reward-end)); color: var(--reward-accent); }
+.reward-style-preview img,.dog-cosmetic-sample img { width: 23px; height: 23px; }
+.reward-style-preview img { filter: brightness(0) invert(1); }
+.dog-cosmetic-reward h4 { margin: .55rem 0; }

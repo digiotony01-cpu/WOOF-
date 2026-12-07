@@ -35,29 +35,6 @@ export const reportStyles = [
   {id:'wildflower', label:'Fleurs sauvages', threshold:3500, colors:['#4b2455','#8e466d','#ffe392']},
 ];
 
-export const trophies = [
-  {threshold:125,label:'Le premier cap',icon:'compass',tone:'blue',badge:'moon'},
-  {threshold:250,label:'La Clairière',icon:'trees',tone:'mint',style:'woodland'},
-  {threshold:375,label:'La Piste secrète',icon:'footprints',tone:'iris'},
-  {threshold:500,label:'Le Grand Départ',icon:'route',tone:'sun',style:'dusk'},
-  {threshold:625,label:'Les Pattes d’or',icon:'paw-print',tone:'gold'},
-  {threshold:750,label:'Le Sentier de lune',icon:'moon',tone:'night',style:'moonlight'},
-  {threshold:875,label:'L’Étoile polaire',icon:'sparkles',tone:'frost'},
-  {threshold:1000,label:'Le Grand Explorateur',icon:'shield',tone:'gold',badge:'crest',style:'summit'},
-  {threshold:1250,label:'La Ligne des crêtes',icon:'route',tone:'iris'},
-  {threshold:1500,label:'Les Chemins sauvages',icon:'paw-print',tone:'mint',badge:'field'},
-  {threshold:2000,label:'L’Aurore',icon:'sparkles',tone:'night',style:'aurora'},
-  {threshold:2750,label:'La Grande Traversée',icon:'compass',tone:'frost',badge:'horizon'},
-  {threshold:3500,label:'L’Horizon ouvert',icon:'trees',tone:'sun',style:'wildflower'},
-];
-
-const lastTrophy=trophies.at(-1).threshold;
-const trailStep=500;
-function trailTrophy(level) {
-  return {threshold:lastTrophy+level*trailStep,label:'Grand Sentier · niveau '+level,
-    icon:'route',tone:level%2?'frost':'iris',level};
-}
-
 function awardKeys(value) {
   return new Set((Array.isArray(value)?value:[]).filter(key=>{
     if(typeof key!=='string') return false;
@@ -81,13 +58,8 @@ export function rewardProgress(ledger) {
   const unlocked=mapBadges.filter(badge=>badge.threshold<=points);
   const next=mapBadges.find(badge=>badge.threshold>points);
   const equipped=unlocked.find(badge=>badge.id===ledger?.equipped);
-  const earnedTrophies=trophies.filter(trophy=>trophy.threshold<=points);
-  const trailLevel=Math.max(0,Math.floor((points-lastTrophy)/trailStep));
-  const earnedTrophyCount=earnedTrophies.length+trailLevel;
-  for(let level=Math.max(1,trailLevel-2);level<=trailLevel;level++) earnedTrophies.push(trailTrophy(level));
-  const nextTrophy=trophies.find(trophy=>trophy.threshold>points)??trailTrophy(trailLevel+1);
   const styles=reportStyles.filter(style=>style.threshold<=points);
-  return {points,unlocked,next,equipped,earnedTrophies,earnedTrophyCount,nextTrophy,styles};
+  return {points,unlocked,next,equipped,styles};
 }
 
 export function collectRewards(profile,now=Date.now()) {
@@ -118,6 +90,5 @@ export function rewardGain(before,after) {
     gpsWeek:[...awardKeys(after?.awards)].some(key=>key.startsWith('gps-week@')&&!oldAwards.has(key)),
     field:[...awardKeys(after?.awards)].filter(key=>/^(weekly-variety|monthly-rhythm)@/.test(key)&&!oldAwards.has(key)).map(key=>key.split('@')[0]),
     badges:current.unlocked.filter(badge=>!previous.unlocked.includes(badge)),
-    trophies:current.earnedTrophies.filter(trophy=>trophy.threshold>previous.points),
   };
 }

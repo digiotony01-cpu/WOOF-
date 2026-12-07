@@ -1,4 +1,5 @@
-import {breedInfo,breedNames,cleanFriend,traits} from './dog-friends.js?v=48';
+import {cleanDogCosmetics,dogCosmetics} from './dog-cosmetics.js?v=58';
+import {breedInfo,breedNames,cleanFriend,traits} from './dog-friends.js?v=58';
 
 const colors = {
   coral: 'Corail',
@@ -66,9 +67,20 @@ function breedPanel(breed) {
     '<a href="'+info.source+'" target="_blank" rel="noopener noreferrer">Standard de la race · FCI</a></section>';
 }
 
+function decoration(dog) {
+  const selected=cleanDogCosmetics(dog.cosmetics);
+  const title=dogCosmetics.title.items.find(item=>item.id===selected?.title);
+  return {
+    themes:(selected?.frame?' data-dog-frame="'+selected.frame+'"':'')+
+      (selected?.background?' data-dog-background="'+selected.background+'"':''),
+    title:title?'<p class="dog-unlocked-title">'+escape(title.label)+'</p>':'',
+  };
+}
+
 export function friendCard(dog) {
   const details=[dog.breed,dog.age?'Âge au partage · '+dog.age:'',dog.weight?number.format(dog.weight)+' kg':''].filter(Boolean);
-  return '<div class="friend-profile"><h3>'+escape(dog.name)+'</h3>'+
+  const flair=decoration(dog);
+  return '<div class="friend-profile"'+flair.themes+'><h3>'+escape(dog.name)+'</h3>'+flair.title+
     (details.length?'<p>'+details.map(escape).join(' · ')+'</p>':'')+temperament(dog)+breedPanel(dog.breed)+'</div>';
 }
 
@@ -130,19 +142,20 @@ export function renderDogs(profile, {selectedDogId,social=false} = {}) {
     birthdayAge(selected.birth),
     Number.isFinite(selected.weight) && selected.weight > 0 ? number.format(selected.weight) + ' kg' : '',
   ].filter(Boolean);
+  const flair=decoration(selected);
   const bio = typeof selected.bio === 'string' ? selected.bio.trim() : '';
 
   return '<div class="dog-section">' +
-    '<section class="dog-profile dog-color-' + colorKey(selected) + '" aria-label="Fiche de ' + name + '">' +
+    '<section class="dog-profile dog-color-' + colorKey(selected) + '"'+flair.themes+' aria-label="Fiche de ' + name + '">' +
     '<div class="dog-profile-head"><span class="dog-profile-current">' + icon('circle-check') + ' Pour la prochaine promenade</span>' +
     '<button class="button dog-edit" data-action="edit-dog" data-dog-id="' + id + '">Modifier la fiche</button></div>' +
     '<div class="dog-profile-body">' + avatar(selected, 'dog-profile-avatar') +
-    '<div class="dog-profile-info"><h2>' + name + '</h2>' +
+    '<div class="dog-profile-info"><h2>' + name + '</h2>' + flair.title +
     (details.length ? '<ul class="dog-details" aria-label="Informations du chien">' +
       details.map(detail => '<li>' + escape(detail) + '</li>').join('') + '</ul>' : '') +
     (bio ? '<p class="dog-bio">' + escape(bio) + '</p>' : '') +
     '</div></div>'+temperament(selected)+'<div class="dog-profile-foot"><button class="button primary" data-page="walk">' +
-    icon('footprints') + ' Ouvrir la promenade</button>'+(social?'<button class="button outline" data-action="share-dog" data-dog-id="'+id+'">Partager sa fiche</button>':'')+'</div></section>' +
+    icon('footprints') + ' Ouvrir la promenade</button>'+(social?'<button class="button outline" data-action="dog-cosmetics" data-dog-id="'+id+'">Personnaliser</button><button class="button outline" data-action="share-dog" data-dog-id="'+id+'">Partager sa fiche</button>':'')+'</div></section>' +
     breedPanel(selected.breed)+
     '<section class="panel dog-companions"><div class="dog-companions-head"><h2>Mes chiens</h2>' + add + '</div>' +
     '<div class="dog-list" role="group" aria-label="Choisir le chien pour la promenade">' +

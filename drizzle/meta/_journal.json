@@ -22,6 +22,13 @@
       "when": 1796338800000,
       "tag": "0002_woof_missing_dogs",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796425200000,
+      "tag": "0003_public_territories",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import {cleanDogCosmetics} from './dog-cosmetics.js?v=58';
 import {publicWoofBase} from './native-location.js?v=48';
 export const traits = {
   sex:{label:'Sexe',options:{female:'Femelle',male:'Mâle'}},
@@ -67,7 +68,8 @@ export function dogProfile(input) {
       throw new Error('Indiquez un poids entre 0,1 et 200 kg, avec une décimale au maximum.');
     }
   }
-  return {name,breed,birth,avatar,color,weight,bio,...dogTraits(input)};
+  const cosmetics=cleanDogCosmetics(input.cosmetics);
+  return {name,breed,birth,avatar,color,weight,bio,...dogTraits(input),...(cosmetics?{cosmetics}:{})};
 }
 
 export function cleanFriend(input) {
@@ -75,7 +77,8 @@ export function cleanFriend(input) {
   if(!name || typeof input.id!=='string' || !identity.test(input.id)) return undefined;
   const age=text(input.age,26);
   const weight=typeof input.weight==='number' && input.weight>=.1 && input.weight<=200 ? input.weight:null;
-  return {id:input.id.toLowerCase(),name,breed:text(input.breed,60),age,weight,...dogTraits(input)};
+  const cosmetics=cleanDogCosmetics(input.cosmetics);
+  return {id:input.id.toLowerCase(),name,breed:text(input.breed,60),age,weight,...dogTraits(input),...(cosmetics?{cosmetics}:{})};
 }
 
 export function friendFromHash(hash) {

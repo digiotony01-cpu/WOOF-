@@ -394,3 +394,13 @@
 .friend-row { align-items:center;border:1px solid var(--line);border-radius:11px;padding:12px; }
 .friend-profile { overflow-wrap:anywhere; }
 .friend-share-actions { margin-top:10px; }
+
+:is(.dog-profile,.friend-profile,.dog-cosmetic-sample)[data-dog-background="forest"] { background: linear-gradient(140deg,#dcebd4,#81ae91); }
+:is(.dog-profile,.friend-profile,.dog-cosmetic-sample)[data-dog-background="dawn"] { background: linear-gradient(140deg,#fcddae,#e5afbf); }
+:is(.dog-profile,.friend-profile,.dog-cosmetic-sample)[data-dog-background="night"] { background: radial-gradient(ellipse at 82% 0%,#e0ddfd,#959fc7 60%,#7f8fb8); }
+[data-dog-frame="copper"] { --dog-frame: #a46140; }
+[data-dog-frame="silver"] { --dog-frame: #778ca5; }
+[data-dog-frame="gold"] { --dog-frame: #af821b; }
+:is(.dog-profile,.friend-profile,.dog-cosmetic-sample)[data-dog-frame] { outline: 3px double var(--dog-frame); outline-offset: -5px; }
+.friend-profile:is([data-dog-frame],[data-dog-background]) { padding: 15px; border-radius: 14px; }
+.dog-profile-info .dog-unlocked-title,.dog-unlocked-title { display: inline-block; font-weight: 800; border-radius: 999px; background: #fff9e9; color: #2e463e; padding: 4px 10px; margin: 5px 0; }

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {cellCooldown, footprintStatus, recordedDistance} from '../dist/footprint.js';
-import {collectRewards, rewardGain, rewardProgress, trophies} from '../dist/rewards.js';
+import {collectRewards, rewardProgress} from '../dist/rewards.js';
 
 const monday = Date.parse('2026-03-16T12:00:00Z');
 const day = 86_400_000;
 const walk = (id, when) => ({id, started:when-60_000, ended:when, savedAt:when});
 
-test('three separate walking days give the weekly reward once and can reach the first trophy', () => {
+test('three separate walking days give the weekly reward once', () => {
   const state = {
     game: true,
     walks: [walk('mon',monday),walk('tue',monday+day),walk('wed',monday+day*2)],
@@ -18,16 +18,13 @@ test('three separate walking days give the weekly reward once and can reach the 
   assert.deepEqual(collectRewards(state,monday+day*2),state.rewards);
   const old = collectRewards(state,monday+day*7);
   assert.equal(rewardProgress(old).points,130);
-  assert.deepEqual(rewardGain({},state.rewards).trophies,[trophies[0]]);
-  assert.deepEqual(trophies.slice(0,8).map(trophy=>trophy.threshold),[125,250,375,500,625,750,875,1000]);
 });
 
-test('points, cosmetics and trophies still derive from existing ledgers', () => {
+test('points and cosmetics still derive from existing ledgers', () => {
   const ledger={awards:['first-walk','weekly-walk@1773620000000','weekly-walk@1773620000000'],equipped:'compass'};
   const progress=rewardProgress(ledger);
   assert.equal(progress.points,30);
   assert.equal(progress.equipped.id,'compass');
-  assert.equal(progress.nextTrophy.threshold,125);
   assert.deepEqual(progress.styles.map(style=>style.id),['classic']);
   for(let week=0;week<22;week++) {
     for(const id of ['weekly-walk','weekly-days','weekly-explore','weekly-complete']) {
@@ -35,7 +32,6 @@ test('points, cosmetics and trophies still derive from existing ledgers', () => 
     }
   }
   assert.equal(rewardProgress(ledger).styles.length,5);
-  assert.equal(rewardProgress(ledger).earnedTrophies.length,9);
 });
 
 test('a footprint needs recorded distance, separation, another cell and a daily allowance', () => {
@@ -53,18 +49,8 @@ test('a footprint needs recorded distance, separation, another cell and a daily 
 });
 
 
-test('the Grand Sentier keeps a next trophy after 3,500 points and bounds the visible history',()=>{
-  const level=weeks=>({awards:Array.from({length:weeks},(_,i)=>'gps-week@'+(monday+i*7*day))});
-  const old=rewardProgress(level(40));
-  assert.equal(old.points,1000);
-  assert.equal(old.nextTrophy.threshold,1250);
-  const start=rewardProgress(level(140));
-  assert.equal(start.earnedTrophyCount,13);
-  assert.equal(start.nextTrophy.threshold,4000);
-  assert.deepEqual(rewardGain(level(159),level(160)).trophies.map(trophy=>trophy.level),[1]);
-  const late=rewardProgress(level(1000));
-  assert.equal(late.earnedTrophyCount,56);
-  assert.equal(late.nextTrophy.threshold,25_500);
-  assert.equal(late.earnedTrophies.filter(trophy=>trophy.level).length,3);
-  assert.ok(late.styles.some(style=>style.id==='wildflower'));
+test('existing points still unlock high-tier styles',()=>{
+  const ledger={awards:Array.from({length:140},(_,i)=>'gps-week@'+(monday+i*7*day))};
+  assert.equal(rewardProgress(ledger).points,3500);
+  assert.ok(rewardProgress(ledger).styles.some(style=>style.id==='wildflower'));
 });

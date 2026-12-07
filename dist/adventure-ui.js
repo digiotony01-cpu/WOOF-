@@ -1,5 +1,6 @@
+import {dogCosmetics} from './dog-cosmetics.js?v=58';
 import {gpsWeekGoal} from './gps-week.js?v=48';
-import {mapBadges,missionPoints,reportStyles,trophies} from './rewards.js?v=48';
+import {mapBadges,missionPoints,reportStyles} from './rewards.js?v=58';
 
 const art = {
   'first-walk': {icon:'footprints',tone:'blue'},
@@ -63,10 +64,22 @@ function weeklyCard(mission,index,showReward) {
     '<strong class="expedition-count">'+(mission.unlocked?icon('circle-check')+'<span class="visually-hidden">Terminée</span>':mission.progress+' / '+mission.goal)+'</strong></article>';
 }
 
+function dogRewardCollection(balance) {
+  return '<section class="reward-collection" aria-labelledby="dog-rewards-title"><div class="reward-head"><div>'+
+    '<h2 id="dog-rewards-title">Personnaliser sa fiche chien</h2><p>Les points des défis débloquent des titres, cadres et fonds pour la fiche de ton chien.</p></div>'+
+    '<strong class="reward-balance">'+points.format(balance)+'<span> points d’aventure</span></strong></div>'+
+    Object.entries(dogCosmetics).map(([key,{label,items}])=>'<h3>'+esc(label)+'</h3><div class="reward-grid">'+items.map(item=>
+      '<article class="reward-card dog-cosmetic-reward"><span class="dog-cosmetic-sample"'+
+      (key==='title'?'':(' data-dog-'+key+'="'+item.id+'"'))+'>'+icon(key==='title'?'sparkles':key==='frame'?'hexagon':'trees')+
+      '</span><h4>'+esc(item.label)+'</h4><p class="reward-lock">'+(balance>=item.points?'Disponible':item.points+' pts')+'</p></article>'
+    ).join('')+'</div>').join('')+
+    '<button class="button primary" type="button" data-page="dogs">Ouvrir Mon chien</button></section>';
+}
+
 function rewardCollection(rewards) {
   const {points,unlocked,next,equipped}=rewards;
   return '<section class="reward-collection" aria-labelledby="reward-title"><div class="reward-head"><div>'+
-    '<h2 id="reward-title">Écussons de carte</h2><p>Équipe un écusson pour personnaliser ton compagnon sur la carte.</p></div>'+
+    '<h2 id="reward-title">Carte et stories</h2><p>Les écussons s’affichent à côté de ton chien sur la carte. Les styles changent les couleurs de tes stories exportées.</p></div>'+
     '<strong class="reward-balance">'+points+'<span> points d’aventure</span></strong></div>'+
     (next?'<div class="reward-next"><p>Encore '+(next.threshold-points)+' pts pour débloquer '+esc(next.label)+'.</p>'+
       '<progress max="'+next.threshold+'" value="'+points+'" aria-label="Progression vers '+esc(next.label)+'"></progress></div>':'')+
@@ -76,37 +89,35 @@ function rewardCollection(rewards) {
         '<h3>'+esc(badge.label)+'</h3>'+(earned?'<button type="button" class="button outline" data-action="equip-reward" data-id="'+badge.id+'"'+
           ' aria-label="'+(active?'Retirer ':'Équiper ')+esc(badge.label)+'">'+(active?'Équipé · retirer':'Équiper')+'</button>':
           '<p class="reward-lock">'+icon('lock-keyhole')+' '+badge.threshold+' pts</p>')+'</article>';
-    }).join('')+'</div></section>';
+    }).join('')+'</div><h3>Styles de partage</h3><div class="reward-grid">'+reportStyles.map(style=>
+    '<article class="reward-card"><span class="reward-style-preview" style="--reward-start:'+style.colors[0]+';--reward-end:'+style.colors[1]+';--reward-accent:'+style.colors[2]+'">'+icon('camera')+'</span>'+
+    '<h3>'+esc(style.label)+'</h3><p class="reward-lock">'+(style.threshold<=points?'Disponible dans Créer ma story':style.threshold+' pts')+'</p></article>'
+  ).join('')+'</div></section>';
 }
 
-function trophyGallery(rewards) {
-  const {points:balance,earnedTrophies,earnedTrophyCount,nextTrophy}=rewards;
-  const previous=earnedTrophies.at(-1)?.threshold ?? 0;
-  const progress='<div class="trophy-next"><p>Plus que <strong>'+points.format(nextTrophy.threshold-balance)+
-    ' points</strong> pour '+esc(nextTrophy.label)+'.</p><progress aria-label="Progression vers '+esc(nextTrophy.label)+
-    '" max="'+(nextTrophy.threshold-previous)+'" value="'+(balance-previous)+'"></progress></div>';
-  const trail=earnedTrophies.filter(trophy=>trophy.level);
-  if(nextTrophy.level) trail.push(nextTrophy);
-  const grid=items=>items.map(trophy=>{
-    const earned=trophy.threshold<=balance;
-    const active=trophy.threshold===nextTrophy.threshold;
-    const badge=mapBadges.find(badge=>badge.id===trophy.badge);
-    const style=reportStyles.find(style=>style.id===trophy.style);
-    const gift=[badge?'Écusson '+badge.label:'',style?'Style de partage '+style.label:''].filter(Boolean).join(' · ');
-    return '<li class="trophy-card reward-tone-'+trophy.tone+'"'+(earned?' data-earned':'')+(active?' data-next':'')+'>'+
-      '<div class="trophy-art"><span class="trophy-emblem">'+icon(trophy.icon)+'</span><span class="trophy-threshold">'+
-      points.format(trophy.threshold)+' pts</span></div><div class="trophy-body"><h3>'+esc(trophy.label)+'</h3>'+
-      '<p class="trophy-state">'+icon(earned?'circle-check':'lock-keyhole')+(earned?'Obtenu':active?'Prochain trophée':'Verrouillé')+'</p>'+
-      (gift?'<p class="trophy-gift">'+esc(gift)+'</p>':'')+'</div></li>';
-  }).join('');
-  return '<section class="trophy-gallery" aria-labelledby="trophy-title"><div class="trophy-head"><div><h2 id="trophy-title" tabindex="-1">Trophées</h2>'+
-    '<p>'+earnedTrophyCount+(earnedTrophyCount===1?' trophée obtenu':' trophées obtenus')+'</p></div><strong class="trophy-balance">'+points.format(balance)+
-    '<span> points d’aventure</span></strong></div>'+progress+'<ol class="trophy-grid">'+grid(trophies)+'</ol>'+
-    '<div class="trophy-trail"><h3>Grand Sentier</h3><p>Après L’Horizon ouvert, un nouveau niveau tous les 500 points.</p>'+
-    (trail.length?'<ol class="trophy-grid">'+grid(trail)+'</ol>':'')+'</div></section>';
+export function trophyGallery(groups) {
+  const all=groups.flatMap(group=>group.trophies);
+  const completed=all.filter(trophy=>trophy.earned).length;
+  return '<section class="trophy-gallery walk-trophy-gallery" aria-labelledby="trophy-title">'+
+    '<div class="trophy-head"><div><h2 id="trophy-title" tabindex="-1">Trophées</h2><p>'+
+    completed+' sur '+all.length+' obtenus</p></div></div>'+
+    groups.map(({art,label,trophies},index)=>'<details class="walk-trophy-group"'+(index===0?' open':'')+'>'+
+      '<summary><img src="trophies/'+art+'.webp" alt="" width="50" height="50"><strong>'+esc(label)+'</strong><span>'+
+      trophies.filter(trophy=>trophy.earned).length+' / '+trophies.length+'</span></summary><ol class="trophy-grid">'+
+      trophies.map((trophy,tier)=>{
+        const distance=trophy.key==='total'||trophy.key==='longest';
+        const show=value=>distance?points.format(value/1000)+' km':points.format(value)+(trophy.key==='area'?' m²':'');
+        return '<li class="trophy-card walk-trophy-card"'+(trophy.earned?' data-earned':'')+'>'+
+          '<div class="trophy-art" data-tier="'+(tier%4)+'"><img loading="lazy" src="trophies/'+art+'.webp" alt="" width="112" height="112"></div>'+
+          '<div class="trophy-body"><h3>'+esc(trophy.label)+'</h3><p>'+esc(trophy.description)+'</p>'+
+          '<p class="trophy-state">'+icon(trophy.earned?'circle-check':'lock-keyhole')+
+          (trophy.earned?'Obtenu':show(trophy.value)+' / '+show(trophy.goal))+'</p>'+
+          '<progress aria-label="'+esc(trophy.label)+'" value="'+Math.min(trophy.goal,trophy.value)+'" max="'+trophy.goal+'"></progress></div></li>';
+      }).join('')+'</ol></details>').join('')+
+    '<p class="muted trophy-notes">Les horaires suivent l’heure locale du départ. Pour les sorties entre Woofeurs, ouvre le partage précis d’un autre Woofeur et balade-toi à ses côtés pendant 5 minutes. Les surfaces sont estimées, chaque m² est compté une seule fois.</p></section>';
 }
 
-export function renderAdventurePage(progress,expedition,rewards,challenges=[],compact=false) {
+export function renderAdventurePage(progress,expedition,rewards,challenges=[],compact=false,walkTrophies=[]) {
   const total = progress.filter(mission => mission.unlocked).length;
   const dates = weekDate.format(expedition.startsAt)+' – '+weekDate.format(expedition.endsAt-1);
   const weekly='<section class="adventure-hero"><div><p class="week-dates">'+esc(dates)+'</p>'+
@@ -118,7 +129,7 @@ export function renderAdventurePage(progress,expedition,rewards,challenges=[],co
     '<span>Repart chaque lundi</span></div>'+expedition.missions.map((mission,index)=>weeklyCard(mission,index,Boolean(rewards))).join('')+
     (rewards?'<p class="expedition-bonus">'+icon('sparkles')+' +'+missionPoints['weekly-complete']+' points si les trois missions sont terminées.</p>':'')+
     '<button class="button primary adventure-go" data-page="walk">'+icon('footprints')+' Aller en promenade</button></section>';
-  const collection=rewards?renderFieldChallenges(challenges)+trophyGallery(rewards)+rewardCollection(rewards):'';
+  const collection=rewards?renderFieldChallenges(challenges)+trophyGallery(walkTrophies)+dogRewardCollection(rewards.points)+rewardCollection(rewards):'';
   return (compact?collection+'<details class="panel adventure-extra"><summary>Expédition et missions de simulation</summary>'+
     '<p class="muted">L’expédition accepte les balades et les simulations. Les défis GPS suivent les sorties réelles.</p>'+weekly+'</details>':weekly+collection)+
     '<section class="mission-section" aria-labelledby="mission-title"><div class="mission-section-head"><h2 id="mission-title">Insignes de départ</h2>'+

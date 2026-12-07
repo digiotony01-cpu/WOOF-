@@ -44,7 +44,7 @@ async function request(path='',{method='GET',token,body,keepalive=false}={}) {
   return json;
 }
 
-export function mountLiveFriends({map,leaflet:L,layer=L.layerGroup().addTo(map),openMap,getDogName}) {
+export function mountLiveFriends({map,leaflet:L,layer=L.layerGroup().addTo(map),openMap,getDogName,onNearbySample}) {
   const dialog=document.querySelector('#live-dialog');
   if(!dialog) return;
   const banner=document.querySelector('#live-banner');
@@ -214,7 +214,10 @@ export function mountLiveFriends({map,leaflet:L,layer=L.layerGroup().addTo(map),
       const point=data.box&&await decryptLive(data.box,current.key,current.id);
       if(current!==viewer) return;
       if(point&&Number.isFinite(data.updated)&&Date.now()-data.updated<freshFor) {
-        if(data.updated!==shownAt) draw(point,data.updated);
+        if(data.updated!==shownAt) {
+          draw(point,data.updated);
+          if(point.precise) onNearbySample?.(point,data.updated,current.id);
+        }
       } else {
         layer.clearLayers();shownAt=0;
         viewerMessage='Attente d’une position récente';

@@ -1,9 +1,9 @@
-import {cleanFriend,dogProfile} from './dog-friends.js?v=48';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=58';
 import {parseBackupPhotos} from './backup-photos.js?v=48';
 import {cleanFavorites} from './favorites.js?v=48';
 import {territoryDiameters,validPosition} from './footprint.js?v=48';
 import {gpsMode,simulationMode} from './gps-session.js?v=48';
-import {mergeRewardLedgers} from './rewards.js?v=48';
+import {mergeRewardLedgers} from './rewards.js?v=58';
 import {cleanWalkTitle} from './walk-history.js?v=48';
 import {publicOutingId} from './walk-links.js?v=48';
 
@@ -68,7 +68,9 @@ function normalizeWalk(value,dogs) {
   return {id:value.id,dog:value.dog,started:value.started,ended:value.ended,meters:value.meters,
     elapsed:value.elapsed??value.ended-value.started,mode:value.mode??simulationMode,points,
     ...(dogIds?{dogIds}:{}),
-    ...(territoryPoints?{territoryPoints:territoryPoints.map(({lat,lng,diameter})=>({lat,lng,...(diameter===undefined?{}:{diameter})}))}:{}),
+    ...(territoryPoints?{territoryPoints:territoryPoints.map(({lat,lng,diameter,contested})=>({lat,lng,...(diameter===undefined?{}:{diameter}),...(contested===true?{contested:true}:{})}))}:{}),
+    ...(value.withWoofer===true?{withWoofer:true}:{}),
+    ...(Number.isInteger(value.localOffset)&&Math.abs(value.localOffset)<=840?{localOffset:value.localOffset}:{}),
     ...(timestamp(value.editedAt)?{editedAt:value.editedAt,title:cleanWalkTitle(value.title),favorite:value.favorite===true}:{}),
     ...(measurement(value.backgroundMs)&&value.backgroundMs>0?{backgroundMs:value.backgroundMs}:{}),
     ...(value.savedAt!==undefined?{savedAt:value.savedAt}:{}),
