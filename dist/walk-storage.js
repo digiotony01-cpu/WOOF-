@@ -1,6 +1,6 @@
 import {listPhotos,photoAccountKey} from './photo-store.js?v=48';
 import {recordedDistance} from './footprint.js?v=48';
-import {demoApi,localProfileKey} from './demo.js?v=62';
+import {demoApi,localProfileKey} from './demo.js?v=63';
 
 let opening;
 function openTracks() {

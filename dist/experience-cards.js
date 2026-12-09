@@ -1,4 +1,4 @@
-import {canShareData,cardFile,makeCard} from './share-walk.js?v=62';
+import {canShareData,cardFile,makeCard} from './share-walk.js?v=63';
 
 export async function storyPhoto(file) {
   if(!file?.size) return '';

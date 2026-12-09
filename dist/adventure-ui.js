@@ -1,6 +1,6 @@
 import {dogCosmetics} from './dog-cosmetics.js?v=62';
 import {gpsWeekGoal} from './gps-week.js?v=48';
-import {missionPoints,reportStyles} from './rewards.js?v=62';
+import {missionPoints,reportStyles} from './rewards.js?v=63';
 
 const art = {
   'first-walk': {icon:'footprints',tone:'blue'},
@@ -81,11 +81,12 @@ export function dogRewardCollection(rewards) {
 export function rewardCollection(rewards) {
   return '<section class="reward-collection" aria-labelledby="reward-title"><div class="reward-head"><div>'+
     '<h2 id="reward-title">Styles de story</h2><p>Les palettes sont gratuites. Les décors illustrés se débloquent avec les points d’aventure.</p></div></div>'+
-    '<div class="reward-grid">'+reportStyles.map(style=>
+    '<div class="reward-grid">'+reportStyles.filter(style=>style.threshold>0).map(style=>
     '<article class="reward-card"><span class="reward-style-preview"'+(style.art?' data-story-art="'+style.art+'"':'')+
-    ' style="--reward-start:'+style.colors[0]+';--reward-end:'+style.colors[1]+';--reward-accent:'+style.colors[2]+'">'+icon('camera')+'</span>'+
+    ' style="--reward-start:'+style.colors[0]+';--reward-end:'+style.colors[1]+';--reward-accent:'+style.colors[2]+
+    ';--story-picture:url(dog-decor/'+style.art+'.webp)">'+icon('camera')+'</span>'+
     '<h3>'+esc(style.label)+'</h3><button class="button outline" type="button" data-action="story-style-preview" data-id="'+style.id+'">Aperçu</button>'+
-    '<p class="reward-lock">'+(!style.threshold?'Gratuit':style.threshold<=rewards.points?'Débloqué':style.threshold+' pts cumulés')+'</p></article>'
+    '<p class="reward-lock">'+(style.threshold<=rewards.points?'Débloqué':style.threshold+' pts cumulés')+'</p></article>'
   ).join('')+'</div></section>';
 }
 

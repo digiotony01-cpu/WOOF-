@@ -16,12 +16,12 @@
 </script>
 <link rel="icon" href="woof-192.png?v=48"><link rel="apple-touch-icon" href="woof-192.png?v=48"><link rel="manifest" href="manifest.webmanifest?v=48">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=48"><link rel="stylesheet" href="outings.css?v=48"><link rel="stylesheet" href="walk.css?v=62">
-<link rel="stylesheet" href="adventures.css?v=62"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=62"><link rel="stylesheet" href="help.css?v=48"><link rel="stylesheet" href="map.css?v=48">
+<link rel="stylesheet" href="adventures.css?v=63"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=63"><link rel="stylesheet" href="help.css?v=48"><link rel="stylesheet" href="map.css?v=48">
 <link rel="stylesheet" href="photos.css?v=48"><link rel="stylesheet" href="experience.css?v=48">
 <link rel="stylesheet" href="launch.css?v=48"><link rel="stylesheet" href="directory.css?v=48">
 <link rel="stylesheet" href="experiences.css?v=48">
 <script src="launch.js?v=48" type="module"></script>
-<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=62" type="module"></script>
+<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=63" type="module"></script>
 </head>
 <body>
 <div id="launch-screen" class="launch-screen">
@@ -143,16 +143,18 @@
                 <div><h3 id="directory-title" tabindex="-1">Lieux utiles</h3><p class="directory-label">Refuges, soins et services en France</p></div>
                 <button class="icon-button" type="button" data-directory-close aria-label="Fermer les lieux utiles"><i data-icon="x" aria-hidden="true"></i></button>
               </div>
-              <div class="directory-filters" role="group" aria-label="Catégories de lieux"></div>
+              <div class="directory-filters"></div>
+              <form class="directory-town-form" role="search">
+                <label for="directory-town">Commune ou code postal</label>
+                <div><input id="directory-town" type="search" maxlength="64" autocomplete="off" placeholder="Ex. 84350 Courthézon" required>
+                <button class="button primary" type="submit">Rechercher</button></div>
+              </form>
+              <ul class="directory-town-results" aria-label="Communes trouvées" hidden></ul>
               <div class="directory-options">
-                <button class="button outline" type="button" data-directory-locate hidden><i data-icon="locate-fixed" aria-hidden="true"></i> Autour de moi</button>
-                <button class="button outline" type="button" data-directory-choose-city>Chercher une commune ou un code postal</button>
-                <button class="button outline" type="button" data-directory-city hidden>Revenir à la ville</button>
                 <label for="directory-radius">Rayon
                   <select id="directory-radius"><option value="15">15 km</option><option value="35" selected>35 km</option><option value="80">80 km</option></select>
                 </label>
               </div>
-              <label class="directory-precision"><input type="checkbox" id="directory-approximate"> Inclure les positions indicatives</label>
               <p class="directory-status" role="status"></p>
               <button class="button outline" type="button" data-directory-retry hidden>Réessayer</button>
             </section>

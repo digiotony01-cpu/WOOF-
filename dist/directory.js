@@ -1,3 +1,4 @@
+import {findCities} from './places.js?v=62';
 import {playCue} from './feedback.js?v=48';
 
 const dataUrl = 'data/lieux-utiles-france.json?v=48';
@@ -132,38 +133,74 @@ function textDistance(km) {
   return km < 1 ? Math.max(10,Math.round(km*1000/10)*10)+' m' : number.format(km)+' km';
 }
 
-export function mountDirectory({map, leaflet, initialCity, locate, chooseCity, listOnly=false, onClose}) {
+export function mountDirectory({map, leaflet, initialCity, listOnly=false, onClose}) {
   const panel = document.querySelector('#directory-panel');
   const results = document.querySelector('#directory-results');
   const trigger = document.querySelector('#directory-open');
   const status = panel.querySelector('.directory-status');
   const radius = panel.querySelector('#directory-radius');
-  const includeApproximate = panel.querySelector('#directory-approximate');
   const list = results.querySelector('.directory-list');
   const more = results.querySelector('[data-directory-more]');
-  const locateButton = panel.querySelector('[data-directory-locate]');
-  const resetLocation = panel.querySelector('[data-directory-city]');
   const filterGroup = panel.querySelector('.directory-filters');
   const retry = panel.querySelector('[data-directory-retry]');
-  const citySearch = panel.querySelector('[data-directory-choose-city]');
   const attribution = results.querySelector('.directory-source');
   const layer = leaflet.layerGroup().addTo(map);
   const markers = new Map();
-  let city = initialCity, origin = initialCity, nearMe = false, current = 'shelter';
-  let index, load, records = [], visible = pageSize, revision = 0, positionRevision = 0;
+  let origin = listOnly?null:initialCity, current = 'shelter';
+  let index, load, records = [], visible = pageSize, revision = 0;
 
-  const filterButtons = new Map(filters.map(([id,label]) => {
-    const button = dom('button',label,'chip');
-    button.type = 'button';
-    button.addEventListener('click', () => {
-      if (current === id) return;
-      current = id;
-      playCue('select');
-      render(true);
-    });
-    filterGroup.append(button);
-    return [id,button];
-  }));
+  const categories=dom('select');
+  categories.id='directory-category';
+  const label=dom('label','Type de lieu');
+  label.htmlFor=categories.id;
+  for(const [id,title] of filters) {
+    const option=dom('option',title);
+    option.value=id;
+    categories.append(option);
+  }
+  categories.value=current;
+  filterGroup.append(label,categories);
+  categories.addEventListener('change',()=>{
+    current=categories.value;
+    playCue('select');
+    render(true);
+  });
+  const townForm=panel.querySelector('.directory-town-form');
+  const town=townForm.querySelector('input');
+  const townResults=panel.querySelector('.directory-town-results');
+  let townRequest;
+  function setOrigin(next) {
+    townResults.hidden=true;
+    origin=next;
+    town.value=next.name;
+    return render(true);
+  }
+  townForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    townRequest?.abort();
+    const request=townRequest=new AbortController();
+    townResults.hidden=true;
+    townResults.replaceChildren();
+    status.textContent='Recherche de la commune…';
+    try {
+      let unavailable=false;
+      const cities=await findCities(town.value,{signal:request.signal,onUnavailable:()=>{unavailable=true;}});
+      if(request!==townRequest) return;
+      if(cities.length===1) {await setOrigin(cities[0]);return;}
+      status.textContent=cities.length?'Choisis la commune.':unavailable?'Recherche de communes indisponible.':'Aucune commune trouvée.';
+      townResults.hidden=!cities.length;
+      for(const city of cities) {
+        const row=dom('li');
+        const button=dom('button',city.name+(city.label?' · '+city.label:''),'button outline');
+        button.type='button';
+        button.addEventListener('click',()=>setOrigin(city));
+        row.append(button);
+        townResults.append(row);
+      }
+    } catch(error) {
+      if(!request.signal.aborted) status.textContent=error.message;
+    }
+  });
 
   function mark(place) {
     const existing = markers.get(place.id);
@@ -234,11 +271,6 @@ export function mountDirectory({map, leaflet, initialCity, locate, chooseCity, l
   async function render(fit = false) {
     if (panel.hidden) return;
     const request = ++revision;
-    for (const [id,button] of filterButtons) {
-      button.classList.toggle('selected',current===id);
-      button.setAttribute('aria-pressed',String(current===id));
-    }
-    resetLocation.hidden = !nearMe;
     retry.hidden = true;
     more.hidden = true;
     attribution.hidden = true;
@@ -247,6 +279,7 @@ export function mountDirectory({map, leaflet, initialCity, locate, chooseCity, l
     markers.clear();
     records = [];
     visible = pageSize;
+    if(!origin) {status.textContent='Saisis une commune ou un code postal pour afficher les résultats.';return;}
     if (!index) status.textContent = 'Chargement des lieux utiles…';
     let snapshot;
     try { snapshot = await loadDirectory(); }
@@ -258,16 +291,13 @@ export function mountDirectory({map, leaflet, initialCity, locate, chooseCity, l
     }
     if (request !== revision) return;
     const kinds = filters.find(([id]) => id===current)[2];
-    const scope = nearMe ? 'de ta position' : 'de '+origin.name;
-    const candidates = includeApproximate.checked ? snapshot.places : snapshot.places.filter(place=>!place.approximate);
+    const scope = 'de '+origin.name;
+    const candidates = snapshot.places.filter(place=>!place.approximate);
     records = nearbyPlaces(candidates,origin,kinds,Number(radius.value));
     const label = records.length===1?'1 lieu en France':number.format(records.length)+' lieux en France';
     status.textContent = records.length
       ? label+' dans un rayon de '+radius.value+' km autour '+scope+' · à vol d’oiseau'
       : 'Aucun lieu pour ce filtre à '+radius.value+' km autour '+scope+'. Élargis le rayon ou change de catégorie.';
-    if (nearMe && Number.isFinite(origin.accuracy)) {
-      status.textContent += ' · Précision de ta position ±'+textDistance(origin.accuracy/1000);
-    }
     attribution.hidden = false;
     results.querySelector('.directory-attribution-date').textContent = snapshot.dateLabel;
     if(!listOnly) for (const {place} of records.slice(0,mapLimit)) mark(place);
@@ -276,7 +306,7 @@ export function mountDirectory({map, leaflet, initialCity, locate, chooseCity, l
   }
 
   function open(category) {
-    if (category && filterButtons.has(category)) current = category;
+    if(category&&filters.some(([id])=>id===category)) current=categories.value=category;
     panel.hidden = results.hidden = false;
     trigger.setAttribute('aria-expanded','true');
     render(true);
@@ -286,7 +316,7 @@ export function mountDirectory({map, leaflet, initialCity, locate, chooseCity, l
 
   function close() {
     revision++;
-    positionRevision++;
+    townRequest?.abort();
     panel.hidden = results.hidden = true;
     trigger.setAttribute('aria-expanded','false');
     layer.clearLayers();
@@ -305,40 +335,15 @@ export function mountDirectory({map, leaflet, initialCity, locate, chooseCity, l
     list.children[previous]?.querySelector('button')?.focus();
   });
   radius.addEventListener('change', () => render(true));
-  includeApproximate.addEventListener('change', () => render(true));
   retry.addEventListener('click', () => render(true));
-  citySearch.addEventListener('click', chooseCity);
-  locateButton.addEventListener('click', async () => {
-    const request = ++positionRevision;
-    locateButton.disabled = true;
-    try {
-      const point = await locate();
-      if (request !== positionRevision) return;
-      origin = point;
-      nearMe = true;
-      render(true);
-    } catch (error) {
-      if (request === positionRevision) status.textContent = error.message+' Tu peux chercher autour d’une ville.';
-    } finally {
-      locateButton.disabled = false;
-    }
-  });
-  resetLocation.addEventListener('click', () => {
-    positionRevision++;
-    nearMe = false;
-    origin = city;
-    render(true);
-    locateButton.focus({preventScroll:true});
-  });
 
   return {
     open,close,
     toggle() { if (panel.hidden) open(); else close(); },
     setCity(next) {
-      positionRevision++;
-      origin = city = next;
-      nearMe = false;
-      render(true);
+      if(listOnly&&panel.hidden) return;
+      townRequest?.abort();
+      return setOrigin(next);
     },
   };
 }

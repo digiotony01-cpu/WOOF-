@@ -429,3 +429,52 @@ body:is([data-woof-page="map"],[data-woof-page="adventures"],[data-woof-page="do
 .rail nav [data-inbox-pending] { position:relative; }
 .rail nav [data-inbox-pending]::after { content:""; position:absolute; inset:.42rem .5rem auto auto; width:8px; height:8px;
   border-radius:50%; background:#db6262; box-shadow:0 0 0 2px var(--panel); }
+.reward-style-preview[data-story-art] { background:linear-gradient(120deg,#172e3870,#153c3360),var(--story-picture) center/cover; }
+.walk-history-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
+.walk-history-head p { margin:4px 0 0; }
+.standalone-recap .walk-recap-actions { margin-top:16px; }
+.story-media { display:grid; gap:5px; }
+
+body[data-explore-view="territories"] { overflow:hidden; }
+body[data-explore-view="territories"] :is(.shell>.rail,.top) { display:none; }
+body[data-explore-view="territories"] .shell { display:block; }
+body[data-explore-view="territories"] #map-page .map-wrap { position:fixed; inset:0; z-index:600; border:0; border-radius:0; height:100dvh; width:100vw; }
+body[data-explore-view="territories"] #map-page #map { height:100%; min-height:0; width:100%; }
+body[data-explore-view="territories"] #map-page :is(.map-heading,.map-legend,.map-fullscreen-tools,.map-footer) { display:none; }
+body[data-explore-view="territories"] #map-page .explore-inner-head {
+  position:fixed; z-index:610; inset:max(10px,env(safe-area-inset-top)) 58px auto 10px; align-items:center;
+  gap:8px; margin:0; pointer-events:none; flex-wrap:nowrap;
+}
+body[data-explore-view="territories"] .explore-inner-head button { pointer-events:auto; background:#fffbea; white-space:nowrap; padding:7px; }
+body[data-explore-view="territories"] .explore-inner-head h1 { width:max-content; padding:8px 10px; border-radius:12px; background:#fffbeaf0; font-size:clamp(.85rem,3vw,1.3rem); margin:0; }
+body[data-explore-view="territories"] #map-page .map-locate { position:fixed; z-index:612; top:max(10px,env(safe-area-inset-top)); right:10px; background:#fffbea; }
+body[data-explore-view="territories"] #explore-gps-status:not([hidden]) { position:fixed; z-index:610; inset:60px 10px auto;
+  width:fit-content; padding:7px 10px; border-radius:12px; background:#fffbea; color:#204633; }
+.directory-filters,.directory-town-form,.directory-options { display:grid; gap:5px; }
+.directory-town-form>div { display:flex; gap:8px; }
+.directory-town-form input { min-width:0; flex:1; }
+.directory-town-results { display:grid; gap:5px; padding:0; list-style:none; }
+.directory-options label { display:grid; gap:5px; width:100%; }
+#directory-category,#directory-radius { width:100%; }
+
+body[data-panorama] { isolation:isolate; }
+body[data-panorama]::before { content:""; position:fixed; z-index:-1; inset:0; pointer-events:none; background:#254731 url("woof-panorama.webp") var(--woof-pan-x,50%) center/cover no-repeat;
+  transition:background-position .28s ease-out; }
+body[data-panorama] #content::before { display:none; }
+body[data-tab-swipe]::before { transition:none; }
+@media(prefers-reduced-motion:reduce) {body[data-panorama]::before {transition:none;}}
+body[data-panorama] .top { background:#17382bee; border-radius:0 0 16px 16px; color:#fffbee; padding-inline:12px; }
+body[data-panorama] .top .brand-mobile { color:#fffbee; }
+body[data-panorama] .top .brand-mobile strong span { color:#fbbc6d; }
+body[data-panorama] .detail-head h1,body[data-panorama] #map-page .explore-menu-title h1 {
+  width:fit-content; max-width:100%; padding:5px 13px; border-radius:14px; color:#fffbee; background:#17382be8;
+}
+body[data-panorama] .detail-head h1 span { color:#f2bd78; }
+@media (max-width:900px) {
+  body[data-panorama] .top { display:grid; grid-template-columns:1fr auto; gap:0 6px; padding-block:4px; }
+  body[data-panorama] .top .brand-mobile { grid-area:1 / 1; }
+  body[data-panorama] #crumb { display:flex; grid-area:2 / 1; color:#fff2c9; font-size:.75rem; min-width:0; white-space:nowrap; }
+  body[data-panorama] #crumb i { display:none; }
+  body[data-panorama] .top-actions { grid-area:1 / 2 / span 2; }
+}
+body[data-walk-fullscreen] .top,body[data-explore-view="territories"] .top { display:none!important; }

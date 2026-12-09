@@ -25,14 +25,14 @@ test('points and cosmetics still derive from existing ledgers', () => {
   const progress=rewardProgress(ledger);
   assert.equal(progress.points,30);
   assert.equal(progress.equipped.id,'compass');
-  assert.equal(progress.styles.filter(style=>!style.threshold).length,7);
+  assert.equal(progress.styles.filter(style=>!style.threshold).length,4);
   assert.ok(progress.styles.every(style=>!style.art));
   for(let week=0;week<22;week++) {
     for(const id of ['weekly-walk','weekly-days','weekly-explore','weekly-complete']) {
       ledger.awards.push(id+'@'+(monday+week*7*day));
     }
   }
-  assert.equal(rewardProgress(ledger).styles.length,11);
+  assert.equal(rewardProgress(ledger).styles.length,13);
 });
 
 test('a footprint needs recorded distance, separation, another cell and a daily allowance', () => {
