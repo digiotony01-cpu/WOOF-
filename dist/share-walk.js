@@ -1,3 +1,4 @@
+import {splitTrack} from './route-guide.js?v=48';
 const number = new Intl.NumberFormat('fr-FR', {maximumFractionDigits:2});
 
 export function formatWalkDistance(meters) {
@@ -35,7 +36,9 @@ export function walkReport(walk,simulated) {
   const metrics=[['Distance',formatWalkDistance(data.meters)],['Durée',duration(data.elapsed)]];
   const speed=!simulated&&averageWalkSpeed(walk);
   if(speed) metrics.push(['Vitesse moyenne',speed]);
-  return report('Ma balade',metrics,simulated,'woof-ma-balade.png','walk');
+  metrics.push(['Territoires marqués',number.format(walk.territoryPoints?.length??walk.marks??0)]);
+  return {...report('Ma balade',metrics,simulated,'woof-ma-balade.png','walk'),
+    route:splitTrack(walk.points??[]).filter(segment=>segment.length>1)};
 }
 
 export function progressReport(walks,rewards,simulated) {
@@ -50,7 +53,7 @@ export function progressReport(walks,rewards,simulated) {
   }
   const metrics=[['Sorties',number.format(seen.size)],['Distance',formatWalkDistance(meters)],['Temps dehors',duration(elapsed)]];
   if(rewards) {
-    metrics.push(['Points d’aventure',number.format(rewards.points)],['Écussons',number.format(rewards.unlocked.length)]);
+    metrics.push(['Points d’aventure',number.format(rewards.points)]);
     if(rewards.earnedTrophies) metrics.push(['Trophées',number.format(rewards.earnedTrophyCount??rewards.earnedTrophies.length)]);
   }
   return report('Mon aventure',metrics,simulated,'woof-mon-aventure.png','progress');
@@ -123,7 +126,32 @@ function drawCover(ctx,image,x,y,width,height) {
   ctx.restore();
 }
 
-export async function renderReport(report,style,{format='story',cover}={}) {
+function drawStoryRoute(ctx,segments,x,y,w,h,accent) {
+  const all=segments.flat();
+  if(all.length<2) return;
+  const [lat0,lng0]=all[0];
+  const cos=Math.cos(lat0*Math.PI/180);
+  const projected=segments.map(segment=>segment.map(([lat,lng])=>[(((lng-lng0+540)%360)-180)*cos,lat0-lat]));
+  const points=projected.flat();
+  const xs=points.map(point=>point[0]),ys=points.map(point=>point[1]);
+  const minX=Math.min(...xs),minY=Math.min(...ys),width=Math.max(...xs)-minX,height=Math.max(...ys)-minY;
+  const scale=Math.min((w-85)/Math.max(width,.00001),(h-85)/Math.max(height,.00001));
+  if(!Number.isFinite(scale)) return;
+  roundBox(ctx,x,y,w,h,32,'#102623d9');
+  const dx=x+(w-width*scale)/2-minX*scale,dy=y+(h-height*scale)/2-minY*scale;
+  ctx.lineCap=ctx.lineJoin='round';
+  for(const [color,thickness] of [['#172c29',18],[accent,11]]) {
+    ctx.lineWidth=thickness;ctx.strokeStyle=color;
+    ctx.beginPath();
+    for(const segment of projected) segment.forEach(([px,py],index)=>{
+      if(index) ctx.lineTo(dx+px*scale,dy+py*scale);
+      else ctx.moveTo(dx+px*scale,dy+py*scale);
+    });
+    ctx.stroke();
+  }
+}
+
+export async function renderReport(report,style,{format='story',cover,includeRoute=false}={}) {
   const frame=storyFormats[format];
   if(!frame) throw new Error('Choisis un format de carte.');
   const {height,top,photoY,footer}=frame;
@@ -138,10 +166,21 @@ export async function renderReport(report,style,{format='story',cover}={}) {
   background.addColorStop(1,shade);
   ctx.fillStyle=background;
   ctx.fillRect(0,0,1080,height);
+  if(style?.art) {
+    const decor=await loadPicture('dog-decor/'+style.art+'.webp').catch(()=>undefined);
+    if(decor) {
+      drawCover(ctx,decor,0,0,1080,height);
+      ctx.globalAlpha=.73;
+      ctx.fillStyle=background;
+      ctx.fillRect(0,0,1080,height);
+      ctx.globalAlpha=1;
+    }
+  }
   try {
     await Promise.all([document.fonts?.load('800 90px Bricolage'),document.fonts?.load('700 36px "DM Sans"')]);
   } catch {}
   ctx.textBaseline='top';
+  const showRoute=includeRoute&&report.route?.length;
   const image=cover===null?undefined:await loadPicture(cover??frame.cover).catch(()=>{
     if(cover) throw new Error('Impossible de lire la photo sélectionnée.');
   });
@@ -166,7 +205,7 @@ export async function renderReport(report,style,{format='story',cover}={}) {
       ctx.fillStyle='#fff';
       ctx.fillText(label,109,photoY+photoHeight-58);
     }
-  } else {
+  } else if(!showRoute) {
     const centerY=photoY+photoHeight/2;
     const glow=ctx.createRadialGradient(540,centerY,40,540,centerY,photoHeight/2);
     glow.addColorStop(0,highlight+'80');
@@ -187,6 +226,10 @@ export async function renderReport(report,style,{format='story',cover}={}) {
     }
   }
 
+  if(showRoute) {
+    if(image) drawStoryRoute(ctx,report.route,588,photoY+photoHeight-265,392,235,highlight);
+    else drawStoryRoute(ctx,report.route,70,photoY,940,photoHeight,highlight);
+  }
   ctx.fillStyle='#fff';
   ctx.font='800 92px Bricolage,system-ui,sans-serif';
   ctx.fillText(report.title,70,bodyY,940);

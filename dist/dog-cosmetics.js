@@ -13,6 +13,8 @@ export const dogCosmetics = {
     {id:'nap',label:'Maître de la sieste',points:60},
     {id:'hydrant',label:'Seigneur du poteau',points:240},
     {id:'moon-paw',label:'La Truffe de minuit',points:320},
+    {id:'golden-woof',label:'Le Woof d’or',points:420},
+    {id:'kibble-king',label:'Le Roi des croquettes',points:185},
   ]},
   frame:{label:'Cadre',items:[
     {id:'copper',label:'Patounes tout autour',points:75},

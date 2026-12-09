@@ -15,13 +15,13 @@
 })();
 </script>
 <link rel="icon" href="woof-192.png?v=48"><link rel="apple-touch-icon" href="woof-192.png?v=48"><link rel="manifest" href="manifest.webmanifest?v=48">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=48"><link rel="stylesheet" href="outings.css?v=48"><link rel="stylesheet" href="walk.css?v=61">
-<link rel="stylesheet" href="adventures.css?v=61"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=61"><link rel="stylesheet" href="help.css?v=48"><link rel="stylesheet" href="map.css?v=48">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=48"><link rel="stylesheet" href="outings.css?v=48"><link rel="stylesheet" href="walk.css?v=62">
+<link rel="stylesheet" href="adventures.css?v=62"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=62"><link rel="stylesheet" href="help.css?v=48"><link rel="stylesheet" href="map.css?v=48">
 <link rel="stylesheet" href="photos.css?v=48"><link rel="stylesheet" href="experience.css?v=48">
 <link rel="stylesheet" href="launch.css?v=48"><link rel="stylesheet" href="directory.css?v=48">
 <link rel="stylesheet" href="experiences.css?v=48">
 <script src="launch.js?v=48" type="module"></script>
-<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=61" type="module"></script>
+<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=62" type="module"></script>
 </head>
 <body>
 <div id="launch-screen" class="launch-screen">
@@ -62,7 +62,14 @@
       <button class="button outline" type="button" data-live-leave hidden>Quitter le suivi</button>
     </aside>
     <section id="map-page" class="page" hidden>
-      <section class="launch-hero" aria-labelledby="launch-title">
+      <div class="detail-head explore-menu-title"><h1>Explorer<span>.</span></h1></div>
+      <nav class="adventure-menu explore-menu" aria-label="Rubriques d’Explorer">
+        <button class="adventure-menu-entry" type="button" data-action="explore-territories"><i data-icon="map" aria-hidden="true"></i><span><strong>Explorer la carte</strong><small>Voir les territoires autour de toi.</small></span><b aria-hidden="true">›</b></button>
+        <button class="adventure-menu-entry" type="button" data-action="explore-services"><i data-icon="heart-handshake" aria-hidden="true"></i><span><strong>Lieux utiles</strong><small>Refuges, soins et services près d’une commune.</small></span><b aria-hidden="true">›</b></button>
+      </nav>
+      <div class="explore-inner-head"><button class="button outline" type="button" data-action="explore-back">← Retour à Explorer</button><h1 id="explore-view-title"></h1></div>
+      <p id="explore-gps-status" class="muted" role="status" hidden></p>
+      <section class="launch-hero" hidden aria-labelledby="launch-title">
         <div class="launch-content">
           <h1 id="launch-title">Explorer<span>.</span></h1>
           <p>Parcours, territoires et lieux utiles autour de toi.</p>
@@ -87,7 +94,7 @@
         <div id="home-outing"></div>
       </section>
       <div class="map-grid">
-        <section id="outing-panel" class="outings" aria-labelledby="outings-title">
+        <section id="outing-panel" hidden class="outings" aria-labelledby="outings-title">
           <div class="outings-intro">
             <h2 id="outings-title">Balades par durée</h2>
           </div>
@@ -111,15 +118,15 @@
             <div class="map-controls">
               <div class="map-toolbar">
                 <div class="filters" aria-label="Couches de la carte">
-                  <button class="chip selected" data-action="territories" aria-pressed="true"><i data-icon="hexagon" aria-hidden="true"></i> Territoires</button>
-                  <button class="chip selected" data-action="landmarks" aria-pressed="true"><i data-icon="trees" aria-hidden="true"></i> Repères</button>
-                  <button class="chip directory-open" id="directory-open" data-action="directory-toggle" aria-expanded="false" aria-controls="directory-panel directory-results"><i data-icon="heart-handshake" aria-hidden="true"></i> Lieux utiles</button>
-                  <button class="chip live-open" type="button" data-live-open aria-haspopup="dialog" disabled><i data-icon="users-round" aria-hidden="true"></i> Amis en balade</button>
-                  <button class="chip" type="button" data-action="sensory-map" aria-haspopup="dialog" aria-pressed="false"><i data-icon="paw-print" aria-hidden="true"></i> Carte sensorielle</button>
+                  <button class="chip selected" data-action="territories" hidden aria-pressed="true"><i data-icon="hexagon" aria-hidden="true"></i> Territoires</button>
+                  <button class="chip selected" data-action="landmarks" hidden aria-pressed="true"><i data-icon="trees" aria-hidden="true"></i> Repères</button>
+                  <button class="chip directory-open" id="directory-open" hidden data-action="directory-toggle" aria-expanded="false" aria-controls="directory-panel directory-results"><i data-icon="heart-handshake" aria-hidden="true"></i> Lieux utiles</button>
+                  <button class="chip live-open" type="button" data-live-open hidden aria-haspopup="dialog" disabled><i data-icon="users-round" aria-hidden="true"></i> Amis en balade</button>
+                  <button class="chip" type="button" data-action="sensory-map" hidden aria-haspopup="dialog" aria-pressed="false"><i data-icon="paw-print" aria-hidden="true"></i> Carte sensorielle</button>
                 </div>
                 <button class="icon-button map-locate" data-action="locate" aria-label="Recentrer la carte" title="Recentrer la carte"><i data-icon="locate-fixed" aria-hidden="true"></i></button>
               </div>
-              <div class="map-display-controls">
+              <div class="map-display-controls" hidden>
                 <div class="map-theme-switch" role="group" aria-label="Style de carte">
                   <button data-action="map-style" data-style="terrain" aria-pressed="true">Terrain</button>
                   <button data-action="map-style" data-style="plan" aria-pressed="false">Plan</button>
@@ -138,8 +145,8 @@
               </div>
               <div class="directory-filters" role="group" aria-label="Catégories de lieux"></div>
               <div class="directory-options">
-                <button class="button outline" type="button" data-directory-locate><i data-icon="locate-fixed" aria-hidden="true"></i> Autour de moi</button>
-                <button class="button outline" type="button" data-directory-choose-city>Choisir une ville</button>
+                <button class="button outline" type="button" data-directory-locate hidden><i data-icon="locate-fixed" aria-hidden="true"></i> Autour de moi</button>
+                <button class="button outline" type="button" data-directory-choose-city>Chercher une commune ou un code postal</button>
                 <button class="button outline" type="button" data-directory-city hidden>Revenir à la ville</button>
                 <label for="directory-radius">Rayon
                   <select id="directory-radius"><option value="15">15 km</option><option value="35" selected>35 km</option><option value="80">80 km</option></select>
@@ -196,7 +203,7 @@
               <button class="button outline" type="button" data-directory-more hidden>Afficher plus de lieux</button>
               <p class="directory-source" hidden><a href="https://missionmuseaux.fr/aide/sources-des-donnees" target="_blank" rel="noopener noreferrer">Mission Museaux</a>, <a href="https://www.data.gouv.fr/datasets/localisations-des-magasins-dans-openstreetmap" target="_blank" rel="noopener noreferrer">magOSM</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap et ses contributeurs</a>, Insee Sirene et Service-Public.fr (DILA). <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a> · <span class="directory-attribution-date"></span>. Couverture variable. Vérifie l’entrée et les horaires avant de partir.</p>
             </section>
-            <div class="map-footer"><div><span class="map-status" id="map-status">Territoires</span><p id="map-location-status" class="map-location-status" hidden></p><p data-explore-status class="map-location-status" role="status" hidden></p><p class="map-location-status" role="status" data-sense-map-status hidden></p></div><button class="map-rules-button" data-action="map-rules" aria-haspopup="dialog">Règles du jeu</button></div>
+            <div class="map-footer"><div><span class="map-status" id="map-status">Territoires</span><p id="map-location-status" class="map-location-status" hidden></p><p data-explore-status class="map-location-status" role="status" hidden></p><p class="map-location-status" role="status" data-sense-map-status hidden></p></div><button class="map-rules-button" hidden data-action="map-rules" aria-haspopup="dialog">Règles du jeu</button></div>
           </section>
         </div>
         <aside class="map-aside" hidden aria-label="Idées de sortie et activité">

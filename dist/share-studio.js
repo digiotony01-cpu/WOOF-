@@ -1,5 +1,5 @@
 import {publicWoofBase} from './native-location.js?v=48';
-import {canShareData,renderReport,storyFormats} from './share-walk.js?v=48';
+import {canShareData,renderReport,storyFormats} from './share-walk.js?v=62';
 import {PHOTO_ACCEPT,createPhotoUrls,preparePhoto} from './photo-store.js?v=48';
 import {recordPilotMeasure} from './pilot.js?v=48';
 
@@ -10,7 +10,8 @@ export function reportOptions(report,styles,escape,walkPhotos=false) {
       '" aria-pressed="'+(id==='story')+'">'+label+'</button>').join('')+'</div>'+
     (styles.length>1?'<label>Couleurs<select data-report-style>'+styles.map(style=>
       '<option value="'+style.id+'">'+escape(style.label)+'</option>').join('')+'</select></label>':'')+
-    '<section class="story-cover"><h3>Image de la carte</h3>'+
+    (report.route?.length?'<label class="walk-screen-preference"><input type="checkbox" data-story-trace><span>Afficher le tracé</span></label>':'')+
+    '<section class="story-cover"><h3>Photo de la story</h3>'+
     (walkPhotos?'<div class="story-walk-photos" data-walk-photos hidden><p>Photos de cette balade</p>'+
       '<div class="story-photo-list" role="group" aria-label="Photos de cette balade"></div></div>':'')+
     '<input type="file" data-report-photo accept="'+PHOTO_ACCEPT+'" hidden>'+
@@ -38,7 +39,7 @@ export function mountShareStudio(dialog,report,styles,{loadPhotos,initialPhoto}=
   const add=get('[data-add-cover]'), stock=get('[data-cover-mode="illustration"]');
   const plain=get('[data-cover-mode="plain"]'), photos=get('[data-walk-photos]');
   const thumbs=new Map(), photoUrls=createPhotoUrls();
-  let url,data,cover=initialPhoto?.blob,selected=initialPhoto?.id??'illustration';
+  let url,data,cover=initialPhoto?.blob??(report.scope==='walk'?null:undefined),selected=initialPhoto?.id??(report.scope==='walk'?'plain':'illustration');
   let format='story',revision=0,photoRevision=0,importing=false;
 
   const isOpen=()=>panel.isConnected&&dialog.open;
@@ -61,7 +62,7 @@ export function mountShareStudio(dialog,report,styles,{loadPhotos,initialPhoto}=
     status.textContent='Préparation de l’image…';
     if(importing) return;
     try {
-      const file=await renderReport(report,styles.find(item=>item.id===style?.value)??styles[0],{format,cover});
+      const file=await renderReport(report,styles.find(item=>item.id===style?.value)??styles[0],{format,cover,includeRoute:get('[data-story-trace]')?.checked===true});
       if(request!==revision||!isOpen()) return;
       url=URL.createObjectURL(file);
       preview.src=download.href=url;
@@ -121,6 +122,7 @@ export function mountShareStudio(dialog,report,styles,{loadPhotos,initialPhoto}=
     updateImage();
   });
   style?.addEventListener('change',updateImage);
+  get('[data-story-trace]')?.addEventListener('change',updateImage);
   add.addEventListener('click',()=>photo.click());
   stock.addEventListener('click',()=>selectCover('illustration',undefined));
   plain.addEventListener('click',()=>selectCover('plain',null));

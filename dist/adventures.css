@@ -387,3 +387,45 @@
 .badge-map-pin { position:relative; display:grid; place-items:center; width:54px; height:54px; border:2px solid #fff; border-radius:20px; background:#e8bc5c; box-shadow:0 6px 12px #203b3544; }
 .badge-map-pin img { width:26px; height:26px; }
 .badge-map-pin .companion-pin-reward img { width:15px; height:15px; }
+
+#map-page .explore-menu-title,#map-page .explore-menu,#map-page .explore-inner-head { display:none; }
+body[data-explore-view="menu"] #map-page :is(.explore-menu-title,.explore-menu) { display:grid; }
+body[data-explore-view="menu"] #map-page :is(.map-grid,#explore-gps-status) { display:none; }
+body[data-explore-view="territories"] #map-page .explore-inner-head,body[data-explore-view="services"] #map-page .explore-inner-head {
+  display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-block:0 12px;
+}
+body[data-explore-view="territories"] #map-page .map-grid,body[data-explore-view="services"] #map-page .map-grid { display:block; }
+body[data-explore-view="services"] #map-page :is(.map-heading,.map-controls,.map-wrap,.map-footer,#explore-gps-status) { display:none; }
+body[data-explore-view="services"] #map-page .map-card { border:0; background:none; box-shadow:none; }
+body[data-explore-view="territories"] #map-page .map-toolbar { justify-content:flex-end; }
+
+body:is([data-woof-page="map"],[data-woof-page="adventures"],[data-woof-page="dogs"],[data-woof-page="community"]) #content::before {
+  content:""; position:fixed; z-index:-1; inset:0; pointer-events:none; background-size:auto 78dvh; background-repeat:no-repeat;
+  background-image:linear-gradient(180deg,#f5f6eaaa 0%,#f8f8f0ef 75%,#f8f8f0 100%),url("woof-panorama.webp");
+}
+body[data-woof-page="map"] #content::before { background-position:0 0,10% 0; }
+body[data-woof-page="adventures"] #content::before { background-position:0 0,27% 0; }
+body[data-woof-page="dogs"] #content::before { background-position:0 0,73% 0; }
+body[data-woof-page="community"] #content::before { background-position:0 0,95% 0; }
+body:is([data-woof-page="map"],[data-woof-page="adventures"],[data-woof-page="dogs"],[data-woof-page="community"]) #content { isolation:isolate; }
+.daily-adventure { color:#fef9eb; padding:clamp(14px,4vw,25px); border:0;
+  background:linear-gradient(135deg,#102c21fa,#28523bcf),url("woof-panorama.webp") center 55%/cover; box-shadow:0 9px 28px #153d2338; }
+.daily-adventure h2 { font-size:clamp(24px,6vw,35px); margin-bottom:0; }
+.daily-adventure p { color:#eff6da; margin:0 0 6px; }
+.daily-day { box-shadow:0 3px 0 #09201972; }
+.adventure-challenges h2 { color:#18412e; font-weight:900; }
+.adventure-challenge { border-radius:17px; background:linear-gradient(100deg,#fcffef,#fffaf0); border-left:5px solid #6caa7a; }
+.adventure-challenge h3 { margin:0 0 6px; }
+.reward-collection { background:linear-gradient(145deg,#fffdf4e8,#e2f0dde8); border-radius:22px; }
+.reward-collection[aria-labelledby="dog-rewards-title"] .reward-head {
+  color:#fff9e8; border-radius:17px; padding:15px; background:linear-gradient(120deg,#172e28f4,#32583c),url("woof-panorama.webp") center/cover;
+}
+.reward-collection[aria-labelledby="dog-rewards-title"] .reward-head p { color:#f7ecd9; }
+.dog-cosmetic-reward { border-radius:16px; background:#fffef6; box-shadow:0 4px 10px #17382710; }
+.reward-style-preview[data-story-art="redwoods"] { background:linear-gradient(120deg,#19462b70,#102f2460),url("dog-decor/redwoods.webp") center/cover; }
+.reward-style-preview[data-story-art="dawn"] { background:linear-gradient(120deg,#194a6770,#102f2460),url("dog-decor/dawn.webp") center/cover; }
+.reward-style-preview[data-story-art="alpine"] { background:linear-gradient(120deg,#194a6770,#102f2460),url("dog-decor/alpine.webp") center/cover; }
+.reward-style-preview[data-story-art="night"] { background:linear-gradient(120deg,#39326e70,#10233a60),url("dog-decor/night.webp") center/cover; }
+.rail nav [data-inbox-pending] { position:relative; }
+.rail nav [data-inbox-pending]::after { content:""; position:absolute; inset:.42rem .5rem auto auto; width:8px; height:8px;
+  border-radius:50%; background:#db6262; box-shadow:0 0 0 2px var(--panel); }

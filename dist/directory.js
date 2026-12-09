@@ -89,14 +89,10 @@ function contact(place) {
   const actions = dom('div','','directory-actions');
   const website=placeWebsite(place);
   actions.append(link(website.label,website.href,'button outline'));
-  if (place.approximate) {
-    const search = new URL('https://www.google.com/maps/search/');
-    search.searchParams.set('api','1');
-    search.searchParams.set('query', [place.name,place.town].filter(Boolean).join(' '));
-    actions.append(link('Chercher l’adresse',search.href,'button outline'));
-  } else {
-    actions.append(directions(place));
-  }
+  const search=new URL('https://www.google.com/maps/search/');
+  search.searchParams.set('api','1');
+  search.searchParams.set('query',[place.name,place.address,place.town].filter(Boolean).join(' '));
+  actions.append(link('Fiche Google Maps',search.href,'button outline'));
   if (place.phone && /^\+?\d{6,15}$/.test(place.phone)) {
     actions.append(link('Appeler', 'tel:'+place.phone, 'button outline'));
   }
@@ -136,7 +132,7 @@ function textDistance(km) {
   return km < 1 ? Math.max(10,Math.round(km*1000/10)*10)+' m' : number.format(km)+' km';
 }
 
-export function mountDirectory({map, leaflet, initialCity, locate, chooseCity}) {
+export function mountDirectory({map, leaflet, initialCity, locate, chooseCity, listOnly=false, onClose}) {
   const panel = document.querySelector('#directory-panel');
   const results = document.querySelector('#directory-results');
   const trigger = document.querySelector('#directory-open');
@@ -205,7 +201,7 @@ export function mountDirectory({map, leaflet, initialCity, locate, chooseCity}) 
     view.setAttribute('aria-label','Voir sur la carte : '+place.name);
     view.addEventListener('click', () => revealPlace(place));
     const actions = contact(place);
-    actions.prepend(view);
+    if(!listOnly) actions.prepend(view);
     row.append(symbol,heading,actions);
     return row;
   }
@@ -274,9 +270,9 @@ export function mountDirectory({map, leaflet, initialCity, locate, chooseCity}) 
     }
     attribution.hidden = false;
     results.querySelector('.directory-attribution-date').textContent = snapshot.dateLabel;
-    for (const {place} of records.slice(0,mapLimit)) mark(place);
+    if(!listOnly) for (const {place} of records.slice(0,mapLimit)) mark(place);
     appendResults();
-    if (fit) alignMap();
+    if (fit&&!listOnly) alignMap();
   }
 
   function open(category) {
@@ -299,7 +295,8 @@ export function mountDirectory({map, leaflet, initialCity, locate, chooseCity}) 
 
   panel.querySelector('[data-directory-close]').addEventListener('click', () => {
     close();
-    trigger.focus({preventScroll:true});
+    if(onClose) onClose();
+    else trigger.focus({preventScroll:true});
   });
   more.addEventListener('click', () => {
     const previous = visible;
@@ -335,7 +332,7 @@ export function mountDirectory({map, leaflet, initialCity, locate, chooseCity}) 
   });
 
   return {
-    open,
+    open,close,
     toggle() { if (panel.hidden) open(); else close(); },
     setCity(next) {
       positionRevision++;

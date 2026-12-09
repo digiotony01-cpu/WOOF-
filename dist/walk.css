@@ -1083,3 +1083,9 @@ body[data-walk-fullscreen] #notice { bottom: calc(148px + env(safe-area-inset-bo
 .compact-signal .walk-signal-accuracy { font-size:.6rem; }
 .gps-walk-console { position:relative; }
 .gps-walk .leaflet-control-attribution { opacity:.76; border-radius:5px 0 0 5px; }
+
+.gps-walk .leaflet-bottom.leaflet-left { bottom:var(--walk-scale-bottom,calc(118px + env(safe-area-inset-bottom))); }
+.gps-walk-metrics .compact-signal { display:grid; grid-template-columns:6px minmax(0,1fr); align-content:center; gap:3px 4px;
+  inset-inline-start:10px; max-width:24%; font-size:.65rem; }
+.compact-signal .walk-signal-dot { width:5px; height:5px; }
+.compact-signal .walk-signal-accuracy { grid-column:2; justify-self:start; }

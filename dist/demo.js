@@ -1,11 +1,11 @@
-import {adventureCalendar} from './daily-adventures.js?v=61';
+import {adventureCalendar} from './daily-adventures.js?v=62';
 import {walkTrophies} from './walk-trophies.js?v=61';
-import {cleanDogCosmetics,dogShopItems,shopIds} from './dog-cosmetics.js?v=61';
-import {collectRewards,rewardProgress} from './rewards.js?v=61';
-import {cleanFriend,dogProfile} from './dog-friends.js?v=61';
+import {cleanDogCosmetics,dogShopItems,shopIds} from './dog-cosmetics.js?v=62';
+import {collectRewards,rewardProgress} from './rewards.js?v=62';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=62';
 import {footprintStatus,pointDistance,recordedDistance,territoryDiameters,validPosition} from './footprint.js?v=48';
 import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=48';
-import {createBackup,mergeBackup} from './backup.js?v=61';
+import {createBackup,mergeBackup} from './backup.js?v=62';
 import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=48';
 import {cleanWalkTitle} from './walk-history.js?v=48';
 import {publicOutingId} from './walk-links.js?v=48';
@@ -153,6 +153,7 @@ export function demoApi(path,method,data) {
     const cosmetics=cleanDogCosmetics(data);
     const {owned}=rewardProgress(state.rewards);
     if(Object.values(cosmetics??{}).some(value=>!owned.has(value))) throw new Error('Personnalisation encore verrouillée.');
+    if(['coral','blue','sun','moss'].includes(data?.color)) dog.color=data.color;
     if(cosmetics) dog.cosmetics=cosmetics;
     else delete dog.cosmetics;
     return save();

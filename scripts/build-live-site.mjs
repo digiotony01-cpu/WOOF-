@@ -17,8 +17,9 @@ const experiences=await readFile(resolve(source,'worker/experiences.js'),'utf8')
 const outings=await readFile(resolve(source,'dist/outings.js'),'utf8');
 const sos=await readFile(resolve(source,'worker/sos.js'),'utf8');
 const territories=await readFile(resolve(source,'worker/territories.js'),'utf8');
+const friends=await readFile(resolve(source,'worker/friends.js'),'utf8');
 const entry=await readFile(resolve(source,'worker/index.js'),'utf8');
-const bundle=[live,outings,experiences,sos,territories,entry].map(module=>module
+const bundle=[live,outings,experiences,sos,territories,friends,entry].map(module=>module
   .replace(/^import .*;$/gm,'')
   .replace(/^export \{.*\};$/gm,'')
   .replace(/^export (?!default)/gm,'')).join('\n');

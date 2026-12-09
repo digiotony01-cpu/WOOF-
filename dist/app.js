@@ -1,7 +1,8 @@
-import {adventureCalendar} from './daily-adventures.js?v=61';
+import {friendNetwork} from './friend-network.js?v=62';
+import {adventureCalendar} from './daily-adventures.js?v=62';
 import {bindRefugeWalks,refugeWalks} from './refuge-walks.js?v=48';
-import {ownershipOrder,personalTerritories,territoryMap} from './territory-map.js?v=61';
-import {dogCosmetics,dogShopItems} from './dog-cosmetics.js?v=61';
+import {ownershipOrder,personalTerritories,territoryMap} from './territory-map.js?v=62';
+import {dogCosmetics,dogShopItems} from './dog-cosmetics.js?v=62';
 import {markedArea,walkTrophies} from './walk-trophies.js?v=61';
 import {nativeLocation,publicWoofBase} from './native-location.js?v=48';
 import {mountLiveFriends} from './live-friends.js?v=58';
@@ -11,40 +12,40 @@ import {clearExperiences,experiencesState} from './experience-data.js?v=48';
 import {mountSensoryMap} from './sensory-map.js?v=48';
 import {fieldChallenges} from './field-challenges.js?v=48';
 import {buildPilotReport,clearPilotMeasures,recordPilotMeasure} from './pilot.js?v=48';
-import {reportOptions,mountShareStudio} from './share-studio.js?v=48';
+import {reportOptions,mountShareStudio} from './share-studio.js?v=62';
 import {mountPhotos} from './photo-ui.js?v=48';
 import {addPhoto,createPhotoUrls,PHOTO_ACCEPT,photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=48';
-import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=48';
+import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=62';
 import {mountOutingPanel} from './outing-panel.js?v=48';
 import {findOutings,getOuting,outingFilters} from './outings.js?v=48';
 import {outingAccessLabel,outingDirections,outingSourceLabel} from './outing-details.js?v=48';
 import {loadSavedTrace,outingTrack} from './traced-outings.js?v=48';
 import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=48';
-import {parseBackup} from './backup.js?v=61';
+import {parseBackup} from './backup.js?v=62';
 import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=48';
 import {publicOutingId,readWalkLink,shortChallenge,shortWalkStats,walkLink} from './walk-links.js?v=48';
 import {filterWalkHistory,historyPageSize,historyPeriods,walkTitleLimit} from './walk-history.js?v=48';
 import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=48';
-import {averageWalkSpeed,canShareData,duoReport,renderReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=48';
+import {averageWalkSpeed,canShareData,duoReport,renderReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=62';
 import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=48';
-import {dogRewardCollection,renderAdventurePage,renderAdventureDetail,renderGpsWeek,rewardCollection,trophyGallery,updateAdventureCard} from './adventure-ui.js?v=61';
-import {dogForm as renderDogForm,dogShopPreview,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=61';
-import {dogTraits,friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=61';
+import {dogRewardCollection,renderAdventurePage,renderAdventureDetail,renderGpsWeek,rewardCollection,trophyGallery,updateAdventureCard} from './adventure-ui.js?v=62';
+import {dogForm as renderDogForm,dogShopPreview,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=62';
+import {cleanFriend,dogTraits,friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=62';
 import {renderHelp, bindHelp} from './help-ui.js?v=48';
 import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=56';
 import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map-motion.js?v=48';
 import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=48';
 import {mountWalkReplay} from './walk-replay.js?v=48';
 import {bindInstallCard,isInstalled} from './launch.js?v=48';
-import {mountDirectory} from './directory.js?v=48';
-import {mapBadges,reportStyles,rewardGain,rewardProgress} from './rewards.js?v=61';
+import {mountDirectory} from './directory.js?v=62';
+import {reportStyles,rewardGain,rewardProgress} from './rewards.js?v=62';
 import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,territoryDiameters,trackPointCount,validPosition} from './footprint.js?v=48';
 import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=48';
 import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=57';
 import {renderSosAlerts,mountSosAlerts,openSosReport} from './sos-alerts.js?v=48';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=61') : {};
-const {localWalkApi} = hosted ? await import('./walk-storage.js?v=61') : {};
+const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=62') : {};
+const {localWalkApi} = hosted ? await import('./walk-storage.js?v=62') : {};
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -95,9 +96,14 @@ function adventureSection() {
   const match=location.hash.match(/^#adventures\/([a-z]+)$/);
   return match&&Object.hasOwn(adventureSections,match[1])?match[1]:null;
 }
+function exploreSection() {
+  const match=location.hash.match(/^#map\/(territories|services)$/);
+  return match?.[1]??'menu';
+}
 function pageFromHash() {
   const route=location.hash.slice(1);
   if(adventureSection()) return 'adventures';
+  if(exploreSection()!=='menu') return 'map';
   if(hosted&&route.startsWith('ami=')) return 'community';
   if(hosted&&/^sos=[a-f0-9]{32}$/.test(route)) return 'sos';
   if(route.startsWith('relais=')) return 'experiences';
@@ -225,6 +231,7 @@ function syncPrivateTerritories() {
 async function territories() {
   const version=++refreshVersion;
   syncPrivateTerritories();
+  if(page!=='map'||exploreSection()!=='territories') return;
   if (!layers.territories || (me&&!me.game)) {
     if(shownTerritories!==undefined) zones.clearLayers();
     shownTerritories=undefined;
@@ -307,6 +314,7 @@ function sync() {
 }
 function nav(next,{updateUrl=true,restore=false}={}) {
   if(next===page) {
+    if(updateUrl&&next==='map'&&exploreSection()!=='menu') openExploreSection('menu');
     if(updateUrl&&next==='adventures'&&adventureSection()) openAdventureSection();
     return;
   }
@@ -394,6 +402,7 @@ function render() {
   }
   $('#crumb').innerHTML=icon(pageIcons[page])+'<span>'+pages[page]+'</span>';
   icons($('#crumb'));
+  document.body.dataset.woofPage=page;
   $('#map-page').hidden=page!=='map';
   $('#detail-page').hidden=page==='map';
   document.body.toggleAttribute('data-walk-active',page==='walk'&&!!draft);
@@ -409,12 +418,21 @@ function render() {
   updateActiveWalk();
   applyMapStyle();
   if(page==='map') {
-    drawRoute(false);
-    requestAnimationFrame(()=>{
-      if(page==='map') map.invalidateSize({debounceMoveend:true});
+    const view=exploreSection();
+    document.body.dataset.exploreView=view;
+    $('#explore-view-title').textContent=view==='services'?'Lieux utiles':'Explorer la carte';
+    if(view==='services') {
+      if($('#directory-panel').hidden) directory.open();
+    } else directory.close();
+    if(view==='territories') requestAnimationFrame(()=>{
+      if(page==='map'&&exploreSection()==='territories') {
+        map.invalidateSize();
+        territories();
+      }
     });
     return;
   }
+  delete document.body.dataset.exploreView;
   mapCompanion.clear();
   $('#detail-page').dataset.section=page;
   const renderers={album:()=>'<header class="album-cover album-feature"><img src="walk-album-1100.webp?v=48" srcset="walk-album-640.webp?v=48 640w, walk-album-1100.webp?v=48 1100w" sizes="(max-width: 690px) calc(100vw - 26px), 1050px" alt="" width="1100" height="733" decoding="async"><h1>Balades<br>en images<span>.</span></h1>'+
@@ -422,7 +440,7 @@ function render() {
     (scope?'<section class="panel photo-panel" id="photos-album"></section>':guest('Ouvre ta démo ou ton compte pour créer ton album.')),walk:walkPage,dogs:dogsPage,settings:settingsPage,'test-3d':walkCompanionPreview,
     adventures:adventurePage,
     experiences:refugeWalks,
-    community:()=>hosted?renderFriends(me,incomingFriend):'<section class="panel"><h2>Les amis de ton chien</h2><p class="muted">Le carnet d’amis est disponible dans la démo.</p></section>',
+    community:()=>hosted?friendNetworkPanel()+renderFriends(me,incomingFriend):'<section class="panel"><h2>Les amis de ton chien</h2><p class="muted">Le carnet d’amis est disponible dans la démo.</p></section>',
     sos:()=>renderHelp(hosted?renderSosAlerts():'')};
   const heading=page==='album'||page==='walk'&&hosted&&(!draft&&chosenMode===gpsMode||localGps())?'':'<div class="detail-head"><h1>'+(page==='adventures'&&adventureSection()?adventureSections[adventureSection()][0]:pages[page])+'<span>.</span></h1></div>';
   $('#detail-page').innerHTML=heading+'<div class="stack">'+renderers[page]()+'</div>';
@@ -449,6 +467,7 @@ function render() {
     import('./walk-companion.js?v=54').then(({mountWalkCompanion})=>
       mountWalkCompanion(companionHost,controller.signal)).catch(()=>{});
   }
+  if(page==='community') void refreshFriendNetwork();
   if(page==='settings') {
     syncSounds();
     bindInstallCard($('#install-card'));
@@ -589,7 +608,7 @@ function settingsPage() {
     '</section>':'';
   return sounds+install+walkOptions+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.61.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.62.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les zones de pipi des balades GPS restent privées sur cet appareil.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -849,9 +868,9 @@ function adventurePage() {
     (item.ready&&!item.claimed?claim(item.key,'Valider · +'+item.points+' pts'):'<span>'+
       (item.claimed?'Validé':Math.min(item.goal,item.value)+' / '+item.goal+' · '+item.points+' pts')+'</span>')+'</article>').join('');
   return back+'<section class="panel daily-adventure"><h2>Balade quotidienne</h2><p>25 points par jour. Après ta balade, valide la case du jour ici.</p>'+
-    '<div class="daily-grid">'+grid+'</div>'+(!draft?'<button class="button outline" type="button" data-page="walk">Aller en balade</button>':'')+'</section>'+
-    '<section class="adventure-challenges"><h2>Cette semaine</h2>'+list(true)+'</section>'+
-    '<section class="adventure-challenges"><h2>Ce mois-ci</h2>'+list(false)+'</section>';
+    '<div class="daily-grid">'+grid+'</div></section>'+
+    '<section class="adventure-challenges"><h2>Les Woofies de la semaine</h2>'+list(true)+'</section>'+
+    '<section class="adventure-challenges"><h2>Les Woofies du mois</h2>'+list(false)+'</section>';
 }
 function openAdventureSection(section) {
   const hash='#adventures'+(section?'/'+section:'');
@@ -968,7 +987,8 @@ function walkCompanionPreview() {
     '<button class="button outline" type="button" data-page="walk">Retour à Balade</button></section>';
 }
 const walkBackgrounds=[
-  {id:'park',name:'Parc',image:'walk-park-open.webp'},
+  {id:'park',name:'Parc WOOF',image:'woof-panorama.webp'},
+  {id:'park-photo',name:'Parc en photo',image:'walk-park-open.webp'},
   {id:'forest',name:'Forêt',image:'walk-forest.webp'},
   {id:'coast',name:'Bord de mer',image:'walk-coast.webp'},
   {id:'snow',name:'Neige',image:'walk-snow.webp'},
@@ -1005,7 +1025,7 @@ function gpsWalkPage() {
       action('walk-gps-help','Aide GPS')+'</div></div></section>'+
     '<div class="gps-walk-top">'+tabs+
     '<div class="gps-walk-map-actions"><button class="button outline walk-test-zone" type="button" data-action="test-territory" aria-pressed="'+
-    Boolean(testTerritory?.walkId===draft.id)+'">Zone test</button><span class="walk-current-plan">Plan</span>'+
+    Boolean(testTerritory?.walkId===draft.id)+'">Zone test</button>'+
     '<button class="button walk-sos" type="button" data-page="sos">SOS</button></div></div>'+
     '<div class="gps-walk-bottom">'+
     '<div class="gps-walk-location">'+
@@ -1121,9 +1141,88 @@ function openDogForm(dog) {
   modal(dog?'Modifier la fiche':'Ajouter un chien',renderDogForm(dog,{social:hosted}));
 }
 
+let networkFriends=[];
+const networkDogIds=()=>new Set(JSON.parse(localStorage.getItem('woof-network-dogs')||'[]'));
+async function registerFriendDog(dog) {
+  const card=publicDog(dog);
+  await friendNetwork(card.id,'register',{card:{id:card.id,name:card.name,breed:card.breed}});
+  const ids=networkDogIds();
+  ids.add(card.id);
+  localStorage.setItem('woof-network-dogs',JSON.stringify([...ids]));
+}
+function friendNetworkPanel() {
+  const rows=networkFriends.map(({dog,item})=>{
+    const args=' data-dog-id="'+dog.id+'" data-id="'+item.card.id+'"';
+    return '<article class="friend-row"><div><h3>'+escape(item.card.name)+'</h3><p class="muted">'+
+      escape(dog.name)+' · '+(item.accepted?(item.walking?'En balade':'Ami confirmé'):(item.incoming?'Demande reçue':'Demande envoyée'))+
+      '</p></div><div class="actions">'+
+      (item.accepted?'<button class="button outline" type="button" data-action="friend-visibility"'+args+
+        ' aria-pressed="'+item.visible+'">'+(item.visible?'Masquer mes balades':'Montrer quand je me balade')+'</button>'+
+        action('friend-meet','Inviter en balade','outline','footprints'):
+        item.incoming?'<button class="button primary" type="button" data-action="friend-accept"'+args+'>Accepter</button>':'')+
+      '<button class="button outline" type="button" data-action="friend-network-remove"'+args+'>'+
+      (item.accepted?'Retirer':item.incoming?'Refuser':'Annuler la demande')+'</button></div></article>';
+  });
+  return '<section class="panel friend-network"><h2>Demandes et amis en balade</h2><p class="muted">'+
+    'Choisis qui peut voir quand tu te balades. Ta position reste privée.</p>'+
+    action('friend-live-link','Partager ma position par lien','outline','locate-fixed')+
+    (rows.length?rows.join(''):'<p class="muted">Les demandes envoyées et reçues apparaissent ici.</p>')+'</section>';
+}
+let friendRefresh;
+async function refreshFriendNetwork() {
+  if(!hosted||!me||friendRefresh||document.hidden) return;
+  const ids=networkDogIds();
+  const dogs=me.dogs.filter(dog=>ids.has(dog.socialId));
+  if(!dogs.length) return;
+  const pending=friendRefresh=Promise.allSettled(dogs.map(async dog=>{
+    const {items}=await friendNetwork(dog.socialId,'list');
+    return items.flatMap(item=>{
+      const card=cleanFriend(item.card);
+      return card?[{dog,item:{...item,card}}]:[];
+    });
+  }));
+  try {
+    const results=await pending;
+    const updated=results.flatMap((result,index)=>result.status==='fulfilled'?result.value:networkFriends.filter(entry=>entry.dog.id===dogs[index].id));
+    if(JSON.stringify(networkFriends)!==JSON.stringify(updated)) {
+      networkFriends=updated;
+      const pending=updated.filter(({item})=>item.incoming&&!item.accepted).length;
+      const tab=$('.rail nav [data-page="community"]');
+      if(tab) {
+        tab.toggleAttribute('data-inbox-pending',pending>0);
+        tab.setAttribute('aria-label',pending?'Amis · '+pending+' demande'+(pending===1?'':'s'):'Amis');
+      }
+      const panel=$('.friend-network');
+      if(page==='community'&&panel) {panel.outerHTML=friendNetworkPanel();icons($('.friend-network'));}
+    }
+  } finally {friendRefresh=undefined;}
+}
+const recentPresence=new Map();
+async function updateFriendPresence() {
+  if(!hosted||!me) return;
+  const ids=networkDogIds();
+  const active=localGps()&&!draft.paused&&!draft.ended&&!document.hidden?
+    new Set(draft.dogIds??[draft.dog]):new Set();
+  for(const dog of me.dogs.filter(dog=>ids.has(dog.socialId))) {
+    const visible=networkFriends.some(entry=>entry.dog.id===dog.id&&entry.item.accepted&&entry.item.visible);
+    const walking=visible&&active.has(dog.id);
+    const last=recentPresence.get(dog.id);
+    if((!last&&!walking)||last?.walking===walking&&(!walking||Date.now()-last.at<35_000)) continue;
+    const sent={walking,at:Date.now()};
+    recentPresence.set(dog.id,sent);
+    void friendNetwork(dog.socialId,'presence',{active:walking}).catch(()=>{
+      if(recentPresence.get(dog.id)===sent) recentPresence.delete(dog.id);
+    });
+  }
+}
+setInterval(()=>{
+  void refreshFriendNetwork();
+  void updateFriendPresence();
+},20_000);
 function shareDog(dog) {
   const profile=dog&&publicDog(dog);
   if(!profile) return;
+  void registerFriendDog(dog).catch(()=>notice('Le lien peut être copié. Les demandes d’ami sont momentanément indisponibles.'));
   modal('Partager la fiche','<div data-dog-share-preview></div><p class="muted">Choisis les informations à envoyer. Le destinataire peut transmettre le lien.</p>'+
     '<div class="dog-share-options"><label><input type="checkbox" data-share-details> Âge et poids</label>'+
     '<label><input type="checkbox" data-share-temperament> Tempérament et conseils de rencontre</label></div>'+
@@ -1246,7 +1345,7 @@ function selectCity(city) {
   directory.setCity(city);
   if(city.samplePath?.length>1 && !draft) selectedRoute=city.id;
   updateArea(homeCity||!hosted?city.name:'Secteur de démo · '+city.name);
-  drawLandmarks();
+  if(!hosted) drawLandmarks();
   mapStatus();
   map.setView(cityView(city),city.zoom||14,motionAllowed()?{}:{animate:false});
   territories();
@@ -1257,7 +1356,8 @@ function selectCity(city) {
 function chooseHomeCity(city) {
   homeCity=city;
   try {localStorage.setItem(cityPreferenceKey,JSON.stringify({id:city.id,name:city.name,lat:city.lat,lng:city.lng}));} catch {}
-  selectCity(city);
+  if(page==='map'&&exploreSection()==='services') directory.setCity(city);
+  else selectCity(city);
 }
 async function locateHome() {
   if(homePositionRequest) return homePositionRequest;
@@ -1277,6 +1377,29 @@ async function locateHome() {
     renderHomeOuting();
   })();
   try {await homePositionRequest;} finally {homePositionRequest=undefined;}
+}
+function openExploreSection(view) {
+  const hash=view==='menu'?'#map':'#map/'+view;
+  if(location.hash!==hash) history.pushState(null,'',hash);
+  if(page!=='map') nav('map',{updateUrl:false});
+  else render();
+  window.scrollTo({top:0,behavior:'instant'});
+}
+async function locateExplore() {
+  const status=$('#explore-gps-status');
+  status.hidden=false;
+  status.textContent='Recherche de ta position…';
+  try {
+    const position=fix(await oneFix());
+    if(page!=='map'||exploreSection()!=='territories') return;
+    if(!validPosition(position)) throw new Error('Position indisponible.');
+    updateArea('Autour de toi');
+    map.setView([position.lat,position.lng],16,{animate:false});
+    status.hidden=true;
+    territories();
+  } catch(error) {
+    status.textContent=error.message+' Tu peux aussi choisir une commune.';
+  }
 }
 function renderHomeShortcuts() {
   const root=$('#home-shortcuts');
@@ -1522,10 +1645,9 @@ function updateCompanions(animate=true) {
   const preview=simulation&&!last;
   const point=simulation?(walkPose??last??simulatedStart()):live;
   const dog=me?.dogs.find(item=>item.id===(draft?.dog??selectedDog))||me?.dogs[0]||(simulation?demoCompanion:null);
-  const badge=hosted&&me?.rewards?rewardProgress(me.rewards).equipped:undefined;
   const stale=!simulation&&mapPositionStale(point);
   shownPositionStale=stale;
-  const settings={dog,badge,approximate:point===walkApproximate&&Boolean(point),mode:page==='walk'&&localGps()?'dog':avatarMode,simulated:simulation,animate,stale};
+  const settings={dog,approximate:point===walkApproximate&&Boolean(point),mode:page==='walk'&&localGps()?'dog':avatarMode,simulated:simulation,animate,stale};
   if(page==='map') {
     if(exploringMap) mapCompanion.clear();
     else mapCompanion.update(point,settings);
@@ -1771,6 +1893,20 @@ function mountWalkMap() {
   sharedWalkMarks=[];
   activeMap.on('moveend',refreshWalkTerritories);
   L.control.scale({imperial:false,position:'bottomleft',maxWidth:74}).addTo(activeMap);
+  if(localGps()&&typeof ResizeObserver==='function') {
+    const dock=$('.gps-walk-bottom');
+    const alignScale=()=>{
+      const center=dock.querySelector('[data-action="center-walk-map"]');
+      const bottom=el.getBoundingClientRect().bottom-center.getBoundingClientRect().bottom;
+      el.style.setProperty('--walk-scale-bottom',Math.max(3,Math.round(bottom-6))+'px');
+    };
+    const observer=new ResizeObserver(alignScale);
+    observer.observe(dock);
+    observer.observe(el);
+    activeMap.once('unload',()=>observer.disconnect());
+    alignScale();
+  }
+
   const reference=isSimulation(draft)?city.samplePath:draft.routePlan?.path;
   if(reference?.length>1) {
     L.polyline(reference,{color:'#6e4a8f',weight:4,dashArray:'7 6',opacity:.8,interactive:false}).addTo(activeMap);
@@ -3005,7 +3141,14 @@ const handlers={
     sync();
     openDogForm();
   },
+  'explore-territories':async()=>{
+    openExploreSection('territories');
+    await locateExplore();
+  },
+  'explore-services':()=>openExploreSection('services'),
+  'explore-back':()=>openExploreSection('menu'),
   locate:async()=>{
+    if(page==='map'&&exploreSection()==='territories') return locateExplore();
     if((hosted||me?.demo)&&!localGps()) {
       if(draft&&last) return center(last);
       return locateHome();
@@ -3025,7 +3168,7 @@ const handlers={
   'city-picker':()=>citySearch?.open(),
   'directory-toggle':()=>{mapExplore.close();directory.toggle();},
   'directory-refuges':()=>{
-    nav('map');
+    openExploreSection('services');
     mapExplore.close();
     directory.open('shelter');
   },
@@ -3089,13 +3232,6 @@ const handlers={
       document.querySelectorAll('.walk-trophy-group').forEach((group,index)=>group.open=Boolean(open[index]));
       if(gained) {playCue('badge');notice('+'+gained+' points d’aventure.');}
     } finally {button.disabled=false;}
-  },
-  'map-badge-preview':button=>{
-    const badge=mapBadges.find(item=>item.id===button.dataset.id);
-    if(!badge) return;
-    modal(escape(badge.label),'<div class="badge-map-preview"><div class="badge-map-pin">'+icon('dog')+
-      '<span class="companion-pin-reward reward-tone-'+badge.tone+'">'+icon(badge.icon)+'</span></div></div>'+
-      '<p>Ce petit écusson apparaît à côté du chien sur la carte.</p>');
   },
   'story-style-preview':async button=>{
     const style=reportStyles.find(item=>item.id===button.dataset.id);
@@ -3195,7 +3331,10 @@ const handlers={
       '<label>'+escape(label)+'<select aria-label="'+escape(label)+'" name="'+key+'"><option value="">Par défaut</option>'+items.map(item=>
         '<option value="'+item.id+'"'+(dog.cosmetics?.[key]===item.id?' selected':'')+(!owned.has(item.id)?' disabled':'')+'>'+
         escape(item.label)+(!owned.has(item.id)?' · Disponible en boutique':'')+'</option>').join('')+'</select></label>'
-    ).join('')+'<div class="actions"><button type="submit" class="button primary">Enregistrer</button>'+
+    ).join('')+'<label>Couleur du fond de base<select name="color">'+
+      [['coral','Rouge'],['blue','Bleu'],['sun','Jaune'],['moss','Vert']].map(([value,label])=>
+        '<option value="'+value+'"'+((dog.color??'sun')===value?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
+      '<div class="actions"><button type="submit" class="button primary">Enregistrer</button>'+
       action('adventure-shop','Ouvrir la boutique','outline','sparkles')+'</div><p class="form-error" role="alert"></p></form>');
     const form=$('#dog-cosmetics-form');
     form.addEventListener('submit',async event=>{
@@ -3216,15 +3355,51 @@ const handlers={
     if(!incomingFriend) return;
     button.disabled=true;
     const friend=incomingFriend;
-    const chosen=$('#friend-dog')?.value;
+    const dog=me?.dogs.find(item=>item.id===Number($('#friend-dog')?.value))??me?.dogs[0];
+    if(!dog) {button.disabled=false;return;}
     try {
-      me??=await api('auth/demo','POST');
-      me=await api('friends','POST',{friend,dogId:chosen??me.dogs[0]?.id});
-    } finally { button.disabled=false; }
-    incomingFriend=undefined;
-    history.replaceState(null,'','#community');
-    sync();
-    notice(friend.name+' fait maintenant partie du carnet.');
+      await registerFriendDog(dog);
+      await friendNetwork(dog.socialId,'invite',{target:friend.id});
+      incomingFriend=undefined;
+      history.replaceState(null,'','#community');
+      render();
+      notice('Demande envoyée pour '+friend.name+'.');
+    } finally {button.disabled=false;}
+  },
+  'friend-accept':async button=>{
+    const dog=me?.dogs.find(item=>item.id===Number(button.dataset.dogId));
+    const entry=networkFriends.find(entry=>entry.dog.id===dog?.id&&entry.item.card.id===button.dataset.id);
+    if(!entry) return;
+    button.disabled=true;
+    try {
+      await friendNetwork(dog.socialId,'accept',{target:entry.item.card.id});
+      me=await api('friends','POST',{friend:entry.item.card,dogId:dog.id});
+      await refreshFriendNetwork();
+      render();
+      notice('Demande acceptée.');
+    } finally {button.disabled=false;}
+  },
+  'friend-live-link':()=>$('[data-live-open]')?.click(),
+  'friend-visibility':async button=>{
+    const dog=me?.dogs.find(item=>item.id===Number(button.dataset.dogId));
+    if(!dog) return;
+    button.disabled=true;
+    try {
+      await friendNetwork(dog.socialId,'visibility',{target:button.dataset.id,visible:button.getAttribute('aria-pressed')!=='true'});
+      await refreshFriendNetwork();
+      void updateFriendPresence();
+    } finally {button.disabled=false;}
+  },
+  'friend-network-remove':async button=>{
+    const dog=me?.dogs.find(item=>item.id===Number(button.dataset.dogId));
+    if(!dog) return;
+    button.disabled=true;
+    try {
+      await friendNetwork(dog.socialId,'remove',{target:button.dataset.id});
+      me=await api('friends','DELETE',{dogId:dog.id,id:button.dataset.id});
+      await refreshFriendNetwork();
+      render();
+    } finally {button.disabled=false;}
   },
   'view-friend':button=>{
     const entry=me?.friends?.find(item=>item.dogId===Number(button.dataset.dogId)&&item.friend.id===button.dataset.id);
@@ -3673,14 +3848,14 @@ window.addEventListener('popstate',()=>{
   const next=pageFromHash();
   if(next!==page&&location.hash!=='#content') nav(next,{updateUrl:false,restore:true});
   else if(next==='sos'&&location.hash.startsWith('#sos=')) render();
-  else if(next==='community'||next==='adventures') render();
+  else if(next==='community'||next==='adventures'||next==='map') render();
   openIncomingWalkLink();
 });
 window.addEventListener('beforeunload',event=>{
   if(draft&&!hosted){event.preventDefault();event.returnValue='';}
 });
 const directory=mountDirectory({map,leaflet:L,initialCity:openingCity,
-  locate:async()=>fix(await oneFix()),chooseCity:()=>citySearch?.open()});
+  locate:async()=>fix(await oneFix()),chooseCity:()=>citySearch?.open(),listOnly:hosted,onClose:()=>openExploreSection('menu')});
 const sensoryMap=mountSensoryMap({map,L,layer:sensoryLayers,modal,escape});
 const outingPanel=mountOutingPanel({getCity:()=>localOutingOrigin||selectedCity,onShow:showOuting,onChooseCity:()=>citySearch.open(),
   onLocate:async()=>fix(await oneFix()),onFavoritesChanged:renderHomeShortcuts,...(hosted?{
@@ -3709,7 +3884,7 @@ if(hosted) {
   }
 }
 icons();
-mountLiveFriends({map,leaflet:L,layer:friendLayers,openMap:()=>nav('map',{updateUrl:false}),
+mountLiveFriends({map,leaflet:L,layer:friendLayers,openMap:()=>openExploreSection('territories'),
   onNearbySample:noteWooferNearby,getDogName:()=>me?.dogs.find(dog=>dog.id===(draft?.dog??selectedDog))?.name??me?.dogs[0]?.name});
 syncSounds();
 render();

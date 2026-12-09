@@ -1,6 +1,6 @@
-import {bonusDefinitions,dailyPoints,trophyPoints} from './daily-adventures.js?v=61';
+import {bonusDefinitions,dailyPoints,trophyPoints} from './daily-adventures.js?v=62';
 import {trophyGroups} from './walk-trophies.js?v=61';
-import {dogShopItems,shopIds} from './dog-cosmetics.js?v=61';
+import {dogShopItems,shopIds} from './dog-cosmetics.js?v=62';
 import {fieldChallenges} from './field-challenges.js?v=48';
 import {gpsWeekProgress} from './gps-week.js?v=48';
 import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=48';
@@ -30,12 +30,16 @@ export const mapBadges = [
 
 export const reportStyles = [
   {id:'classic', label:'Bleu WOOF', threshold:0, colors:['#241949','#4e37bd','#d8f786']},
-  {id:'woodland', label:'Sous-bois', threshold:250, colors:['#12362f','#2b7561','#d8f6ac']},
-  {id:'dusk', label:'Heure dorée', threshold:500, colors:['#502642','#aa4b48','#ffe0a6']},
-  {id:'moonlight', label:'Clair de lune', threshold:750, colors:['#202246','#534394','#e2c7ff']},
-  {id:'summit', label:'L’Or des sommets', threshold:1000, colors:['#302a25','#6b501e','#ffdb7b']},
-  {id:'aurora', label:'Aurore boréale', threshold:2000, colors:['#132f43','#246e63','#aff8cf']},
-  {id:'wildflower', label:'Fleurs sauvages', threshold:3500, colors:['#4b2455','#8e466d','#ffe392']},
+  {id:'woodland', label:'Sous-bois', threshold:0, colors:['#12362f','#2b7561','#d8f6ac']},
+  {id:'dusk', label:'Heure dorée', threshold:0, colors:['#502642','#aa4b48','#ffe0a6']},
+  {id:'moonlight', label:'Clair de lune', threshold:0, colors:['#202246','#534394','#e2c7ff']},
+  {id:'summit', label:'L’Or des sommets', threshold:0, colors:['#302a25','#6b501e','#ffdb7b']},
+  {id:'aurora', label:'Aurore boréale', threshold:0, colors:['#132f43','#246e63','#aff8cf']},
+  {id:'wildflower', label:'Fleurs sauvages', threshold:0, colors:['#4b2455','#8e466d','#ffe392']},
+  {id:'trail-story',label:'Sous la canopée',threshold:75,art:'redwoods',colors:['#17382b','#385934','#d9ef9c']},
+  {id:'aurora-story',label:'Voile boréal',threshold:175,art:'dawn',colors:['#112d42','#1b6769','#a8f3dc']},
+  {id:'alpine-story',label:'Reflets des sommets',threshold:250,art:'alpine',colors:['#173653','#22708c','#d5edff']},
+  {id:'moon-story',label:'Les balades de minuit',threshold:350,art:'night',colors:['#181939','#313665','#ffdfab']},
 ];
 
 const trophyIds=new Set(trophyGroups.flatMap(([, ,trophies])=>trophies.map(trophy=>trophy.id)));

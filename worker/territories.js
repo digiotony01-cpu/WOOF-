@@ -33,7 +33,8 @@ export async function territoriesRequest(request,db,now=Date.now()) {
       const lat=Number(url.searchParams.get('lat')),lng=Number(url.searchParams.get('lng'));
       if(!url.searchParams.has('lat')||!url.searchParams.has('lng')||!territoryCoordinate(lat,lng)) return reply({error:'Position invalide.'},400);
       const rows=await nearTerritories(db,lat,lng,2500,now);
-      return reply({marks:rows.map(({id,actor:owner,expires_at,...mark})=>({id,...mark,at:expires_at-territoryLife,mine:owner===actor}))});
+      const owners=new Map(await Promise.all([...new Set(rows.map(row=>row.actor))].map(async id=>[id,(await digest('territory-display:'+id)).slice(0,20)])));
+      return reply({marks:rows.map(({id,actor:owner,expires_at,...mark})=>({id,...mark,at:expires_at-territoryLife,mine:owner===actor,owner:owners.get(owner)}))});
     }
     if(request.method!=='POST') return reply({error:'Action indisponible.'},405);
     const {id,lat,lng,diameter}=await body(request)??{};

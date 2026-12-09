@@ -112,6 +112,7 @@ const normalized = value => value.toLocaleLowerCase('fr-FR').normalize('NFD')
 
 function searchKind(query) {
   if (/^[0-9]{5}$/.test(query)) return 'postal';
+  if (/^\d{5}\s+[\p{L}\p{M}\p{Pd}’' .()]{2,56}$/u.test(query)) return 'combined';
   if (/^[\p{L}\p{M}\p{Pd}’' .()]{2,64}$/u.test(query) && normalized(query).replaceAll(' ', '').length >= 2) return 'name';
   return null;
 }
@@ -135,6 +136,11 @@ function cityFromApi(item) {
 }
 
 export async function findCities(query, {signal, onUnavailable} = {}) {
+  const combined=query.trim().match(/^(\d{5})\s+(.+)$/);
+  if(combined) {
+    const matches=await findCities(combined[1],{signal,onUnavailable});
+    return matches.filter(city=>normalized(city.name).includes(normalized(combined[2])));
+  }
   const term = query.trim().replace(/\s+/g, ' ');
   const kind = searchKind(term);
   if (!term) return cityPresets.slice(0, resultLimit);

@@ -1,6 +1,6 @@
-import {dogCosmetics} from './dog-cosmetics.js?v=61';
+import {dogCosmetics} from './dog-cosmetics.js?v=62';
 import {gpsWeekGoal} from './gps-week.js?v=48';
-import {mapBadges,missionPoints,reportStyles} from './rewards.js?v=61';
+import {missionPoints,reportStyles} from './rewards.js?v=62';
 
 const art = {
   'first-walk': {icon:'footprints',tone:'blue'},
@@ -79,21 +79,13 @@ export function dogRewardCollection(rewards) {
 }
 
 export function rewardCollection(rewards) {
-  const {points,unlocked,next,equipped}=rewards;
   return '<section class="reward-collection" aria-labelledby="reward-title"><div class="reward-head"><div>'+
-    '<h2 id="reward-title">Carte et stories</h2><p>Les écussons s’affichent à côté de ton chien sur la carte. Les styles changent les couleurs de tes stories exportées.</p></div>'+
-    '<strong class="reward-balance">'+points+'<span> points d’aventure</span></strong></div>'+
-    (next?'<div class="reward-next"><p>Encore '+(next.threshold-points)+' pts pour débloquer '+esc(next.label)+'.</p>'+
-      '<progress max="'+next.threshold+'" value="'+points+'" aria-label="Progression vers '+esc(next.label)+'"></progress></div>':'')+
-    '<div class="reward-grid">'+mapBadges.map(badge=>{
-      const earned=unlocked.includes(badge), active=equipped===badge;
-      return '<article class="reward-card reward-tone-'+badge.tone+'"><span class="reward-art">'+icon(badge.icon)+'</span>'+
-        '<h3>'+esc(badge.label)+'</h3><button class="button outline" type="button" data-action="map-badge-preview" data-id="'+badge.id+'">Aperçu</button>'+(earned?'<button type="button" class="button outline" data-action="equip-reward" data-id="'+badge.id+'"'+
-          ' aria-label="'+(active?'Retirer ':'Équiper ')+esc(badge.label)+'">'+(active?'Équipé · retirer':'Équiper')+'</button>':
-          '<p class="reward-lock">'+icon('lock-keyhole')+' '+badge.threshold+' pts</p>')+'</article>';
-    }).join('')+'</div><h3>Styles de partage</h3><div class="reward-grid">'+reportStyles.map(style=>
-    '<article class="reward-card"><span class="reward-style-preview" style="--reward-start:'+style.colors[0]+';--reward-end:'+style.colors[1]+';--reward-accent:'+style.colors[2]+'">'+icon('camera')+'</span>'+
-    '<h3>'+esc(style.label)+'</h3><button class="button outline" type="button" data-action="story-style-preview" data-id="'+style.id+'">Aperçu</button><p class="reward-lock">'+(style.threshold<=points?'Disponible dans Créer ma story':style.threshold+' pts')+'</p></article>'
+    '<h2 id="reward-title">Styles de story</h2><p>Les palettes sont gratuites. Les décors illustrés se débloquent avec les points d’aventure.</p></div></div>'+
+    '<div class="reward-grid">'+reportStyles.map(style=>
+    '<article class="reward-card"><span class="reward-style-preview"'+(style.art?' data-story-art="'+style.art+'"':'')+
+    ' style="--reward-start:'+style.colors[0]+';--reward-end:'+style.colors[1]+';--reward-accent:'+style.colors[2]+'">'+icon('camera')+'</span>'+
+    '<h3>'+esc(style.label)+'</h3><button class="button outline" type="button" data-action="story-style-preview" data-id="'+style.id+'">Aperçu</button>'+
+    '<p class="reward-lock">'+(!style.threshold?'Gratuit':style.threshold<=rewards.points?'Débloqué':style.threshold+' pts cumulés')+'</p></article>'
   ).join('')+'</div></section>';
 }
 

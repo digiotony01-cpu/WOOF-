@@ -70,7 +70,8 @@ test('a GPS pace appears only on a measured, sufficiently long walk',()=>{
   assert.equal(averageWalkSpeed({...walk,elapsed:5000}),'');
   assert.equal(walkReport(walk,false).scope,'walk');
   assert.match(walkReport(walk,false).text,/4,2 km\/h/);
-  assert.equal(walkReport(walk,true).metrics.length,2);
+  assert.equal(walkReport(walk,true).metrics.length,3);
+  assert.match(walkReport({...walk,territoryPoints:[{},{}]},false).text,/Territoires marqués · 2/);
   assert.equal(progressReport([walk],undefined,false).scope,'progress');
 });
 

@@ -25,13 +25,14 @@ test('points and cosmetics still derive from existing ledgers', () => {
   const progress=rewardProgress(ledger);
   assert.equal(progress.points,30);
   assert.equal(progress.equipped.id,'compass');
-  assert.deepEqual(progress.styles.map(style=>style.id),['classic']);
+  assert.equal(progress.styles.filter(style=>!style.threshold).length,7);
+  assert.ok(progress.styles.every(style=>!style.art));
   for(let week=0;week<22;week++) {
     for(const id of ['weekly-walk','weekly-days','weekly-explore','weekly-complete']) {
       ledger.awards.push(id+'@'+(monday+week*7*day));
     }
   }
-  assert.equal(rewardProgress(ledger).styles.length,5);
+  assert.equal(rewardProgress(ledger).styles.length,11);
 });
 
 test('a footprint needs recorded distance, separation, another cell and a daily allowance', () => {
@@ -52,5 +53,5 @@ test('a footprint needs recorded distance, separation, another cell and a daily 
 test('existing points still unlock high-tier styles',()=>{
   const ledger={awards:Array.from({length:140},(_,i)=>'gps-week@'+(monday+i*7*day))};
   assert.equal(rewardProgress(ledger).points,3500);
-  assert.ok(rewardProgress(ledger).styles.some(style=>style.id==='wildflower'));
+  assert.ok(rewardProgress(ledger).styles.some(style=>style.id==='moon-story'));
 });

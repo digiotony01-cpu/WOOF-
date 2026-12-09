@@ -10,15 +10,15 @@ function localDay(time, offset=new Date(time).getTimezoneOffset()) {
 }
 
 export const bonusDefinitions = {
-  'week-walks':['Trois sorties',3,50,walks=>walks.length],
-  'week-territory':['Laisse trois traces',3,75,walks=>walks.reduce((n,walk)=>n+(walk.territoryPoints?.length??0),0)],
-  'week-distance':['Cinq kilomètres ensemble',5000,75,walks=>walks.reduce((n,walk)=>n+(walk.trackDistance??walk.meters??0),0)],
-  'month-walks':['Dix sorties au carnet',10,100,walks=>walks.length],
-  'month-days':['Six jours au grand air',6,100,walks=>new Set(walks.map(walk=>walk.day)).size],
-  'month-territory':['Dix marques de passage',10,125,walks=>walks.reduce((n,walk)=>n+(walk.territoryPoints?.length??0),0)],
-  'month-distance':['Le cap des 20 km',20000,150,walks=>walks.reduce((n,walk)=>n+(walk.trackDistance??walk.meters??0),0)],
-  'month-duo':['Une sortie entre Woofeurs',1,100,walks=>walks.filter(walk=>walk.withWoofer).length],
-  'month-contested':['Territoire repris',1,125,walks=>walks.filter(walk=>walk.territoryPoints?.some(point=>point.contested)).length],
+  'week-walks':['Le triple Woof',3,50,walks=>walks.length],
+  'week-territory':['Trois signatures sur la carte',3,75,walks=>walks.reduce((n,walk)=>n+(walk.territoryPoints?.length??0),0)],
+  'week-distance':['Le rallye des 5 km',5000,75,walks=>walks.reduce((n,walk)=>n+(walk.trackDistance??walk.meters??0),0)],
+  'month-walks':['Dix fois dehors',10,100,walks=>walks.length],
+  'month-days':['Six jours, quatre pattes',6,100,walks=>new Set(walks.map(walk=>walk.day)).size],
+  'month-territory':['Le grand tour des poteaux',10,125,walks=>walks.reduce((n,walk)=>n+(walk.territoryPoints?.length??0),0)],
+  'month-distance':['Les 20 bornes de la truffe',20000,150,walks=>walks.reduce((n,walk)=>n+(walk.trackDistance??walk.meters??0),0)],
+  'month-duo':['Mission duo',1,100,walks=>walks.filter(walk=>walk.withWoofer).length],
+  'month-contested':['Le retour de la patte',1,125,walks=>walks.filter(walk=>walk.territoryPoints?.some(point=>point.contested)).length],
 };
 
 export function adventureCalendar(profile,now=Date.now()) {

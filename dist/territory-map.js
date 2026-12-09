@@ -13,29 +13,41 @@ export function territoryMap(map,L) {
     canvas.height=size.y*dpr;
     Object.assign(canvas.style,{position:'absolute',pointerEvents:'none',width:size.x+'px',height:size.y+'px'});
     L.DomUtil.setPosition(canvas,map.containerPointToLayerPoint([0,0]));
-    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const width=canvas.width,height=canvas.height;
+    if(!width||!height) return;
+    const owners=new Uint16Array(width*height);
+    const palette=[null], indexes=new Map();
     for(const mark of marks) {
       const pos=map.latLngToContainerPoint([mark.lat,mark.lng]);
       const radius=(mark.diameter??10)/2;
       const east=radius/(111195*Math.max(.01,Math.cos(mark.lat*Math.PI/180)));
-      const pixels=Math.abs(map.latLngToContainerPoint([mark.lat,mark.lng+east]).x-pos.x);
-      if(!pixels||pos.x+pixels<0||pos.y+pixels<0||pos.x-pixels>size.x||pos.y-pixels>size.y) continue;
-      ctx.beginPath();
-      ctx.arc(pos.x,pos.y,pixels,0,2*Math.PI);
-      ctx.globalCompositeOperation='destination-out';
-      ctx.fillStyle='#000';
-      ctx.fill();
-      ctx.strokeStyle='#000';
-      ctx.lineWidth=2;
-      ctx.stroke();
-      ctx.globalCompositeOperation='source-over';
-      ctx.fillStyle=mark.other?'#e98b39a8':'#3972efa8';
-      ctx.fill();
-      ctx.strokeStyle=mark.other?'#bc591d':'#2d50d8';
-      ctx.setLineDash(mark.test?[6,5]:[]);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      const pixels=Math.abs(map.latLngToContainerPoint([mark.lat,mark.lng+east]).x-pos.x)*dpr;
+      if(!pixels) continue;
+      const x=pos.x*dpr,y=pos.y*dpr;
+      const name=mark.test?'test':mark.other?(mark.owner??mark.id??'other'):'mine';
+      if(!indexes.has(name)) {
+        indexes.set(name,palette.length);
+        palette.push(mark.other?[[233,139,57,168],[188,89,29,255],mark.test]:[[57,114,239,168],[45,80,216,255],false]);
+      }
+      const owner=indexes.get(name);
+      for(let row=Math.max(0,Math.ceil(y-pixels));row<=Math.min(height-1,Math.floor(y+pixels));row++) {
+        const half=Math.sqrt(Math.max(0,pixels**2-(row-y)**2));
+        const first=Math.max(0,Math.ceil(x-half)),last=Math.min(width-1,Math.floor(x+half));
+        if(first<=last) owners.fill(owner,row*width+first,row*width+last+1);
+      }
     }
+    const result=ctx.createImageData(width,height);
+    const edgeSize=Math.max(1,Math.round(dpr));
+    for(let y=0;y<height;y++) for(let x=0;x<width;x++) {
+      const index=y*width+x, owner=owners[index];
+      if(!owner) continue;
+      const [fill,border,dashed]=palette[owner];
+      const edge=x>=edgeSize&&owners[index-edgeSize]!==owner||x+edgeSize<width&&owners[index+edgeSize]!==owner||
+        y>=edgeSize&&owners[index-edgeSize*width]!==owner||y+edgeSize<height&&owners[index+edgeSize*width]!==owner;
+      const color=edge&&(!dashed||Math.floor((x+y)/(6*dpr))%2===0)?border:fill;
+      result.data.set(color,index*4);
+    }
+    ctx.putImageData(result,0,0);
   }
   function destroy() {
     map.off('moveend zoomend resize',paint);

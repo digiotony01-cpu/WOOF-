@@ -1,9 +1,9 @@
-import {cleanFriend,dogProfile} from './dog-friends.js?v=61';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=62';
 import {parseBackupPhotos} from './backup-photos.js?v=48';
 import {cleanFavorites} from './favorites.js?v=48';
 import {territoryDiameters,validPosition} from './footprint.js?v=48';
 import {gpsMode,simulationMode} from './gps-session.js?v=48';
-import {mergeRewardLedgers} from './rewards.js?v=61';
+import {mergeRewardLedgers} from './rewards.js?v=62';
 import {cleanWalkTitle} from './walk-history.js?v=48';
 import {publicOutingId} from './walk-links.js?v=48';
 

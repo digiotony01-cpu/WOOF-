@@ -1,5 +1,5 @@
-import {cleanDogCosmetics,dogCosmetics} from './dog-cosmetics.js?v=61';
-import {breedInfo,breedNames,cleanFriend,traits} from './dog-friends.js?v=61';
+import {cleanDogCosmetics,dogCosmetics} from './dog-cosmetics.js?v=62';
+import {breedInfo,breedNames,cleanFriend,traits} from './dog-friends.js?v=62';
 
 const colors = {
   coral: 'Corail',
@@ -98,7 +98,7 @@ export function renderFriends(profile, incoming) {
     '<button class="button outline" type="submit">Ouvrir la fiche</button><p class="form-error" role="alert"></p></form>';
   const invite=incoming?'<section class="panel friend-incoming"><h2>Fiche reçue</h2>'+friendCard(incoming)+
     (dogs.length?'<label>Ajouter aux amis de <select id="friend-dog">'+dogs.map(dog=>'<option value="'+dog.id+'">'+escape(dog.name)+'</option>').join('')+'</select></label>'+
-      '<button class="button primary" data-action="add-friend">Ajouter à mes amis</button>':
+      '<button class="button primary" data-action="add-friend">Envoyer une demande d’ami</button>':
       '<button class="button primary" data-action="add-local-dog">Ajouter mon chien</button>')+'</section>':'';
   return invite+'<section class="panel friend-directory"><div class="friend-head"><div><h2>Les amis de ton chien</h2>'+
     '<p class="muted">Garde les fiches des chiens rencontrés en balade. Ce carnet reste dans ce navigateur.</p></div>'+
@@ -113,7 +113,7 @@ export function renderFriends(profile, incoming) {
 }
 
 function avatar(dog, extra = '') {
-  return '<span class="dog-emblem dog-color-' + colorKey(dog) + ' ' + extra + '">' + icon(avatars[avatarKey(dog)].icon) + '</span>';
+  return '<span class="dog-emblem dog-color-' + colorKey(dog) + ' ' + extra + '">' + icon('woof-nose') + '</span>';
 }
 
 export function renderDogs(profile, {selectedDogId,social=false,territoryArea=0} = {}) {
@@ -175,16 +175,7 @@ export function dogForm(dog,{social=false}={}) {
     escape(dog?.breed) + '"></label><label>Date de naissance<input name="birth" type="date" max="' + latestBirth +
     '" value="' + validBirth + '"></label><label>Poids en kg<input name="weight" type="number" min="0.1" max="200" step="0.1" inputmode="decimal" value="' +
     escape(weight) + '"></label></div><datalist id="dog-breed-names">'+breedNames.map(name=>'<option value="'+escape(name)+'"></option>').join('')+'</datalist>' +
-    '<fieldset class="dog-form-options"><legend>Avatar</legend><div class="dog-avatar-options">' +
-    Object.entries(avatars).map(([key, entry]) =>
-      '<label class="dog-avatar-option"><input type="radio" name="avatar" value="' + key + '"' +
-      (key === avatarKey(dog) ? ' checked' : '') + '><span>' + icon(entry.icon) +
-      escape(entry.label) + '</span></label>').join('') +
-    '</div></fieldset><fieldset class="dog-form-options"><legend>Couleur de la fiche</legend><div class="dog-color-options">' +
-    Object.entries(colors).map(([key, label]) =>
-      '<label class="dog-color-option dog-color-' + key + '"><input type="radio" name="color" value="' + key + '"' +
-      (key === colorKey(dog) ? ' checked' : '') + '><span>' + escape(label) + '</span></label>').join('') +
-    '</div></fieldset><label>À propos <span class="dog-form-hint">180 caractères maximum</span>' +
+    '<input type="hidden" name="avatar" value="sun"><label>À propos <span class="dog-form-hint">180 caractères maximum</span>' +
     '<textarea name="bio" maxlength="180" rows="2" placeholder="Ce qui le rend unique…">' + escape(dog?.bio) + '</textarea></label>' +
     (social?'<fieldset class="dog-form-options"><legend>Faire connaissance</legend><div class="dog-form-fields">'+
       Object.entries(traits).map(([field,{label,options}])=>'<label>'+label+'<select name="'+field+'"><option value="">Non renseigné</option>'+
