@@ -489,3 +489,17 @@
 .dog-profile[data-dog-frame]::before { inset:0; border-width:clamp(23px,5vw,36px); border-image-slice:82; }
 .dog-profile[data-dog-frame] .dog-profile-body { gap:clamp(12px,4vw,27px); }
 .dog-shop-preview[data-dog-frame] { min-height:180px; }
+
+/* The frame is layered over the card and has its own exterior clearance. */
+:is(.dog-profile,.friend-profile)[data-dog-frame] {
+  --frame-overhang:clamp(8px,2.4vw,14px);
+  overflow:visible; margin:var(--frame-overhang); border:0;
+  padding:clamp(27px,5vw,39px);
+}
+:is(.dog-profile,.friend-profile)[data-dog-frame]::before {
+  inset:calc(-1 * var(--frame-overhang)); z-index:4; border:0; border-radius:0;
+  padding:0; background:var(--generated-dog-frame) center / 100% 100% no-repeat;
+  box-shadow:none; mask:none; pointer-events:none;
+}
+.friend-profile[data-dog-frame] { min-width:0; }
+.dog-shop-preview[data-dog-frame] { margin-bottom:calc(var(--frame-overhang) + 10px); }

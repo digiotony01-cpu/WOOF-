@@ -29,7 +29,7 @@ import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from
 import {averageWalkSpeed,canShareData,duoReport,renderReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=63';
 import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=48';
 import {dogRewardCollection,renderAdventurePage,renderAdventureDetail,renderGpsWeek,rewardCollection,trophyGallery,updateAdventureCard} from './adventure-ui.js?v=63';
-import {dogForm as renderDogForm,dogShopPreview,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=62';
+import {dogForm as renderDogForm,dogShopPreview,compareDogCards,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=64';
 import {cleanFriend,dogTraits,friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=62';
 import {renderHelp, bindHelp} from './help-ui.js?v=48';
 import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=56';
@@ -70,8 +70,6 @@ const examples = [
   [46.2061,6.1617,'other'],[46.2082,6.1627,'other'],[46.2017,6.1373,'owned']
 ];
 const pages={'walk-recap':'Récapitulatif de la balade',map:'Explorer',adventures:'Aventures',album:'Album',community:'Amis',walk:'Balade',sos:'SOS et entraide',dogs:'Mon chien',settings:'Paramètres',experiences:'Expériences','test-3d':'Test 3D'};
-const pageIcons={map:'compass',adventures:'sparkles',album:'camera',community:'users-round',
-  walk:'footprints',sos:'heart-handshake',dogs:'dog',settings:'settings',experiences:'paw-print','test-3d':'hexagon'};
 const icon = name => '<i data-icon="'+name+'" aria-hidden="true"></i>';
 function icons(node=document) {
   for (const el of node.querySelectorAll('i[data-icon]:empty')) {
@@ -104,9 +102,14 @@ function recapId() {
   return location.hash.match(/^#walk-recap\/([a-z0-9_-]+)$/i)?.[1];
 }
 function fullHistory() {return location.hash==='#dogs/history';}
+function friendsSection() {
+  if(location.hash.startsWith('#ami=')) return 'find';
+  return location.hash.match(/^#community\/(buddies|find)$/)?.[1];
+}
 function pageFromHash() {
   const route=location.hash.slice(1);
   if(adventureSection()) return 'adventures';
+  if(friendsSection()) return 'community';
   if(recapId()) return 'walk-recap';
   if(fullHistory()) return 'dogs';
   if(exploreSection()!=='menu') return 'map';
@@ -321,6 +324,7 @@ function sync() {
 }
 function nav(next,{updateUrl=true,restore=false}={}) {
   if(next===page) {
+    if(updateUrl&&next==='community'&&friendsSection()) openFriendsSection();
     if(updateUrl&&next==='dogs'&&fullHistory()) openDogHistory(false);
     if(updateUrl&&next==='map'&&exploreSection()!=='menu') openExploreSection('menu');
     if(updateUrl&&next==='adventures'&&adventureSection()) openAdventureSection();
@@ -408,10 +412,6 @@ function render() {
   for(const el of document.querySelectorAll('nav [data-page],.rail-settings,.top-actions [data-page]')) {
     if(el.dataset.page===page) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current');
   }
-  const currentLabel=page==='adventures'&&adventureSection()?adventureSections[adventureSection()][0]:
-    page==='dogs'&&fullHistory()?'Toutes les balades':pages[page];
-  $('#crumb').innerHTML=icon(pageIcons[page]??'route')+'<span>'+currentLabel+'</span>';
-  icons($('#crumb'));
   document.body.dataset.woofPage=page;
   const panoramaIndex=panoramaPages.indexOf(page);
   document.body.toggleAttribute('data-panorama',panoramaIndex>=0&&(page!=='walk'||walkBackground.id==='park'&&!draft));
@@ -453,7 +453,7 @@ function render() {
     (scope?'<section class="panel photo-panel" id="photos-album"></section>':guest('Ouvre ta démo ou ton compte pour créer ton album.')),walk:walkPage,'walk-recap':()=>'<section id="walk-detail" class="panel walk-summary standalone-recap" aria-labelledby="walk-recap-title"></section>',dogs:dogsPage,settings:settingsPage,'test-3d':walkCompanionPreview,
     adventures:adventurePage,
     experiences:refugeWalks,
-    community:()=>hosted?friendNetworkPanel()+renderFriends(me,incomingFriend):'<section class="panel"><h2>Les amis de ton chien</h2><p class="muted">Le carnet d’amis est disponible dans la démo.</p></section>',
+    community:()=>hosted?friendsPage():'<section class="panel"><h2>Les amis de ton chien</h2><p class="muted">Le carnet d’amis est disponible dans la démo.</p></section>',
     sos:()=>renderHelp(hosted?renderSosAlerts():'')};
   const heading=page==='album'||page==='walk'&&hosted&&(!draft&&chosenMode===gpsMode||localGps())?'':'<div class="detail-head"><h1>'+(page==='adventures'&&adventureSection()?adventureSections[adventureSection()][0]:pages[page])+'<span>.</span></h1></div>';
   $('#detail-page').innerHTML=heading+'<div class="stack">'+renderers[page]()+'</div>';
@@ -626,7 +626,7 @@ function settingsPage() {
     '</section>':'';
   return sounds+install+walkOptions+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.63.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.64.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les zones de pipi des balades GPS restent privées sur cet appareil.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -860,8 +860,8 @@ function adventurePage() {
   if(!hosted) return renderAdventurePage(progress,expedition);
   const section=adventureSection();
   if(!section) return '<nav class="adventure-menu" aria-label="Rubriques des aventures">'+
-    Object.entries(adventureSections).map(([id,[label,symbol,description]])=>
-      '<button class="adventure-menu-entry" type="button" data-action="adventure-section" data-id="'+id+'">'+icon(symbol)+
+    Object.entries(adventureSections).map(([id,[label,,description]])=>
+      '<button class="adventure-menu-entry" type="button" data-action="adventure-section" data-id="'+id+'"><img class="menu-art" alt="" src="menu-art/'+id+'.webp">'+
       '<span><strong>'+label+'</strong><small>'+description+'</small></span><b aria-hidden="true">›</b></button>').join('')+'</nav>';
   const back='<button class="button outline adventure-back" type="button" data-action="adventure-back"><span aria-hidden="true">←</span> Retour à Aventures</button>';
   if(section==='trophies') return back+trophyGallery(walkTrophies(me),me?.rewards?.awards);
@@ -1030,7 +1030,7 @@ const walkBackgrounds=[
   {id:'snow',name:'Neige',image:'walk-snow.webp'},
   {id:'city',name:'Ville',image:'walk-city.webp'},
 ];
-let walkBackground=walkBackgrounds.find(item=>item.id===localStorage.getItem('woof-walk-background'))??walkBackgrounds[0];
+let walkBackground=walkBackgrounds[0];
 let tabSwipe;
 document.addEventListener('touchstart',event=>{
   const index=panoramaPages.indexOf(page);
@@ -1224,23 +1224,45 @@ async function registerFriendDog(dog) {
   ids.add(card.id);
   localStorage.setItem('woof-network-dogs',JSON.stringify([...ids]));
 }
-function friendNetworkPanel() {
-  const rows=networkFriends.map(({dog,item})=>{
+function sharedFriendCards() {
+  try {return JSON.parse(localStorage.getItem('woof-shared-friend-cards')??'{}')??{};}
+  catch {return {};}
+}
+function friendEntries() {
+  const entries=new Map((me?.friends??[]).map(entry=>[entry.dogId+':'+entry.friend.id,entry]));
+  const shared=sharedFriendCards();
+  for(const {dog,item} of networkFriends) {
+    if(!item.accepted) continue;
+    const key=dog.id+':'+item.card.id;
+    if(!entries.has(key)) entries.set(key,{dogId:dog.id,friend:cleanFriend(shared[key])??item.card});
+  }
+  return [...entries.values()];
+}
+function friendRequestRows() {
+  const pending=networkFriends.filter(({item})=>!item.accepted);
+  return pending.length?'<section class="panel friend-directory"><h2>Invitations</h2>'+pending.map(({dog,item})=>{
     const args=' data-dog-id="'+dog.id+'" data-id="'+item.card.id+'"';
     return '<article class="friend-row"><div><h3>'+escape(item.card.name)+'</h3><p class="muted">'+
-      escape(dog.name)+' · '+(item.accepted?(item.walking?'En balade':'Ami confirmé'):(item.incoming?'Demande reçue':'Demande envoyée'))+
-      '</p></div><div class="actions">'+
-      (item.accepted?'<button class="button outline" type="button" data-action="friend-visibility"'+args+
-        ' aria-pressed="'+item.visible+'">'+(item.visible?'Masquer mes balades':'Montrer quand je me balade')+'</button>'+
-        action('friend-meet','Inviter en balade','outline','footprints'):
-        item.incoming?'<button class="button primary" type="button" data-action="friend-accept"'+args+'>Accepter</button>':'')+
+      escape(dog.name)+' · '+(item.incoming?'Invitation reçue':'Invitation envoyée')+'</p></div><div class="actions">'+
+      (item.incoming?'<button class="button primary" type="button" data-action="friend-accept"'+args+'>Accepter</button>':'')+
       '<button class="button outline" type="button" data-action="friend-network-remove"'+args+'>'+
-      (item.accepted?'Retirer':item.incoming?'Refuser':'Annuler la demande')+'</button></div></article>';
-  });
-  return '<section class="panel friend-network"><h2>Demandes et amis en balade</h2><p class="muted">'+
-    'Choisis qui peut voir quand tu te balades. Ta position reste privée.</p>'+
-    action('friend-live-link','Partager ma position par lien','outline','locate-fixed')+
-    (rows.length?rows.join(''):'<p class="muted">Les demandes envoyées et reçues apparaissent ici.</p>')+'</section>';
+      (item.incoming?'Refuser':'Annuler')+'</button></div></article>';
+  }).join('')+'</section>':'';
+}
+function friendsPage() {
+  const view=friendsSection();
+  if(view) return renderFriends(me,{view,incoming:incomingFriend,friends:friendEntries(),requests:friendRequestRows()});
+  return '<nav class="adventure-menu" aria-label="Rubriques des amis">'+
+    [['buddies','Les copains','Le carnet d’amitié de ton chien.'],['find','Trouver des copains','Partage une fiche ou ouvre celle d’un autre chien.']].map(([id,label,description])=>
+      '<button class="adventure-menu-entry" type="button" data-action="friends-section" data-id="'+id+'"><img class="menu-art" src="menu-art/'+id+
+      '.webp" alt=""><span><strong>'+label+'</strong><small>'+description+'</small></span><b aria-hidden="true">›</b></button>').join('')+'</nav>';
+}
+function openFriendsSection(view) {
+  const hash='#community'+(view?'/'+view:'');
+  if(location.hash!==hash) history.pushState(null,'',hash);
+  if(page==='community') render();
+  else nav('community',{updateUrl:false});
+  window.scrollTo({top:0,behavior:'instant'});
 }
 let friendRefresh;
 async function refreshFriendNetwork() {
@@ -1266,33 +1288,22 @@ async function refreshFriendNetwork() {
         tab.toggleAttribute('data-inbox-pending',pending>0);
         tab.setAttribute('aria-label',pending?'Amis · '+pending+' demande'+(pending===1?'':'s'):'Amis');
       }
-      const panel=$('.friend-network');
-      if(page==='community'&&panel) {panel.outerHTML=friendNetworkPanel();icons($('.friend-network'));}
+      if(page==='community'&&friendsSection()==='find') {
+        const panel=$('.friend-requests');
+        if(panel) {panel.innerHTML=friendRequestRows();icons(panel);}
+      }
+      if(page==='community'&&friendsSection()==='buddies'&&!$('#dialog').open) {
+        const panel=$('.friend-directory');
+        if(panel) {
+          const preview=document.createElement('template');
+          preview.innerHTML=friendsPage();
+          panel.replaceWith(preview.content.querySelector('.friend-directory'));
+        }
+      }
     }
   } finally {friendRefresh=undefined;}
 }
-const recentPresence=new Map();
-async function updateFriendPresence() {
-  if(!hosted||!me) return;
-  const ids=networkDogIds();
-  const active=localGps()&&!draft.paused&&!draft.ended&&!document.hidden?
-    new Set(draft.dogIds??[draft.dog]):new Set();
-  for(const dog of me.dogs.filter(dog=>ids.has(dog.socialId))) {
-    const visible=networkFriends.some(entry=>entry.dog.id===dog.id&&entry.item.accepted&&entry.item.visible);
-    const walking=visible&&active.has(dog.id);
-    const last=recentPresence.get(dog.id);
-    if((!last&&!walking)||last?.walking===walking&&(!walking||Date.now()-last.at<35_000)) continue;
-    const sent={walking,at:Date.now()};
-    recentPresence.set(dog.id,sent);
-    void friendNetwork(dog.socialId,'presence',{active:walking}).catch(()=>{
-      if(recentPresence.get(dog.id)===sent) recentPresence.delete(dog.id);
-    });
-  }
-}
-setInterval(()=>{
-  void refreshFriendNetwork();
-  void updateFriendPresence();
-},20_000);
+setInterval(()=>void refreshFriendNetwork(),20_000);
 function shareDog(dog) {
   const profile=dog&&publicDog(dog);
   if(!profile) return;
@@ -3148,10 +3159,8 @@ const handlers={
     const choice=walkBackgrounds.find(item=>item.id===button.dataset.id);
     if(!choice) return;
     walkBackground=choice;
-    localStorage.setItem('woof-walk-background',choice.id);
-    const backdrop=$('.walk-home-backdrop img');
-    if(backdrop) backdrop.src=choice.image;
     $('#dialog').close();
+    render();
     $('[data-action="walk-backgrounds"]')?.focus();
   },
   'sos-report':()=>openSosReport({dogs:me?.dogs??[],selectedDog,modal,escape,onPublished:alertId=>{
@@ -3451,8 +3460,13 @@ const handlers={
     try {
       await registerFriendDog(dog);
       await friendNetwork(dog.socialId,'invite',{target:friend.id});
+      try {
+        const shared=sharedFriendCards();
+        shared[dog.id+':'+friend.id]=friend;
+        localStorage.setItem('woof-shared-friend-cards',JSON.stringify(shared));
+      } catch {}
       incomingFriend=undefined;
-      history.replaceState(null,'','#community');
+      history.replaceState(null,'','#community/find');
       render();
       notice('Demande envoyée pour '+friend.name+'.');
     } finally {button.disabled=false;}
@@ -3470,16 +3484,12 @@ const handlers={
       notice('Demande acceptée.');
     } finally {button.disabled=false;}
   },
-  'friend-live-link':()=>$('[data-live-open]')?.click(),
-  'friend-visibility':async button=>{
-    const dog=me?.dogs.find(item=>item.id===Number(button.dataset.dogId));
-    if(!dog) return;
-    button.disabled=true;
-    try {
-      await friendNetwork(dog.socialId,'visibility',{target:button.dataset.id,visible:button.getAttribute('aria-pressed')!=='true'});
-      await refreshFriendNetwork();
-      void updateFriendPresence();
-    } finally {button.disabled=false;}
+  'friends-section':button=>openFriendsSection(button.dataset.id),
+  'friends-back':()=>openFriendsSection(),
+  'friend-own-card':button=>{
+    const dog=me?.dogs.find(dog=>dog.id===Number(button.dataset.dogId));
+    if(dog) modal('Ma fiche WOOF',friendCard(publicDog(dog))+
+      '<div class="actions"><button class="button primary" type="button" data-action="share-dog" data-dog-id="'+dog.id+'">Partager ma fiche</button></div>');
   },
   'friend-network-remove':async button=>{
     const dog=me?.dogs.find(item=>item.id===Number(button.dataset.dogId));
@@ -3487,20 +3497,30 @@ const handlers={
     button.disabled=true;
     try {
       await friendNetwork(dog.socialId,'remove',{target:button.dataset.id});
+      try {
+        const shared=sharedFriendCards();
+        delete shared[dog.id+':'+button.dataset.id];
+        localStorage.setItem('woof-shared-friend-cards',JSON.stringify(shared));
+      } catch {}
       me=await api('friends','DELETE',{dogId:dog.id,id:button.dataset.id});
       await refreshFriendNetwork();
+      if($('#dialog').open) $('#dialog').close();
       render();
     } finally {button.disabled=false;}
   },
   'view-friend':button=>{
-    const entry=me?.friends?.find(item=>item.dogId===Number(button.dataset.dogId)&&item.friend.id===button.dataset.id);
+    const entry=friendEntries().find(item=>item.dogId===Number(button.dataset.dogId)&&item.friend.id===button.dataset.id);
     if(!entry) return;
-    modal('Fiche d’un ami',friendCard(entry.friend)+'<form data-form="friend-note">'+
+    const own=me.dogs.find(dog=>dog.id===entry.dogId);
+    const networked=networkFriends.some(({dog,item})=>dog.id===entry.dogId&&item.accepted&&item.card.id===entry.friend.id);
+    modal(escape(entry.friend.name),friendCard(entry.friend)+(own?'<details class="friend-comparison"><summary>Comparer avec '+
+      escape(own.name)+'</summary>'+compareDogCards(publicDog(own),entry.friend)+'</details>':'')+
+      (networked&&!me.friends?.some(item=>item.dogId===entry.dogId&&item.friend.id===entry.friend.id)?'':'<form data-form="friend-note">'+
       '<input type="hidden" name="id" value="'+entry.friend.id+'"><input type="hidden" name="dogId" value="'+entry.dogId+'">'+
       '<label>Note privée<textarea rows="3" name="note" maxlength="240" placeholder="Ex. Ils ont aimé marcher côte à côte.">'+escape(entry.note)+'</textarea></label>'+
-      '<p class="form-error" role="alert"></p><button class="button primary">Enregistrer la note</button></form><div class="actions friend-share-actions">'+
+      '<p class="form-error" role="alert"></p><button class="button primary">Enregistrer la note</button></form>')+'<div class="actions friend-share-actions">'+
       action('friend-meet','Proposer une balade','outline','footprints')+
-      '<button class="button outline" data-action="remove-friend" data-id="'+entry.friend.id+'" data-dog-id="'+entry.dogId+'">Retirer du carnet</button></div>');
+      '<button class="button outline" data-action="'+(networked?'friend-network-remove':'remove-friend')+'" data-id="'+entry.friend.id+'" data-dog-id="'+entry.dogId+'">Retirer du carnet</button></div>');
   },
   'friend-meet':()=>modal('Proposer une balade','<form data-form="friend-meeting">'+
     '<label>Jour et heure<input type="datetime-local" name="when" required></label>'+

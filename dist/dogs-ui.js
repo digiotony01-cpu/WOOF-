@@ -92,24 +92,45 @@ export function friendCard(dog) {
     (details.length?'<p>'+details.map(escape).join(' · ')+'</p>':'')+temperament(dog)+breedPanel(dog.breed)+'</div>';
 }
 
-export function renderFriends(profile, incoming) {
-  const dogs=profile?.dogs??[], friends=profile?.friends??[];
-  const field='<form class="friend-import" data-form="friend-link"><label>Lien d’une fiche WOOF<input name="url" type="url" required maxlength="4200"></label>'+
-    '<button class="button outline" type="submit">Ouvrir la fiche</button><p class="form-error" role="alert"></p></form>';
-  const invite=incoming?'<section class="panel friend-incoming"><h2>Fiche reçue</h2>'+friendCard(incoming)+
-    (dogs.length?'<label>Ajouter aux amis de <select id="friend-dog">'+dogs.map(dog=>'<option value="'+dog.id+'">'+escape(dog.name)+'</option>').join('')+'</select></label>'+
-      '<button class="button primary" data-action="add-friend">Envoyer une demande d’ami</button>':
-      '<button class="button primary" data-action="add-local-dog">Ajouter mon chien</button>')+'</section>':'';
-  return invite+'<section class="panel friend-directory"><div class="friend-head"><div><h2>Les amis de ton chien</h2>'+
-    '<p class="muted">Garde les fiches des chiens rencontrés en balade. Ce carnet reste dans ce navigateur.</p></div>'+
-    '<button class="button outline" data-page="dogs">Ma fiche chien</button></div>'+field+
+export function renderFriends(profile,{view,incoming,friends=[],requests=''}={}) {
+  const dogs=profile?.dogs??[];
+  const back='<button class="button outline adventure-back" type="button" data-action="friends-back">← Retour à Amis</button>';
+  if(view==='buddies') return back+'<section class="panel friend-directory"><h2>Les copains</h2>'+
     (friends.length?'<div class="friend-list">'+friends.map(({dogId,friend,note})=>{
       const owner=dogs.find(dog=>dog.id===dogId);
       if(!owner) return '';
-      return '<article class="friend-row"><div><h3>'+escape(friend.name)+'</h3><p class="muted">Ami de '+escape(owner.name)+
-        (friend.breed?' · '+escape(friend.breed):'')+'</p>'+(note?'<p>'+escape(note)+'</p>':'')+'</div><div class="actions">'+
-        '<button class="button outline" data-action="view-friend" data-id="'+escape(friend.id)+'" data-dog-id="'+dogId+'">Voir la fiche</button></div></article>';
-    }).join('')+'</div>':'<p class="muted">Une fiche partagée peut être ajoutée ici après une rencontre.</p>')+'</section>';
+      return '<button class="friend-row friend-card-link" type="button" data-action="view-friend" data-id="'+escape(friend.id)+
+        '" data-dog-id="'+dogId+'">'+avatar(friend)+'<span><strong>'+escape(friend.name)+'</strong><small>Copain de '+
+        escape(owner.name)+(friend.breed?' · '+escape(friend.breed):'')+'</small>'+
+        (note?'<small>'+escape(note)+'</small>':'')+'</span><b aria-hidden="true">›</b></button>';
+    }).join('')+'</div>':'<p class="muted">Les chiens que tu ajoutes apparaissent ici.</p>')+'</section>';
+  const invite=incoming?'<section class="panel friend-incoming"><h2>Fiche reçue</h2>'+friendCard(incoming)+
+    (dogs.length?'<label>Ajouter aux copains de <select id="friend-dog">'+dogs.map(dog=>'<option value="'+dog.id+'">'+escape(dog.name)+'</option>').join('')+'</select></label>'+
+      '<button class="button primary" data-action="add-friend">Envoyer une demande d’ami</button>':
+      '<button class="button primary" data-action="add-local-dog">Ajouter mon chien</button>')+'</section>':'';
+  return back+invite+'<section class="panel friend-directory"><h2>Mes fiches WOOF</h2>'+
+    (dogs.length?'<div class="friend-list">'+dogs.map(dog=>'<div class="friend-row friend-own-card">'+avatar(dog)+
+      '<strong>'+escape(dog.name)+'</strong><div class="actions"><button class="button outline" data-action="friend-own-card" data-dog-id="'+
+      dog.id+'">Voir ma fiche</button><button class="button outline" data-action="share-dog" data-dog-id="'+dog.id+'">Partager</button></div></div>').join('')+
+      '</div>':'<button class="button primary" data-action="add-local-dog">Ajouter mon chien</button>')+
+    '</section><section class="panel friend-directory"><h2>Ajouter un copain</h2>'+
+    '<form class="friend-import" data-form="friend-link"><label>Lien d’une fiche WOOF<input name="url" type="url" required maxlength="4200"></label>'+
+    '<button class="button primary" type="submit">Ouvrir la fiche</button><p class="form-error" role="alert"></p></form></section>'+
+    '<div class="friend-requests">'+requests+'</div>';
+}
+
+export function compareDogCards(own,friend) {
+  const rows=[
+    ['Race',own.breed,friend.breed],
+    ['Âge',own.age,friend.age],
+    ['Poids',own.weight?number.format(own.weight)+' kg':'',friend.weight?number.format(friend.weight)+' kg':''],
+    ...Object.entries(traits).map(([field,{label,options}])=>[label,options[own[field]],options[friend[field]]]),
+  ].filter(([,left,right])=>left||right);
+  return '<table class="friend-compare"><thead><tr><th scope="col">Fiche</th><th scope="col">'+escape(own.name)+
+    '</th><th scope="col">'+escape(friend.name)+'</th></tr></thead><tbody>'+
+    (rows.length?rows.map(([label,left,right])=>'<tr><th scope="row">'+escape(label)+'</th><td>'+escape(left||'—')+
+    '</td><td>'+escape(right||'—')+'</td></tr>').join(''):'<tr><td colspan="3">Il n’y a pas encore de détail renseigné à comparer.</td></tr>')+
+    '</tbody></table>';
 }
 
 function avatar(dog, extra = '') {

@@ -16,12 +16,12 @@
 </script>
 <link rel="icon" href="woof-192.png?v=48"><link rel="apple-touch-icon" href="woof-192.png?v=48"><link rel="manifest" href="manifest.webmanifest?v=48">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=48"><link rel="stylesheet" href="outings.css?v=48"><link rel="stylesheet" href="walk.css?v=62">
-<link rel="stylesheet" href="adventures.css?v=63"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=63"><link rel="stylesheet" href="help.css?v=48"><link rel="stylesheet" href="map.css?v=48">
+<link rel="stylesheet" href="adventures.css?v=64"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=64"><link rel="stylesheet" href="help.css?v=48"><link rel="stylesheet" href="map.css?v=48">
 <link rel="stylesheet" href="photos.css?v=48"><link rel="stylesheet" href="experience.css?v=48">
 <link rel="stylesheet" href="launch.css?v=48"><link rel="stylesheet" href="directory.css?v=48">
 <link rel="stylesheet" href="experiences.css?v=48">
 <script src="launch.js?v=48" type="module"></script>
-<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=63" type="module"></script>
+<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=64" type="module"></script>
 </head>
 <body>
 <div id="launch-screen" class="launch-screen">
@@ -52,7 +52,6 @@
   <main id="content">
     <header class="top">
       <button class="brand brand-mobile" data-page="map" aria-label="WOOF, explorer la carte"><img src="woof-192.png?v=48" alt="" width="35" height="35"><strong>woof<span>.</span></strong></button>
-      <div id="crumb"><i data-icon="footprints" aria-hidden="true"></i><span>Balade</span></div>
       <div class="top-actions"><button class="icon-button sound-toggle" data-action="sounds" aria-label="Sons de WOOF" aria-pressed="false" title="Sons coupés" hidden><span class="sound-glyph-on"><i data-icon="volume-2" aria-hidden="true"></i></span><span class="sound-glyph-off"><i data-icon="volume-x" aria-hidden="true"></i></span></button><button class="icon-button" data-page="album" aria-label="Album photos" title="Album photos"><i data-icon="camera" aria-hidden="true"></i></button><button class="icon-button mobile-help" data-page="sos" aria-label="SOS et entraide"><span aria-hidden="true">SOS</span></button><button class="icon-button mobile-settings" data-page="settings" aria-label="Paramètres"><i data-icon="settings" aria-hidden="true"></i></button><button class="account" data-action="account" aria-label="Mon espace"><i data-icon="user-round" aria-hidden="true"></i><span id="account-label">Mon espace</span></button></div>
     </header>
     <button id="active-walk-shortcut" class="button outline" type="button" data-page="walk" hidden></button>
@@ -64,8 +63,8 @@
     <section id="map-page" class="page" hidden>
       <div class="detail-head explore-menu-title"><h1>Explorer<span>.</span></h1></div>
       <nav class="adventure-menu explore-menu" aria-label="Rubriques d’Explorer">
-        <button class="adventure-menu-entry" type="button" data-action="explore-territories"><i data-icon="map" aria-hidden="true"></i><span><strong>Explorer la carte</strong><small>Voir les territoires autour de toi.</small></span><b aria-hidden="true">›</b></button>
-        <button class="adventure-menu-entry" type="button" data-action="explore-services"><i data-icon="heart-handshake" aria-hidden="true"></i><span><strong>Lieux utiles</strong><small>Refuges, soins et services près d’une commune.</small></span><b aria-hidden="true">›</b></button>
+        <button class="adventure-menu-entry" type="button" data-action="explore-territories"><img class="menu-art" alt="" src="menu-art/map.webp"><span><strong>Explorer la carte</strong><small>Voir les territoires autour de toi.</small></span><b aria-hidden="true">›</b></button>
+        <button class="adventure-menu-entry" type="button" data-action="explore-services"><img class="menu-art" alt="" src="menu-art/services.webp"><span><strong>Lieux utiles</strong><small>Refuges, soins et services près d’une commune.</small></span><b aria-hidden="true">›</b></button>
       </nav>
       <div class="explore-inner-head"><button class="button outline" type="button" data-action="explore-back">← Retour à Explorer</button><h1 id="explore-view-title"></h1></div>
       <p id="explore-gps-status" class="muted" role="status" hidden></p>
