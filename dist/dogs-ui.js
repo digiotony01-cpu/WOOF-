@@ -1,5 +1,5 @@
-import {cleanDogCosmetics,dogCosmetics} from './dog-cosmetics.js?v=62';
-import {breedInfo,breedNames,cleanFriend,traits} from './dog-friends.js?v=62';
+import {cleanDogCosmetics,dogCosmetics} from './dog-cosmetics.js?v=65';
+import {breedInfo,breedNames,cleanFriend,friendPortraitSrc,traits} from './dog-friends.js?v=65';
 
 const colors = {
   coral: 'Corail',
@@ -88,11 +88,13 @@ export function dogShopPreview(dog,item) {
 export function friendCard(dog) {
   const details=[dog.breed,dog.age?'Âge au partage · '+dog.age:'',dog.weight?number.format(dog.weight)+' kg':''].filter(Boolean);
   const flair=decoration(dog);
-  return '<div class="friend-profile"'+flair.themes+'><h3>'+escape(dog.name)+'</h3>'+flair.title+
+  const picture=friendPortraitSrc(dog);
+  return '<div class="friend-profile"'+flair.themes+'>'+(picture?'<img class="friend-card-portrait" src="'+picture+'" alt="Portrait de '+escape(dog.name)+'">':'')+
+    '<h3>'+escape(dog.name)+'</h3>'+flair.title+
     (details.length?'<p>'+details.map(escape).join(' · ')+'</p>':'')+temperament(dog)+breedPanel(dog.breed)+'</div>';
 }
 
-export function renderFriends(profile,{view,incoming,friends=[],requests=''}={}) {
+export function renderFriends(profile,{view,incoming,friends=[],requests='',dogCards=''}={}) {
   const dogs=profile?.dogs??[];
   const back='<button class="button outline adventure-back" type="button" data-action="friends-back">← Retour à Amis</button>';
   if(view==='buddies') return back+'<section class="panel friend-directory"><h2>Les copains</h2>'+
@@ -109,12 +111,10 @@ export function renderFriends(profile,{view,incoming,friends=[],requests=''}={})
       '<button class="button primary" data-action="add-friend">Envoyer une demande d’ami</button>':
       '<button class="button primary" data-action="add-local-dog">Ajouter mon chien</button>')+'</section>':'';
   return back+invite+'<section class="panel friend-directory"><h2>Mes fiches WOOF</h2>'+
-    (dogs.length?'<div class="friend-list">'+dogs.map(dog=>'<div class="friend-row friend-own-card">'+avatar(dog)+
-      '<strong>'+escape(dog.name)+'</strong><div class="actions"><button class="button outline" data-action="friend-own-card" data-dog-id="'+
-      dog.id+'">Voir ma fiche</button><button class="button outline" data-action="share-dog" data-dog-id="'+dog.id+'">Partager</button></div></div>').join('')+
-      '</div>':'<button class="button primary" data-action="add-local-dog">Ajouter mon chien</button>')+
+    (dogs.length?'<div class="friend-own-profiles">'+dogCards+'</div>':
+      '<button class="button primary" data-action="add-local-dog">Ajouter mon chien</button>')+
     '</section><section class="panel friend-directory"><h2>Ajouter un copain</h2>'+
-    '<form class="friend-import" data-form="friend-link"><label>Lien d’une fiche WOOF<input name="url" type="url" required maxlength="4200"></label>'+
+    '<form class="friend-import" data-form="friend-link"><label>Lien d’une fiche WOOF<input name="url" type="url" required maxlength="6800"></label>'+
     '<button class="button primary" type="submit">Ouvrir la fiche</button><p class="form-error" role="alert"></p></form></section>'+
     '<div class="friend-requests">'+requests+'</div>';
 }
@@ -137,15 +137,7 @@ function avatar(dog, extra = '') {
   return '<span class="dog-emblem dog-color-' + colorKey(dog) + ' ' + extra + '">' + icon('woof-nose') + '</span>';
 }
 
-export function renderDogs(profile, {selectedDogId,social=false,territoryArea=0} = {}) {
-  const dogs = profile.dogs ?? [];
-  const selected = dogs.find(dog => dog.id === Number(selectedDogId)) ?? dogs[0];
-  const add = '<button class="button outline dog-add" data-action="add-dog">' + icon('plus') + ' Ajouter un chien</button>';
-  if (!selected) {
-    return '<section class="panel dog-empty">' + avatar(null) + '<h2>Votre premier compagnon</h2>' +
-      '<p class="muted">Créez sa fiche pour personnaliser son avatar et retrouver ses promenades.</p>' + add + '</section>';
-  }
-
+export function renderDogCard(selected,{social=false,territoryArea=0}={}) {
   const id = escape(selected.id);
   const name = escape(selected.name);
   const details = [
@@ -156,11 +148,11 @@ export function renderDogs(profile, {selectedDogId,social=false,territoryArea=0}
   const flair=decoration(selected);
   const bio = typeof selected.bio === 'string' ? selected.bio.trim() : '';
 
-  return '<div class="dog-section">' +
-    '<section class="dog-profile dog-color-' + colorKey(selected) + '"'+flair.themes+' aria-label="Fiche de ' + name + '">' +
+  return '<section class="dog-profile dog-color-' + colorKey(selected) + '"'+flair.themes+' data-own-dog="'+id+'" aria-label="Fiche de ' + name + '">' +
     '<div class="dog-profile-head"><div class="dog-profile-tools">'+
     '<button class="icon-button" data-action="edit-dog" data-dog-id="'+id+'" aria-label="Modifier la fiche" title="Modifier la fiche">'+icon('pencil')+'</button>'+
     (social?'<button class="icon-button" data-action="dog-cosmetics" data-dog-id="'+id+'" aria-label="Personnaliser" title="Personnaliser">'+icon('brush')+'</button>'+
+    '<button class="icon-button" data-action="dog-photos" data-dog-id="'+id+'" aria-label="Photos de '+name+'" title="Photos">'+icon('camera')+'</button>'+
     '<button class="icon-button" data-action="share-dog" data-dog-id="'+id+'" aria-label="Partager sa fiche" title="Partager sa fiche">'+icon('share')+'</button>':'')+'</div></div>'+
     '<div class="dog-profile-body">'+(social?'<button class="dog-portrait-trigger" data-action="dog-portrait" data-dog-id="'+id+
       '" aria-label="Changer la photo de '+name+'">'+avatar(selected,'dog-profile-avatar')+'</button>':avatar(selected,'dog-profile-avatar'))+
@@ -169,7 +161,19 @@ export function renderDogs(profile, {selectedDogId,social=false,territoryArea=0}
       details.map(detail => '<li>' + escape(detail) + '</li>').join('') + '</ul>' : '') +
     (bio ? '<p class="dog-bio">' + escape(bio) + '</p>' : '') +
     '<p class="dog-territory-area">Étendue du territoire <strong>'+number.format(territoryArea)+' m²</strong></p>'+
-    '</div></div>'+temperament(selected)+'</section>'+
+    '</div></div>'+temperament(selected)+'</section>';
+}
+
+export function renderDogs(profile, {selectedDogId,social=false,territoryArea=0} = {}) {
+  const dogs = profile.dogs ?? [];
+  const selected = dogs.find(dog => dog.id === Number(selectedDogId)) ?? dogs[0];
+  const add = '<button class="button outline dog-add" data-action="add-dog">' + icon('plus') + ' Ajouter un chien</button>';
+  if (!selected) {
+    return '<section class="panel dog-empty">' + avatar(null) + '<h2>Votre premier compagnon</h2>' +
+      '<p class="muted">Créez sa fiche pour personnaliser son avatar et retrouver ses promenades.</p>' + add + '</section>';
+  }
+
+  return '<div class="dog-section">'+renderDogCard(selected,{social,territoryArea})+
     breedPanel(selected.breed)+
     '<section class="panel dog-companions"><div class="dog-companions-head"><h2>Mes chiens</h2>' + add + '</div>' +
     '<div class="dog-list" role="group" aria-label="Choisir le chien pour la promenade">' +

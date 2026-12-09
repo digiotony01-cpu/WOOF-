@@ -1,6 +1,6 @@
-import {dogCosmetics} from './dog-cosmetics.js?v=62';
+import {dogCosmetics} from './dog-cosmetics.js?v=65';
 import {gpsWeekGoal} from './gps-week.js?v=48';
-import {missionPoints,reportStyles} from './rewards.js?v=63';
+import {missionPoints,reportStyles} from './rewards.js?v=65';
 
 const art = {
   'first-walk': {icon:'footprints',tone:'blue'},
@@ -64,29 +64,37 @@ function weeklyCard(mission,index,showReward) {
     '<strong class="expedition-count">'+(mission.unlocked?icon('circle-check')+'<span class="visually-hidden">Terminée</span>':mission.progress+' / '+mission.goal)+'</strong></article>';
 }
 
+function shopPrice(value) {
+  return points.format(value)+' pts d’aventure';
+}
+
 export function dogRewardCollection(rewards) {
   const {balance,owned}=rewards;
-  return '<section class="reward-collection" aria-labelledby="dog-rewards-title"><div class="reward-head"><div>'+
-    '<h2 id="dog-rewards-title" tabindex="-1">Boutique WOOF</h2><p>Aperçois chaque titre, cadre et fond sur la fiche de ton chien avant de l’acheter.</p></div>'+
-    '<strong class="reward-balance">'+points.format(balance)+'<span> points disponibles</span></strong></div>'+
-    Object.entries(dogCosmetics).map(([key,{label,items}])=>'<h3>'+esc(label)+'</h3><div class="reward-grid">'+items.map(item=>
-      '<article class="reward-card dog-cosmetic-reward"><span class="dog-cosmetic-sample"'+
-      ' data-dog-'+key+'="'+item.id+'">'+(key==='title'?'<span class="dog-unlocked-title" data-dog-title="'+item.id+'">'+esc(item.label)+'</span>':'')+
-      '</span>'+(key==='title'?'':'<h4>'+esc(item.label)+'</h4>')+'<p class="reward-lock">'+(owned.has(item.id)?'Acheté':item.points+' pts')+'</p>'+
+  return '<section class="reward-collection shop-collection" aria-labelledby="dog-rewards-title"><div class="reward-head">'+
+    '<h2 id="dog-rewards-title" tabindex="-1">Boutique WOOF</h2>'+
+    '<strong class="shop-balance">'+shopPrice(balance)+' disponibles</strong></div>'+
+    Object.entries(dogCosmetics).map(([key,{items}])=>'<h3 class="shop-category">'+
+      ({title:'Titres',frame:'Cadres',background:'Fonds'}[key])+'</h3>'+
+      '<div class="reward-grid shop-grid'+(key==='frame'?' shop-frame-grid':'')+'">'+items.map(item=>
+      '<article class="reward-card dog-cosmetic-reward">'+
+      (key==='frame'?'<div class="shop-frame-preview"><img src="dog-decor/frame-'+item.id+'.webp" alt="" loading="lazy"></div>':
+        '<span class="dog-cosmetic-sample" data-dog-'+key+'="'+item.id+'">'+
+        (key==='title'?'<span class="dog-unlocked-title" data-dog-title="'+item.id+'">'+esc(item.label)+'</span>':'')+'</span>')+
+      (key==='title'?'':'<h4>'+esc(item.label)+'</h4>')+
+      '<p class="shop-price">'+(owned.has(item.id)?'Acheté · ':'')+shopPrice(item.points)+'</p>'+
       '<button class="button outline" type="button" data-action="shop-preview" data-id="'+item.id+'" aria-label="Aperçu de '+esc(item.label)+'">Aperçu</button></article>'
-    ).join('')+'</div>').join('')+
-    '<p class="muted">Les achats utilisent ton solde. Ton total cumulé reste la référence pour les écussons de carte et les styles de partage.</p></section>';
+    ).join('')+'</div>').join('')+'</section>';
 }
 
 export function rewardCollection(rewards) {
-  return '<section class="reward-collection" aria-labelledby="reward-title"><div class="reward-head"><div>'+
-    '<h2 id="reward-title">Styles de story</h2><p>Les palettes sont gratuites. Les décors illustrés se débloquent avec les points d’aventure.</p></div></div>'+
-    '<div class="reward-grid">'+reportStyles.filter(style=>style.threshold>0).map(style=>
-    '<article class="reward-card"><span class="reward-style-preview"'+(style.art?' data-story-art="'+style.art+'"':'')+
-    ' style="--reward-start:'+style.colors[0]+';--reward-end:'+style.colors[1]+';--reward-accent:'+style.colors[2]+
+  return '<section class="reward-collection shop-collection" aria-labelledby="reward-title"><div class="reward-head">'+
+    '<h2 id="reward-title">Styles de story</h2></div>'+
+    '<div class="reward-grid shop-grid">'+reportStyles.filter(style=>style.threshold>0).map(style=>
+    '<article class="reward-card"><span class="reward-style-preview" data-story-art="'+style.art+
+    '" style="--reward-start:'+style.colors[0]+';--reward-end:'+style.colors[1]+';--reward-accent:'+style.colors[2]+
     ';--story-picture:url(dog-decor/'+style.art+'.webp)">'+icon('camera')+'</span>'+
-    '<h3>'+esc(style.label)+'</h3><button class="button outline" type="button" data-action="story-style-preview" data-id="'+style.id+'">Aperçu</button>'+
-    '<p class="reward-lock">'+(style.threshold<=rewards.points?'Débloqué':style.threshold+' pts cumulés')+'</p></article>'
+    '<h3>'+esc(style.label)+'</h3><p class="shop-price">'+(style.threshold<=rewards.points?'Débloqué · ':'')+shopPrice(style.threshold)+'</p>'+
+    '<button class="button outline" type="button" data-action="story-style-preview" data-id="'+style.id+'">Aperçu</button></article>'
   ).join('')+'</div></section>';
 }
 

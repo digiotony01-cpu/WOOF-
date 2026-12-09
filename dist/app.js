@@ -2,7 +2,7 @@ import {friendNetwork} from './friend-network.js?v=62';
 import {adventureCalendar} from './daily-adventures.js?v=62';
 import {bindRefugeWalks,refugeWalks} from './refuge-walks.js?v=48';
 import {ownershipOrder,personalTerritories,territoryMap} from './territory-map.js?v=62';
-import {dogCosmetics,dogShopItems} from './dog-cosmetics.js?v=62';
+import {dogCosmetics,dogShopItems} from './dog-cosmetics.js?v=65';
 import {markedArea,walkTrophies} from './walk-trophies.js?v=61';
 import {nativeLocation,publicWoofBase} from './native-location.js?v=48';
 import {mountLiveFriends} from './live-friends.js?v=58';
@@ -13,7 +13,7 @@ import {mountSensoryMap} from './sensory-map.js?v=48';
 import {fieldChallenges} from './field-challenges.js?v=48';
 import {buildPilotReport,clearPilotMeasures,recordPilotMeasure} from './pilot.js?v=48';
 import {reportOptions,mountShareStudio} from './share-studio.js?v=63';
-import {mountPhotos} from './photo-ui.js?v=48';
+import {mountPhotos} from './photo-ui.js?v=65';
 import {addPhoto,createPhotoUrls,PHOTO_ACCEPT,photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=48';
 import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=62';
 import {mountOutingPanel} from './outing-panel.js?v=48';
@@ -21,16 +21,16 @@ import {findOutings,getOuting,outingFilters} from './outings.js?v=48';
 import {outingAccessLabel,outingDirections,outingSourceLabel} from './outing-details.js?v=48';
 import {loadSavedTrace,outingTrack} from './traced-outings.js?v=48';
 import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=48';
-import {parseBackup} from './backup.js?v=63';
+import {parseBackup} from './backup.js?v=65';
 import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=48';
 import {publicOutingId,readWalkLink,shortChallenge,shortWalkStats,walkLink} from './walk-links.js?v=48';
 import {cleanWalkTitle,filterWalkHistory,historyPeriods,walkTitleLimit} from './walk-history.js?v=48';
 import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=48';
 import {averageWalkSpeed,canShareData,duoReport,renderReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=63';
 import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=48';
-import {dogRewardCollection,renderAdventurePage,renderAdventureDetail,renderGpsWeek,rewardCollection,trophyGallery,updateAdventureCard} from './adventure-ui.js?v=63';
-import {dogForm as renderDogForm,dogShopPreview,compareDogCards,friendCard,publicDog,renderDogs,renderFriends} from './dogs-ui.js?v=64';
-import {cleanFriend,dogTraits,friendFromHash,friendFromLink,friendLink} from './dog-friends.js?v=62';
+import {dogRewardCollection,renderAdventurePage,renderAdventureDetail,renderGpsWeek,rewardCollection,trophyGallery,updateAdventureCard} from './adventure-ui.js?v=65';
+import {dogForm as renderDogForm,dogShopPreview,compareDogCards,friendCard,publicDog,renderDogCard,renderDogs,renderFriends} from './dogs-ui.js?v=65';
+import {cleanFriend,dogTraits,friendFromHash,friendFromLink,friendLink,makeFriendPortrait} from './dog-friends.js?v=65';
 import {renderHelp, bindHelp} from './help-ui.js?v=48';
 import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=56';
 import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map-motion.js?v=48';
@@ -38,14 +38,14 @@ import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabl
 import {mountWalkReplay} from './walk-replay.js?v=48';
 import {bindInstallCard,isInstalled} from './launch.js?v=48';
 import {mountDirectory} from './directory.js?v=63';
-import {reportStyles,rewardGain,rewardProgress} from './rewards.js?v=63';
+import {reportStyles,rewardGain,rewardProgress} from './rewards.js?v=65';
 import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,territoryDiameters,trackPointCount,validPosition} from './footprint.js?v=48';
 import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=48';
 import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=57';
 import {renderSosAlerts,mountSosAlerts,openSosReport} from './sos-alerts.js?v=48';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=63') : {};
-const {localWalkApi} = hosted ? await import('./walk-storage.js?v=63') : {};
+const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=65') : {};
+const {localWalkApi} = hosted ? await import('./walk-storage.js?v=65') : {};
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -101,6 +101,8 @@ function exploreSection() {
 function recapId() {
   return location.hash.match(/^#walk-recap\/([a-z0-9_-]+)$/i)?.[1];
 }
+let dogPhotosReturn='dogs';
+function dogAlbumId() {return Number(location.hash.match(/^#dogs\/photos\/([1-9]\d*)$/)?.[1])||null;}
 function fullHistory() {return location.hash==='#dogs/history';}
 function friendsSection() {
   if(location.hash.startsWith('#ami=')) return 'find';
@@ -111,7 +113,7 @@ function pageFromHash() {
   if(adventureSection()) return 'adventures';
   if(friendsSection()) return 'community';
   if(recapId()) return 'walk-recap';
-  if(fullHistory()) return 'dogs';
+  if(fullHistory()||dogAlbumId()) return 'dogs';
   if(exploreSection()!=='menu') return 'map';
   if(hosted&&route.startsWith('ami=')) return 'community';
   if(hosted&&/^sos=[a-f0-9]{32}$/.test(route)) return 'sos';
@@ -325,7 +327,7 @@ function sync() {
 function nav(next,{updateUrl=true,restore=false}={}) {
   if(next===page) {
     if(updateUrl&&next==='community'&&friendsSection()) openFriendsSection();
-    if(updateUrl&&next==='dogs'&&fullHistory()) openDogHistory(false);
+    if(updateUrl&&next==='dogs'&&(fullHistory()||dogAlbumId())) openDogHistory(false);
     if(updateUrl&&next==='map'&&exploreSection()!=='menu') openExploreSection('menu');
     if(updateUrl&&next==='adventures'&&adventureSection()) openAdventureSection();
     return;
@@ -491,10 +493,9 @@ function render() {
     bindInstallCard($('#install-card'));
   }
   if(page==='album'&&scope) disposePhotos=mountPhotos($('#photos-album'),{scope,album:true,storyForPhoto});
-  if(page==='dogs'&&me&&!fullHistory()) {
+  if(page==='dogs'&&me&&!fullHistory()&&!dogAlbumId()) {
     const dog=me.dogs.find(d=>d.id===selectedDog)||me.dogs[0];
     const profile=$('.dog-profile');
-    const button=profile?.querySelector('.dog-portrait-trigger');
     if(dog&&profile&&hosted&&me.game) {
       const current=me;
       const centers=personalTerritories(me.walks).filter(mark=>mark.dogId===dog.id&&mark.publicId&&validPosition(mark));
@@ -514,18 +515,30 @@ function render() {
           new Intl.NumberFormat('fr-FR').format(measuredDogTerritory(dog.id))+' m²';
       });
     }
-    if(dog&&button&&scope) {
+  }
+  if(scope&&(page==='dogs'||page==='community')) {
+    const buttons=[...document.querySelectorAll('.dog-portrait-trigger')];
+    if(buttons.length) {
       const urls=createPhotoUrls();
       disposePhotos=()=>urls.clear();
-      void listPhotos(scope,{dogId:dog.id,walkId:null}).then(([photo])=>{
-        if(!photo||!button.isConnected) return;
-        const img=document.createElement('img');
-        img.className='dog-portrait-image';
-        img.alt='';
-        img.src=urls.url(photo);
-        button.append(img);
-      }).catch(()=>{});
+      for(const button of buttons) {
+        const dogId=Number(button.dataset.dogId);
+        void listPhotos(scope,{dogId,walkId:null}).then(([photo])=>{
+          if(!photo||!button.isConnected) return;
+          const img=document.createElement('img');
+          img.className='dog-portrait-image';
+          img.alt='';
+          img.src=urls.url(photo);
+          button.append(img);
+        }).catch(()=>{});
+      }
     }
+  }
+  if(page==='dogs'&&scope&&dogAlbumId()&&$('#dog-album')) {
+    const dogId=dogAlbumId();
+    const walks=new Set(me.walks.filter(walk=>(walk.dogIds??[walk.dog]).includes(dogId)).map(walk=>walk.id));
+    disposePhotos=mountPhotos($('#dog-album'),{scope,album:true,storyForPhoto,
+      selectPhotos:photo=>photo.walkId!==null&&(photo.dogId===dogId||walks.has(photo.walkId))});
   }
   if(photoWalkId) {
     const section=keepWalkPhotos?mountedWalkPhotos.section:document.createElement('section');
@@ -558,6 +571,12 @@ function dogsPage() {
     '<h2>Votre premier compagnon</h2><p class="muted">Crée sa fiche pour retrouver ses sorties, ses photos et ses aventures.</p>'+
     '<div class="actions">'+(hosted?action('add-local-dog','Ajouter mon chien','primary','dog'):
       action('account','Connexion','outline')+action('demo','Essayer la démo','primary'))+'</div></section>';
+  if(dogAlbumId()) {
+    const albumDog=me.dogs.find(dog=>dog.id===dogAlbumId());
+    return action('dog-photos-back','← Retour à la fiche')+(albumDog?
+      '<section class="panel"><h2>Photos de '+escape(albumDog.name)+'</h2><div id="dog-album"></div></section>':
+      '<p class="muted">Ce chien est introuvable.</p>');
+  }
   const dog=me.dogs.find(dog=>dog.id===selectedDog)??me.dogs[0];
   const area=dog?measuredDogTerritory(dog.id):0;
   return fullHistory()?walkHistoryPanel():renderDogs(me,{selectedDogId:selectedDog,social:hosted,territoryArea:area})+(hosted?walkHistoryPanel():'');
@@ -626,7 +645,7 @@ function settingsPage() {
     '</section>':'';
   return sounds+install+walkOptions+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF 0.64.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '<p class="muted settings-release">WOOF 0.65.0</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les zones de pipi des balades GPS restent privées sur cet appareil.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -1251,7 +1270,8 @@ function friendRequestRows() {
 }
 function friendsPage() {
   const view=friendsSection();
-  if(view) return renderFriends(me,{view,incoming:incomingFriend,friends:friendEntries(),requests:friendRequestRows()});
+  if(view) return renderFriends(me,{view,incoming:incomingFriend,friends:friendEntries(),requests:friendRequestRows(),
+    dogCards:view==='find'?(me?.dogs??[]).map(dog=>renderDogCard(dog,{social:true,territoryArea:measuredDogTerritory(dog.id)})).join(''):''});
   return '<nav class="adventure-menu" aria-label="Rubriques des amis">'+
     [['buddies','Les copains','Le carnet d’amitié de ton chien.'],['find','Trouver des copains','Partage une fiche ou ouvre celle d’un autre chien.']].map(([id,label,description])=>
       '<button class="adventure-menu-entry" type="button" data-action="friends-section" data-id="'+id+'"><img class="menu-art" src="menu-art/'+id+
@@ -1309,19 +1329,23 @@ function shareDog(dog) {
   if(!profile) return;
   void registerFriendDog(dog).catch(()=>notice('Le lien peut être copié. Les demandes d’ami sont momentanément indisponibles.'));
   modal('Partager la fiche','<div data-dog-share-preview></div><p class="muted">Choisis les informations à envoyer. Le destinataire peut transmettre le lien.</p>'+
-    '<div class="dog-share-options"><label><input type="checkbox" data-share-details> Âge et poids</label>'+
-    '<label><input type="checkbox" data-share-temperament> Tempérament et conseils de rencontre</label></div>'+
+    '<div class="dog-share-options"><label><input type="checkbox" data-share-photo checked> Photo du chien</label>'+
+    '<label><input type="checkbox" data-share-details checked> Âge et poids</label>'+
+    '<label><input type="checkbox" data-share-temperament checked> Tempérament et conseils de rencontre</label></div>'+
     '<label>Lien à partager<input data-dog-link readonly></label><div class="actions friend-share-actions">'+
     '<button class="button primary" type="button" data-dog-native>Partager le lien</button>'+
     '<button class="button outline" type="button" data-dog-copy>Copier le lien</button>'+
     '<button class="button outline" type="button" data-dog-qr>Afficher le QR code</button></div>'+
     '<div class="dog-share-qr" hidden></div><p class="muted" data-dog-share-status role="status"></p>');
   const field=$('[data-dog-link]'), share=$('[data-dog-native]'), status=$('[data-dog-share-status]');
-  const details=$('[data-share-details]'), temperament=$('[data-share-temperament]');
+  const details=$('[data-share-details]'), temperament=$('[data-share-temperament]'), photoOption=$('[data-share-photo]');
+  let portrait;
+  const copy=$('[data-dog-copy]');
   const qrButton=$('[data-dog-qr]'), qrPanel=$('.dog-share-qr');
   const data=()=>({title:'Fiche de '+profile.name,url:field.value});
   const refresh=()=>{
-    const snapshot={id:profile.id,name:profile.name,breed:profile.breed};
+    const snapshot={id:profile.id,name:profile.name,breed:profile.breed,...(profile.cosmetics?{cosmetics:profile.cosmetics}:{})};
+    if(photoOption.checked&&portrait) snapshot.portrait=portrait;
     if(details.checked) Object.assign(snapshot,{age:profile.age,weight:profile.weight});
     if(temperament.checked) Object.assign(snapshot,dogTraits(profile));
     $('[data-dog-share-preview]').innerHTML=friendCard(snapshot);
@@ -1333,7 +1357,19 @@ function shareDog(dog) {
   };
   details.addEventListener('change',refresh);
   temperament.addEventListener('change',refresh);
+  photoOption.addEventListener('change',refresh);
   refresh();
+  copy.disabled=share.disabled=qrButton.disabled=true;
+  const scope=photoAccountKey(me,{hosted});
+  void listPhotos(scope,{dogId:dog.id,walkId:null})
+    .then(([photo])=>photo&&makeFriendPortrait(photo.blob))
+    .then(result=>{portrait=result;})
+    .catch(()=>{})
+    .finally(()=>{
+      if(!field.isConnected||!$('#dialog').open) return;
+      refresh();
+      copy.disabled=share.disabled=qrButton.disabled=false;
+    });
   share.addEventListener('click',async()=>{
     try { await navigator.share(data()); }
     catch(error) {if(error.name!=='AbortError') status.textContent='Tu peux copier le lien pour l’envoyer.';}
@@ -1348,7 +1384,7 @@ function shareDog(dog) {
     try {
       const {default:qrcode}=await import('./vendor/qrcode.js?v=48');
       if(!field.isConnected||field.value!==url) return;
-      const qr=qrcode(0,'M');
+      const qr=qrcode(0,portrait&&photoOption.checked?'L':'M');
       qr.addData(url);
       qr.make();
       const size=qr.getModuleCount(), scale=6;
@@ -3338,6 +3374,19 @@ const handlers={
     target.src=url;
     $('#dialog').addEventListener('close',()=>URL.revokeObjectURL(url),{once:true});
   },
+  'dog-photos':button=>{
+    const dogId=Number(button.dataset.dogId);
+    if(!me?.dogs.some(dog=>dog.id===dogId)) return;
+    dogPhotosReturn=page==='community'?'community':'dogs';
+    history.pushState(null,'','#dogs/photos/'+dogId);
+    if(page==='dogs') render();
+    else nav('dogs',{updateUrl:false});
+    window.scrollTo({top:0,behavior:'instant'});
+  },
+  'dog-photos-back':()=>{
+    if(dogPhotosReturn==='community') openFriendsSection('find');
+    else openDogHistory(false);
+  },
   'dog-portrait':button=>{
     const dog=me?.dogs.find(item=>item.id===Number(button.dataset.dogId));
     if(!dog) return;
@@ -3374,9 +3423,9 @@ const handlers={
         ?(dog?'<button type="button" class="button primary" data-action="shop-equip" data-id="'+item.id+
           '" data-dog-id="'+dog.id+'">'+icon('circle-check')+' Équiper</button>':'')
         :'<button type="button" class="button primary" data-action="shop-buy" data-id="'+item.id+'"'+
-          (balance<item.points?' disabled':'')+'>Acheter · '+item.points+' pts</button>')+
+          (balance<item.points?' disabled':'')+'>Acheter · '+item.points+' pts d’aventure</button>')+
       action('close','Fermer')+'</div>'+
-      (!purchased&&balance<item.points?'<p class="muted">Il te manque '+(item.points-balance)+' pts.</p>':''));
+      (!purchased&&balance<item.points?'<p class="muted">Il te manque '+(item.points-balance)+' pts d’aventure.</p>':''));
   },
   'shop-buy':async button=>{
     button.disabled=true;

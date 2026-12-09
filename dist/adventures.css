@@ -496,3 +496,25 @@ body[data-walk-fullscreen] .top,body[data-explore-view="territories"] .top { dis
   .friend-own-card .actions { grid-column:1 / -1; }
   body[data-panorama] .top .top-actions { grid-area:1 / 2; }
 }
+
+.reward-collection.shop-collection {
+  background:#173c30; color:#fff9e6; border:1px solid #2f604d; padding:clamp(12px,3vw,20px);
+}
+.shop-collection .reward-head,.reward-collection.shop-collection[aria-labelledby="dog-rewards-title"] .reward-head {
+  color:#fff9e6; background:#244c3c; border-radius:14px; padding:12px; align-items:center;
+}
+.shop-collection .reward-head h2,.shop-collection .shop-category { color:#fff9e6; }
+.shop-collection .shop-category { margin:16px 0 7px; }
+.shop-collection .shop-balance { display:inline-block; padding:5px 8px; border-radius:8px; color:#183523; background:#e2eccb; font-size:.78rem; }
+.shop-collection .reward-card { color:#18382d; background:#fffaf0; border:1px solid #d5dac7; min-width:0; }
+.shop-collection .reward-card :is(h3,h4,.shop-price) { color:#18382d; overflow-wrap:anywhere; }
+.shop-collection .shop-price { font-size:.8rem; font-weight:750; margin:4px 0 8px; }
+.shop-frame-grid { grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); }
+.shop-frame-preview { display:grid; place-items:center; box-sizing:border-box; width:100%; min-height:102px; aspect-ratio:1.55;
+  padding:0; background:#e8e9d8; border-radius:10px; }
+.shop-frame-preview img { width:100%; height:100%; min-height:0; object-fit:fill; }
+.adventure-challenges { color:#fff9e6; background:#21493a; padding:12px; border-radius:18px; border:1px solid #35634e; }
+.adventure-challenges h2 { color:#fff9e6; margin:0 0 3px; }
+.adventure-challenges .adventure-challenge { background:#fff9e9; color:#18382d; border:1px solid #e8dfbd;
+  border-left:5px solid #68a67a; box-shadow:none; }
+.adventure-challenges .adventure-challenge :is(h3,span) { color:#18382d; }

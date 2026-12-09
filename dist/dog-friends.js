@@ -1,4 +1,4 @@
-import {cleanDogCosmetics} from './dog-cosmetics.js?v=62';
+import {cleanDogCosmetics} from './dog-cosmetics.js?v=65';
 import {publicWoofBase} from './native-location.js?v=48';
 export const traits = {
   sex:{label:'Sexe',options:{female:'Femelle',male:'Mâle'}},
@@ -72,17 +72,56 @@ export function dogProfile(input) {
   return {name,breed,birth,avatar,color,weight,bio,...dogTraits(input),...(cosmetics?{cosmetics}:{})};
 }
 
+function portraitMime(value) {
+  if(typeof value!=='string'||!/^[-_A-Za-z0-9]{44,1300}$/.test(value)) return '';
+  if(value.startsWith('_9j_')) return 'image/jpeg';
+  if(value.startsWith('UklGR')) {
+    const prefix=atob(value.slice(0,16).replaceAll('-','+').replaceAll('_','/'));
+    if(prefix.slice(0,4)==='RIFF'&&prefix.slice(8,12)==='WEBP') return 'image/webp';
+  }
+  return '';
+}
+
+export function friendPortraitSrc(dog) {
+  const mime=portraitMime(dog?.portrait);
+  return mime?'data:'+mime+';base64,'+dog.portrait.replaceAll('-','+').replaceAll('_','/'):'';
+}
+
+export async function makeFriendPortrait(blob) {
+  const url=URL.createObjectURL(blob);
+  try {
+    const image=new Image();
+    image.src=url;
+    await image.decode();
+    const canvas=document.createElement('canvas');
+    const ctx=canvas.getContext('2d');
+    const edge=Math.min(image.naturalWidth,image.naturalHeight);
+    for(const [size,quality] of [[64,.58],[54,.54],[44,.48],[36,.42],[28,.34],[24,.28]]) {
+      canvas.width=canvas.height=size;
+      ctx.fillStyle='#fffcf4';
+      ctx.fillRect(0,0,size,size);
+      ctx.drawImage(image,(image.naturalWidth-edge)/2,(image.naturalHeight-edge)/2,edge,edge,0,0,size,size);
+      for(const type of ['image/webp','image/jpeg']) {
+        const encoded=canvas.toDataURL(type,quality).split(',')[1]?.replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+        if(portraitMime(encoded)) return encoded;
+      }
+    }
+  } finally {URL.revokeObjectURL(url);}
+  return undefined;
+}
+
 export function cleanFriend(input) {
   const name=text(input?.name,40);
   if(!name || typeof input.id!=='string' || !identity.test(input.id)) return undefined;
   const age=text(input.age,26);
   const weight=typeof input.weight==='number' && input.weight>=.1 && input.weight<=200 ? input.weight:null;
   const cosmetics=cleanDogCosmetics(input.cosmetics);
-  return {id:input.id.toLowerCase(),name,breed:text(input.breed,60),age,weight,...dogTraits(input),...(cosmetics?{cosmetics}:{})};
+  return {id:input.id.toLowerCase(),name,breed:text(input.breed,60),age,weight,...dogTraits(input),
+    ...(friendPortraitSrc(input)?{portrait:input.portrait}:{}),...(cosmetics?{cosmetics}:{})};
 }
 
 export function friendFromHash(hash) {
-  if(typeof hash!=='string' || !hash.startsWith('#ami=') || hash.length>4000) return undefined;
+  if(typeof hash!=='string' || !hash.startsWith('#ami=') || hash.length>6500) return undefined;
   try {return cleanFriend(JSON.parse(decodeURIComponent(hash.slice(5))));}
   catch {return undefined;}
 }

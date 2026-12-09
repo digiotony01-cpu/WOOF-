@@ -12,7 +12,7 @@ const make=(tag,text,classes) => {
   return node;
 };
 
-export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false,beforeWalk=false,storyForPhoto,onSaveMessage}) {
+export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false,selectPhotos,beforeWalk=false,storyForPhoto,onSaveMessage}) {
   const urls=createPhotoUrls();
   const life=new AbortController();
   const {signal}=life;
@@ -138,7 +138,7 @@ export function mountPhotos(root,{scope,dogId,walkId,portrait=false,album=false,
     try {
       const stored=await listPhotos(scope,filters);
       if(signal.aborted||version!==renderId) return;
-      items=album?stored.filter(item=>item.walkId!==null):stored;
+      items=selectPhotos?stored.filter(selectPhotos):album?stored.filter(item=>item.walkId!==null):stored;
       urls.clear();
       grid.replaceChildren();
       appendPhotos();

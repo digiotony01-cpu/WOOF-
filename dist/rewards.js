@@ -1,6 +1,6 @@
 import {bonusDefinitions,dailyPoints,trophyPoints} from './daily-adventures.js?v=62';
 import {trophyGroups} from './walk-trophies.js?v=61';
-import {dogShopItems,shopIds} from './dog-cosmetics.js?v=62';
+import {dogShopItems,shopIds} from './dog-cosmetics.js?v=65';
 import {fieldChallenges} from './field-challenges.js?v=48';
 import {gpsWeekProgress} from './gps-week.js?v=48';
 import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=48';

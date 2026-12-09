@@ -503,3 +503,18 @@
 }
 .friend-profile[data-dog-frame] { min-width:0; }
 .dog-shop-preview[data-dog-frame] { margin-bottom:calc(var(--frame-overhang) + 10px); }
+
+[data-dog-frame="ivy"] { --generated-dog-frame:url("dog-decor/frame-ivy.webp"); }
+[data-dog-frame="frosted"] { --generated-dog-frame:url("dog-decor/frame-frosted.webp"); }
+[data-dog-frame="lagoon"] { --generated-dog-frame:url("dog-decor/frame-lagoon.webp"); }
+[data-dog-frame="royal"] { --generated-dog-frame:url("dog-decor/frame-royal.webp"); }
+.dog-share-options { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+.dog-share-options label { display:grid; grid-template-columns:18px minmax(0,1fr); align-items:center;
+  gap:8px; white-space:nowrap; font-size:clamp(.65rem,2.9vw,.93rem); }
+.dog-share-options input { width:16px; height:16px; margin:0; }
+.friend-card-portrait { width:82px; height:82px; border-radius:17px; object-fit:cover; }
+.friend-own-profiles { display:grid; grid-template-columns:1fr; gap:10px; }
+.dog-profile-tools { flex-wrap:wrap; }
+@media (max-width:380px) {
+  .dog-profile-tools .icon-button { width:36px; min-width:36px; height:36px; }
+}

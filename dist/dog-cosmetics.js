@@ -20,6 +20,10 @@ export const dogCosmetics = {
     {id:'copper',label:'Patounes tout autour',points:75},
     {id:'silver',label:'Pluie d’étoiles',points:250},
     {id:'gold',label:'Arc-en-ciel',points:750},
+    {id:'ivy',label:'Lierre enchanté',points:100},
+    {id:'frosted',label:'Cristaux de givre',points:180},
+    {id:'lagoon',label:'Perles du lagon',points:250},
+    {id:'royal',label:'Pattes royales',points:400},
   ]},
   background:{label:'Fond',items:[
     {id:'forest',label:'Sous-bois',points:100},
