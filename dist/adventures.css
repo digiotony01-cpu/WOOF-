@@ -355,3 +355,15 @@
 .shop-preview-price { font-weight: 750; margin: 8px 0; }
 .walk-trophy-card .trophy-art { min-height: 118px; }
 .walk-trophy-card .trophy-art img { max-width: min(112px, 100%); }
+
+.adventure-menu { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:12px; }
+.adventure-menu-entry { display:grid; grid-template-columns:42px minmax(0,1fr) auto; gap:12px; align-items:center;
+  text-align:left; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:17px; padding:16px; }
+.adventure-menu-entry i { width:42px; height:42px; display:grid; place-items:center; background:#e1eee0; border-radius:12px; }
+.adventure-menu-entry i img { width:22px; height:22px; }
+.adventure-menu-entry strong,.adventure-menu-entry small { display:block; }
+.adventure-menu-entry small { color:var(--muted); margin-top:4px; }
+.adventure-menu-entry b { font-size:1.55rem; }
+.adventure-back { justify-self:start; gap:8px; }
+.dog-cosmetic-sample:is([data-dog-frame],[data-dog-background]) { min-height:78px; }
+.dog-cosmetic-sample[data-dog-title] { padding:5px; background:#eff5e9; }

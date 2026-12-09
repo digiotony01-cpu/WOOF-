@@ -63,7 +63,7 @@ function normalizeWalk(value,dogs) {
     new Set(dogIds).size!==dogIds.length||!dogIds.every(dog=>dogs.has(dog)))) invalid('chiens de la promenade');
   const territoryPoints=value.territoryPoints;
   if(territoryPoints!==undefined&&(!Array.isArray(territoryPoints)||territoryPoints.length>500||
-    !territoryPoints.every(point=>validPosition(point)&&(point.diameter===undefined||[10,50].includes(point.diameter))))) invalid('zones de la promenade');
+    !territoryPoints.every(point=>validPosition(point)&&(point.diameter===undefined||[10,50,100,150].includes(point.diameter))))) invalid('zones de la promenade');
   const city=text(value.city,24), routeName=text(value.routeName,160);
   return {id:value.id,dog:value.dog,started:value.started,ended:value.ended,meters:value.meters,
     elapsed:value.elapsed??value.ended-value.started,mode:value.mode??simulationMode,points,

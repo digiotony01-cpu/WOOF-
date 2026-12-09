@@ -404,3 +404,35 @@
 :is(.dog-profile,.friend-profile,.dog-cosmetic-sample)[data-dog-frame] { outline: 3px double var(--dog-frame); outline-offset: -5px; }
 .friend-profile:is([data-dog-frame],[data-dog-background]) { padding: 15px; border-radius: 14px; }
 .dog-profile-info .dog-unlocked-title,.dog-unlocked-title { display: inline-block; font-weight: 800; border-radius: 999px; background: #fff9e9; color: #2e463e; padding: 4px 10px; margin: 5px 0; }
+
+[data-dog-background="forest"] { --dog-bg-image:url("dog-decor/forest.webp"); }
+[data-dog-background="dawn"] { --dog-bg-image:url("dog-decor/dawn.webp"); }
+[data-dog-background="night"] { --dog-bg-image:url("dog-decor/night.webp"); }
+:is(.dog-profile,.friend-profile,.dog-cosmetic-sample)[data-dog-background] {
+  background:linear-gradient(100deg,#fff8ebeb 4%,#fff8ebc2 48%,#fff8eb06 100%),var(--dog-bg-image) center 54% / cover;
+}
+.dog-cosmetic-sample[data-dog-background] { background:var(--dog-bg-image) center / cover; }
+.dog-profile[data-dog-background]::after { display:none; }
+[data-dog-frame="copper"] { --dog-frame-pattern:url("dog-decor/paws.webp"); --dog-frame-base:#f7d29d; }
+[data-dog-frame="silver"] { --dog-frame-pattern:url("dog-decor/stars.webp"); --dog-frame-base:#272649; }
+:is(.dog-profile,.friend-profile,.dog-cosmetic-sample)[data-dog-frame] { position:relative; isolation:isolate; outline:0; }
+:is(.dog-profile,.friend-profile,.dog-cosmetic-sample)[data-dog-frame]::before {
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none; border-radius:inherit;
+}
+:is(.dog-profile,.friend-profile,.dog-cosmetic-sample):is([data-dog-frame="copper"],[data-dog-frame="silver"])::before {
+  background:var(--dog-frame-pattern) top center / 17px 17px repeat-x,
+    var(--dog-frame-pattern) bottom center / 17px 17px repeat-x,
+    var(--dog-frame-pattern) center left / 17px 17px repeat-y,
+    var(--dog-frame-pattern) center right / 17px 17px repeat-y;
+  box-shadow:inset 0 0 0 3px var(--dog-frame-base);
+}
+:is(.dog-profile,.friend-profile,.dog-cosmetic-sample)[data-dog-frame="gold"]::before {
+  padding:9px; background:conic-gradient(from 220deg,#f36d7d,#ffb966,#ffe694,#72dba9,#69bfe9,#bd98ff,#f36d7d);
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0); mask-composite:exclude;
+}
+.dog-profile[data-dog-frame] { padding:max(24px,4vw); }
+.friend-profile[data-dog-frame] { padding:23px; }
+.dog-unlocked-title[data-dog-title="trail"] { color:#16523e; background:#dbf4d4; border:1px solid #85b084; }
+.dog-unlocked-title[data-dog-title="explorer"] { color:#283d69; background:linear-gradient(100deg,#e1f3ff,#dedaff); border:1px solid #aeb9ea; }
+.dog-unlocked-title[data-dog-title="legend"] { color:#ffebb4; background:linear-gradient(110deg,#5d3156,#583b23); border:1px solid #dcb168; }
+.dog-unlocked-title[data-dog-title]::before { content:"✦"; margin-inline-end:.4em; }

@@ -101,7 +101,7 @@ function territoryStats(walks) {
   for(const walk of walks) {
     for(const point of walk.territoryPoints??[]) {
       if(!validPosition(point)||Math.abs(point.lat)>89.99) continue;
-      const radius=(point.diameter===10?10:50)/2;
+      const radius=([10,50,100,150].includes(point.diameter)?point.diameter:10)/2;
       circles.set([point.lat,point.lng,radius].join(','),{...point,radius});
       const center=centers.find(other=>Math.abs(other.lat-point.lat)<.00005&&pointDistance(point,other)<5);
       if(!center) centers.push({...point,walkId:walk.id});

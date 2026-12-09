@@ -1,4 +1,4 @@
-import {dogShopItems,shopIds} from './dog-cosmetics.js?v=59';
+import {dogShopItems,shopIds} from './dog-cosmetics.js?v=60';
 import {fieldChallenges} from './field-challenges.js?v=48';
 import {gpsWeekProgress} from './gps-week.js?v=48';
 import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=48';

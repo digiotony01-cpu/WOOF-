@@ -37,12 +37,12 @@ export async function territoriesRequest(request,db,now=Date.now()) {
     }
     if(request.method!=='POST') return reply({error:'Action indisponible.'},405);
     const {id,lat,lng,diameter}=await body(request)??{};
-    if(!actor||typeof id!=='string'||!territoryId.test(id)||!territoryCoordinate(lat,lng)||![10,50].includes(diameter)) {
+    if(!actor||typeof id!=='string'||!territoryId.test(id)||!territoryCoordinate(lat,lng)||![10,50,100,150].includes(diameter)) {
       return reply({error:'Marquage invalide.'},400);
     }
     const previous=await db.prepare('SELECT actor, contested FROM woof_public_marks WHERE id=? AND expires_at>?').bind(id,now).first();
     if(previous) return previous.actor===actor?reply({contested:Boolean(previous.contested)}):reply({error:'Marquage déjà utilisé.'},409);
-    const rows=await nearTerritories(db,lat,lng,55,now);
+    const rows=await nearTerritories(db,lat,lng,150,now);
     const contested=rows.some(row=>row.actor!==actor&&Math.hypot((row.lat-lat)*111_195,
       (((row.lng-lng+540)%360)-180)*111_195*Math.cos(lat*Math.PI/180))<(diameter+row.diameter)/2);
     await db.prepare('DELETE FROM woof_public_marks WHERE expires_at<=?').bind(now).run();

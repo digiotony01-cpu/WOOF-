@@ -872,17 +872,6 @@ body[data-walk-fullscreen] .shell { display: block; }
   border: 0;
   border-radius: 0;
 }
-.gps-walk #walk-relief {
-  position:absolute;inset:0;z-index:1;visibility:hidden;pointer-events:none;
-  background:#dbe7d4;
-}
-.gps-walk #walk-relief[data-state="off"] {display:none}
-.gps-walk #walk-relief[data-state="ready"] {visibility:visible;pointer-events:auto}
-.gps-walk #walk-relief .maplibregl-ctrl-attrib {color:#273b36;background:#fff9e9ee}
-.gps-walk #walk-relief .maplibregl-ctrl-attrib a {color:inherit}
-.gps-walk :is(.leaflet-bottom.leaflet-right,.maplibregl-ctrl-bottom-right) {
-  bottom: calc(164px + env(safe-area-inset-bottom));
-}
 #walk-gps-waiting {
   position: absolute;
   z-index: 2;
@@ -922,17 +911,6 @@ body[data-walk-fullscreen] .shell { display: block; }
   text-align: center;
   pointer-events: none;
 }
-#walk-relief-status {
-  position:absolute;z-index:2;right:max(12px,env(safe-area-inset-right));top:max(68px,calc(env(safe-area-inset-top) + 56px));
-  margin:0;padding:5px 9px;border-radius:10px;color:var(--ink);background:var(--panel);
-  font-size:.72rem;font-weight:750;pointer-events:none;
-}
-.walk-map-zoom {
-  position:absolute;z-index:3;right:max(12px,env(safe-area-inset-right));top:max(92px,calc(env(safe-area-inset-top) + 80px));
-  display:grid;gap:6px;
-}
-.walk-map-zoom .icon-button {font:700 1.25rem/1 var(--display)}
-
 .gps-walk-top,
 .gps-walk-bottom {
   position: absolute;
@@ -976,21 +954,6 @@ body[data-walk-fullscreen] .shell { display: block; }
   box-shadow: 0 4px 20px #0003;
 }
 
-.gps-walk .walk-map-styles {
-  margin: 0;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  background: var(--panel);
-  gap: 3px;
-}
-.gps-walk .walk-map-styles .button {
-  border: 0;
-  border-radius: 10px;
-  min-height: 36px;
-  padding: 4px 10px;
-  font-size: 13px;
-}
 .gps-walk-bottom {
   inset: auto max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   display: grid;
@@ -1103,3 +1066,13 @@ body[data-walk-fullscreen] #notice { bottom: calc(148px + env(safe-area-inset-bo
   text-align: start;
   font-size: .78rem;
 }
+
+.gps-walk-map-actions { display:flex; align-items:center; gap:5px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:4px; }
+.walk-current-plan { padding:0 6px; font-size:.8rem; font-weight:750; }
+.gps-walk-map-actions .button { min-height:36px; border-radius:10px; padding:5px 8px; }
+.gps-walk-map-actions .walk-sos { color:white; background:#a72c38; border-color:#a72c38; }
+.walk-test-zone[aria-pressed="true"] { background:#fae3c9; border-color:#bc591d; }
+.gps-walk .leaflet-bottom { bottom:calc(158px + env(safe-area-inset-bottom)); }
+.gps-walk .leaflet-control-scale-line { background:#fffef0ed; color:#16342b; border:solid #16342b; border-width:0 2px 2px;
+  padding:1px 3px 4px; font:700 11px/1.1 system-ui,sans-serif; text-shadow:none; text-align:center; }
+.gps-walk .leaflet-control-attribution { background:#fffeeddd; padding:1px 4px; font-size:10px; }

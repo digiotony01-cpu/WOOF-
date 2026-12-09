@@ -1,4 +1,4 @@
-import {cleanDogCosmetics,dogCosmetics} from './dog-cosmetics.js?v=59';
+import {cleanDogCosmetics,dogCosmetics} from './dog-cosmetics.js?v=60';
 import {breedInfo,breedNames,cleanFriend,traits} from './dog-friends.js?v=59';
 
 const colors = {
@@ -73,7 +73,7 @@ function decoration(dog) {
   return {
     themes:(selected?.frame?' data-dog-frame="'+selected.frame+'"':'')+
       (selected?.background?' data-dog-background="'+selected.background+'"':''),
-    title:title?'<p class="dog-unlocked-title">'+escape(title.label)+'</p>':'',
+    title:title?'<p class="dog-unlocked-title" data-dog-title="'+title.id+'">'+escape(title.label)+'</p>':'',
   };
 }
 

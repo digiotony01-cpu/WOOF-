@@ -67,10 +67,10 @@ test('public territory detects only another owner and expires after seven days',
   const now=Date.now();
   const endpoint='https://woof.example/api/territories/v1/marks';
   const position={lat:48.86,lng:2.33,diameter:50};
-  const mark=async(actor,id=crypto.randomUUID())=>{
+  const mark=async(actor,id=crypto.randomUUID(),changes={})=>{
     const response=await territoriesRequest(new Request(endpoint,{method:'POST',
       headers:{'Content-Type':'application/json',Authorization:'Bearer '+actor.repeat(64)},
-      body:JSON.stringify({id,...position})}),db,now);
+      body:JSON.stringify({id,...position,...changes})}),db,now);
     assert.ok(response.ok);
     return response.json();
   };
@@ -84,6 +84,8 @@ test('public territory detects only another owner and expires after seven days',
   assert.equal(marks.length,3);
   assert.equal(marks.filter(mark=>mark.mine).length,2);
   assert.ok(marks.every(mark=>!mark.actor));
+  assert.equal((await mark('c',crypto.randomUUID(),{diameter:150,lat:48.8615})).contested,false);
+  assert.equal((await mark('d',crypto.randomUUID(),{diameter:150,lat:48.8625})).contested,true);
   assert.deepEqual(await (await territoriesRequest(list,db,now+7*86_400_000)).json(),{marks:[]});
 });
 

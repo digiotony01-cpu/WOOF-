@@ -5,9 +5,9 @@ export const dogCosmetics = {
     {id:'legend',label:'Légende à quatre pattes',points:500},
   ]},
   frame:{label:'Cadre',items:[
-    {id:'copper',label:'Cuivre des chemins',points:75},
-    {id:'silver',label:'Argent lunaire',points:250},
-    {id:'gold',label:'Or des sommets',points:750},
+    {id:'copper',label:'Patounes tout autour',points:75},
+    {id:'silver',label:'Pluie d’étoiles',points:250},
+    {id:'gold',label:'Arc-en-ciel',points:750},
   ]},
   background:{label:'Fond',items:[
     {id:'forest',label:'Sous-bois',points:100},
