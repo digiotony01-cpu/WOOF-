@@ -1,9 +1,11 @@
-import {cleanDogCosmetics,dogShopItems,shopIds} from './dog-cosmetics.js?v=60';
-import {collectRewards,rewardProgress} from './rewards.js?v=59';
-import {cleanFriend,dogProfile} from './dog-friends.js?v=59';
+import {adventureCalendar} from './daily-adventures.js?v=61';
+import {walkTrophies} from './walk-trophies.js?v=61';
+import {cleanDogCosmetics,dogShopItems,shopIds} from './dog-cosmetics.js?v=61';
+import {collectRewards,rewardProgress} from './rewards.js?v=61';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=61';
 import {footprintStatus,pointDistance,recordedDistance,territoryDiameters,validPosition} from './footprint.js?v=48';
 import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=48';
-import {createBackup,mergeBackup} from './backup.js?v=60';
+import {createBackup,mergeBackup} from './backup.js?v=61';
 import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=48';
 import {cleanWalkTitle} from './walk-history.js?v=48';
 import {publicOutingId} from './walk-links.js?v=48';
@@ -24,7 +26,7 @@ export function demoApi(path,method,data) {
     if(withProfile) return copy(state);
   };
   const applyRewards=()=>{
-    const updated=collectRewards(state);
+    const updated=collectRewards(state,Date.now(),false);
     if(JSON.stringify(updated)===JSON.stringify(state.rewards)) return false;
     state.rewards=updated;
     return true;
@@ -122,6 +124,17 @@ export function demoApi(path,method,data) {
   if(path==='dogs' && method==='POST') {
     if(state.dogs.length>=12) throw new Error('Le compte contient déjà 12 chiens.');
     state.dogs.push({...dogProfile({...data,cosmetics:undefined}),id:(state.dogs.at(-1)?.id ?? 0)+1,socialId:crypto.randomUUID()});
+    return save();
+  }
+  if(path==='rewards/claim'&&method==='POST') {
+    const key=data?.key;
+    if(state.rewards?.awards?.includes(key)) return save();
+    const calendar=adventureCalendar(state);
+    const eligible=key?.startsWith('trophy@')
+      ?walkTrophies(state,data.photos??[]).some(group=>group.trophies.some(trophy=>trophy.earned&&'trophy@'+trophy.id===key))
+      :[...calendar.days,...calendar.challenges].some(entry=>entry.key===key&&entry.ready);
+    if(!eligible) throw new Error('Cet objectif n’est pas encore validable.');
+    state.rewards={...state.rewards,awards:[...(state.rewards?.awards??[]),key]};
     return save();
   }
   if(path==='rewards/shop'&&method==='POST') {

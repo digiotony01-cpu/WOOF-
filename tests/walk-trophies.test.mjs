@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {trophyGroups,walkTrophies} from '../dist/walk-trophies.js';
+import {markedArea,trophyGroups,walkTrophies} from '../dist/walk-trophies.js';
 import {rewardProgress} from '../dist/rewards.js';
 import {demoApi,localProfileKey} from '../dist/demo.js';
 import {territoriesRequest} from '../worker/territories.js';
@@ -94,4 +94,17 @@ test('every trophy has a distinct badge asset',()=>{
     readFileSync(new URL('../dist/trophies/badges/'+id+'.webp',import.meta.url)).toString('base64')));
   assert.equal(images.length,61);
   assert.equal(new Set(images).size,images.length);
+});
+
+test('the latest circle takes the overlap from the previous dog',()=>{
+  const base={lat:48.86,lng:2.33,diameter:150};
+  const orange={...base,dogId:1};
+  const blue={...base,dogId:2,lng:2.331};
+  const whole=markedArea([orange],1);
+  assert.ok(whole>17_600&&whole<17_750);
+  assert.equal(markedArea([orange,blue],2),whole);
+  const old=markedArea([orange,blue],1);
+  assert.ok(old>0&&old<whole);
+  assert.equal(markedArea([blue,orange],1),whole);
+  assert.equal(markedArea([blue,orange],2),old);
 });

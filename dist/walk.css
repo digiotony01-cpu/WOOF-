@@ -1076,3 +1076,10 @@ body[data-walk-fullscreen] #notice { bottom: calc(148px + env(safe-area-inset-bo
 .gps-walk .leaflet-control-scale-line { background:#fffef0ed; color:#16342b; border:solid #16342b; border-width:0 2px 2px;
   padding:1px 3px 4px; font:700 11px/1.1 system-ui,sans-serif; text-shadow:none; text-align:center; }
 .gps-walk .leaflet-control-attribution { background:#fffeeddd; padding:1px 4px; font-size:10px; }
+
+.gps-walk-metrics .compact-signal { position:absolute; inset-inline-start:5px; inset-block-start:5px; max-width:28%;
+  display:flex; flex-wrap:wrap; align-items:center; gap:3px; margin:0; font-size:.65rem; line-height:1.04; }
+.compact-signal p { margin:0; }
+.compact-signal .walk-signal-accuracy { font-size:.6rem; }
+.gps-walk-console { position:relative; }
+.gps-walk .leaflet-control-attribution { opacity:.76; border-radius:5px 0 0 5px; }

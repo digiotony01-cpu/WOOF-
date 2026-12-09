@@ -1,4 +1,6 @@
-import {dogShopItems,shopIds} from './dog-cosmetics.js?v=60';
+import {bonusDefinitions,dailyPoints,trophyPoints} from './daily-adventures.js?v=61';
+import {trophyGroups} from './walk-trophies.js?v=61';
+import {dogShopItems,shopIds} from './dog-cosmetics.js?v=61';
 import {fieldChallenges} from './field-challenges.js?v=48';
 import {gpsWeekProgress} from './gps-week.js?v=48';
 import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=48';
@@ -36,14 +38,20 @@ export const reportStyles = [
   {id:'wildflower', label:'Fleurs sauvages', threshold:3500, colors:['#4b2455','#8e466d','#ffe392']},
 ];
 
+const trophyIds=new Set(trophyGroups.flatMap(([, ,trophies])=>trophies.map(trophy=>trophy.id)));
+function awardValue(key) {
+  const [id,suffix,...tail]=key.split('@');
+  if(tail.length) return 0;
+  if(id==='trophy') return trophyIds.has(suffix)?trophyPoints:0;
+  if(id==='daily'||Object.hasOwn(bonusDefinitions,id)) {
+    return /^\d{1,15}$/.test(suffix??'')?(id==='daily'?dailyPoints:bonusDefinitions[id][2]):0;
+  }
+  if(!Object.hasOwn(missionPoints,id)) return 0;
+  const dated=id.startsWith('weekly-')||id.startsWith('monthly-')||id==='gps-week';
+  return (dated?/^\d{1,15}$/.test(suffix??''):suffix===undefined)?missionPoints[id]:0;
+}
 function awardKeys(value) {
-  return new Set((Array.isArray(value)?value:[]).filter(key=>{
-    if(typeof key!=='string') return false;
-    const [id,week,...rest]=key.split('@');
-    if(rest.length || !Object.hasOwn(missionPoints,id)) return false;
-    const dated=id.startsWith('weekly-')||id.startsWith('monthly-')||id==='gps-week';
-    return dated ? /^\d{1,15}$/.test(week||'') : week===undefined;
-  }));
+  return new Set((Array.isArray(value)?value:[]).filter(key=>typeof key==='string'&&awardValue(key)>0));
 }
 
 export function mergeRewardLedgers(previous,incoming) {
@@ -57,7 +65,7 @@ export function mergeRewardLedgers(previous,incoming) {
 
 export function rewardProgress(ledger) {
   const keys=awardKeys(ledger?.awards);
-  const points=[...keys].reduce((total,key)=>total+missionPoints[key.split('@')[0]],0);
+  const points=[...keys].reduce((total,key)=>total+awardValue(key),0);
   const unlocked=mapBadges.filter(badge=>badge.threshold<=points);
   const next=mapBadges.find(badge=>badge.threshold>points);
   const equipped=unlocked.find(badge=>badge.id===ledger?.equipped);
@@ -68,22 +76,24 @@ export function rewardProgress(ledger) {
   return {points,unlocked,next,equipped,styles,owned,balance:Math.max(0,points-spent)};
 }
 
-export function collectRewards(profile,now=Date.now()) {
+export function collectRewards(profile,now=Date.now(),legacy=true) {
   const awards=awardKeys(profile.rewards?.awards);
-  for(const mission of getAdventureProgress(profile)) {
-    if(mission.unlocked) awards.add(mission.id);
-  }
-  const week=getExpeditionProgress(profile,null,now);
-  for(const mission of week.missions) {
-    if(mission.unlocked) awards.add(mission.id+'@'+week.startsAt);
-  }
-  if(week.missions.every(mission=>awards.has(mission.id+'@'+week.startsAt))) {
-    awards.add('weekly-complete@'+week.startsAt);
-  }
-  const gps=gpsWeekProgress(profile,now);
-  if(gps.complete) awards.add('gps-week@'+gps.key);
-  for(const mission of fieldChallenges(profile,now)) {
-    if(mission.unlocked) awards.add(mission.id+'@'+mission.startsAt);
+  if(legacy) {
+    for(const mission of getAdventureProgress(profile)) {
+      if(mission.unlocked) awards.add(mission.id);
+    }
+    const week=getExpeditionProgress(profile,null,now);
+    for(const mission of week.missions) {
+      if(mission.unlocked) awards.add(mission.id+'@'+week.startsAt);
+    }
+    if(week.missions.every(mission=>awards.has(mission.id+'@'+week.startsAt))) {
+      awards.add('weekly-complete@'+week.startsAt);
+    }
+    const gps=gpsWeekProgress(profile,now);
+    if(gps.complete) awards.add('gps-week@'+gps.key);
+    for(const mission of fieldChallenges(profile,now)) {
+      if(mission.unlocked) awards.add(mission.id+'@'+mission.startsAt);
+    }
   }
   const purchases=shopIds(profile.rewards?.purchases);
   const gifts=shopIds(profile.rewards?.gifts);

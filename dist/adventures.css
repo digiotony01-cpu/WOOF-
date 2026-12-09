@@ -367,3 +367,23 @@
 .adventure-back { justify-self:start; gap:8px; }
 .dog-cosmetic-sample:is([data-dog-frame],[data-dog-background]) { min-height:78px; }
 .dog-cosmetic-sample[data-dog-title] { padding:5px; background:#eff5e9; }
+
+.daily-adventure { display:grid; gap:10px; }
+.daily-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+.daily-day { display:grid; align-content:center; justify-items:center; gap:4px; min-height:68px; min-width:0; border-radius:12px;
+  padding:4px 1px; border:1px solid var(--line); background:var(--panel); font-size:.72rem; color:var(--ink); }
+.daily-day img { width:32px; height:32px; object-fit:contain; }
+.daily-day[data-action] { border-color:#64a582; background:#e6f4e3; color:#204930; }
+.daily-day[data-daily-state="claimed"] { background:#e6f1db; }
+.daily-stamp { animation:daily-press .42s ease both; }
+@keyframes daily-press { 0% { transform:scale(1.7) rotate(-14deg); opacity:.2; } 45% { transform:scale(.88) rotate(4deg); } 100% { transform:scale(1); } }
+@media(prefers-reduced-motion:reduce) { .daily-stamp { animation:none; } }
+.adventure-challenges { display:grid; gap:8px; }
+.adventure-challenge { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.adventure-challenge progress { max-width:100%; accent-color:#28755b; }
+.shop-story-preview { display:block; max-width:min(100%,290px); max-height:69dvh; object-fit:contain; margin:12px auto 0; border-radius:10px; }
+.badge-map-preview { min-height:145px; display:grid; place-items:center; border-radius:16px;
+  background:repeating-linear-gradient(35deg,#e1e9d8 0 25px,#f9f5e3 25px 31px,#e6edde 31px 56px); }
+.badge-map-pin { position:relative; display:grid; place-items:center; width:54px; height:54px; border:2px solid #fff; border-radius:20px; background:#e8bc5c; box-shadow:0 6px 12px #203b3544; }
+.badge-map-pin img { width:26px; height:26px; }
+.badge-map-pin .companion-pin-reward img { width:15px; height:15px; }

@@ -11,7 +11,7 @@ function territoryCoordinate(lat,lng) {
 async function nearTerritories(db,lat,lng,radius,now) {
   const dLat=radius/111_195;
   const dLng=dLat/Math.cos(lat*Math.PI/180);
-  const rows=await db.prepare(`SELECT id, actor, lat, lng, diameter FROM woof_public_marks
+  const rows=await db.prepare(`SELECT id, actor, lat, lng, diameter, expires_at FROM woof_public_marks
     WHERE expires_at>? AND lat BETWEEN ? AND ?
     AND (lng BETWEEN ? AND ? OR lng BETWEEN ? AND ?)
     ORDER BY expires_at DESC LIMIT 300`).bind(now,lat-dLat,lat+dLat,lng-dLng,lng+dLng,
@@ -33,15 +33,15 @@ export async function territoriesRequest(request,db,now=Date.now()) {
       const lat=Number(url.searchParams.get('lat')),lng=Number(url.searchParams.get('lng'));
       if(!url.searchParams.has('lat')||!url.searchParams.has('lng')||!territoryCoordinate(lat,lng)) return reply({error:'Position invalide.'},400);
       const rows=await nearTerritories(db,lat,lng,2500,now);
-      return reply({marks:rows.map(({id,actor:owner,...mark})=>({id,...mark,mine:owner===actor}))});
+      return reply({marks:rows.map(({id,actor:owner,expires_at,...mark})=>({id,...mark,at:expires_at-territoryLife,mine:owner===actor}))});
     }
     if(request.method!=='POST') return reply({error:'Action indisponible.'},405);
     const {id,lat,lng,diameter}=await body(request)??{};
     if(!actor||typeof id!=='string'||!territoryId.test(id)||!territoryCoordinate(lat,lng)||![10,50,100,150].includes(diameter)) {
       return reply({error:'Marquage invalide.'},400);
     }
-    const previous=await db.prepare('SELECT actor, contested FROM woof_public_marks WHERE id=? AND expires_at>?').bind(id,now).first();
-    if(previous) return previous.actor===actor?reply({contested:Boolean(previous.contested)}):reply({error:'Marquage déjà utilisé.'},409);
+    const previous=await db.prepare('SELECT actor, contested, expires_at FROM woof_public_marks WHERE id=? AND expires_at>?').bind(id,now).first();
+    if(previous) return previous.actor===actor?reply({contested:Boolean(previous.contested),at:previous.expires_at-territoryLife}):reply({error:'Marquage déjà utilisé.'},409);
     const rows=await nearTerritories(db,lat,lng,150,now);
     const contested=rows.some(row=>row.actor!==actor&&Math.hypot((row.lat-lat)*111_195,
       (((row.lng-lng+540)%360)-180)*111_195*Math.cos(lat*Math.PI/180))<(diameter+row.diameter)/2);
@@ -51,10 +51,10 @@ export async function territoriesRequest(request,db,now=Date.now()) {
       AND (SELECT COUNT(*) FROM woof_public_marks)<15000 ON CONFLICT(id) DO NOTHING`)
       .bind(id,actor,lat,lng,diameter,Number(contested),now+territoryLife,actor).run();
     if(!result.meta.changes) {
-      const existing=await db.prepare('SELECT actor, contested FROM woof_public_marks WHERE id=?').bind(id).first();
-      return existing?.actor===actor?reply({contested:Boolean(existing.contested)}):reply({error:'Limite de marquages publics atteinte.'},429);
+      const existing=await db.prepare('SELECT actor, contested, expires_at FROM woof_public_marks WHERE id=?').bind(id).first();
+      return existing?.actor===actor?reply({contested:Boolean(existing.contested),at:existing.expires_at-territoryLife}):reply({error:'Limite de marquages publics atteinte.'},429);
     }
-    return reply({contested},201);
+    return reply({contested,at:now},201);
   } catch {
     return reply({error:'Territoires momentanément indisponibles.'},503);
   }

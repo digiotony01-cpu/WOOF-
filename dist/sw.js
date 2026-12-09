@@ -1,19 +1,20 @@
-const cacheName='woof-demo-shell-0.60.0';
+const cacheName='woof-demo-shell-0.61.0';
 const shell=[
+  "/daily-adventures.js?v=61","/territory-map.js?v=61","/icons/brush.svg","/icons/share.svg","/challenge-art/waiting.webp","/challenge-art/ready.webp","/challenge-art/claimed.webp",
   '/dog-decor/dawn.webp','/dog-decor/forest.webp','/dog-decor/night.webp','/dog-decor/paws.webp','/dog-decor/stars.webp',
-  '/dog-cosmetics.js?v=60','/walk-trophies.js?v=60','/trophies/distance.webp','/trophies/outing.webp','/trophies/rhythm.webp','/trophies/night.webp','/trophies/territory.webp','/trophies/friends.webp','/trophies/memories.webp',
-  '/','/app.js?v=60','/walk-park-open.webp','/walk-forest.webp','/walk-coast.webp','/walk-snow.webp','/walk-city.webp','/models/moka.webp','/demo.js?v=60','/vendor/h3.js','/places.js?v=48','/style.css?v=48',
-  '/outings.js?v=48','/outing-panel.js?v=48','/outings.css?v=48','/walk.css?v=60','/share-walk.js?v=48','/share-studio.js?v=48',
+  '/dog-cosmetics.js?v=61','/walk-trophies.js?v=61','/trophies/distance.webp','/trophies/outing.webp','/trophies/rhythm.webp','/trophies/night.webp','/trophies/territory.webp','/trophies/friends.webp','/trophies/memories.webp',
+  '/','/app.js?v=61','/walk-park-open.webp','/walk-forest.webp','/walk-coast.webp','/walk-snow.webp','/walk-city.webp','/models/moka.webp','/demo.js?v=61','/vendor/h3.js','/places.js?v=48','/style.css?v=48',
+  '/outings.js?v=48','/outing-panel.js?v=48','/outings.css?v=48','/walk.css?v=61','/share-walk.js?v=48','/share-studio.js?v=48',
   '/woof-story-cover.webp?v=48','/woof-feed-cover.webp?v=48','/walk-replay.js?v=48',
   '/traced-outings.js?v=48','/footprint.js?v=48','/gps-session.js?v=48','/gps-session.js?v=57','/native-location.js?v=48','/data/outings/index.json?v=48',
   '/route-guide.js?v=48','/gpx.js?v=48','/gps-week.js?v=48','/field-challenges.js?v=48','/pilot.js?v=48',
-  '/walk-links.js?v=48','/walk-storage.js?v=60','/outing-details.js?v=48','/vendor/qrcode.js?v=48',
+  '/walk-links.js?v=48','/walk-storage.js?v=61','/outing-details.js?v=48','/vendor/qrcode.js?v=48',
   '/live-friends.js?v=58','/live-crypto.js?v=48','/map-explore.js?v=48','/map-discovery.js?v=48',
   '/experiences-ui.js?v=48','/experience-data.js?v=48','/experience-cards.js?v=48','/sensory-map.js?v=48',
   '/relay-ui.js?v=48','/refuge-walks.js?v=48','/experiences.css?v=48',
-  '/backup.js?v=60','/backup-photos.js?v=48','/walk-history.js?v=48','/favorites.js?v=48',
-  '/adventure-ui.js?v=60','/adventures.js?v=48','/adventures.css?v=60','/rewards.js?v=59','/play-feedback.css?v=48',
-  '/dogs-ui.js?v=60','/dog-friends.js?v=59','/dogs.css?v=60','/help-ui.js?v=48','/sos-alerts.js?v=48','/help.css?v=48',
+  '/backup.js?v=61','/backup-photos.js?v=48','/walk-history.js?v=48','/favorites.js?v=48',
+  '/adventure-ui.js?v=61','/adventures.js?v=48','/adventures.css?v=61','/rewards.js?v=61','/play-feedback.css?v=48',
+  '/dogs-ui.js?v=61','/dog-friends.js?v=61','/dogs.css?v=61','/help-ui.js?v=48','/sos-alerts.js?v=48','/help.css?v=48',
   '/photos.css?v=48','/photo-store.js?v=48','/photo-ui.js?v=48','/photo-camera.js?v=48','/icons/camera.svg',
   '/directory.css?v=48','/directory.js?v=48','/data/lieux-utiles-france.json?v=48',
   '/launch.css?v=48','/launch.js?v=48',
@@ -46,7 +47,7 @@ self.addEventListener('fetch',event=>{
   } else if(shell.includes(url.pathname+url.search)) {
     event.respondWith(caches.match(request).then(entry=>entry||fetch(request)));
   } else if(/^\/data\/outings\/-?\d{1,2}_-?\d{1,2}\.json$/.test(url.pathname)||
-    /^\/trophies\/badges\/[a-z0-9-]+\.webp$/.test(url.pathname)||url.pathname==='/dog-figure.js'||['/models/moka-companion.glb','/models/moka.webp','/walk-companion.js'].includes(url.pathname)||/^\/vendor\/(?:three|maplibre)\//.test(url.pathname)) {
+    /^\/trophies\/badges\/[a-z0-9-]+\.webp$/.test(url.pathname)||url.pathname.startsWith('/dog-decor/')||url.pathname==='/dog-figure.js'||['/models/moka-companion.glb','/models/moka.webp','/walk-companion.js'].includes(url.pathname)||/^\/vendor\/(?:three|maplibre)\//.test(url.pathname)) {
     event.respondWith(caches.open(cacheName).then(async cache=>{
       const saved=await cache.match(request);
       if(saved) return saved;

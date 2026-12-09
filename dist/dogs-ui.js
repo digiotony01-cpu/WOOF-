@@ -1,5 +1,5 @@
-import {cleanDogCosmetics,dogCosmetics} from './dog-cosmetics.js?v=60';
-import {breedInfo,breedNames,cleanFriend,traits} from './dog-friends.js?v=59';
+import {cleanDogCosmetics,dogCosmetics} from './dog-cosmetics.js?v=61';
+import {breedInfo,breedNames,cleanFriend,traits} from './dog-friends.js?v=61';
 
 const colors = {
   coral: 'Corail',
@@ -116,25 +116,7 @@ function avatar(dog, extra = '') {
   return '<span class="dog-emblem dog-color-' + colorKey(dog) + ' ' + extra + '">' + icon(avatars[avatarKey(dog)].icon) + '</span>';
 }
 
-function activity(dog, walks) {
-  const journal = walks.filter(walk => (walk.dogIds??[walk.dog]).includes(dog.id));
-  if (!journal.length) {
-    return '<section class="panel dog-activity"><h2>Activité de ' + escape(dog.name) +
-      '</h2><p class="muted">Sa première sortie apparaîtra ici une fois enregistrée.</p></section>';
-  }
-
-  const meters = journal.reduce((sum, walk) => sum + (Number.isFinite(walk.meters) ? Math.max(0, walk.meters) : 0), 0);
-  const last = journal.reduce((latest, walk) => Number.isFinite(walk.ended) ? Math.max(latest, walk.ended) : latest, 0);
-  const distance = meters >= 1000 ? number.format(meters / 1000) + ' km' : number.format(Math.round(meters)) + ' m';
-
-  return '<section class="panel dog-activity"><div class="dog-activity-head"><h2>Activité de ' + escape(dog.name) +
-    '</h2>' + (last ? '<p class="muted">Dernière sortie le ' + escape(day.format(last)) + '</p>' : '') +
-    '</div><dl class="dog-metrics"><div><dt>Sorties dans le journal</dt><dd>' + icon('footprints') +
-    escape(number.format(journal.length)) + '</dd></div><div><dt>Distance cumulée</dt><dd>' + icon('route') +
-    escape(distance) + '</dd></div></dl></section>';
-}
-
-export function renderDogs(profile, {selectedDogId,social=false} = {}) {
+export function renderDogs(profile, {selectedDogId,social=false,territoryArea=0} = {}) {
   const dogs = profile.dogs ?? [];
   const selected = dogs.find(dog => dog.id === Number(selectedDogId)) ?? dogs[0];
   const add = '<button class="button outline dog-add" data-action="add-dog">' + icon('plus') + ' Ajouter un chien</button>';
@@ -155,15 +137,18 @@ export function renderDogs(profile, {selectedDogId,social=false} = {}) {
 
   return '<div class="dog-section">' +
     '<section class="dog-profile dog-color-' + colorKey(selected) + '"'+flair.themes+' aria-label="Fiche de ' + name + '">' +
-    '<div class="dog-profile-head"><span class="dog-profile-current">' + icon('circle-check') + ' Pour la prochaine promenade</span>' +
-    '<button class="button dog-edit" data-action="edit-dog" data-dog-id="' + id + '">Modifier la fiche</button></div>' +
-    '<div class="dog-profile-body">' + avatar(selected, 'dog-profile-avatar') +
+    '<div class="dog-profile-head"><div class="dog-profile-tools">'+
+    '<button class="icon-button" data-action="edit-dog" data-dog-id="'+id+'" aria-label="Modifier la fiche" title="Modifier la fiche">'+icon('pencil')+'</button>'+
+    (social?'<button class="icon-button" data-action="dog-cosmetics" data-dog-id="'+id+'" aria-label="Personnaliser" title="Personnaliser">'+icon('brush')+'</button>'+
+    '<button class="icon-button" data-action="share-dog" data-dog-id="'+id+'" aria-label="Partager sa fiche" title="Partager sa fiche">'+icon('share')+'</button>':'')+'</div></div>'+
+    '<div class="dog-profile-body">'+(social?'<button class="dog-portrait-trigger" data-action="dog-portrait" data-dog-id="'+id+
+      '" aria-label="Changer la photo de '+name+'">'+avatar(selected,'dog-profile-avatar')+'</button>':avatar(selected,'dog-profile-avatar'))+
     '<div class="dog-profile-info"><h2>' + name + '</h2>' + flair.title +
     (details.length ? '<ul class="dog-details" aria-label="Informations du chien">' +
       details.map(detail => '<li>' + escape(detail) + '</li>').join('') + '</ul>' : '') +
     (bio ? '<p class="dog-bio">' + escape(bio) + '</p>' : '') +
-    '</div></div>'+temperament(selected)+'<div class="dog-profile-foot"><button class="button primary" data-page="walk">' +
-    icon('footprints') + ' Ouvrir la promenade</button>'+(social?'<button class="button outline" data-action="dog-cosmetics" data-dog-id="'+id+'">Personnaliser</button><button class="button outline" data-action="share-dog" data-dog-id="'+id+'">Partager sa fiche</button>':'')+'</div></section>' +
+    '<p class="dog-territory-area">Étendue du territoire <strong>'+number.format(territoryArea)+' m²</strong></p>'+
+    '</div></div>'+temperament(selected)+'</section>'+
     breedPanel(selected.breed)+
     '<section class="panel dog-companions"><div class="dog-companions-head"><h2>Mes chiens</h2>' + add + '</div>' +
     '<div class="dog-list" role="group" aria-label="Choisir le chien pour la promenade">' +
@@ -172,7 +157,7 @@ export function renderDogs(profile, {selectedDogId,social=false} = {}) {
       return '<button class="dog-choice" data-action="select-dog" data-dog-id="' + escape(dog.id) +
         '" aria-pressed="' + current + '">' + avatar(dog) + '<span>' + escape(dog.name) + '</span>' +
         (current ? icon('circle-check') : '') + '</button>';
-    }).join('') + '</div></section>' + activity(selected, profile.walks ?? []) + '</div>';
+    }).join('') + '</div></section>' + '</div>';
 }
 
 export function dogForm(dog,{social=false}={}) {

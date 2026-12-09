@@ -1,5 +1,6 @@
+import {listPhotos,photoAccountKey} from './photo-store.js?v=48';
 import {recordedDistance} from './footprint.js?v=48';
-import {demoApi,localProfileKey} from './demo.js?v=60';
+import {demoApi,localProfileKey} from './demo.js?v=61';
 
 let opening;
 function openTracks() {
@@ -100,6 +101,10 @@ export async function localWalkApi(path,method,data) {
     const prepared=await storeTracks(data.walks.filter(walk=>!existing.has(walk.id))).catch(()=>[]);
     const summaries=new Map(prepared.map(walk=>[walk.id,walk]));
     return commitTracks(prepared,()=>demoApi(path,method,{...data,walks:data.walks.map(walk=>summaries.get(walk.id)??walk)}));
+  } else if(path==='rewards/claim'&&method==='POST'&&data?.key?.startsWith('trophy@photos-')) {
+    const profile=state();
+    const photos=await listPhotos(photoAccountKey(profile,{hosted:true}));
+    return demoApi(path,method,{key:data.key,photos});
   } else if(path==='backup/export'&&method==='GET') {
     const backup=demoApi(path,method,data);
     backup.profile.walks=await restoreTracks(backup.profile.walks);

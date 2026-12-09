@@ -1,6 +1,6 @@
-import {dogCosmetics} from './dog-cosmetics.js?v=60';
+import {dogCosmetics} from './dog-cosmetics.js?v=61';
 import {gpsWeekGoal} from './gps-week.js?v=48';
-import {mapBadges,missionPoints,reportStyles} from './rewards.js?v=59';
+import {mapBadges,missionPoints,reportStyles} from './rewards.js?v=61';
 
 const art = {
   'first-walk': {icon:'footprints',tone:'blue'},
@@ -88,32 +88,35 @@ export function rewardCollection(rewards) {
     '<div class="reward-grid">'+mapBadges.map(badge=>{
       const earned=unlocked.includes(badge), active=equipped===badge;
       return '<article class="reward-card reward-tone-'+badge.tone+'"><span class="reward-art">'+icon(badge.icon)+'</span>'+
-        '<h3>'+esc(badge.label)+'</h3>'+(earned?'<button type="button" class="button outline" data-action="equip-reward" data-id="'+badge.id+'"'+
+        '<h3>'+esc(badge.label)+'</h3><button class="button outline" type="button" data-action="map-badge-preview" data-id="'+badge.id+'">Aperçu</button>'+(earned?'<button type="button" class="button outline" data-action="equip-reward" data-id="'+badge.id+'"'+
           ' aria-label="'+(active?'Retirer ':'Équiper ')+esc(badge.label)+'">'+(active?'Équipé · retirer':'Équiper')+'</button>':
           '<p class="reward-lock">'+icon('lock-keyhole')+' '+badge.threshold+' pts</p>')+'</article>';
     }).join('')+'</div><h3>Styles de partage</h3><div class="reward-grid">'+reportStyles.map(style=>
     '<article class="reward-card"><span class="reward-style-preview" style="--reward-start:'+style.colors[0]+';--reward-end:'+style.colors[1]+';--reward-accent:'+style.colors[2]+'">'+icon('camera')+'</span>'+
-    '<h3>'+esc(style.label)+'</h3><p class="reward-lock">'+(style.threshold<=points?'Disponible dans Créer ma story':style.threshold+' pts')+'</p></article>'
+    '<h3>'+esc(style.label)+'</h3><button class="button outline" type="button" data-action="story-style-preview" data-id="'+style.id+'">Aperçu</button><p class="reward-lock">'+(style.threshold<=points?'Disponible dans Créer ma story':style.threshold+' pts')+'</p></article>'
   ).join('')+'</div></section>';
 }
 
-export function trophyGallery(groups) {
+export function trophyGallery(groups,awards=[]) {
   const all=groups.flatMap(group=>group.trophies);
-  const completed=all.filter(trophy=>trophy.earned).length;
+  const completed=all.filter(trophy=>trophy.earned||awards.includes('trophy@'+trophy.id)).length;
   return '<section class="trophy-gallery walk-trophy-gallery" aria-labelledby="trophy-title">'+
     '<div class="trophy-head"><div><h2 id="trophy-title" tabindex="-1">Trophées</h2><p>'+
     completed+' sur '+all.length+' obtenus</p></div></div>'+
-    groups.map(({art,label,trophies},index)=>'<details class="walk-trophy-group"'+(index===0?' open':'')+'>'+
+    groups.map(({art,label,trophies})=>'<details class="walk-trophy-group">'+
       '<summary><img src="trophies/'+art+'.webp" alt="" width="50" height="50"><strong>'+esc(label)+'</strong><span>'+
       trophies.filter(trophy=>trophy.earned).length+' / '+trophies.length+'</span></summary><ol class="trophy-grid">'+
       trophies.map((trophy,tier)=>{
         const distance=trophy.key==='total'||trophy.key==='longest';
         const show=value=>distance?points.format(value/1000)+' km':points.format(value)+(trophy.key==='area'?' m²':'');
-        return '<li class="trophy-card walk-trophy-card"'+(trophy.earned?' data-earned':'')+'>'+
+        const key='trophy@'+trophy.id;
+        const claimed=awards.includes(key);
+        return '<li class="trophy-card walk-trophy-card"'+(trophy.earned||claimed?' data-earned':'')+'>'+
           '<div class="trophy-art" data-tier="'+(tier%4)+'"><img loading="lazy" src="trophies/badges/'+trophy.id+'.webp" alt="" width="112" height="112"></div>'+
           '<div class="trophy-body"><h3>'+esc(trophy.label)+'</h3><p>'+esc(trophy.description)+'</p>'+
           '<p class="trophy-state">'+icon(trophy.earned?'circle-check':'lock-keyhole')+
-          (trophy.earned?'Obtenu':show(trophy.value)+' / '+show(trophy.goal))+'</p>'+
+          (claimed?'Validé · +25 pts':trophy.earned?'Prêt à valider':show(trophy.value)+' / '+show(trophy.goal))+'</p>'+
+          (trophy.earned&&!claimed?'<button class="button outline claim-trophy" type="button" data-action="adventure-claim" data-id="'+key+'">Valider · +25 pts</button>':'')+
           '<progress aria-label="'+esc(trophy.label)+'" value="'+Math.min(trophy.goal,trophy.value)+'" max="'+trophy.goal+'"></progress></div></li>';
       }).join('')+'</ol></details>').join('')+
     '<p class="muted trophy-notes">Les horaires suivent l’heure locale du départ. Pour les sorties entre Woofeurs, ouvre le partage précis d’un autre Woofeur et balade-toi à ses côtés pendant 5 minutes. Les surfaces sont estimées, chaque m² est compté une seule fois.</p></section>';

@@ -436,3 +436,37 @@
 .dog-unlocked-title[data-dog-title="explorer"] { color:#283d69; background:linear-gradient(100deg,#e1f3ff,#dedaff); border:1px solid #aeb9ea; }
 .dog-unlocked-title[data-dog-title="legend"] { color:#ffebb4; background:linear-gradient(110deg,#5d3156,#583b23); border:1px solid #dcb168; }
 .dog-unlocked-title[data-dog-title]::before { content:"✦"; margin-inline-end:.4em; }
+
+[data-dog-background="blossom"] { --dog-bg-image:url("dog-decor/blossom.webp"); }
+[data-dog-background="alpine"] { --dog-bg-image:url("dog-decor/alpine.webp"); }
+[data-dog-background="dunes"] { --dog-bg-image:url("dog-decor/dunes.webp"); }
+[data-dog-background="storm"] { --dog-bg-image:url("dog-decor/storm.webp"); }
+[data-dog-background="redwoods"] { --dog-bg-image:url("dog-decor/redwoods.webp"); }
+[data-dog-background="frost"] { --dog-bg-image:url("dog-decor/frost.webp"); }
+[data-dog-background="lavender"] { --dog-bg-image:url("dog-decor/lavender.webp"); }
+[data-dog-background="highlands"] { --dog-bg-image:url("dog-decor/highlands.webp"); }
+[data-dog-background="autumn"] { --dog-bg-image:url("dog-decor/autumn.webp"); }
+[data-dog-background="cascade"] { --dog-bg-image:url("dog-decor/cascade.webp"); }
+[data-dog-background="skyline"] { --dog-bg-image:url("dog-decor/skyline.webp"); }
+[data-dog-background="moon-meadow"] { --dog-bg-image:url("dog-decor/moon-meadow.webp"); }
+
+[data-dog-frame="copper"] { --generated-dog-frame:url("dog-decor/frame-copper.webp"); }
+[data-dog-frame="silver"] { --generated-dog-frame:url("dog-decor/frame-silver.webp"); }
+[data-dog-frame="gold"] { --generated-dog-frame:url("dog-decor/frame-gold.webp"); }
+:is(.dog-profile,.friend-profile,.dog-cosmetic-sample)[data-dog-frame]::before {
+  padding:0; background:none; box-shadow:none; mask:none; border:24px solid transparent;
+  border-image:var(--generated-dog-frame) 58 stretch;
+}
+.dog-profile-head { justify-content:flex-end; }
+.dog-profile-tools { display:flex; gap:6px; justify-content:flex-end; }
+.dog-profile-tools .icon-button { background:#fff9e9; }
+.dog-profile-tools .dog-icon { width:20px; height:20px; }
+.dog-portrait-trigger { position:relative; border:0; background:none; padding:0; width:max-content; border-radius:24px; }
+.dog-portrait-trigger .dog-profile-avatar { margin:0; }
+.dog-portrait-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
+.dog-territory-area { display:flex; gap:.45rem; flex-wrap:wrap; margin-top:.6rem; }
+.dog-unlocked-title[data-dog-title]::before { content:none; }
+.dog-unlocked-title:is([data-dog-title="pisseur"],[data-dog-title="fountain"],[data-dog-title="hydrant"]) { color:#174f71; background:#deefff; border:1px solid #9ed1e6; }
+.dog-unlocked-title:is([data-dog-title="conqueror"],[data-dog-title="patrol"],[data-dog-title="mud"]) { color:#663221; background:#ffe5bd; border:1px solid #ddb072; }
+.dog-unlocked-title:is([data-dog-title="sniffer"],[data-dog-title="squirrel"]) { color:#2d4d31; background:#e2f1ca; border:1px solid #a7c287; }
+.dog-unlocked-title:is([data-dog-title="nap"],[data-dog-title="moon-paw"]) { color:#453367; background:#e9defb; border:1px solid #c1a8e0; }

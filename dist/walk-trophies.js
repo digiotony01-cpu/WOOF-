@@ -54,7 +54,7 @@ function localStart(timestamp,offset) {
 }
 
 // Integrate the union of horizontal slices through the circles in metre-wide steps.
-function circleArea(circles) {
+function circleArea(circles,dogId) {
   const meterDegrees=111_195;
   const events=circles.flatMap(circle=>[
     {y:circle.lat*meterDegrees-circle.radius,circle,enter:true},
@@ -76,9 +76,21 @@ function circleArea(circles) {
           const center=(circle.lng+180)*longitudeScale;
           const half=Math.sqrt(Math.max(0,circle.radius**2-(y-circle.lat*meterDegrees)**2));
           const left=center-half,right=center+half;
-          intervals.push([Math.max(0,left),Math.min(circumference,right)]);
-          if(left<0) intervals.push([circumference+left,circumference]);
-          if(right>circumference) intervals.push([0,right-circumference]);
+          intervals.push([Math.max(0,left),Math.min(circumference,right),circle]);
+          if(left<0) intervals.push([circumference+left,circumference,circle]);
+          if(right>circumference) intervals.push([0,right-circumference,circle]);
+        }
+        if(dogId!==undefined) {
+          const edges=intervals.flatMap(([l,r])=>[l,r]).sort((a,b)=>a-b);
+          for(let index=1;index<edges.length;index++) {
+            const middle=(edges[index-1]+edges[index])/2;
+            let owner;
+            for(const [left,right,circle] of intervals) {
+              if(left<=middle&&middle<right&&(!owner||circle.order>owner.order)) owner=circle;
+            }
+            if(owner?.dogId===dogId) area+=(edges[index]-edges[index-1])*step;
+          }
+          continue;
         }
         intervals.sort((a,b)=>a[0]-b[0]);
         let end=0;
@@ -93,6 +105,12 @@ function circleArea(circles) {
     previous=event.y;
   }
   return Math.round(area);
+}
+
+export function markedArea(marks,dogId) {
+  const circles=marks.filter(point=>validPosition(point)&&Math.abs(point.lat)<89.99)
+    .map((point,order)=>({...point,order,radius:(point.diameter??10)/2}));
+  return circleArea(circles,dogId);
 }
 
 function territoryStats(walks) {

@@ -15,13 +15,13 @@
 })();
 </script>
 <link rel="icon" href="woof-192.png?v=48"><link rel="apple-touch-icon" href="woof-192.png?v=48"><link rel="manifest" href="manifest.webmanifest?v=48">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=48"><link rel="stylesheet" href="outings.css?v=48"><link rel="stylesheet" href="walk.css?v=60">
-<link rel="stylesheet" href="adventures.css?v=60"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=60"><link rel="stylesheet" href="help.css?v=48"><link rel="stylesheet" href="map.css?v=48">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=48"><link rel="stylesheet" href="outings.css?v=48"><link rel="stylesheet" href="walk.css?v=61">
+<link rel="stylesheet" href="adventures.css?v=61"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=61"><link rel="stylesheet" href="help.css?v=48"><link rel="stylesheet" href="map.css?v=48">
 <link rel="stylesheet" href="photos.css?v=48"><link rel="stylesheet" href="experience.css?v=48">
 <link rel="stylesheet" href="launch.css?v=48"><link rel="stylesheet" href="directory.css?v=48">
 <link rel="stylesheet" href="experiences.css?v=48">
 <script src="launch.js?v=48" type="module"></script>
-<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=60" type="module"></script>
+<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=61" type="module"></script>
 </head>
 <body>
 <div id="launch-screen" class="launch-screen">
@@ -64,8 +64,8 @@
     <section id="map-page" class="page" hidden>
       <section class="launch-hero" aria-labelledby="launch-title">
         <div class="launch-content">
-          <h1 id="launch-title">On <span>sort<em>&nbsp;?</em></span></h1>
-          <p>Une balade près de toi, au rythme de ton chien.</p>
+          <h1 id="launch-title">Explorer<span>.</span></h1>
+          <p>Parcours, territoires et lieux utiles autour de toi.</p>
         </div>
         <picture class="launch-visual">
           <source media="(max-width: 690px)" srcset="woof-run-mobile-480.webp?v=48 480w, woof-run-mobile-900.webp?v=48 900w" sizes="calc(100vw - 26px)" width="900" height="675">
@@ -73,15 +73,15 @@
         </picture>
         <div class="actions launch-actions">
           <button type="button" class="button bright" data-action="home-find"><i data-icon="compass" aria-hidden="true"></i> Trouver une balade</button>
-          <button type="button" class="button launch-gps" id="home-walk-start" data-action="home-gps"><i data-icon="locate-fixed" aria-hidden="true"></i> <span>Commencer ma balade</span></button>
+          <button type="button" class="button launch-gps" hidden id="home-walk-start" data-action="home-gps"><i data-icon="locate-fixed" aria-hidden="true"></i> <span>Commencer ma balade</span></button>
           <button type="button" class="button launch-explore" data-action="home-explore"><i data-icon="hexagon" aria-hidden="true"></i> Explorer en 3D</button>
         </div>
       </section>
-      <section class="experience-entry" aria-labelledby="experience-entry-title">
+      <section class="experience-entry" hidden aria-labelledby="experience-entry-title">
         <div><h2 id="experience-entry-title">La balade dont ton chien est le héros</h2><p>Choisis un départ, puis laisse son rythme guider la suite.</p></div>
         <button class="button bright" type="button" data-page="experiences"><i data-icon="paw-print" aria-hidden="true"></i> Découvrir les expériences</button>
       </section>
-      <section class="panel home-outing" aria-labelledby="home-outing-heading">
+      <section class="panel home-outing" hidden aria-labelledby="home-outing-heading">
         <h2 id="home-outing-heading" tabindex="-1">Ta prochaine balade</h2>
         <div id="home-shortcuts" class="home-shortcuts" hidden></div>
         <div id="home-outing"></div>
@@ -125,7 +125,7 @@
                   <button data-action="map-style" data-style="plan" aria-pressed="false">Plan</button>
                   <button class="map-explore-button" type="button" data-explore-toggle aria-pressed="false" aria-controls="map-explore" disabled><i data-icon="hexagon" aria-hidden="true"></i> Vue 3D</button>
                 </div>
-                <div class="map-theme-switch map-avatar-switch" role="group" aria-label="Avatar sur la carte">
+                <div class="map-theme-switch map-avatar-switch" hidden role="group" aria-label="Avatar sur la carte">
                   <button data-action="map-avatar" data-avatar="dog" aria-pressed="true"><i data-icon="dog" aria-hidden="true"></i> Mon chien</button>
                   <button data-action="map-avatar" data-avatar="person" aria-pressed="false"><i data-icon="user-round" aria-hidden="true"></i> Moi</button>
                 </div>
@@ -196,10 +196,10 @@
               <button class="button outline" type="button" data-directory-more hidden>Afficher plus de lieux</button>
               <p class="directory-source" hidden><a href="https://missionmuseaux.fr/aide/sources-des-donnees" target="_blank" rel="noopener noreferrer">Mission Museaux</a>, <a href="https://www.data.gouv.fr/datasets/localisations-des-magasins-dans-openstreetmap" target="_blank" rel="noopener noreferrer">magOSM</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap et ses contributeurs</a>, Insee Sirene et Service-Public.fr (DILA). <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a> · <span class="directory-attribution-date"></span>. Couverture variable. Vérifie l’entrée et les horaires avant de partir.</p>
             </section>
-            <div class="map-footer"><div><span class="map-status" id="map-status">Zones de démonstration</span><p id="map-location-status" class="map-location-status" hidden></p><p data-explore-status class="map-location-status" role="status" hidden></p><p class="map-location-status" role="status" data-sense-map-status hidden></p></div><button class="map-rules-button" data-action="map-rules" aria-haspopup="dialog">Règles du jeu</button></div>
+            <div class="map-footer"><div><span class="map-status" id="map-status">Territoires</span><p id="map-location-status" class="map-location-status" hidden></p><p data-explore-status class="map-location-status" role="status" hidden></p><p class="map-location-status" role="status" data-sense-map-status hidden></p></div><button class="map-rules-button" data-action="map-rules" aria-haspopup="dialog">Règles du jeu</button></div>
           </section>
         </div>
-        <aside class="map-aside" aria-label="Idées de sortie et activité">
+        <aside class="map-aside" hidden aria-label="Idées de sortie et activité">
           <div class="dashboard">
             <section class="panel adventure-teaser" aria-labelledby="adventure-teaser-title">
               <div class="adventure-teaser-head"><span class="adventure-teaser-icon"><i data-icon="sparkles" aria-hidden="true"></i></span>

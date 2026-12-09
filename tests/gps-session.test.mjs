@@ -1,3 +1,4 @@
+import {adventureCalendar} from '../dist/daily-adventures.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,resumeGps,simulationMode,walkElapsed} from '../dist/gps-session.js';
@@ -72,7 +73,11 @@ test('a resumed local walk rejects stale writers and is saved once after recover
     assert.equal(first.walks[0].elapsed,30_000);
     assert.equal(first.walks[0].recorder,undefined);
     assert.equal(again.walks.length,1);
-    assert.ok(rewardProgress(again.rewards).points>=20);
+    assert.equal(rewardProgress(again.rewards).points,0);
+    const ready=adventureCalendar(again,now).days.find(day=>day.ready);
+    assert.ok(ready);
+    assert.equal(rewardProgress(demoApi('rewards/claim','POST',{key:ready.key}).rewards).points,25);
+    assert.equal(rewardProgress(demoApi('rewards/claim','POST',{key:ready.key}).rewards).points,25);
     assert.equal(JSON.parse(records.get(localProfileKey)).draft,null);
   } finally {Date.now=originalNow;}
 });
