@@ -29,18 +29,17 @@ function bindOpeningScene(returning=false) {
   mascotWelcome.mountSplash(intro.querySelector('.launch-mark'));
   window.addEventListener('woof:intro-timeout',dismiss,{signal});
 
-  intro.addEventListener('animationend', event => {
-    if (event.target === intro) dismiss();
-  }, {signal});
-  intro.querySelector('button').addEventListener('click', event => {
+  const enter=intro.querySelector('button');
+  enter.addEventListener('click', event => {
     playLaunchCue(event.isTrusted);
     dismiss();
   }, {signal});
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') dismiss();
-  }, {signal});
-  document.addEventListener('focusin', event => {
-    if (!intro.contains(event.target)) dismiss();
+    if(event.key==='Tab') {
+      event.preventDefault();
+      enter.focus({preventScroll:true});
+    }
   }, {signal});
   playLaunchCue();
 }

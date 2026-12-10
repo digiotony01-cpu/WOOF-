@@ -916,6 +916,10 @@ body[data-walk-fullscreen] .shell { display: block; }
   isolation: isolate;
   background: var(--soft);
 }
+body[data-walk-fullscreen] .gps-walk #live-walk-map .map-dog-model {
+  --dog-size:clamp(103px,32vw,145px);
+  width:clamp(35px,calc(var(--dog-size) * var(--dog-zoom,1)),min(184px,37dvh));
+}
 .gps-walk #live-walk-map {
   position: absolute;
   inset: 0;
