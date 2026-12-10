@@ -122,6 +122,7 @@ function pageFromHash() {
 }
 
 let me=null, page=pageFromHash(), layers={territories:true,landmarks:true}, draft=null, watch=null, last=null;
+let exploreGpsHidden=false,exploreGpsRequest,walkLocationAuthorized=false;
 let incomingFriend=hosted?friendFromHash(location.hash):undefined;
 let tileError=false, noticeTimer, refreshVersion=0, activeMap, walkTrace, markReplay, openingWalk;
 let selectedCity=openingCity;
@@ -436,6 +437,8 @@ function render() {
     const view=exploreSection();
     document.body.dataset.exploreView=view;
     $('#explore-view-title').textContent=view==='services'?'Lieux utiles':'Explorer la carte';
+    const locationPrompt=$('#explore-gps-permission');
+    if(locationPrompt) locationPrompt.hidden=view!=='territories'||exploreGpsHidden;
     if(view==='services') {
       if($('#directory-panel').hidden) directory.open();
     } else directory.close();
@@ -1105,7 +1108,9 @@ function walkHome() {
     (walkBackground.id==='park'?'':'<div class="walk-home-backdrop" aria-hidden="true"><img src="'+walkBackground.image+'" alt="" fetchpriority="high"></div>')+
     '<div class="walk-home-controls"><button class="walk-start-button" type="button" data-action="start"'+(dog?'':' disabled')+
     '>'+icon('dog-paw')+'<span>Lancer la promenade</span></button>'+
-    '<div class="walk-home-dogs">'+walkDogControls(false)+'</div></div>'+
+    '<div class="walk-home-dogs">'+walkDogControls(false)+'</div>'+
+    (!nativeLocation&&!walkLocationAuthorized?'<div class="walk-location-action">'+
+      action('authorize-walk-location','Autoriser ma position','outline','locate-fixed')+'</div>':'')+'</div>'+
     '<div class="walk-home-actions">'+action('walk-backgrounds','Changer le fond','outline','sparkles')+
       '<button class="button outline" type="button" data-page="test-3d">'+icon('hexagon')+'Test 3D</button></div></section>';
 }
@@ -1120,7 +1125,7 @@ function gpsWalkPage() {
     '<div class="walk-gps-waiting-card">'+
     '<h3 id="walk-gps-waiting-title" role="status">Recherche de ta position…</h3>'+
     '<p id="walk-gps-waiting-detail"></p>'+
-    '<div class="actions">'+action('walk-gps-retry','Réessayer le GPS','primary')+
+    '<div class="actions">'+action('walk-gps-retry',deviceGps()?'Réessayer le GPS':'Autoriser ma position','primary')+
       action('walk-gps-help','Aide GPS')+'</div></div></section>'+
     '<div class="gps-walk-top">'+tabs+
     '<div class="gps-walk-map-actions"><button class="button outline walk-test-zone" type="button" data-action="test-territory" aria-pressed="'+
@@ -1448,7 +1453,7 @@ async function browserGpsPermission() {
 function openGpsHelp() {
   const reason={
     denied:deviceGps()?'Autorise WOOF à utiliser la position dans les réglages du téléphone.':
-      'Vérifie que la localisation est activée sur ton appareil. Dans les autorisations du site WOOF, choisis « Autoriser » pour la localisation.',
+      'Le navigateur a refusé la demande. Ouvre les autorisations du site WOOF près de l’adresse et remets la localisation sur « Demander » ou « Autoriser » si l’option apparaît.',
     prompt:'Touche « Reprendre la balade » puis accepte la demande de localisation du navigateur.',
     unavailable:'Vérifie que la localisation est activée sur ton appareil. Si elle est déjà active, essaie dans un endroit dégagé.',
     timeout:'Le téléphone cherche encore ta position. Garde WOOF à l’écran et essaie dans un endroit dégagé.',
@@ -1457,12 +1462,23 @@ function openGpsHelp() {
     'Si ton téléphone te demande une autorisation, choisis « Autoriser » ou « Pendant l’utilisation ».');
   modal('Localisation de la balade','<p>WOOF utilise le GPS pour placer ton chien, dessiner le trajet et calculer la distance.</p>'+
     '<p>'+escape(reason)+'</p><div class="actions walk-confirm-actions">'+
-    (gpsIssue?action('walk-gps-retry',draft?.paused?'Reprendre la balade':'Réessayer le GPS','primary'):'')+
+    (gpsIssue?action('walk-gps-retry',deviceGps()?'Réessayer le GPS':'Autoriser ma position','primary'):'')+
     action('close','Fermer')+'</div>');
+}
+function openGpsBrowserHelp() {
+  modal('Débloquer la localisation',
+    '<p>Ton navigateur a refusé l’accès à ta position pour ce site.</p>'+
+    '<p>Dans les infos du site WOOF, à gauche de l’adresse, remets la localisation sur « Demander » ou « Autoriser » si ce réglage apparaît. Retourne ensuite sur WOOF et touche « Autoriser ma position ».</p>'+
+    '<p>Si le réglage du site est introuvable, ouvre cette même adresse directement dans Safari ou dans un autre navigateur.</p>'+
+    '<label>Adresse à copier<input dir="ltr" readonly value="'+escape(location.href)+'"></label>');
 }
 function oneFix() {
   if(!navigator.geolocation) return Promise.reject(new Error('Ouvre WOOF dans ton navigateur pour utiliser la localisation.'));
-  return new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,e=>reject(new Error(gpsError(e))),gpsOptions));
+  return new Promise((resolve,reject)=>{
+    const fail=error=>reject(new Error(gpsError(error),{cause:error}));
+    try {navigator.geolocation.getCurrentPosition(resolve,fail,gpsOptions);}
+    catch(error) {fail(error);}
+  });
 }
 const fix = p => ({lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy,t:Math.round(p.timestamp)});
 function updateArea(name) {
@@ -1521,21 +1537,32 @@ function openExploreSection(view) {
   else render();
   window.scrollTo({top:0,behavior:'instant'});
 }
-async function locateExplore() {
+function locateExplore() {
   const status=$('#explore-gps-status');
-  status.hidden=false;
-  status.textContent='Recherche de ta position…';
-  try {
-    const position=fix(await oneFix());
-    if(page!=='map'||exploreSection()!=='territories') return;
+  const panel=$('#explore-gps-permission')??status;
+  const unlock=$('#explore-gps-unlock');
+  exploreGpsHidden=false;
+  panel.hidden=false;
+  if(exploreGpsRequest) return exploreGpsRequest;
+  if(unlock) unlock.hidden=true;
+  status.textContent='Autorise l’accès si ton navigateur te le demande…';
+  exploreGpsRequest=oneFix().then(raw=>{
+    if(exploreGpsHidden||page!=='map'||exploreSection()!=='territories') return;
+    const position=fix(raw);
     if(!validPosition(position)) throw new Error('Position indisponible.');
+    walkLocationAuthorized=true;
     updateArea('Autour de toi');
     map.setView([position.lat,position.lng],16,{animate:false});
-    status.hidden=true;
+    exploreGpsHidden=true;
+    panel.hidden=true;
     territories();
-  } catch(error) {
-    status.textContent=error.message+' Touche le bouton de recentrage pour réessayer.';
-  }
+  }).catch(error=>{
+    if(exploreGpsHidden||page!=='map'||exploreSection()!=='territories') return;
+    const blocked=browserGpsIssue(error.cause)==='denied';
+    status.textContent=blocked?'Le navigateur a refusé la demande de localisation.':error.message;
+    if(unlock) unlock.hidden=!blocked;
+  }).finally(()=>{exploreGpsRequest=undefined;});
+  return exploreGpsRequest;
 }
 function renderHomeShortcuts() {
   const root=$('#home-shortcuts');
@@ -2213,6 +2240,7 @@ function watchGPS() {
   function onError(error) {
     if(generation!==watchGeneration||!draft) return;
     const issue=browserGpsIssue(error);
+    if(issue==='denied') walkLocationAuthorized=false;
     if(issue!=='denied'&&localGps()&&(gpsFix||walkApproximate)) return;
     gpsIssue=issue;
     if(gpsIssue==='denied'&&localGps()) suspendGps(gpsMessages[gpsIssue]);
@@ -2611,7 +2639,7 @@ function tick() {
     const title=$('#walk-gps-waiting-title');
     const detail=$('#walk-gps-waiting-detail');
     const message=gpsIssue?gpsMessages[gpsIssue]:draft.paused?'Promenade en pause':'Recherche de ta position…';
-    const instruction=gpsIssue==='denied'?'Autorise la position précise dans les réglages de WOOF ou de ton navigateur, puis réessaie.':
+    const instruction=gpsIssue==='denied'?'Touche « Autoriser ma position » pour redemander l’accès, ou « Aide GPS » si le navigateur le bloque.':
       gpsIssue?'Active la localisation de ton téléphone et réessaie dans un endroit dégagé.':
       'Autorise la localisation si ton téléphone te le demande.';
     if(title.textContent!==message) title.textContent=message;
@@ -3290,10 +3318,14 @@ const handlers={
     sync();
     openDogForm();
   },
-  'explore-territories':async()=>{
-    openExploreSection('territories');
-    await locateExplore();
+  'explore-territories':()=>openExploreSection('territories'),
+  'locate-explore':locateExplore,
+  'explore-no-gps':()=>{
+    exploreGpsHidden=true;
+    $('#explore-gps-permission').hidden=true;
+    $('.map-locate').focus({preventScroll:true});
   },
+  'gps-browser-help':openGpsBrowserHelp,
   'explore-services':()=>openExploreSection('services'),
   'explore-back':()=>openExploreSection('menu'),
   locate:async()=>{
@@ -3662,17 +3694,44 @@ const handlers={
     followWalkPosition(true);
   },
   'walk-gps-help':openGpsHelp,
+  'authorize-walk-location':async()=>{
+    try {
+      await oneFix();
+      walkLocationAuthorized=true;
+      if(page==='walk'&&!draft) {
+        $('[data-action="authorize-walk-location"]')?.closest('.walk-location-action')?.remove();
+        notice('Localisation prête. Tu peux lancer la promenade.');
+      }
+    } catch(error) {
+      if(page!=='walk'||draft) return;
+      if(browserGpsIssue(error.cause)==='denied') openGpsBrowserHelp();
+      else notice(error.message);
+    }
+  },
   'walk-gps-retry':async()=>{
-    if($('#dialog').open) $('#dialog').close();
     if(!localGps()||draft.ended||savingWalk||document.hidden) return;
-    if(draft.paused) return resumeLocalGps();
-    if(deviceGps()) return;
-    stopWatch();
-    gpsIssue=undefined;
-    gpsSignal='searching';
-    draft.gap=true;
-    watchGPS();
-    tick();
+    const current=draft;
+    if(deviceGps()) {
+      if($('#dialog').open) $('#dialog').close();
+      if(current.paused) return resumeLocalGps();
+      return;
+    }
+    let position;
+    try {position=fix(await oneFix());}
+    catch(error) {
+      if(draft!==current||page!=='walk') return;
+      if(browserGpsIssue(error.cause)==='denied') openGpsBrowserHelp();
+      else notice(error.message);
+      return;
+    }
+    if(draft!==current||page!=='walk'||document.hidden||current.ended||savingWalk) return;
+    if($('#dialog').open) $('#dialog').close();
+    if(current.paused) await resumeLocalGps();
+    else {
+      // An active, healthy watch can use the fresh position without restarting.
+      if(watch===null) watchGPS();
+    }
+    if(draft?.id===current.id&&!draft.paused) addPoint(position);
   },
   'fit-walk-map':()=>{
     if(!activeMap||!draft?.routePlan) return;

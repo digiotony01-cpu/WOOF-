@@ -812,6 +812,8 @@ body[data-walk-home] #active-walk-shortcut { position: relative; z-index: 4; }
   border-color: #fff5;
 }
 .walk-home-actions .button img { filter: brightness(0) invert(1); }
+.walk-location-action { display:flex; justify-content:center; margin-top:8px; }
+.walk-location-action .button { background:#fffbea; color:#204633; border-color:#20463355; }
 @media (max-width:900px) {
   .walk-home-actions { bottom: calc(76px + env(safe-area-inset-bottom)); }
   body[data-walk-home] #detail-page { padding-bottom: 65px; }

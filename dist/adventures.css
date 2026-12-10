@@ -390,12 +390,12 @@
 
 #map-page .explore-menu-title,#map-page .explore-menu,#map-page .explore-inner-head { display:none; }
 body[data-explore-view="menu"] #map-page :is(.explore-menu-title,.explore-menu) { display:grid; }
-body[data-explore-view="menu"] #map-page :is(.map-grid,#explore-gps-status) { display:none; }
+body[data-explore-view="menu"] #map-page :is(.map-grid,#explore-gps-permission) { display:none; }
 body[data-explore-view="territories"] #map-page .explore-inner-head,body[data-explore-view="services"] #map-page .explore-inner-head {
   display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-block:0 12px;
 }
 body[data-explore-view="territories"] #map-page .map-grid,body[data-explore-view="services"] #map-page .map-grid { display:block; }
-body[data-explore-view="services"] #map-page :is(.map-heading,.map-controls,.map-wrap,.map-footer,#explore-gps-status) { display:none; }
+body[data-explore-view="services"] #map-page :is(.map-heading,.map-controls,.map-wrap,.map-footer,#explore-gps-permission) { display:none; }
 body[data-explore-view="services"] #map-page .map-card { border:0; background:none; box-shadow:none; }
 body[data-explore-view="territories"] #map-page .map-toolbar { justify-content:flex-end; }
 
@@ -445,11 +445,20 @@ body[data-explore-view="territories"] #map-page .explore-inner-head {
   position:fixed; z-index:610; inset:max(10px,env(safe-area-inset-top)) 58px auto 10px; align-items:center;
   gap:8px; margin:0; pointer-events:none; flex-wrap:nowrap;
 }
-body[data-explore-view="territories"] .explore-inner-head button { pointer-events:auto; background:#fffbea; white-space:nowrap; padding:7px; }
-body[data-explore-view="territories"] .explore-inner-head h1 { width:max-content; padding:8px 10px; border-radius:12px; background:#fffbeaf0; font-size:clamp(.85rem,3vw,1.3rem); margin:0; }
-body[data-explore-view="territories"] #map-page .map-locate { position:fixed; z-index:612; top:max(10px,env(safe-area-inset-top)); right:10px; background:#fffbea; }
-body[data-explore-view="territories"] #explore-gps-status:not([hidden]) { position:fixed; z-index:610; inset:60px 10px auto;
-  width:fit-content; padding:7px 10px; border-radius:12px; background:#fffbea; color:#204633; }
+body[data-explore-view="territories"] .explore-inner-head button { pointer-events:auto; background:#fffbea; color:#204633; white-space:nowrap; padding:7px; }
+body[data-explore-view="territories"] .explore-inner-head h1 { width:max-content; padding:8px 10px; border-radius:12px; background:#fffbeaf0; color:#204633; font-size:clamp(.85rem,3vw,1.3rem); margin:0; }
+body[data-explore-view="territories"] #map-page .map-locate { position:fixed; z-index:612; top:max(10px,env(safe-area-inset-top)); right:10px; background:#fffbea; color:#204633; }
+body[data-explore-view="territories"] #map-page .map-locate img { filter:none; }
+#explore-gps-permission {
+  position:fixed; z-index:610; left:10px; right:10px; top:calc(max(10px,env(safe-area-inset-top)) + 53px);
+  width:min(440px,calc(100% - 20px)); padding:12px; border-radius:15px; background:#fffbea; color:#204633;
+  box-shadow:0 6px 20px #142d2966;
+}
+#explore-gps-status { margin:0; font-size:.9rem; }
+#explore-gps-permission .actions { margin-top:7px; display:flex; flex-wrap:wrap; gap:5px; }
+#explore-gps-permission .button { min-height:42px; padding:4px 10px; font-size:.82rem; }
+#explore-gps-permission .button.primary { background:#126250; color:#fff; }
+#explore-gps-permission .button.outline { background:transparent; color:#204633; border-color:#20463355; }
 .directory-filters,.directory-town-form,.directory-options { display:grid; gap:5px; }
 .directory-town-form>div { display:flex; gap:8px; }
 .directory-town-form input { min-width:0; flex:1; }

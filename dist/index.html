@@ -15,8 +15,8 @@
 })();
 </script>
 <link rel="icon" href="woof-192.png?v=48"><link rel="apple-touch-icon" href="woof-192.png?v=48"><link rel="manifest" href="manifest.webmanifest?v=48">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=48"><link rel="stylesheet" href="outings.css?v=48"><link rel="stylesheet" href="walk.css?v=62">
-<link rel="stylesheet" href="adventures.css?v=67"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=67"><link rel="stylesheet" href="help.css?v=48"><link rel="stylesheet" href="map.css?v=48">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=48"><link rel="stylesheet" href="outings.css?v=48"><link rel="stylesheet" href="walk.css?v=68">
+<link rel="stylesheet" href="adventures.css?v=68"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=67"><link rel="stylesheet" href="help.css?v=48"><link rel="stylesheet" href="map.css?v=48">
 <link rel="stylesheet" href="photos.css?v=48"><link rel="stylesheet" href="experience.css?v=48">
 <link rel="stylesheet" href="launch.css?v=48"><link rel="stylesheet" href="directory.css?v=48">
 <link rel="stylesheet" href="experiences.css?v=48">
@@ -91,7 +91,7 @@
           return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
         };
       }
-      await import('./app.js?v=67'+(retryStamp?'&woof-reload='+encodeURIComponent(retryStamp):''));
+      await import('./app.js?v=68'+(retryStamp?'&woof-reload='+encodeURIComponent(retryStamp):''));
     } catch(error) {
       console.error('Démarrage WOOF',error);
       showRecovery(error instanceof TypeError&&/fetch|import|MIME/i.test(error.message)?'FICHIERS':'APP');
@@ -160,7 +160,14 @@
         <button class="adventure-menu-entry" type="button" data-action="explore-services"><img class="menu-art" alt="" src="menu-art/services.webp"><span><strong>Lieux utiles</strong><small>Refuges, soins et services près d’une commune.</small></span><b aria-hidden="true">›</b></button>
       </nav>
       <div class="explore-inner-head"><button class="button outline" type="button" data-action="explore-back">← Retour à Explorer</button><h1 id="explore-view-title"></h1></div>
-      <p id="explore-gps-status" class="muted" role="status" hidden></p>
+      <section id="explore-gps-permission" aria-label="Localisation de la carte" hidden>
+        <p id="explore-gps-status" role="status">Affiche les territoires autour de ta position.</p>
+        <div class="actions">
+          <button class="button primary" type="button" data-action="locate-explore">Autoriser ma position</button>
+          <button class="button outline" type="button" data-action="explore-no-gps">Plus tard</button>
+          <button class="button outline" id="explore-gps-unlock" type="button" data-action="gps-browser-help" hidden>Débloquer l’autorisation</button>
+        </div>
+      </section>
       <section class="launch-hero" hidden aria-labelledby="launch-title">
         <div class="launch-content">
           <h1 id="launch-title">Explorer<span>.</span></h1>
