@@ -19,7 +19,27 @@ const distance=walks=>walks.reduce((sum,walk)=>sum+(walk.trackDistance??walk.met
 const points=(walks,where)=>walks.reduce((sum,walk)=>sum+(walk.territoryPoints??[]).filter(where).length,0);
 const events=(activity,kind)=>activity.filter(entry=>entry.kind===kind).length;
 
+const differentDays=walks=>new Set(walks.map(walk=>walk.day)).size;
+const startsBetween=(walks,from,to)=>walks.filter(walk=>walk.hour>=from&&walk.hour<to).length;
+
 export const bonusDefinitions = {
+  'rot-double':['Deux tours de laisse',2,45,'Enregistre 2 balades aujourd’hui.',walks=>walks.length],
+  'rot-dawn':['La truffe à l’aube',1,40,'Démarre une balade entre 5 h et 7 h, aujourd’hui.',walks=>startsBetween(walks,5,7)],
+  'rot-mile':['Le kilomètre des truffes',1000,30,'Parcours 1 km aujourd’hui, toutes balades confondues.',distance,'distance'],
+  'rot-marks':['Double signature',2,35,'Marque 2 territoires pendant tes balades du jour.',walks=>points(walks,()=>true)],
+  'rot-late':['Les pattes de minuit',1,45,'Démarre une balade entre 22 h et minuit, aujourd’hui.',walks=>startsBetween(walks,22,24)],
+  'rot-story':['Une story qui a du chien',1,35,'Partage une story de balade aujourd’hui depuis son récap.',(_,activity)=>events(activity,'story')],
+  'rot-brunch':['Le brunch des truffes',1,30,'Démarre une balade entre 8 h et 11 h, aujourd’hui.',walks=>startsBetween(walks,8,11)],
+  'rot-three':['Le triplé des pattes',3,55,'Enregistre 3 balades aujourd’hui.',walks=>walks.length],
+  'rot-lunch':['La pause croquettes',1,30,'Démarre une balade entre midi et 14 h, aujourd’hui.',walks=>startsBetween(walks,12,14)],
+  'rot-long':['Trois bornes et une truffe',3000,45,'Parcours 3 km aujourd’hui, toutes balades confondues.',distance,'distance'],
+  'rot-public':['Sur la carte',1,40,'Partage un marquage sur la carte WOOF pendant une balade aujourd’hui.',walks=>points(walks,mark=>Boolean(mark.publicId))],
+  'rot-contested':['Qui va à la chasse…',1,60,'Reprends une partie du territoire d’un autre Woofeur aujourd’hui.',walks=>points(walks,mark=>Boolean(mark.contested))],
+  'rot-evening':['Les pattes au crépuscule',1,35,'Démarre une balade entre 18 h et 20 h, aujourd’hui.',walks=>startsBetween(walks,18,20)],
+  'rot-friend':['Truffe à truffe',1,55,'Ajoute un chien dans Amis. L’invitation doit être acceptée aujourd’hui.',(_,activity)=>events(activity,'friend')],
+  'week-four-days':['Quatre jours dehors',4,90,'Enregistre une balade sur 4 jours différents cette semaine.',differentDays],
+  'week-eight-km':['Le grand détour',8000,100,'Parcours 8 km au total cette semaine.',distance,'distance'],
+  'week-five-walks':['Cinq sorties, quatre pattes',5,85,'Enregistre 5 balades cette semaine.',walks=>walks.length],
   'week-walks':['Le triple Woof',3,50,'Enregistre 3 balades cette semaine.',walks=>walks.length],
   'week-territory':['Trois signatures sur la carte',3,75,'Marque 3 territoires pendant tes balades de la semaine.',walks=>points(walks,()=>true)],
   'week-distance':['Le rallye des 5 km',5000,75,'Parcours 5 km au total cette semaine.',distance,'distance'],
@@ -36,6 +56,18 @@ export const bonusDefinitions = {
   'month-public':['Le domaine sur la carte',5,125,'Partage 5 marquages sur la carte WOOF pendant tes balades du mois.',walks=>points(walks,mark=>Boolean(mark.publicId))],
   'month-friend':['Un copain de plus',1,100,'Ajoute un chien dans Amis. Le défi compte une fois l’invitation acceptée.',(_,activity)=>events(activity,'friend')],
 };
+
+const dailyRotation=[
+  'rot-double','rot-dawn','rot-mile','rot-marks','rot-late','rot-story','rot-brunch',
+  'rot-long','rot-lunch','rot-three','rot-public','rot-contested','rot-evening','rot-friend',
+];
+const weeklyRotation=[
+  ['week-walks','week-territory','week-sunday'],
+  ['week-four-days','week-distance','week-story'],
+  ['week-five-walks','week-double','week-eight-km'],
+];
+const firstMonday=Date.UTC(2026,11,7);
+const cyclingIndex=(value,length)=>((value%length)+length)%length;
 
 export function mergeAdventureActivity(previous,incoming) {
   const events=new Map();
@@ -66,15 +98,23 @@ export function adventureCalendar(profile,now=Date.now()) {
     const key='daily@'+day;
     return {key,day,label:dayName.format(day),claimed:awards.has(key),ready:day<=today&&walked.has(day),today:day===today};
   });
-  const challenges=Object.entries(bonusDefinitions).map(([id,[label,goal,points,description,count,unit]])=>{
-    const weekly=id.startsWith('week-');
-    const start=weekly?monday:month;
+  const weekIndex=Math.floor((monday-firstMonday)/(7*dayMs));
+  const weekly=weeklyRotation[cyclingIndex(weekIndex,weeklyRotation.length)];
+  const monthly=Object.keys(bonusDefinitions).filter(id=>id.startsWith('month-'));
+  const timed=new Set(['week-sunday','month-dawn','rot-dawn','rot-brunch','rot-lunch','rot-evening','rot-late']);
+  const activity=mergeAdventureActivity([],profile?.adventureActivity).filter(entry=>entry.at<=now);
+  function challenge(id,start,end) {
+    const [label,goal,points,description,count,unit]=bonusDefinitions[id];
     const key=id+'@'+start;
-    const period=day=>day>=start&&day<=today;
-    const useDeparture=id==='week-sunday'||id==='month-dawn';
-    const activity=(profile?.adventureActivity??[]).filter(entry=>entry.at<=now&&period(localDay(entry.at)));
-    const value=count(walks.filter(walk=>period(useDeparture?walk.startDay:walk.day)),activity);
-    return {key,label,goal,points,description,value,unit,weekly,claimed:awards.has(key),ready:value>=goal};
-  });
-  return {days,challenges};
+    const period=day=>day>=start&&day<=end;
+    const value=count(walks.filter(walk=>period(timed.has(id)?walk.startDay:walk.day)),
+      activity.filter(entry=>period(localDay(entry.at))));
+    return {key,label,goal,points,description,value,unit,weekly:id.startsWith('week-'),claimed:awards.has(key),ready:value>=goal};
+  }
+  const rotation=dailyRotation.slice(cyclingIndex(weekIndex,2)*7,cyclingIndex(weekIndex,2)*7+7);
+  const dailyChallenges=days.filter(day=>day.day<=today).map((day,index)=>({
+    ...challenge(rotation[index],day.day,day.day),today:day.today,dayLabel:day.label,
+  }));
+  const challenges=[...weekly.map(id=>challenge(id,monday,today)),...monthly.map(id=>challenge(id,month,today))];
+  return {days,challenges,dailyChallenges};
 }

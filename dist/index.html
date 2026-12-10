@@ -16,12 +16,12 @@
 </script>
 <link rel="icon" href="woof-192.png?v=48"><link rel="apple-touch-icon" href="woof-192.png?v=48"><link rel="manifest" href="manifest.webmanifest?v=48">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=48"><link rel="stylesheet" href="outings.css?v=48"><link rel="stylesheet" href="walk.css?v=62">
-<link rel="stylesheet" href="adventures.css?v=66"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=66"><link rel="stylesheet" href="help.css?v=48"><link rel="stylesheet" href="map.css?v=48">
+<link rel="stylesheet" href="adventures.css?v=67"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=67"><link rel="stylesheet" href="help.css?v=48"><link rel="stylesheet" href="map.css?v=48">
 <link rel="stylesheet" href="photos.css?v=48"><link rel="stylesheet" href="experience.css?v=48">
 <link rel="stylesheet" href="launch.css?v=48"><link rel="stylesheet" href="directory.css?v=48">
 <link rel="stylesheet" href="experiences.css?v=48">
 <script src="launch.js?v=48" type="module"></script>
-<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=66" type="module"></script>
+
 <style>
 #startup-status{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;padding:24px;color:#fffae9;background:#12372d;font:16px/1.45 system-ui,sans-serif}
 #startup-status[hidden],#startup-retry[hidden]{display:none}
@@ -36,43 +36,82 @@
   const panel=()=>document.getElementById('startup-status');
   const message=()=>document.getElementById('startup-message');
   const retry=()=>document.getElementById('startup-retry');
-  function showRecovery() {
+  const url=new URL(location.href);
+  const retryStamp=url.searchParams.get('woof-reload');
+  function showRecovery(code) {
     if(ready||!panel()) return;
-    message().textContent=navigator.onLine?'WOOF met du temps à s’ouvrir.':'Tu sembles hors ligne. Vérifie ta connexion puis réessaie.';
+    clearTimeout(timeout);
+    message().textContent=navigator.onLine
+      ? 'WOOF n’a pas pu démarrer. Réessaie. (WOOF-'+code+')'
+      : 'Tu sembles hors ligne. Vérifie ta connexion puis réessaie.';
     retry().hidden=false;
   }
   window.addEventListener('woof:ready',()=>{
     ready=true;
     clearTimeout(timeout);
-    if(panel()) panel().hidden=true;
-    const url=new URL(location.href);
-    if(url.searchParams.has('woof-reload')) {url.searchParams.delete('woof-reload');history.replaceState(history.state,'',url.href);}
+    panel().hidden=true;
+    if(retryStamp!==null) {
+      url.searchParams.delete('woof-reload');
+      history.replaceState(history.state,'',url.href);
+    }
   },{once:true});
-  // Start updating the shell even when a cached app module fails to load.
   if(!globalThis.Capacitor?.isNativePlatform?.()&&'serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
   }
-  timeout=setTimeout(showRecovery,7000);
+  function loadVendor(path) {
+    return new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src=path+(retryStamp?'?woof-reload='+encodeURIComponent(retryStamp):'');
+      script.onload=resolve;
+      script.onerror=reject;
+      document.head.append(script);
+    });
+  }
+  document.addEventListener('DOMContentLoaded',async()=>{
+    timeout=setTimeout(()=>showRecovery('ATTENTE'),12000);
+    // Launch modules only after the document and required map library are ready.
+    try {
+      await Promise.all([
+        loadVendor('vendor/leaflet/leaflet.js'),
+        loadVendor('vendor/h3.js').catch(()=>{}),
+      ]);
+      if(!window.L) throw new Error('Leaflet indisponible');
+    } catch {
+      showRecovery('CARTE');
+      return;
+    }
+    try {
+      if(!Object.hasOwn) Object.hasOwn=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
+      if(!crypto.randomUUID) {
+        crypto.randomUUID=()=>{
+          const bytes=crypto.getRandomValues(new Uint8Array(16));
+          bytes[6]=(bytes[6]&15)|64;
+          bytes[8]=(bytes[8]&63)|128;
+          const hex=Array.from(bytes,byte=>byte.toString(16).padStart(2,'0')).join('');
+          return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+        };
+      }
+      await import('./app.js?v=67'+(retryStamp?'&woof-reload='+encodeURIComponent(retryStamp):''));
+    } catch(error) {
+      console.error('Démarrage WOOF',error);
+      showRecovery(error instanceof TypeError&&/fetch|import|MIME/i.test(error.message)?'FICHIERS':'APP');
+    }
+  },{once:true});
   document.addEventListener('click',async event=>{
-      if(event.target!==retry()) return;
-      retry().disabled=true;
-      message().textContent='Actualisation de WOOF…';
-      const url=new URL(location.href);
-      url.searchParams.set('woof-reload',Date.now().toString(36));
-      const reload=()=>location.replace(url.href);
-      try {
-        if(navigator.onLine&&'caches' in window) {
-          await Promise.race([
-            caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('woof-demo-shell-')).map(key=>caches.delete(key)))),
-            new Promise(resolve=>setTimeout(resolve,1500)),
-          ]);
-        }
-      } catch {}
-      reload();
+    if(event.target!==retry()) return;
+    retry().disabled=true;
+    message().textContent='Actualisation de WOOF…';
+    url.searchParams.set('woof-reload',Date.now().toString(36));
+    try {
+      if(navigator.onLine&&'caches' in window) {
+        await Promise.race([
+          caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('woof-demo-shell-')).map(key=>caches.delete(key)))),
+          new Promise(resolve=>setTimeout(resolve,1500)),
+        ]);
+      }
+    } catch {}
+    location.replace(url.href);
   });
-  window.addEventListener('error',event=>{
-    if(!ready&&(event.target?.tagName==='SCRIPT'||event.filename?.startsWith(location.origin))) showRecovery();
-  },true);
 })();
 </script>
 </head>

@@ -1,5 +1,5 @@
 import {friendNetwork} from './friend-network.js?v=62';
-import {adventureCalendar} from './daily-adventures.js?v=66';
+import {adventureCalendar} from './daily-adventures.js?v=67';
 import {bindRefugeWalks,refugeWalks} from './refuge-walks.js?v=48';
 import {ownershipOrder,personalTerritories,territoryMap} from './territory-map.js?v=62';
 import {dogCosmetics,dogShopItems} from './dog-cosmetics.js?v=65';
@@ -12,7 +12,7 @@ import {clearExperiences,experiencesState} from './experience-data.js?v=48';
 import {mountSensoryMap} from './sensory-map.js?v=48';
 import {fieldChallenges} from './field-challenges.js?v=48';
 import {buildPilotReport,clearPilotMeasures,recordPilotMeasure} from './pilot.js?v=48';
-import {reportOptions,mountShareStudio} from './share-studio.js?v=66';
+import {reportOptions,mountShareStudio} from './share-studio.js?v=67';
 import {mountPhotos} from './photo-ui.js?v=65';
 import {addPhoto,createPhotoUrls,PHOTO_ACCEPT,photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=48';
 import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=62';
@@ -21,14 +21,14 @@ import {findOutings,getOuting,outingFilters} from './outings.js?v=48';
 import {outingAccessLabel,outingDirections,outingSourceLabel} from './outing-details.js?v=48';
 import {loadSavedTrace,outingTrack} from './traced-outings.js?v=48';
 import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=48';
-import {parseBackup} from './backup.js?v=66';
+import {parseBackup} from './backup.js?v=67';
 import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=48';
 import {publicOutingId,readWalkLink,shortChallenge,shortWalkStats,walkLink} from './walk-links.js?v=48';
 import {cleanWalkTitle,filterWalkHistory,historyPeriods,walkTitleLimit} from './walk-history.js?v=48';
 import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=48';
 import {averageWalkSpeed,canShareData,duoReport,renderReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=63';
 import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=48';
-import {dogRewardCollection,renderAdventurePage,renderAdventureDetail,renderGpsWeek,rewardCollection,trophyGallery,updateAdventureCard} from './adventure-ui.js?v=66';
+import {dogRewardCollection,renderAdventurePage,renderAdventureDetail,renderGpsWeek,rewardCollection,trophyGallery,updateAdventureCard} from './adventure-ui.js?v=67';
 import {dogForm as renderDogForm,dogShopPreview,compareDogCards,friendCard,publicDog,renderDogCard,renderDogs,renderFriends} from './dogs-ui.js?v=65';
 import {cleanFriend,dogTraits,friendFromHash,friendFromLink,friendLink,makeFriendPortrait} from './dog-friends.js?v=65';
 import {renderHelp, bindHelp} from './help-ui.js?v=48';
@@ -38,14 +38,14 @@ import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabl
 import {mountWalkReplay} from './walk-replay.js?v=48';
 import {bindInstallCard,isInstalled} from './launch.js?v=48';
 import {mountDirectory} from './directory.js?v=63';
-import {reportStyles,rewardGain,rewardProgress} from './rewards.js?v=66';
+import {reportStyles,rewardGain,rewardProgress} from './rewards.js?v=67';
 import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,territoryDiameters,trackPointCount,validPosition} from './footprint.js?v=48';
 import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=48';
 import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=57';
 import {renderSosAlerts,mountSosAlerts,openSosReport} from './sos-alerts.js?v=48';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=66') : {};
-const {localWalkApi} = hosted ? await import('./walk-storage.js?v=66') : {};
+const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=67') : {};
+const {localWalkApi} = hosted ? await import('./walk-storage.js?v=67') : {};
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -889,7 +889,8 @@ function adventurePage() {
     return back+dogRewardCollection(rewards)+rewardCollection(rewards);
   }
   if(section==='experiences') return back+refugeWalks();
-  const {days,challenges}=adventureCalendar(me);
+  shownChallengeDate=new Date().toDateString();
+  const {days,challenges,dailyChallenges}=adventureCalendar(me);
   const claim=(key,caption,extra='')=>'<button class="button outline '+extra+'" type="button" data-action="adventure-claim" data-id="'+key+'">'+caption+'</button>';
   const grid=days.map(day=>{
     const state=day.claimed?'claimed':day.ready?'ready':'waiting';
@@ -899,17 +900,20 @@ function adventurePage() {
     return day.ready&&!day.claimed?claim(day.key,content,'daily-day'):
       '<div class="daily-day" data-daily-state="'+state+'">'+content+'</div>';
   }).join('');
-  const list=weekly=>challenges.filter(item=>item.weekly===weekly).map(item=>
+  const list=items=>items.map(item=>
     '<article class="panel adventure-challenge"><div><h3>'+escape(item.label)+'</h3><p class="challenge-description">'+
-    escape(item.description)+'</p><progress max="'+item.goal+
+    escape(item.today===false?item.dayLabel+' · '+item.description.replaceAll('aujourd’hui','ce jour-là'):item.description)+'</p><progress max="'+item.goal+
     '" value="'+Math.min(item.goal,item.value)+'" aria-label="'+escape(item.label)+'"></progress></div>'+
     (item.ready&&!item.claimed?claim(item.key,'Valider · +'+item.points+' pts d’aventure'):'<span>'+
       (item.claimed?'Validé':(item.unit==='distance'?km(Math.min(item.goal,item.value))+' / '+km(item.goal):
         Math.min(item.goal,item.value)+' / '+item.goal)+' · '+item.points+' pts d’aventure')+'</span>')+'</article>').join('');
   return back+'<section class="panel daily-adventure"><h2>Balade quotidienne</h2><p>25 points par jour. Après ta balade, valide la case du jour ici.</p>'+
     '<div class="daily-grid">'+grid+'</div></section>'+
-    '<section class="adventure-challenges"><h2>Les Woofies de la semaine</h2>'+list(true)+'</section>'+
-    '<section class="adventure-challenges"><h2>Les Woofies du mois</h2>'+list(false)+'</section>';
+    '<section class="adventure-challenges"><h2>Le Woofie du jour</h2>'+list(dailyChallenges.filter(item=>item.today))+'</section>'+
+    (dailyChallenges.some(item=>!item.today&&item.ready&&!item.claimed)?
+      '<section class="adventure-challenges"><h2>Woofies à valider</h2>'+list(dailyChallenges.filter(item=>!item.today&&item.ready&&!item.claimed))+'</section>':'')+
+    '<section class="adventure-challenges"><h2>Les Woofies de la semaine</h2>'+list(challenges.filter(item=>item.weekly))+'</section>'+
+    '<section class="adventure-challenges"><h2>Les Woofies du mois</h2>'+list(challenges.filter(item=>!item.weekly))+'</section>';
 }
 function openAdventureSection(section) {
   const hash='#adventures'+(section?'/'+section:'');
@@ -2588,7 +2592,10 @@ function markStatus(position) {
   const cell=validPosition(position)?window.h3.latLngToCell(position.lat,position.lng,9):null;
   return footprintStatus(draft,position,me?.markLog,cell);
 }
+let shownChallengeDate;
 function tick() {
+  if(!document.hidden&&page==='adventures'&&adventureSection()==='challenges'&&
+    shownChallengeDate!==new Date().toDateString()) render();
   refreshBrowserGps();
   const point=draft?(walkPose??gpsFix??(page==='walk'&&localGps()?walkApproximate:undefined)):(homeFix??gpsFix);
   if((page==='map'||page==='walk')&&(!draft||!isSimulation(draft))&&mapPositionStale(point)!==shownPositionStale) {

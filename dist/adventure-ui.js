@@ -1,6 +1,6 @@
 import {dogCosmetics} from './dog-cosmetics.js?v=65';
 import {gpsWeekGoal} from './gps-week.js?v=48';
-import {missionPoints,reportStyles} from './rewards.js?v=66';
+import {missionPoints,reportStyles} from './rewards.js?v=67';
 
 const art = {
   'first-walk': {icon:'footprints',tone:'blue'},

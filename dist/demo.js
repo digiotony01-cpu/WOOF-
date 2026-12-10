@@ -1,11 +1,11 @@
-import {adventureCalendar,mergeAdventureActivity} from './daily-adventures.js?v=66';
+import {adventureCalendar,mergeAdventureActivity} from './daily-adventures.js?v=67';
 import {walkTrophies} from './walk-trophies.js?v=61';
 import {cleanDogCosmetics,dogShopItems,shopIds} from './dog-cosmetics.js?v=65';
-import {collectRewards,rewardProgress} from './rewards.js?v=66';
+import {collectRewards,rewardProgress} from './rewards.js?v=67';
 import {cleanFriend,dogProfile} from './dog-friends.js?v=65';
 import {footprintStatus,pointDistance,recordedDistance,territoryDiameters,validPosition} from './footprint.js?v=48';
 import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=48';
-import {createBackup,mergeBackup} from './backup.js?v=66';
+import {createBackup,mergeBackup} from './backup.js?v=67';
 import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=48';
 import {cleanWalkTitle} from './walk-history.js?v=48';
 import {publicOutingId} from './walk-links.js?v=48';
@@ -143,7 +143,7 @@ export function demoApi(path,method,data) {
     const calendar=adventureCalendar(state);
     const eligible=key?.startsWith('trophy@')
       ?walkTrophies(state,data.photos??[]).some(group=>group.trophies.some(trophy=>trophy.earned&&'trophy@'+trophy.id===key))
-      :[...calendar.days,...calendar.challenges].some(entry=>entry.key===key&&entry.ready);
+      :[...calendar.days,...calendar.challenges,...calendar.dailyChallenges].some(entry=>entry.key===key&&entry.ready);
     if(!eligible) throw new Error('Cet objectif n’est pas encore validable.');
     state.rewards={...state.rewards,awards:[...(state.rewards?.awards??[]),key]};
     return save();
