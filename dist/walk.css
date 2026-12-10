@@ -746,7 +746,7 @@ body[data-walk-home] :is(#crumb, .top-actions [data-page="album"]) {
   position: relative;
   z-index: 1;
   width: 100%;
-  margin-top: max(175px, calc(67dvh - 230px));
+  margin-top: max(112px, calc(67dvh - 306px));
   padding: clamp(12px,3vw,20px);
   border: 1px solid #fff9;
   border-radius: 24px;
@@ -754,6 +754,58 @@ body[data-walk-home] :is(#crumb, .top-actions [data-page="album"]) {
   background: #fffaf0db;
   backdrop-filter: blur(15px);
   box-shadow: 0 8px 40px #0f251f40;
+}
+.mascot-welcome {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:58px;
+  margin:0 0 12px;
+  color:#183c31;
+}
+.mascot-emblem {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:58px;
+  height:58px;
+  overflow:hidden;
+  border-radius:17px;
+  background:radial-gradient(ellipse at 68% 12%,#229576,transparent 58%),linear-gradient(145deg,#117d66,#0a343a);
+  box-shadow:0 3px 8px #17372f35;
+}
+.mascot-copy {display:grid;gap:3px;min-width:0;}
+.mascot-copy strong {font:800 clamp(1.05rem,4vw,1.3rem)/1.1 var(--display);}
+.mascot-copy small {color:#355e4d;font-size:.73rem;font-weight:750;}
+.mascot-dog {display:block;width:90%;height:90%;}
+.mascot-dog-head {transform-origin:250px 332px;}
+.mascot-dog-ear {transform-origin:185px 173px;}
+.mascot-face,.mascot-dog-spark,.mascot-dog-doze {opacity:0;}
+:is([data-mascot-mood="awake"],[data-mascot-mood="welcome"]) :is(.mascot-face-awake,.mascot-dog-spark),
+[data-mascot-mood="sleepy"] :is(.mascot-face-sleepy,.mascot-dog-doze),
+[data-mascot-mood="waiting"] .mascot-face-waiting {opacity:1;}
+[data-mascot-mood="sleepy"] .mascot-dog-head {transform:translateY(7px) rotate(13deg);}
+[data-mascot-mood="waiting"] .mascot-dog-head {transform:translateY(4px) rotate(9deg);}
+.mascot-preview .mascot-welcome {
+  padding:15px;
+  background:#e9f1e4;
+  border-radius:19px;
+}
+.mascot-preview .mascot-emblem {width:clamp(72px,24vw,104px);height:auto;aspect-ratio:1;}
+@media (prefers-reduced-motion:no-preference) {
+  .mascot-dog-head {transition:transform .44s cubic-bezier(.2,.8,.24,1.14);}
+  .mascot-face {transition:opacity .15s ease;}
+  [data-mascot-mood="welcome"] .mascot-dog-ear {animation:mascot-ear-flick .62s cubic-bezier(.3,.7,.25,1) both;}
+  [data-mascot-mood="welcome"] .mascot-dog-spark {animation:mascot-spark .7s ease-out both;}
+}
+@keyframes mascot-ear-flick {
+  0%,100% {transform:rotate(0);}
+  35% {transform:rotate(10deg);}
+  63% {transform:rotate(-5deg);}
+}
+@keyframes mascot-spark {
+  0% {opacity:0;transform:translate(-5px,8px);}
+  50%,100% {opacity:1;transform:translate(0);}
 }
 body[data-walk-home] :is(.top,.rail) {
   background: #132d25b8;

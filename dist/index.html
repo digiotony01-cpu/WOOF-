@@ -15,12 +15,12 @@
 })();
 </script>
 <link rel="icon" href="woof-192.png?v=48"><link rel="apple-touch-icon" href="woof-192.png?v=48"><link rel="manifest" href="manifest.webmanifest?v=48">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=48"><link rel="stylesheet" href="outings.css?v=48"><link rel="stylesheet" href="walk.css?v=68">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=48"><link rel="stylesheet" href="outings.css?v=48"><link rel="stylesheet" href="walk.css?v=69">
 <link rel="stylesheet" href="adventures.css?v=68"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=67"><link rel="stylesheet" href="help.css?v=48"><link rel="stylesheet" href="map.css?v=48">
 <link rel="stylesheet" href="photos.css?v=48"><link rel="stylesheet" href="experience.css?v=48">
-<link rel="stylesheet" href="launch.css?v=48"><link rel="stylesheet" href="directory.css?v=48">
+<link rel="stylesheet" href="launch.css?v=69"><link rel="stylesheet" href="directory.css?v=48">
 <link rel="stylesheet" href="experiences.css?v=48">
-<script src="launch.js?v=48" type="module"></script>
+<script src="launch.js?v=69" type="module"></script>
 
 <style>
 #startup-status{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;padding:24px;color:#fffae9;background:#12372d;font:16px/1.45 system-ui,sans-serif}
@@ -91,7 +91,7 @@
           return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
         };
       }
-      await import('./app.js?v=68'+(retryStamp?'&woof-reload='+encodeURIComponent(retryStamp):''));
+      await import('./app.js?v=69'+(retryStamp?'&woof-reload='+encodeURIComponent(retryStamp):''));
     } catch(error) {
       console.error('Démarrage WOOF',error);
       showRecovery(error instanceof TypeError&&/fetch|import|MIME/i.test(error.message)?'FICHIERS':'APP');
@@ -126,6 +126,17 @@
   </div>
   <button class="launch-skip" type="button">Entrer</button>
 </div>
+<script>
+(() => {
+  const root=document.documentElement;
+  root.setAttribute('data-launching','');
+  setTimeout(()=>{
+    if(!root.hasAttribute('data-launching')) return;
+    root.removeAttribute('data-launching');
+    window.dispatchEvent(new Event('woof:intro-timeout'));
+  },1800);
+})();
+</script>
 <a class="skip" href="#content">Aller au contenu</a>
 <div class="shell">
   <aside class="rail">

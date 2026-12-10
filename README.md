@@ -62,6 +62,8 @@ Dans Aventures, « Trois jours dehors » suit les jours de balade GPS pour chaqu
 
 Le logo éditable est dans `scripts/woof-mark.svg`. Dans Paramètres, « Sons et ambiance » permet de régler les sons, d’écouter la signature d’ouverture et d’activer séparément la musique. Le motif d’ouverture ré–la–mi et ses variations sont synthétisés dans `dist/sound-cues.js`. La boucle originale `dist/ambiance.mp3` peut être reconstruite avec `python3 scripts/make-ambience.py` (NumPy et ffmpeg). Quand le navigateur demande une interaction pour jouer du son, l’ouverture continue automatiquement et le bouton « Entrer » peut déclencher la signature si les sons sont activés.
 
+À l’ouverture puis sur l’accueil Balade, le chien du logo bâille à partir de deux jours d’absence, prend un air pensif à partir de cinq et s’anime au retour. L’écran du logo dure au plus 1,8 s et respecte le réglage de réduction des animations. La dernière visite reste sur l’appareil. Le lien `?mascotte=apercu#mascotte` montre le retour après plusieurs jours sans mettre à jour la date de dernière visite.
+
 ### Crédits photos
 
 Les photos d’illustration sont recadrées et compressées pour WOOF. [Licence Pexels](https://www.pexels.com/license/)

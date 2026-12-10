@@ -36,7 +36,7 @@ import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=56'
 import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map-motion.js?v=48';
 import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=48';
 import {mountWalkReplay} from './walk-replay.js?v=48';
-import {bindInstallCard,isInstalled} from './launch.js?v=48';
+import {bindInstallCard,isInstalled,mascotWelcome} from './launch.js?v=69';
 import {mountDirectory} from './directory.js?v=63';
 import {reportStyles,rewardGain,rewardProgress} from './rewards.js?v=67';
 import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,territoryDiameters,trackPointCount,validPosition} from './footprint.js?v=48';
@@ -69,7 +69,7 @@ const examples = [
   [46.2127,6.1551,'contested'],[46.2106,6.1537,'other'],[46.2085,6.1524,'other'],
   [46.2061,6.1617,'other'],[46.2082,6.1627,'other'],[46.2017,6.1373,'owned']
 ];
-const pages={'walk-recap':'Récapitulatif de la balade',map:'Explorer',adventures:'Aventures',album:'Album',community:'Amis',walk:'Balade',sos:'SOS et entraide',dogs:'Mon chien',settings:'Paramètres',experiences:'Expériences','test-3d':'Test 3D'};
+const pages={'walk-recap':'Récapitulatif de la balade',map:'Explorer',adventures:'Aventures',album:'Album',community:'Amis',walk:'Balade',sos:'SOS et entraide',dogs:'Mon chien',settings:'Paramètres',experiences:'Expériences','test-3d':'Test 3D',mascotte:'Aperçu de l’accueil'};
 const icon = name => '<i data-icon="'+name+'" aria-hidden="true"></i>';
 function icons(node=document) {
   for (const el of node.querySelectorAll('i[data-icon]:empty')) {
@@ -118,6 +118,7 @@ function pageFromHash() {
   if(hosted&&route.startsWith('ami=')) return 'community';
   if(hosted&&/^sos=[a-f0-9]{32}$/.test(route)) return 'sos';
   if(route.startsWith('relais=')) return 'experiences';
+  if(route==='mascotte'&&new URLSearchParams(location.search).get('mascotte')!=='apercu') return 'walk';
   return Object.hasOwn(pages,route)?route:'walk';
 }
 
@@ -409,6 +410,7 @@ function render() {
   disposeHelp=null;
   clearRecap();
   if(page==='map') {
+    mascotWelcome.mount(null);
     updateAdventureTeaser();
     renderHomeOuting();
   }
@@ -459,10 +461,11 @@ function render() {
     adventures:adventurePage,
     experiences:refugeWalks,
     community:()=>hosted?friendsPage():'<section class="panel"><h2>Les amis de ton chien</h2><p class="muted">Le carnet d’amis est disponible dans la démo.</p></section>',
-    sos:()=>renderHelp(hosted?renderSosAlerts():'')};
+    sos:()=>renderHelp(hosted?renderSosAlerts():''),mascotte:mascotPreviewPage};
   const heading=page==='album'||page==='walk'&&hosted&&(!draft&&chosenMode===gpsMode||localGps())?'':'<div class="detail-head"><h1>'+(page==='adventures'&&adventureSection()?adventureSections[adventureSection()][0]:pages[page])+'<span>.</span></h1></div>';
   $('#detail-page').innerHTML=heading+'<div class="stack">'+renderers[page]()+'</div>';
   icons($('#detail-page'));
+  mascotWelcome.mount($('[data-mascot-welcome]'));
   if(page==='walk-recap'&&me) {
     const id=recapId();
     if(latestRecap?.walk.id===id) renderWalkRecap(latestRecap.walk,latestRecap.options);
@@ -1106,13 +1109,19 @@ function walkHome() {
   const dog=me?.dogs.find(item=>item.id===selectedDog)??me?.dogs[0];
   return '<section class="walk-panel walk-home" aria-label="Lancer la promenade">'+
     (walkBackground.id==='park'?'':'<div class="walk-home-backdrop" aria-hidden="true"><img src="'+walkBackground.image+'" alt="" fetchpriority="high"></div>')+
-    '<div class="walk-home-controls"><button class="walk-start-button" type="button" data-action="start"'+(dog?'':' disabled')+
+    '<div class="walk-home-controls"><div class="mascot-welcome" data-mascot-welcome></div>'+
+    '<button class="walk-start-button" type="button" data-action="start"'+(dog?'':' disabled')+
     '>'+icon('dog-paw')+'<span>Lancer la promenade</span></button>'+
     '<div class="walk-home-dogs">'+walkDogControls(false)+'</div>'+
     (!nativeLocation&&!walkLocationAuthorized?'<div class="walk-location-action">'+
       action('authorize-walk-location','Autoriser ma position','outline','locate-fixed')+'</div>':'')+'</div>'+
     '<div class="walk-home-actions">'+action('walk-backgrounds','Changer le fond','outline','sparkles')+
       '<button class="button outline" type="button" data-page="test-3d">'+icon('hexagon')+'Test 3D</button></div></section>';
+}
+function mascotPreviewPage() {
+  return '<section class="panel mascot-preview"><div class="mascot-welcome" data-mascot-welcome></div>'+
+    '<div class="actions">'+(motionAllowed()?action('mascot-replay','Rejouer les retrouvailles','primary'):'')+
+    '<a class="button outline" href="./#walk">Revenir à Balade</a></div></section>';
 }
 function gpsWalkPage() {
   const tabs='<details class="gps-walk-tabs"><summary>Onglets</summary><nav aria-label="Changer d’onglet pendant la promenade">'+
@@ -3694,6 +3703,7 @@ const handlers={
     followWalkPosition(true);
   },
   'walk-gps-help':openGpsHelp,
+  'mascot-replay':()=>mascotWelcome.replay(),
   'authorize-walk-location':async()=>{
     try {
       await oneFix();
