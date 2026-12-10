@@ -1,11 +1,11 @@
-import {adventureCalendar} from './daily-adventures.js?v=62';
+import {adventureCalendar,mergeAdventureActivity} from './daily-adventures.js?v=66';
 import {walkTrophies} from './walk-trophies.js?v=61';
 import {cleanDogCosmetics,dogShopItems,shopIds} from './dog-cosmetics.js?v=65';
-import {collectRewards,rewardProgress} from './rewards.js?v=65';
+import {collectRewards,rewardProgress} from './rewards.js?v=66';
 import {cleanFriend,dogProfile} from './dog-friends.js?v=65';
 import {footprintStatus,pointDistance,recordedDistance,territoryDiameters,validPosition} from './footprint.js?v=48';
 import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=48';
-import {createBackup,mergeBackup} from './backup.js?v=65';
+import {createBackup,mergeBackup} from './backup.js?v=66';
 import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=48';
 import {cleanWalkTitle} from './walk-history.js?v=48';
 import {publicOutingId} from './walk-links.js?v=48';
@@ -125,6 +125,17 @@ export function demoApi(path,method,data) {
     if(state.dogs.length>=12) throw new Error('Le compte contient déjà 12 chiens.');
     state.dogs.push({...dogProfile({...data,cosmetics:undefined}),id:(state.dogs.at(-1)?.id ?? 0)+1,socialId:crypto.randomUUID()});
     return save();
+  }
+  if(path==='rewards/activity'&&method==='POST') {
+    const incoming=(Array.isArray(data)?data:[]).filter(entry=>entry?.kind==='friend'
+      ?entry.at<=Date.now()
+      :entry?.kind==='story'&&state.walks.some(walk=>walk.id===entry.id&&walk.mode===gpsMode&&walk.ended));
+    const updated=mergeAdventureActivity(state.adventureActivity,incoming);
+    if(JSON.stringify(updated)!==JSON.stringify(state.adventureActivity??[])) {
+      state.adventureActivity=updated;
+      save(false);
+    }
+    return updated;
   }
   if(path==='rewards/claim'&&method==='POST') {
     const key=data?.key;

@@ -1,4 +1,4 @@
-import {bonusDefinitions,dailyPoints,trophyPoints} from './daily-adventures.js?v=62';
+import {bonusDefinitions,dailyPoints,trophyPoints} from './daily-adventures.js?v=66';
 import {trophyGroups} from './walk-trophies.js?v=61';
 import {dogShopItems,shopIds} from './dog-cosmetics.js?v=65';
 import {fieldChallenges} from './field-challenges.js?v=48';

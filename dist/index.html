@@ -16,14 +16,68 @@
 </script>
 <link rel="icon" href="woof-192.png?v=48"><link rel="apple-touch-icon" href="woof-192.png?v=48"><link rel="manifest" href="manifest.webmanifest?v=48">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=48"><link rel="stylesheet" href="outings.css?v=48"><link rel="stylesheet" href="walk.css?v=62">
-<link rel="stylesheet" href="adventures.css?v=65"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=65"><link rel="stylesheet" href="help.css?v=48"><link rel="stylesheet" href="map.css?v=48">
+<link rel="stylesheet" href="adventures.css?v=66"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=66"><link rel="stylesheet" href="help.css?v=48"><link rel="stylesheet" href="map.css?v=48">
 <link rel="stylesheet" href="photos.css?v=48"><link rel="stylesheet" href="experience.css?v=48">
 <link rel="stylesheet" href="launch.css?v=48"><link rel="stylesheet" href="directory.css?v=48">
 <link rel="stylesheet" href="experiences.css?v=48">
 <script src="launch.js?v=48" type="module"></script>
-<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=65" type="module"></script>
+<script src="vendor/leaflet/leaflet.js" defer></script><script src="vendor/h3.js" defer></script><script src="app.js?v=66" type="module"></script>
+<style>
+#startup-status{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;padding:24px;color:#fffae9;background:#12372d;font:16px/1.45 system-ui,sans-serif}
+#startup-status[hidden],#startup-retry[hidden]{display:none}
+#startup-status>div{max-width:380px;text-align:center}
+#startup-status strong{font-size:38px;letter-spacing:-.08em}
+#startup-retry{padding:10px 16px;border:0;border-radius:12px;background:#eff1cf;color:#193e2f;font-weight:700}
+</style>
+<script>
+(() => {
+  let ready=false;
+  let timeout;
+  const panel=()=>document.getElementById('startup-status');
+  const message=()=>document.getElementById('startup-message');
+  const retry=()=>document.getElementById('startup-retry');
+  function showRecovery() {
+    if(ready||!panel()) return;
+    message().textContent=navigator.onLine?'WOOF met du temps à s’ouvrir.':'Tu sembles hors ligne. Vérifie ta connexion puis réessaie.';
+    retry().hidden=false;
+  }
+  window.addEventListener('woof:ready',()=>{
+    ready=true;
+    clearTimeout(timeout);
+    if(panel()) panel().hidden=true;
+    const url=new URL(location.href);
+    if(url.searchParams.has('woof-reload')) {url.searchParams.delete('woof-reload');history.replaceState(history.state,'',url.href);}
+  },{once:true});
+  // Start updating the shell even when a cached app module fails to load.
+  if(!globalThis.Capacitor?.isNativePlatform?.()&&'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+  }
+  timeout=setTimeout(showRecovery,7000);
+  document.addEventListener('click',async event=>{
+      if(event.target!==retry()) return;
+      retry().disabled=true;
+      message().textContent='Actualisation de WOOF…';
+      const url=new URL(location.href);
+      url.searchParams.set('woof-reload',Date.now().toString(36));
+      const reload=()=>location.replace(url.href);
+      try {
+        if(navigator.onLine&&'caches' in window) {
+          await Promise.race([
+            caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('woof-demo-shell-')).map(key=>caches.delete(key)))),
+            new Promise(resolve=>setTimeout(resolve,1500)),
+          ]);
+        }
+      } catch {}
+      reload();
+  });
+  window.addEventListener('error',event=>{
+    if(!ready&&(event.target?.tagName==='SCRIPT'||event.filename?.startsWith(location.origin))) showRecovery();
+  },true);
+})();
+</script>
 </head>
 <body>
+<section id="startup-status" aria-label="Chargement de WOOF"><div><strong>woof.</strong><p id="startup-message" role="status">Ouverture du carnet…</p><button id="startup-retry" type="button" hidden>Réessayer</button></div></section>
 <div id="launch-screen" class="launch-screen">
   <div class="launch-emblem" role="img" aria-label="WOOF">
     <div class="launch-mark">

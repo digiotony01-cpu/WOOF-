@@ -8,6 +8,7 @@ test('friend requests require acceptance and reveal presence only to selected fr
   const sqlite=new DatabaseSync(':memory:');
   t.after(()=>sqlite.close());
   sqlite.exec(readFileSync(new URL('../drizzle/0004_friend_requests.sql',import.meta.url),'utf8'));
+  sqlite.exec(readFileSync(new URL('../drizzle/0005_friend_acceptance_dates.sql',import.meta.url),'utf8'));
   const db={prepare(sql) {
     const statement=sqlite.prepare(sql);
     return {bind:(...args)=>({all:()=>({results:statement.all(...args)}),first:()=>statement.get(...args),
@@ -30,6 +31,7 @@ test('friend requests require acceptance and reveal presence only to selected fr
   assert.equal((await list(shadow,'a'))[0].accepted,false);
   await call(shadow,'a','accept',{target:tony});
   assert.equal((await list(tony,'b'))[0].accepted,true);
+  assert.equal((await list(tony,'b'))[0].acceptedAt,now);
   await call(shadow,'a','visibility',{target:tony,visible:true});
   await call(shadow,'a','presence',{active:true});
   assert.equal((await list(tony,'b'))[0].walking,true);

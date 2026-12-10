@@ -20,7 +20,7 @@ export function reportOptions(report,styles,escape,walkPhotos=false) {
     '<p class="muted" data-share-status role="status">Préparation de l’image…</p></div></div>';
 }
 
-export function mountShareStudio(dialog,report,styles,{loadPhotos,initialPhoto}={}) {
+export function mountShareStudio(dialog,report,styles,{loadPhotos,initialPhoto,onShared}={}) {
   const panel=dialog.querySelector('.story-studio');
   const get=selector=>panel.querySelector(selector);
   const status=get('[data-share-status]'), preview=get('.share-card-image');
@@ -123,7 +123,11 @@ export function mountShareStudio(dialog,report,styles,{loadPhotos,initialPhoto}=
       status.textContent='Le partage direct n’est pas disponible dans ce navigateur. Enregistre l’image, puis ouvre ton application.';
       return;
     }
-    try {await navigator.share(data);recordPilotMeasure('shareSheetsCompleted');}
+    try {
+      await navigator.share(data);
+      recordPilotMeasure('shareSheetsCompleted');
+      onShared?.();
+    }
     catch(error) {
       if(error.name!=='AbortError') status.textContent='Le partage n’a pas abouti. Tu peux enregistrer l’image.';
     }

@@ -1,9 +1,10 @@
+import {mergeAdventureActivity} from './daily-adventures.js?v=66';
 import {cleanFriend,dogProfile} from './dog-friends.js?v=65';
 import {parseBackupPhotos} from './backup-photos.js?v=48';
 import {cleanFavorites} from './favorites.js?v=48';
 import {territoryDiameters,validPosition} from './footprint.js?v=48';
 import {gpsMode,simulationMode} from './gps-session.js?v=48';
-import {mergeRewardLedgers} from './rewards.js?v=65';
+import {mergeRewardLedgers} from './rewards.js?v=66';
 import {cleanWalkTitle} from './walk-history.js?v=48';
 import {publicOutingId} from './walk-links.js?v=48';
 
@@ -20,9 +21,9 @@ const measurement=value=>Number.isFinite(value)&&value>=0&&value<=Number.MAX_SAF
 const text=(value,n)=>typeof value==='string'?value.trim().slice(0,n):'';
 
 export function createBackup(profile,savedOutings,now=Date.now()) {
-  const {dogs,walks,markLog,friends,rewards}=profile;
+  const {dogs,walks,markLog,friends,rewards,adventureActivity}=profile;
   return {format,version,exportedAt:new Date(now).toISOString(),
-    profile:{dogs,walks,markLog:markLog??profile.claims??[],friends:friends??[],rewards,savedOutings:cleanFavorites(savedOutings)}};
+    profile:{dogs,walks,markLog:markLog??profile.claims??[],friends:friends??[],rewards,...(adventureActivity?.length?{adventureActivity}:{}),savedOutings:cleanFavorites(savedOutings)}};
 }
 
 function invalid(item) {
@@ -113,6 +114,8 @@ export async function parseBackup(value) {
     dogs:normalized,walks,friends:friends.map(friend=>normalizeFriend(friend,dogs)),
     markLog:marks.map(normalizeMark),rewards:mergeRewardLedgers(undefined,data.rewards),savedOutings:cleanFavorites(data.savedOutings),
   };
+  const adventureActivity=mergeAdventureActivity([],data.adventureActivity);
+  if(adventureActivity.length) profile.adventureActivity=adventureActivity;
   if(payload.format===format&&payload.version===2) profile.photos=await parseBackupPhotos(payload.photos,profile);
   return profile;
 }
@@ -171,8 +174,9 @@ export function mergeBackup(current,backup,savedOutings) {
     if(!marks.has(mark.id)) {marks.add(mark.id);markLog.push(mark);}
   }
   const favorites=cleanFavorites([...savedOutings,...backup.savedOutings]);
+  const adventureActivity=mergeAdventureActivity(current.adventureActivity,backup.adventureActivity);
   return {
-    profile:{...current,dogs,walks,friends,markLog,savedOutings:favorites,rewards:mergeRewardLedgers(current.rewards,backup.rewards)},
+    profile:{...current,dogs,walks,friends,markLog,...(adventureActivity.length?{adventureActivity}:{}),savedOutings:favorites,rewards:mergeRewardLedgers(current.rewards,backup.rewards)},
     dogIds:Object.fromEntries(remap),
     counts:{dogs:dogs.length-current.dogs.length,walks:walks.length-current.walks.length,walkEdits,
       friends:friends.length-(current.friends?.length??0),favorites:favorites.length-savedOutings.length},

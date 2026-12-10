@@ -27,12 +27,12 @@ export async function friendsRequest(request,db,now=Date.now()) {
     const owner=await db.prepare('SELECT id FROM woof_friend_profiles WHERE id=? AND owner_hash=?').bind(id,hash).first();
     if(!owner) return reply({error:'Fiche non activée.'},404);
     if(action==='list'&&request.method==='GET') {
-      const {results}=await db.prepare(`SELECT p.card,p.walking_until,f.accepted,f.requested_by,
+      const {results}=await db.prepare(`SELECT p.card,p.walking_until,f.accepted,f.accepted_at,f.requested_by,
         CASE WHEN f.a=? THEN f.visible_a ELSE f.visible_b END AS visible,
         CASE WHEN f.a=? THEN f.visible_b ELSE f.visible_a END AS can_see
         FROM woof_friend_links f JOIN woof_friend_profiles p ON p.id=CASE WHEN f.a=? THEN f.b ELSE f.a END
         WHERE f.a=? OR f.b=? LIMIT 200`).bind(id,id,id,id,id).all();
-      return reply({items:results.map(row=>({card:JSON.parse(row.card),accepted:Boolean(row.accepted),
+      return reply({items:results.map(row=>({card:JSON.parse(row.card),accepted:Boolean(row.accepted),acceptedAt:row.accepted_at,
         incoming:row.requested_by!==id,visible:Boolean(row.visible),walking:Boolean(row.accepted&&row.can_see&&row.walking_until>now)}))});
     }
     if(action==='presence'&&request.method==='POST') {
@@ -54,7 +54,7 @@ export async function friendsRequest(request,db,now=Date.now()) {
       return reply({ok:true});
     }
     if(action==='accept') {
-      await db.prepare('UPDATE woof_friend_links SET accepted=1 WHERE a=? AND b=? AND requested_by<>?').bind(a,b,id).run();
+      await db.prepare('UPDATE woof_friend_links SET accepted=1, accepted_at=COALESCE(accepted_at,?) WHERE a=? AND b=? AND requested_by<>?').bind(now,a,b,id).run();
       return reply({ok:true});
     }
     if(action==='visibility') {

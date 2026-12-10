@@ -1,6 +1,6 @@
 import {dogCosmetics} from './dog-cosmetics.js?v=65';
 import {gpsWeekGoal} from './gps-week.js?v=48';
-import {missionPoints,reportStyles} from './rewards.js?v=65';
+import {missionPoints,reportStyles} from './rewards.js?v=66';
 
 const art = {
   'first-walk': {icon:'footprints',tone:'blue'},
@@ -77,7 +77,8 @@ export function dogRewardCollection(rewards) {
       ({title:'Titres',frame:'Cadres',background:'Fonds'}[key])+'</h3>'+
       '<div class="reward-grid shop-grid'+(key==='frame'?' shop-frame-grid':'')+'">'+items.map(item=>
       '<article class="reward-card dog-cosmetic-reward">'+
-      (key==='frame'?'<div class="shop-frame-preview"><img src="dog-decor/frame-'+item.id+'.webp" alt="" loading="lazy"></div>':
+      (key==='frame'?'<div class="shop-frame-preview"><img src="dog-decor/frame-'+item.id+
+        (['ivy','frosted','lagoon','royal'].includes(item.id)?'-hd':'')+'.webp" alt="" loading="lazy"></div>':
         '<span class="dog-cosmetic-sample" data-dog-'+key+'="'+item.id+'">'+
         (key==='title'?'<span class="dog-unlocked-title" data-dog-title="'+item.id+'">'+esc(item.label)+'</span>':'')+'</span>')+
       (key==='title'?'':'<h4>'+esc(item.label)+'</h4>')+

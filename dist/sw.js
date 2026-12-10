@@ -1,22 +1,22 @@
-const cacheName='woof-demo-shell-0.65.0';
+const cacheName='woof-demo-shell-0.66.0';
 const shell=[
   '/menu-art/trophies.webp','/menu-art/challenges.webp','/menu-art/shop.webp','/menu-art/experiences.webp','/menu-art/map.webp','/menu-art/services.webp','/menu-art/buddies.webp','/menu-art/find.webp',
   "/woof-panorama.webp","/friend-network.js?v=62","/icons/woof-nose.svg",
-  "/daily-adventures.js?v=62","/territory-map.js?v=62","/icons/brush.svg","/icons/share.svg","/challenge-art/waiting.webp","/challenge-art/ready.webp","/challenge-art/claimed.webp",
+  "/daily-adventures.js?v=66","/territory-map.js?v=62","/icons/brush.svg","/icons/share.svg","/challenge-art/waiting.webp","/challenge-art/ready.webp","/challenge-art/claimed.webp",
   '/dog-decor/dawn.webp','/dog-decor/forest.webp','/dog-decor/night.webp','/dog-decor/paws.webp','/dog-decor/stars.webp',
   '/dog-cosmetics.js?v=65','/walk-trophies.js?v=61','/trophies/distance.webp','/trophies/outing.webp','/trophies/rhythm.webp','/trophies/night.webp','/trophies/territory.webp','/trophies/friends.webp','/trophies/memories.webp',
-  '/','/app.js?v=65','/walk-park-open.webp','/walk-forest.webp','/walk-coast.webp','/walk-snow.webp','/walk-city.webp','/models/moka.webp','/demo.js?v=65','/vendor/h3.js','/places.js?v=62','/style.css?v=48',
-  '/outings.js?v=48','/outing-panel.js?v=48','/outings.css?v=48','/walk.css?v=62','/share-walk.js?v=63','/share-studio.js?v=63',
+  '/','/app.js?v=66','/walk-park-open.webp','/walk-forest.webp','/walk-coast.webp','/walk-snow.webp','/walk-city.webp','/models/moka.webp','/demo.js?v=66','/vendor/h3.js','/places.js?v=62','/style.css?v=48',
+  '/outings.js?v=48','/outing-panel.js?v=48','/outings.css?v=48','/walk.css?v=62','/share-walk.js?v=63','/share-studio.js?v=66',
   '/woof-story-cover.webp?v=48','/woof-feed-cover.webp?v=48','/walk-replay.js?v=48',
   '/traced-outings.js?v=48','/footprint.js?v=48','/gps-session.js?v=48','/gps-session.js?v=57','/native-location.js?v=48','/data/outings/index.json?v=48',
   '/route-guide.js?v=48','/gpx.js?v=48','/gps-week.js?v=48','/field-challenges.js?v=48','/pilot.js?v=48',
-  '/walk-links.js?v=48','/walk-storage.js?v=65','/outing-details.js?v=48','/vendor/qrcode.js?v=48',
+  '/walk-links.js?v=48','/walk-storage.js?v=66','/outing-details.js?v=48','/vendor/qrcode.js?v=48',
   '/live-friends.js?v=58','/live-crypto.js?v=48','/map-explore.js?v=48','/map-discovery.js?v=48',
   '/experiences-ui.js?v=48','/experience-data.js?v=48','/experience-cards.js?v=48','/sensory-map.js?v=48',
   '/relay-ui.js?v=48','/refuge-walks.js?v=48','/experiences.css?v=48',
-  '/backup.js?v=65','/backup-photos.js?v=48','/walk-history.js?v=48','/favorites.js?v=48',
-  '/adventure-ui.js?v=65','/adventures.js?v=48','/adventures.css?v=65','/rewards.js?v=65','/play-feedback.css?v=48',
-  '/dogs-ui.js?v=65','/dog-friends.js?v=65','/dogs.css?v=65','/help-ui.js?v=48','/sos-alerts.js?v=48','/help.css?v=48',
+  '/backup.js?v=66','/backup-photos.js?v=48','/walk-history.js?v=48','/favorites.js?v=48',
+  '/adventure-ui.js?v=66','/adventures.js?v=48','/adventures.css?v=66','/rewards.js?v=66','/play-feedback.css?v=48',
+  '/dogs-ui.js?v=65','/dog-friends.js?v=65','/dogs.css?v=66','/help-ui.js?v=48','/sos-alerts.js?v=48','/help.css?v=48',
   '/photos.css?v=48','/photo-store.js?v=48','/photo-ui.js?v=65','/photo-camera.js?v=48','/icons/camera.svg',
   '/directory.css?v=48','/directory.js?v=63','/data/lieux-utiles-france.json?v=48',
   '/launch.css?v=48','/launch.js?v=48',
@@ -35,7 +35,12 @@ const shell=[
   '/vendor/leaflet/leaflet.css','/manifest.webmanifest?v=48','/fonts/Bricolage+Grotesque.woff2',
   '/fonts/DM+Sans.woff2'
 ];
-self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(shell)).then(()=>self.skipWaiting())));
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(cacheName);
+  // A transient failure on a font or illustration must not block a release.
+  await Promise.allSettled(shell.map(path=>cache.add(new Request(new URL(path,self.location.origin),{cache:'reload'}))));
+  await self.skipWaiting();
+})()));
 self.addEventListener('activate',event=>event.waitUntil(
   caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('woof-demo-shell-')&&key!==cacheName).map(key=>caches.delete(key))))
     .then(()=>self.clients.claim())
@@ -45,9 +50,16 @@ self.addEventListener('fetch',event=>{
   const url=new URL(request.url);
   if(request.method!=='GET'||url.origin!==self.location.origin) return;
   if(request.mode==='navigate') {
-    event.respondWith(fetch(request).catch(()=>caches.match('/')));
+    event.respondWith((async()=>{
+      try {
+        const response=await fetch(request,{cache:'no-store',signal:AbortSignal.timeout(6000)});
+        if(response.ok||response.status<500) return response;
+      } catch {}
+      const cache=await caches.open(cacheName);
+      return (await cache.match('/'))??new Response('WOOF est indisponible. Actualise cette page quand la connexion revient.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+    })());
   } else if(shell.includes(url.pathname+url.search)) {
-    event.respondWith(caches.match(request).then(entry=>entry||fetch(request)));
+    event.respondWith(caches.open(cacheName).then(cache=>cache.match(request)).then(entry=>entry||fetch(request)));
   } else if(/^\/data\/outings\/-?\d{1,2}_-?\d{1,2}\.json$/.test(url.pathname)||
     /^\/trophies\/badges\/[a-z0-9-]+\.webp$/.test(url.pathname)||url.pathname.startsWith('/dog-decor/')||url.pathname==='/dog-figure.js'||['/models/moka-companion.glb','/models/moka.webp','/walk-companion.js'].includes(url.pathname)||/^\/vendor\/(?:three|maplibre)\//.test(url.pathname)) {
     event.respondWith(caches.open(cacheName).then(async cache=>{
