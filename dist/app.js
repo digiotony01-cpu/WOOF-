@@ -37,6 +37,7 @@ import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map
 import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=48';
 import {mountWalkReplay} from './walk-replay.js?v=48';
 import {bindInstallCard,isInstalled,mascotWelcome} from './launch.js?v=70';
+import {mountSeasonalPanorama} from './seasonal-panorama.js?v=71';
 import {mountDirectory} from './directory.js?v=63';
 import {reportStyles,rewardGain,rewardProgress} from './rewards.js?v=67';
 import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,territoryDiameters,trackPointCount,validPosition} from './footprint.js?v=48';
@@ -1053,6 +1054,7 @@ function walkCompanionPreview() {
     '<button class="button outline" type="button" data-page="walk">Retour à Balade</button></section>';
 }
 const panoramaPages=['map','adventures','walk','dogs','community'];
+const seasonalPanorama=mountSeasonalPanorama();
 const walkBackgrounds=[
   {id:'park',name:'Parc WOOF',image:'woof-panorama.webp'},
   {id:'park-photo',name:'Parc',image:'walk-park-open.webp'},
@@ -1081,7 +1083,7 @@ document.addEventListener('touchmove',event=>{
   tabSwipe.horizontal=true;
   tabSwipe.dx=dx;
   if(event.cancelable) event.preventDefault();
-  if(walkBackground.id!=='park') return;
+  if(!document.body.hasAttribute('data-panorama')) return;
   const progress=Math.max(0,Math.min(4,tabSwipe.index-dx/Math.max(1,window.innerWidth)));
   document.body.dataset.tabSwipe='';
   document.body.style.setProperty('--woof-pan-x',progress*25+'%');
@@ -1103,7 +1105,8 @@ document.addEventListener('touchend',()=>{
 function walkBackgroundPicker() {
   modal('Changer le fond','<div class="walk-background-options">'+walkBackgrounds.map(item=>
     '<button class="walk-background-option" type="button" data-action="pick-walk-background" data-id="'+item.id+
-    '" aria-pressed="'+(item===walkBackground)+'"><img src="'+item.image+'" alt=""><span>'+item.name+'</span></button>').join('')+'</div>');
+    '" aria-pressed="'+(item===walkBackground)+'"><img src="'+escape(item.id==='park'?seasonalPanorama.image:item.image)+'" alt=""'+
+    (item.id==='park'?' data-seasonal-panorama-preview':'')+'><span>'+item.name+'</span></button>').join('')+'</div>');
 }
 function walkHome() {
   const dog=me?.dogs.find(item=>item.id===selectedDog)??me?.dogs[0];

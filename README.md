@@ -64,6 +64,8 @@ Le logo éditable est dans `scripts/woof-mark.svg`. Dans Paramètres, « Sons et
 
 À l’ouverture puis sur l’accueil Balade, le chien du logo bâille à partir de deux jours d’absence, prend un air pensif à partir de cinq et s’anime au retour. L’écran du logo dure au plus 1,8 s et respecte le réglage de réduction des animations. La dernière visite reste sur l’appareil. Le lien `?mascotte=apercu#mascotte` montre le retour après plusieurs jours sans mettre à jour la date de dernière visite.
 
+Le panorama des onglets suit le calendrier de l’appareil. Les décors changent les 1ers mars, juin, septembre et décembre, au prochain affichage ou à minuit si WOOF est visible. Les particules saisonnières se suspendent en arrière-plan et respectent la réduction des animations. Un fond photo choisi dans Balade conserve son propre décor.
+
 ### Crédits photos
 
 Les photos d’illustration sont recadrées et compressées pour WOOF. [Licence Pexels](https://www.pexels.com/license/)
