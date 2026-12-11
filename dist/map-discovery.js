@@ -20,6 +20,7 @@ export async function nearbyMapOutings(center) {
 export function mountMapDiscovery({getCenter,onUpdate,onSelect,onDetails,showMap}) {
   const root=document.querySelector('#map-discovery');
   const search=root.querySelector('[data-discovery-search]');
+  const toggle=document.querySelector('[data-explore-discover]');
   const list=root.querySelector('[data-discovery-list]');
   const status=root.querySelector('[data-discovery-status]');
   const panel=root.querySelector('[data-discovery-selection]');
@@ -38,6 +39,7 @@ export function mountMapDiscovery({getCenter,onUpdate,onSelect,onDetails,showMap
     panel.querySelector('[data-discovery-name]').textContent=outing.name;
     panel.querySelector('[data-discovery-access]').textContent=outing.access;
     panel.hidden=false;
+    if(fromMap) setOpen(true);
     for(const button of list.querySelectorAll('button')) {
       const active=button.dataset.outing===id;
       button.setAttribute('aria-pressed',String(active));
@@ -80,7 +82,6 @@ export function mountMapDiscovery({getCenter,onUpdate,onSelect,onDetails,showMap
     if(panel.contains(document.activeElement)||list.contains(document.activeElement)) search.focus({preventScroll:true});
     panel.hidden=true;
     list.replaceChildren();
-    root.hidden=false;
     status.textContent='Recherche de balades dans ce secteur…';
     onUpdate(items);
     const {outings,incomplete}=await nearbyMapOutings(center);
@@ -94,15 +95,29 @@ export function mountMapDiscovery({getCenter,onUpdate,onSelect,onDetails,showMap
   }
 
   search.addEventListener('click',()=>refresh());
+  root.querySelector('[data-discovery-close]').addEventListener('click',()=>{
+    setOpen(false);
+    toggle.focus({preventScroll:true});
+  });
   details.addEventListener('click',()=>{if(selected) onDetails(selected.id);});
-  root.querySelector('[data-discovery-camera]').addEventListener('click',()=>{if(selected) showMap();});
+  root.querySelector('[data-discovery-camera]').addEventListener('click',()=>{
+    if(!selected) return;
+    setOpen(false);
+    showMap();
+  });
+
+  function setOpen(open) {
+    root.hidden=!open;
+    toggle.setAttribute('aria-expanded',String(open));
+  }
 
   return {
     choose,refresh,
-    focus() {
+    open() {
+      setOpen(true);
       root.scrollIntoView({block:'nearest',behavior:'instant'});
       search.focus({preventScroll:true});
     },
-    close() {version++;root.hidden=true;},
+    close() {version++;setOpen(false);},
   };
 }

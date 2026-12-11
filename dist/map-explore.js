@@ -1,4 +1,4 @@
-import {mountMapDiscovery} from './map-discovery.js?v=48';
+import {mountMapDiscovery} from './map-discovery.js?v=76';
 import {createReliefCompanion} from './relief-companion.js?v=48';
 import {accuracyArea} from './map-motion.js?v=48';
 
@@ -260,7 +260,7 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
     const point=position?.point;
     if(ready&&point) globe.easeTo({center:[point.lng,point.lat],duration:motionAllowed()?400:0});
   });
-  section.querySelector('[data-explore-discover]').addEventListener('click',()=>{if(ready) discovery.focus();});
+  section.querySelector('[data-explore-discover]').addEventListener('click',()=>{if(ready) discovery.open();});
   for(const button of section.querySelectorAll('[data-explore-zoom]')) button.addEventListener('click',()=>{
     if(ready) globe.zoomTo(globe.getZoom()+Number(button.dataset.exploreZoom),{duration:motionAllowed()?260:0});
   });

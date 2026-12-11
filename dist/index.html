@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-mode="hosted">
+<html lang="fr" data-mode="hosted" data-release="0.76.0">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f9f6ec"><meta name="description" content="WOOF, la carte et le carnet de vos aventures avec votre chien.">
@@ -15,8 +15,8 @@
 })();
 </script>
 <link rel="icon" href="woof-192.png?v=48"><link rel="apple-touch-icon" href="woof-192.png?v=48"><link rel="manifest" href="manifest.webmanifest?v=48">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=48"><link rel="stylesheet" href="outings.css?v=48"><link rel="stylesheet" href="walk.css?v=75">
-<link rel="stylesheet" href="adventures.css?v=74"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=67"><link rel="stylesheet" href="help.css?v=48"><link rel="stylesheet" href="map.css?v=48">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=48"><link rel="stylesheet" href="outings.css?v=48"><link rel="stylesheet" href="walk.css?v=76">
+<link rel="stylesheet" href="adventures.css?v=76"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=67"><link rel="stylesheet" href="help.css?v=48"><link rel="stylesheet" href="map.css?v=48">
 <link rel="stylesheet" href="photos.css?v=48"><link rel="stylesheet" href="experience.css?v=48">
 <link rel="stylesheet" href="launch.css?v=69"><link rel="stylesheet" href="directory.css?v=48">
 <link rel="stylesheet" href="experiences.css?v=48">
@@ -91,7 +91,7 @@
           return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
         };
       }
-      await import('./app.js?v=75'+(retryStamp?'&woof-reload='+encodeURIComponent(retryStamp):''));
+      await import('./app.js?v=76'+(retryStamp?'&woof-reload='+encodeURIComponent(retryStamp):''));
     } catch(error) {
       console.error('Démarrage WOOF',error);
       showRecovery(error instanceof TypeError&&/fetch|import|MIME/i.test(error.message)?'FICHIERS':'APP');
@@ -165,12 +165,13 @@
       <button class="button outline" type="button" data-live-leave hidden>Quitter le suivi</button>
     </aside>
     <section id="map-page" class="page" hidden>
-      <div class="detail-head explore-menu-title"><h1>Explorer<span>.</span></h1></div>
+      <div class="detail-head explore-menu-title"><h1 tabindex="-1">Explorer<span>.</span></h1></div>
       <nav class="adventure-menu explore-menu" aria-label="Rubriques d’Explorer">
+        <button class="adventure-menu-entry" type="button" data-action="explore-routes"><span class="menu-art explore-route-icon" aria-hidden="true"><i data-icon="route"></i></span><span><strong>Idées de balade</strong><small>Des parcours près de toi, de 15 minutes à 2 heures.</small></span><b aria-hidden="true">›</b></button>
         <button class="adventure-menu-entry" type="button" data-action="explore-territories"><img class="menu-art" alt="" src="menu-art/map.webp"><span><strong>Explorer la carte</strong><small>Voir les territoires autour de toi.</small></span><b aria-hidden="true">›</b></button>
         <button class="adventure-menu-entry" type="button" data-action="explore-services"><img class="menu-art" alt="" src="menu-art/services.webp"><span><strong>Lieux utiles</strong><small>Refuges, soins et services près d’une commune.</small></span><b aria-hidden="true">›</b></button>
       </nav>
-      <div class="explore-inner-head"><button class="button outline" type="button" data-action="explore-back">← Retour à Explorer</button><h1 id="explore-view-title"></h1></div>
+      <div class="explore-inner-head"><button class="button outline" type="button" data-action="explore-back">← Retour à Explorer</button><h1 id="explore-view-title" tabindex="-1"></h1></div>
       <section id="explore-gps-permission" aria-label="Localisation de la carte" hidden>
         <p id="explore-gps-status" role="status">Affiche les territoires autour de ta position.</p>
         <div class="actions">
@@ -217,6 +218,7 @@
           <div class="actions outings-secondary">
             <button class="button outline" type="button" data-outing-filter="dog" aria-haspopup="dialog" aria-label="Balades avec accès chiens documenté"><i data-icon="dog" aria-hidden="true"></i> Accès chiens</button>
             <button class="button outline" type="button" data-outing-filter="saved" aria-haspopup="dialog"><i data-icon="route" aria-hidden="true"></i> Mes favoris</button>
+            <button class="button outline" type="button" data-action="open-gpx"><i data-icon="map" aria-hidden="true"></i> Importer un GPX</button>
           </div>
         </section>
         <div class="map-main">
@@ -236,11 +238,12 @@
                 </div>
                 <button class="icon-button map-locate" data-action="locate" aria-label="Recentrer la carte" title="Recentrer la carte"><i data-icon="locate-fixed" aria-hidden="true"></i></button>
               </div>
+              <button class="button outline map-explore-button" type="button" data-explore-toggle aria-pressed="false" aria-controls="map-explore" disabled><i data-icon="hexagon" aria-hidden="true"></i> Vue 3D</button>
+              <p data-explore-status class="map-location-status" role="status" hidden></p>
               <div class="map-display-controls" hidden>
                 <div class="map-theme-switch" role="group" aria-label="Style de carte">
                   <button data-action="map-style" data-style="terrain" aria-pressed="true">Terrain</button>
                   <button data-action="map-style" data-style="plan" aria-pressed="false">Plan</button>
-                  <button class="map-explore-button" type="button" data-explore-toggle aria-pressed="false" aria-controls="map-explore" disabled><i data-icon="hexagon" aria-hidden="true"></i> Vue 3D</button>
                 </div>
                 <div class="map-theme-switch map-avatar-switch" hidden role="group" aria-label="Avatar sur la carte">
                   <button data-action="map-avatar" data-avatar="dog" aria-pressed="true"><i data-icon="dog" aria-hidden="true"></i> Mon chien</button>
@@ -287,15 +290,16 @@
                   <button type="button" data-explore-zoom="-1" title="Réduire la carte" aria-label="Réduire la carte">−</button>
                 </div>
                 <div class="map-explore-hint" data-explore-hint aria-hidden="true">Incline et pivote avec deux doigts</div>
-                <button class="button map-explore-discover" type="button" data-explore-discover aria-controls="map-discovery"><i data-icon="footprints" aria-hidden="true"></i> Voir les balades</button>
+                <button class="button map-explore-discover" type="button" data-explore-discover aria-expanded="false" aria-controls="map-discovery"><i data-icon="footprints" aria-hidden="true"></i> Voir les balades</button>
               </section>
               <div class="map-legend" aria-label="Légende"><span><b></b> À vous</span><span><b></b> Autres</span><span><b></b> Contesté</span></div>
             </div>
             <section id="map-discovery" class="map-discovery" aria-labelledby="map-discovery-title" hidden>
               <header class="map-discovery-head">
                 <h3 id="map-discovery-title">Balades dans ce secteur</h3>
-                <button class="button outline" type="button" data-discovery-search><i data-icon="search" aria-hidden="true"></i> Chercher ici</button>
+                <button class="button outline" type="button" data-discovery-close aria-label="Fermer les balades"><i data-icon="x" aria-hidden="true"></i></button>
               </header>
+              <button class="button outline" type="button" data-discovery-search><i data-icon="search" aria-hidden="true"></i> Chercher ici</button>
               <p class="map-discovery-status" role="status" data-discovery-status></p>
               <ul class="map-discovery-list" aria-label="Balades à sélectionner" data-discovery-list></ul>
               <div class="map-discovery-selection" data-discovery-selection hidden>
@@ -315,7 +319,7 @@
               <button class="button outline" type="button" data-directory-more hidden>Afficher plus de lieux</button>
               <p class="directory-source" hidden><a href="https://missionmuseaux.fr/aide/sources-des-donnees" target="_blank" rel="noopener noreferrer">Mission Museaux</a>, <a href="https://www.data.gouv.fr/datasets/localisations-des-magasins-dans-openstreetmap" target="_blank" rel="noopener noreferrer">magOSM</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap et ses contributeurs</a>, Insee Sirene et Service-Public.fr (DILA). <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a> · <span class="directory-attribution-date"></span>. Couverture variable. Vérifie l’entrée et les horaires avant de partir.</p>
             </section>
-            <div class="map-footer"><div><span class="map-status" id="map-status">Territoires</span><p id="map-location-status" class="map-location-status" hidden></p><p data-explore-status class="map-location-status" role="status" hidden></p><p class="map-location-status" role="status" data-sense-map-status hidden></p></div><button class="map-rules-button" hidden data-action="map-rules" aria-haspopup="dialog">Règles du jeu</button></div>
+            <div class="map-footer"><div><span class="map-status" id="map-status">Territoires</span><p id="map-location-status" class="map-location-status" hidden></p><p class="map-location-status" role="status" data-sense-map-status hidden></p></div><button class="map-rules-button" hidden data-action="map-rules" aria-haspopup="dialog">Règles du jeu</button></div>
           </section>
         </div>
         <aside class="map-aside" hidden aria-label="Idées de sortie et activité">

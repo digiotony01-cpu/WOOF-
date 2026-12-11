@@ -739,6 +739,43 @@ body[data-walk-home] :is(#crumb, .top-actions [data-page="album"]) {
   backdrop-filter: blur(15px);
   box-shadow: 0 8px 40px #0f251f40;
 }
+.walk-home-controls:has(.walk-home-plan) {
+  margin-top: max(42px,calc(57dvh - 330px));
+}
+.walk-home-plan {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+  border-radius: 14px;
+  background: #e8efda;
+  color: #17382c;
+}
+.walk-home-plan p { margin: 0; font-size: .82rem; }
+.walk-home-plan strong { display: block; overflow-wrap: anywhere; }
+.walk-home-plan .button, .walk-home-tools .button {
+  min-height: 44px;
+  color: #17382c;
+  border-color: #829e88;
+  background: #fffaf0;
+}
+.walk-home-plan .button { width: 44px; flex: 0 0 44px; padding: 0; }
+.walk-home-tools {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.walk-home-tools .button {
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+  font-size: .85rem;
+  line-height: 1.15;
+}
+.walk-home-tools img, .walk-home-plan .button img { filter: none; }
 .mascot-welcome {
   display:flex;
   align-items:center;
@@ -840,7 +877,7 @@ body[data-walk-home] #active-walk-shortcut { position: relative; z-index: 4; }
   gap: 6px;
 }
 .walk-home-actions .button {
-  min-height: 36px;
+  min-height: 44px;
   padding: 5px 9px;
   font-size: .73rem;
   color: #fff;
