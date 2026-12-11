@@ -29,11 +29,13 @@ test('friend requests require acceptance and reveal presence only to selected fr
   assert.equal((await list(shadow,'a'))[0].incoming,true);
   await call(tony,'b','accept',{target:shadow});
   assert.equal((await list(shadow,'a'))[0].accepted,false);
+  assert.equal((await call(shadow,'a','visibility',{target:tony,visible:true})).status,409);
   await call(shadow,'a','accept',{target:tony});
   assert.equal((await list(tony,'b'))[0].accepted,true);
   assert.equal((await list(tony,'b'))[0].acceptedAt,now);
-  await call(shadow,'a','visibility',{target:tony,visible:true});
   await call(shadow,'a','presence',{active:true});
+  assert.equal((await list(tony,'b'))[0].walking,false);
+  assert.equal((await call(shadow,'a','visibility',{target:tony,visible:true})).status,200);
   assert.equal((await list(tony,'b'))[0].walking,true);
   assert.deepEqual(await list(other,'c'),[]);
   assert.equal((await list(tony,'b',now+91_000))[0].walking,false);

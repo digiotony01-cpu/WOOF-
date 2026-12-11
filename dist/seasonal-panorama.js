@@ -42,7 +42,7 @@ export function mountSeasonalPanorama(root=document.body) {
     layer.append(particle);
   }
   root.prepend(layer);
-  let season='spring', pending, midnightTimer;
+  let season='spring', override=null, pending, midnightTimer;
   const imageFor=key=>new URL(panoramas[key],import.meta.url).href;
 
   function show(key) {
@@ -50,14 +50,13 @@ export function mountSeasonalPanorama(root=document.body) {
     const image=imageFor(key);
     root.style.setProperty('--woof-panorama-image','url("'+image+'")');
     root.dataset.panoramaSeason=key;
-    root.querySelector('[data-seasonal-panorama-preview]')?.setAttribute('src',image);
   }
   function refresh() {
     clearTimeout(midnightTimer);
     root.toggleAttribute('data-season-paused',document.hidden);
     if(document.hidden) return;
     const now=new Date(Date.now());
-    const today=seasonForDate(now);
+    const today=override??seasonForDate(now);
     midnightTimer=setTimeout(refresh,timeUntilLocalMidnight(now));
     if(today===season) {pending=undefined;return;}
     if(pending?.season===today) return;
@@ -77,5 +76,13 @@ export function mountSeasonalPanorama(root=document.body) {
   window.addEventListener('focus',refresh);
   window.addEventListener('online',refresh);
   refresh();
-  return {get image(){return imageFor(season);}};
+  return {
+    get override(){return override;},
+    imageFor(key){return imageFor(key??seasonForDate(new Date()));},
+    select(key) {
+      if(key!==null&&!Object.hasOwn(panoramas,key)) return;
+      override=key;
+      refresh();
+    },
+  };
 }

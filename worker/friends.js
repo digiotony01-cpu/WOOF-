@@ -59,8 +59,8 @@ export async function friendsRequest(request,db,now=Date.now()) {
     }
     if(action==='visibility') {
       const column=a===id?'visible_a':'visible_b';
-      await db.prepare(`UPDATE woof_friend_links SET ${column}=? WHERE a=? AND b=? AND accepted=1`).bind(Number(data.visible===true),a,b).run();
-      return reply({ok:true});
+      const updated=await db.prepare(`UPDATE woof_friend_links SET ${column}=? WHERE a=? AND b=? AND accepted=1`).bind(Number(data.visible===true),a,b).run();
+      return updated.meta.changes?reply({ok:true}):reply({error:'Cette amitié n’est pas encore confirmée.'},409);
     }
     if(action==='remove') {
       await db.prepare('DELETE FROM woof_friend_links WHERE a=? AND b=?').bind(a,b).run();

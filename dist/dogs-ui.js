@@ -98,13 +98,13 @@ export function renderFriends(profile,{view,incoming,friends=[],requests='',dogC
   const dogs=profile?.dogs??[];
   const back='<button class="button outline adventure-back" type="button" data-action="friends-back">← Retour à Amis</button>';
   if(view==='buddies') return back+'<section class="panel friend-directory"><h2>Les copains</h2>'+
-    (friends.length?'<div class="friend-list">'+friends.map(({dogId,friend,note})=>{
+    (friends.length?'<div class="friend-list">'+friends.map(({dogId,friend,note,walking})=>{
       const owner=dogs.find(dog=>dog.id===dogId);
       if(!owner) return '';
       return '<button class="friend-row friend-card-link" type="button" data-action="view-friend" data-id="'+escape(friend.id)+
         '" data-dog-id="'+dogId+'">'+avatar(friend)+'<span><strong>'+escape(friend.name)+'</strong><small>Copain de '+
         escape(owner.name)+(friend.breed?' · '+escape(friend.breed):'')+'</small>'+
-        (note?'<small>'+escape(note)+'</small>':'')+'</span><b aria-hidden="true">›</b></button>';
+        (walking?'<small class="friend-walking">En balade</small>':'')+(note?'<small>'+escape(note)+'</small>':'')+'</span><b aria-hidden="true">›</b></button>';
     }).join('')+'</div>':'<p class="muted">Les chiens que tu ajoutes apparaissent ici.</p>')+'</section>';
   const invite=incoming?'<section class="panel friend-incoming"><h2>Fiche reçue</h2>'+friendCard(incoming)+
     (dogs.length?'<label>Ajouter aux copains de <select id="friend-dog">'+dogs.map(dog=>'<option value="'+dog.id+'">'+escape(dog.name)+'</option>').join('')+'</select></label>'+

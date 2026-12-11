@@ -10,7 +10,7 @@ export async function friendNetwork(id,action,body) {
   const headers={Authorization:'Bearer '+key};
   if(body) headers['Content-Type']='application/json';
   const response=await fetch(new URL('/api/friends/v1/'+id+'/'+action,publicWoofBase()),{
-    method:body?'POST':'GET',headers,body:body&&JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout?.(8000),
+    method:body?'POST':'GET',headers,keepalive:action==='presence',body:body&&JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout?.(8000),
   });
   const result=await response.json();
   if(!response.ok) throw new Error(result.error||'Le service Amis est indisponible.');
