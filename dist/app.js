@@ -42,11 +42,11 @@ import {mountDirectory} from './directory.js?v=63';
 import {reportStyles,rewardGain,rewardProgress} from './rewards.js?v=74';
 import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,territoryDiameters,trackPointCount,validPosition} from './footprint.js?v=48';
 import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=48';
-import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=57';
+import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=77';
 import {renderSosAlerts,mountSosAlerts,openSosReport} from './sos-alerts.js?v=48';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=74') : {};
-const {localWalkApi} = hosted ? await import('./walk-storage.js?v=74') : {};
+const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=77') : {};
+const {localWalkApi} = hosted ? await import('./walk-storage.js?v=77') : {};
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -679,7 +679,20 @@ function gpsWalkDock() {
     draft.ended?action('finish','Réessayer la sauvegarde','primary'):
     '<div class="gps-walk-actions"><div>'+secondary('pause',pauseLabel,'pause')+'</div>'+territory+
     '<div>'+secondary('walk-camera','Photo','camera')+secondary('finish','Terminer','square')+'</div></div>';
-  return '<section class="walk-dock" aria-label="Commandes de promenade">'+controls+'</section>';
+  return '<section class="walk-dock" aria-label="Commandes de promenade">'+walkRecovery()+controls+'</section>';
+}
+function walkRecovery() {
+  if(savingWalk) return '';
+  const ended=draft.ended!==undefined;
+  const storage=draft.pauseReason==='storage';
+  const recovered=draft.paused&&(draft.pauseReason==='recovered'||draft.recorder!==recorderId);
+  if(!ended&&!storage&&!recovered) return '';
+  const message=ended?'Balade terminée. Réessaie pour l’ajouter à ton historique.':
+    storage?'Sauvegarde locale interrompue. Garde cet onglet ouvert pour conserver les dernières mesures.':
+    'Balade retrouvée. Tu peux reprendre le GPS ou enregistrer le trajet déjà parcouru.';
+  const canExport=splitTrack(draft.points).some(segment=>segment.length>1);
+  return '<aside class="walk-recovery" aria-label="Récupération de la balade"><p>'+message+'</p>'+
+    (canExport?action('recovery-gpx','Exporter le trajet GPX','outline','route'):'')+'</aside>';
 }
 function walkDock() {
   if(localGps()) return gpsWalkDock();
@@ -2628,6 +2641,9 @@ async function resumeLocalGps(automatic=false) {
         return;
       }
     }
+    if(snapshot.pauseReason==='storage'&&!saveGpsCheckpoint()) {
+      throw new Error('Sauvegarde locale toujours indisponible. Garde cet onglet ouvert ou exporte le trajet GPS.');
+    }
     const updated=await api('walks/resume','POST',{id:snapshot.id,recorder:recorderId,automatic});
     if(draft!==snapshot) return;
     draft=updated.draft;
@@ -2798,8 +2814,8 @@ async function finish() {
   const walkId=draft.id;
   const requestedAt=Date.now();
   stopDemoPlayback();
-  const enteredTitle=$('#finish-walk-title');
-  if(enteredTitle) draft.title=cleanWalkTitle(enteredTitle.value);
+  const titleField=$('#finish-walk-title');
+  const title=titleField?cleanWalkTitle(titleField.value):undefined;
   if($('#dialog').open) $('#dialog').close();
   const before=me;
   savingWalk=true;
@@ -2811,16 +2827,23 @@ async function finish() {
     if(deviceGps()&&!draft.ended) await readNativeGps({stop:true});
     if(draft?.id!==walkId) throw new Error('Cette balade a changé dans un autre onglet.');
     stopWatch();
-    if(localGps()&&draft.recorder!==recorderId) {
+    if(localGps()&&!draft.ended&&draft.recorder!==recorderId) {
       const snapshot=demoApi('me','GET').draft;
       if(snapshot?.id!==walkId) throw new Error('Cette balade a déjà été fermée dans un autre onglet.');
       draft=recoverGps(snapshot);
     }
     if(!draft.ended) {
+      if(title!==undefined) draft.title=title;
       const demo=isSimulation(draft);
       draft.elapsed=walkElapsed(draft,requestedAt,demo);
       draft.ended=demo?(draft.points.at(-1)?.t||draft.started):draft.pausedAt??requestedAt;
-      if(localGps()) saveGpsCheckpoint();
+    }
+    if(localGps()) {
+      try {draft=demoApi('walks/finalize','POST',{walk:draft,recorder:recorderId});}
+      catch(error) {
+        // Indexing the trace separately can still leave enough space for its summary.
+        if(error.name!=='QuotaExceededError') throw error;
+      }
     }
     completed=draft;
     me=await api('walks','POST',completed);
@@ -3837,6 +3860,12 @@ const handlers={
     refreshScreenHold();
     if(keepScreenOn&&draft.paused) screenHoldStatus('S’active à la reprise de la balade.');
   },
+  'recovery-gpx':()=>{
+    if(!localGps()) return;
+    const groups=splitTrack(draft.points);
+    if(!groups.some(segment=>segment.length>1)) return;
+    downloadGpx(draft.title||'Balade WOOF','woof-balade-recuperee.gpx',groups);
+  },
   'demo-step':()=>{stopDemoPlayback();return demoStep(true);},'demo-autoplay':toggleDemoPlayback,
   finish:confirmFinish,'finish-confirm':finish,'finish-empty':discardEmptyGps,mark:chooseMarkAttendance,
   'mark-attendance':button=>{
@@ -3990,6 +4019,7 @@ function loadGpsDraft(snapshot) {
     draft=me.draft;
     if(!draft.paused) mountNativeGps();
   } else draft=recoverGps(snapshot);
+  keepScreenOn=preferScreenOn;
   guideHint=undefined;
   followWalkCamera=true;
   chosenMode=gpsMode;
@@ -4003,7 +4033,8 @@ if(hosted) window.addEventListener('storage',event=>{
   try {
     const profile=JSON.parse(localStorage.getItem(localProfileKey));
     const other=profile?.draft;
-    if(other?.mode===gpsMode&&(!draft||localGps()&&(other.id!==draft.id||other.recorder!==draft.recorder))) {
+    if(other?.mode===gpsMode&&(!draft||localGps()&&(other.id!==draft.id||other.recorder!==draft.recorder||
+      other.ended!==undefined&&draft.ended===undefined))) {
       me=profile;
       loadGpsDraft(other);
       sync();

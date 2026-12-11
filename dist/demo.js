@@ -4,7 +4,7 @@ import {cleanDogCosmetics,dogShopItems,shopIds,shopItems} from './dog-cosmetics.
 import {collectRewards,rewardProgress} from './rewards.js?v=74';
 import {cleanFriend,dogProfile} from './dog-friends.js?v=74';
 import {footprintStatus,pointDistance,recordedDistance,territoryDiameters,validPosition} from './footprint.js?v=48';
-import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=48';
+import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=77';
 import {createBackup,mergeBackup} from './backup.js?v=74';
 import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=48';
 import {cleanWalkTitle} from './walk-history.js?v=48';
@@ -241,6 +241,20 @@ export function demoApi(path,method,data) {
     }
     state.draft=resumeGps(state.draft,data.recorder);
     return save();
+  }
+  if(path==='walks/finalize'&&method==='POST') {
+    const current=state.draft;
+    const {walk,recorder}=data;
+    if(current?.id!==walk.id||current.mode!==gpsMode||!recorder||!Number.isFinite(walk.ended)) {
+      throw new Error('Cette balade GPS n’est plus disponible.');
+    }
+    if(current.ended!==undefined) return copy(current);
+    if(current.recorder!==walk.recorder||current.checkpointAt>walk.checkpointAt) {
+      throw new Error('Un autre onglet a actualisé cette balade. Reviens à la sortie avant de l’enregistrer.');
+    }
+    state.draft={...walk,recorder};
+    save(false);
+    return copy(state.draft);
   }
   if(path==='walks/discard-empty'&&method==='POST') {
     if(state.draft?.id!==data?.id||state.draft.mode!==gpsMode||(state.draft.points.length||state.draft.territoryPoints?.length)) {

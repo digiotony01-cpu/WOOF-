@@ -1092,6 +1092,16 @@ body[data-walk-fullscreen] .gps-walk #live-walk-map .map-dog-model {
   border: 0;
   box-shadow: none;
 }
+.walk-recovery {
+  margin: 3px 4px 8px;
+  padding: 9px 10px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+}
+.walk-recovery p { margin: 0; font-size: .85rem; line-height: 1.35; }
+.walk-recovery .button { margin-top: 6px; min-height: 44px; }
 .gps-walk-actions {
   display: grid;
   grid-template-columns: minmax(84px, 1fr) minmax(110px, 1.45fr) minmax(84px, 1fr);

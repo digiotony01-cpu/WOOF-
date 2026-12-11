@@ -18,11 +18,42 @@ test('recovery stops time at the checkpoint and resumes with a new segment',()=>
   const resumed=resumeGps(paused,'tab2',entered);
   assert.equal(resumed.recorder,'tab2');
   assert.equal(resumed.gap,true);
+  assert.equal(resumed.backgroundMs,130_000);
   assert.equal(walkElapsed(resumed,entered+3000),23_000);
   assert.equal(walkElapsed(pauseGps(resumed,entered+7000),entered+40_000),27_000);
   assert.equal(isSimulatedWalk(base,true),false);
   assert.equal(isSimulatedWalk({mode:simulationMode},false),true);
   assert.equal(isSimulatedWalk({},true),true);
+});
+
+test('a finished walk survives a failed archive and can be saved exactly once',()=>{
+  const previousStorage=globalThis.localStorage;
+  const records=new Map();
+  let canArchive=false;
+  globalThis.localStorage={
+    getItem:key=>records.get(key)??null,
+    setItem(key,value) {
+      if(!canArchive&&JSON.parse(value).walks.length) throw new DOMException('Carnet plein','QuotaExceededError');
+      records.set(key,value);
+    },
+  };
+  try {
+    demoApi('auth/local','POST');
+    demoApi('walks/start','POST',base);
+    const stopped={...base,ended:start+20_000,elapsed:20_000,title:'Tour des quais'};
+    assert.throws(()=>demoApi('walks/finalize','POST',{walk:{...stopped,checkpointAt:start+1},recorder:'tab2'}),/autre onglet/);
+    const staged=demoApi('walks/finalize','POST',{walk:stopped,recorder:'tab2'});
+    assert.equal(staged.recorder,'tab2');
+    assert.throws(()=>demoApi('walks','POST',staged),{name:'QuotaExceededError'});
+    const {draft}=demoApi('me','GET');
+    assert.deepEqual(draft,staged);
+    assert.throws(()=>demoApi('walks/resume','POST',{id:base.id,recorder:'tab1'}),/attend sa sauvegarde/);
+    assert.deepEqual(demoApi('walks/finalize','POST',{walk:{...stopped,title:'Écriture tardive'},recorder:'tab3'}),staged);
+    canArchive=true;
+    assert.equal(demoApi('walks','POST',draft).walks[0].title,'Tour des quais');
+    assert.equal(demoApi('walks','POST',draft).walks.length,1);
+    assert.equal(demoApi('me','GET').draft,null);
+  } finally {globalThis.localStorage=previousStorage;}
 });
 
 test('rejects GPS drift, weak fixes and impossible jumps without charging distance for gaps',()=>{

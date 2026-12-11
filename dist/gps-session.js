@@ -31,11 +31,11 @@ export function resumeGps(walk,recorder,now=Date.now()) {
   const paused=recoverGps(walk,now);
   const {pausedAt,pauseReason,...active}=paused;
   const interruption=Math.max(0,now-(pausedAt??lastCheckpoint(walk,now)));
-  const background=pauseReason==='background';
+  const interrupted=pauseReason==='background'||pauseReason==='recovered';
   return {...active,recorder,paused:false,gap:true,checkpointAt:now,
     pausedMs:(paused.pausedMs||0)+interruption,
-    ...(background?{backgroundMs:(paused.backgroundMs||0)+interruption}:{}),
-    status:background?'Reprise du GPS après retour à l’écran…':'Recherche du signal GPS…'};
+    ...(interrupted?{backgroundMs:(paused.backgroundMs||0)+interruption}:{}),
+    status:pauseReason==='background'?'Reprise du GPS après retour à l’écran…':'Recherche du signal GPS…'};
 }
 
 export function canAutoResumeGps(walk,recorder) {
