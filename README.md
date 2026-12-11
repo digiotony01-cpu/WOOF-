@@ -64,6 +64,8 @@ Dans Promenade, le lecteur GPX ouvre les routes et les segments à partir d’un
 
 Dans Aventures, les trophées classiques culminent à 3 500 points, puis les niveaux du Grand Sentier arrivent tous les 500 points. Un défi hebdomadaire tourne entre trois objectifs GPS et le défi mensuel compte les jours de balade.
 
+L’objectif « Balade du jour » apparaît sur Balade et au récapitulatif d’une sortie GPS du jour. Une balade enregistrée avec un tracé permet de récupérer 25 points, une seule fois par jour. La même récompense est visible dans Aventures → Défis. La carte se renouvelle selon la date locale et les points déjà gagnés restent dans le carnet.
+
 Dans Aventures, « Trois jours dehors » suit les jours de balade GPS pour chaque chien. Un même chien doit avoir un trajet enregistré sur trois jours de la semaine locale, du lundi au dimanche. Une sortie compte par jour et le premier objectif atteint rapporte 25 points, une seule fois par semaine pour le carnet.
 
 À l’ouverture de WOOF depuis son icône, une balade GPS en cours ou en attente de sauvegarde s’affiche directement dans Promenade. Dans l’historique privé, tu peux nommer une balade, la mettre en favori et la retrouver par nom, lieu ou chien. La recherche se combine avec les filtres par chien, période et favoris. La sauvegarde du carnet transfère les noms et les favoris des balades. Si la même balade existe déjà, la fusion actualise ces informations à partir de la modification la plus récente et conserve le tracé local. « Refaire ce parcours » prépare le guidage à partir d’une ancienne balade GPS. Si l’enregistrement a été interrompu, choisis un segment à refaire. Le bilan et la carte de progression continuent de couvrir toutes les sorties du type sélectionné (GPS ou simulation).

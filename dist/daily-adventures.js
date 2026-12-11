@@ -9,6 +9,20 @@ function localDay(time, offset=new Date(time).getTimezoneOffset()) {
   return Math.floor((time-offset*60_000)/dayMs)*dayMs;
 }
 
+function recordedWalk(walk,now) {
+  return walk.mode==='gps'&&trackPointCount(walk)>=2&&Number.isFinite(walk.ended)&&walk.ended<=now;
+}
+
+const walkDay=walk=>localDay(walk.ended,walk.localOffset);
+
+export function dailyWalkGoal(profile,now=Date.now(),recap) {
+  const today=localDay(now);
+  if(recap&&(!recordedWalk(recap,now)||walkDay(recap)!==today)) return;
+  const key='daily@'+today;
+  return {key,points:dailyPoints,claimed:profile?.rewards?.awards?.includes(key)===true,
+    ready:(profile?.walks??[]).some(walk=>recordedWalk(walk,now)&&walkDay(walk)===today)};
+}
+
 function dayWithMostWalks(walks) {
   const counts=new Map();
   for(const walk of walks) counts.set(walk.day,(counts.get(walk.day)??0)+1);
@@ -85,11 +99,10 @@ export function adventureCalendar(profile,now=Date.now()) {
   const monday=today-((date.getUTCDay()+6)%7)*dayMs;
   const month=Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),1);
   const awards=new Set(profile?.rewards?.awards??[]);
-  const walks=(profile?.walks??[]).filter(walk=>walk.mode==='gps'&&trackPointCount(walk)>=2&&
-    Number.isFinite(walk.ended)&&walk.ended<=now).map(walk=>{
+  const walks=(profile?.walks??[]).filter(walk=>recordedWalk(walk,now)).map(walk=>{
     const startDay=localDay(walk.started,walk.localOffset);
     const offset=walk.localOffset??new Date(walk.started).getTimezoneOffset();
-    return {...walk,day:localDay(walk.ended,walk.localOffset),startDay,
+    return {...walk,day:walkDay(walk),startDay,
       hour:new Date(walk.started-offset*60_000).getUTCHours(),weekday:new Date(startDay).getUTCDay()};
   });
   const walked=new Set(walks.map(walk=>walk.day));

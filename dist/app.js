@@ -1,5 +1,5 @@
 import {friendNetwork} from './friend-network.js?v=72';
-import {adventureCalendar} from './daily-adventures.js?v=67';
+import {adventureCalendar,dailyWalkGoal} from './daily-adventures.js?v=80';
 import {bindRefugeWalks,refugeWalks} from './refuge-walks.js?v=48';
 import {ownershipOrder,personalTerritories,territoryMap} from './territory-map.js?v=62';
 import {dogCosmetics,dogShopItems,panoramaShopItems,shopItems} from './dog-cosmetics.js?v=74';
@@ -1176,6 +1176,22 @@ function walkBackgroundPicker() {
     '" aria-pressed="'+(item.id===selected)+'"><img src="'+escape(seasonalPanorama.imageFor(item.id==='auto'?null:item.id))+
     '" alt=""><span>'+item.name+'</span></button>').join('')+'</div>');
 }
+const dailyGoalState=goal=>goal.claimed?'claimed':goal.ready?'ready':'waiting';
+function dailyGoalCard(goal) {
+  if(!goal) return '';
+  const state=dailyGoalState(goal);
+  const copy=goal.claimed?goal.points+' points reçus pour ta balade du jour.':
+    goal.ready?'Balade enregistrée. Ta récompense t’attend.':'Enregistre une balade avec un tracé GPS.';
+  return '<section class="walk-daily-goal" data-goal-state="'+state+'" data-goal-key="'+goal.key+'" aria-labelledby="walk-daily-title">'+
+    '<img src="challenge-art/'+state+'.webp" width="46" height="46" alt="">'+
+    '<div class="walk-daily-copy"><h2 id="walk-daily-title" tabindex="-1">Balade du jour</h2><p>'+copy+'</p></div>'+
+    '<span class="walk-daily-points">'+(goal.claimed?'Validé':'+'+goal.points+' pts')+'</span>'+
+    (goal.ready&&!goal.claimed?
+      '<button class="button primary" type="button" data-action="adventure-claim" data-id="'+goal.key+'">Récupérer mes '+goal.points+' points</button>':
+      '<div class="walk-daily-progress"><progress value="'+Number(goal.ready||goal.claimed)+'" max="1" aria-label="Balades GPS pour l’objectif du jour"></progress>'+
+      '<span>'+Number(goal.ready||goal.claimed)+' / 1</span></div>'+
+      action('gps-week','Voir mes défis','outline'))+'</section>';
+}
 function walkHome() {
   const dog=me?.dogs.find(item=>item.id===selectedDog)??me?.dogs[0];
   const plan=plannedOuting?'<aside class="walk-home-plan" aria-labelledby="walk-home-plan-name"><div><p>Parcours préparé</p>'+
@@ -1189,6 +1205,7 @@ function walkHome() {
     '<div class="walk-home-tools">'+
     '<button class="button outline" type="button" data-action="walk-camera"'+(me?'':' disabled')+'>'+icon('camera')+' Prendre une photo</button>'+
     action('explore-routes','Idées de balade','outline','route')+'</div></div>'+
+    '<div data-daily-goal="home">'+dailyGoalCard(me&&dailyWalkGoal(me))+'</div>'+
     '<div class="walk-home-actions">'+action('walk-backgrounds','Changer le fond','outline','sparkles')+'</div></section>';
 }
 function mascotPreviewPage() {
@@ -2744,11 +2761,22 @@ function markStatus(position) {
   const cell=validPosition(position)?window.h3.latLngToCell(position.lat,position.lng,9):null;
   return footprintStatus(draft,position,me?.markLog,cell);
 }
-let shownChallengeDate;
+let shownChallengeDate, shownDailyGoalDate;
+function refreshDailyGoal(profile=me) {
+  const holder=$('[data-daily-goal]');
+  if(!holder) return;
+  shownDailyGoalDate=new Date().toDateString();
+  const goal=profile&&dailyWalkGoal(profile,Date.now(),holder.dataset.dailyGoal==='recap'?currentRecap:undefined);
+  const shown=holder.firstElementChild?.dataset;
+  if(!goal&&!shown||goal&&shown?.goalKey===goal.key&&shown?.goalState===dailyGoalState(goal)) return;
+  holder.innerHTML=dailyGoalCard(goal);
+}
 function tick() {
   syncFriendPresence();
   if(!document.hidden&&page==='adventures'&&adventureSection()==='challenges'&&
     shownChallengeDate!==new Date().toDateString()) render();
+  if(!document.hidden&&(page==='walk'&&!draft||page==='walk-recap')&&
+    shownDailyGoalDate!==new Date().toDateString()) refreshDailyGoal();
   refreshBrowserGps();
   const point=draft?(walkPose??gpsFix??(page==='walk'&&localGps()?walkApproximate:undefined)):(homeFix??gpsFix);
   if((page==='map'||page==='walk')&&(!draft||!isSimulation(draft))&&mapPositionStale(point)!==shownPositionStale) {
@@ -3128,6 +3156,7 @@ function renderWalkRecap(walk,{earned=[],missions=[],rewards=null,challengeCompl
     '<div class="walk-keepsake"><span class="walk-keepsake-icon" aria-hidden="true">'+icon('camera')+'</span>'+
       '<div><h4>Souvenir de balade</h4><p>Ton trajet, tes stats et la photo de ton choix.</p></div>'+
       action('history-share',standalone?'Partager':'Créer ma story','primary','share')+'</div>'+
+    (hosted&&standalone?'<div data-daily-goal="recap">'+dailyGoalCard(dailyWalkGoal(me,Date.now(),walk))+'</div>':'')+
     (hosted&&!standalone?'<div class="walk-recap-tools"><button class="button outline walk-favorite" type="button" data-action="history-star" aria-label="Balade favorite" aria-pressed="'+
       (walk.favorite===true)+'">'+icon('star')+icon('star-filled')+' Favori</button>'+
       action('history-rename',walk.title?'Renommer':'Donner un nom','outline','pencil')+'</div>':'')+
@@ -3545,18 +3574,25 @@ const handlers={
   'adventure-claim':async button=>{
     if(!me) return;
     button.disabled=true;
-    const before=rewardProgress(me.rewards).points;
+    const dailyCard=button.closest('[data-daily-goal]');
+    const before=rewardProgress(hosted?demoApi('me','GET').rewards:me.rewards).points;
     const key=button.dataset.id;
     try {
       me=await api('rewards/claim','POST',{key});
       const gained=rewardProgress(me.rewards).points-before;
-      if(key.startsWith('daily@')) {
+      if(key.startsWith('daily@')&&!dailyCard) {
         button.innerHTML='<img class="daily-stamp" src="challenge-art/claimed.webp" alt="Validé" width="44" height="44"><strong>+25 pts</strong>';
         await new Promise(resolve=>setTimeout(resolve,motionAllowed()?430:0));
       }
       const open=[...document.querySelectorAll('.walk-trophy-group')].map(group=>group.open);
-      render();
-      document.querySelectorAll('.walk-trophy-group').forEach((group,index)=>group.open=Boolean(open[index]));
+      if(dailyCard?.isConnected) {
+        refreshDailyGoal();
+        if(gained) reveal(dailyCard.querySelector('.walk-daily-goal > img'),{distance:3});
+        $('#walk-daily-title')?.focus({preventScroll:true});
+      } else {
+        render();
+        document.querySelectorAll('.walk-trophy-group').forEach((group,index)=>group.open=Boolean(open[index]));
+      }
       if(gained) {playCue('badge');notice('+'+gained+' points d’aventure.');}
     } finally {button.disabled=false;}
   },
@@ -4081,6 +4117,9 @@ if(hosted) window.addEventListener('storage',event=>{
       me=profile;
       clearActiveWalk();
       sync();
+    } else if(me&&profile?.email===me.email) {
+      me.rewards=profile.rewards;
+      refreshDailyGoal(profile);
     }
   } catch {}
 });

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {adventureCalendar} from '../dist/daily-adventures.js';
+import {adventureCalendar,dailyWalkGoal} from '../dist/daily-adventures.js';
 import {rewardProgress} from '../dist/rewards.js';
 
 const time=(day,hour=12,minute=0)=>new Date(2026,11,day,hour,minute).getTime();
@@ -28,4 +28,22 @@ test('Rotating rewards count eligible time windows and stay claimable in the sam
   assert.equal(dawn.value,1);
   assert.ok(double.ready&&dawn.ready&&!dawn.today);
   assert.equal(rewardProgress({awards:[double.key,dawn.key,dawn.key]}).points,double.points+dawn.points);
+});
+
+test('the daily goal on Balade uses the calendar reward for a completed GPS trace',()=>{
+  const now=time(11);
+  const completed=walk(11,10);
+  const profile={walks:[walk(10,10),{...completed,mode:'simulation'},{...completed,pointCount:1}]};
+  const waiting=dailyWalkGoal(profile,now);
+  assert.equal(waiting.ready,false);
+  profile.walks.push(completed);
+  const day=adventureCalendar(profile,now).days.find(item=>item.today);
+  assert.equal(dailyWalkGoal(profile,now,completed).key,day.key);
+  assert.equal(dailyWalkGoal(profile,now).ready,day.ready);
+  profile.rewards={awards:[day.key]};
+  assert.deepEqual(dailyWalkGoal(profile,now),{key:day.key,ready:true,claimed:true,points:25});
+  assert.equal(dailyWalkGoal(profile,time(12)).claimed,false);
+  assert.equal(dailyWalkGoal(profile,time(12)).ready,false);
+  assert.equal(dailyWalkGoal(profile,time(12),completed),undefined);
+  assert.equal(rewardProgress(profile.rewards).points,25);
 });
