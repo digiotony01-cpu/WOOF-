@@ -814,6 +814,7 @@ body[data-walk-home] :is(#crumb, .top-actions [data-page="album"]) {
   font-size: .83rem;
 }
 .walk-daily-goal .primary { grid-column: 1/-1; justify-content: center; color: #fffdf6; background: #1e5c44; }
+.walk-daily-goal .walk-daily-rewards { grid-column: 1/3; justify-content: center; }
 .walk-daily-progress {
   grid-column: 1/3;
   display: flex;

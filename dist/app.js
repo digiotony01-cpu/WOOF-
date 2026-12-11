@@ -28,7 +28,7 @@ import {cleanWalkTitle,filterWalkHistory,historyPeriods,walkTitleLimit} from './
 import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=48';
 import {averageWalkSpeed,canShareData,duoReport,renderReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=75';
 import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=48';
-import {dogRewardCollection,panoramaRewardCollection,renderAdventurePage,renderAdventureDetail,renderGpsWeek,rewardCollection,trophyGallery,updateAdventureCard} from './adventure-ui.js?v=74';
+import {adventureRewardsPanel,dogRewardCollection,panoramaRewardCollection,renderAdventurePage,renderAdventureDetail,renderGpsWeek,rewardCollection,trophyGallery,updateAdventureCard} from './adventure-ui.js?v=81';
 import {dogForm as renderDogForm,dogShopPreview,compareDogCards,friendCard,publicDog,renderDogCard,renderDogs,renderFriends} from './dogs-ui.js?v=74';
 import {cleanFriend,dogTraits,friendFromHash,friendFromLink,friendLink,makeFriendPortrait} from './dog-friends.js?v=74';
 import {renderHelp, bindHelp} from './help-ui.js?v=48';
@@ -39,7 +39,7 @@ import {mountWalkReplay} from './walk-replay.js?v=48';
 import {bindInstallCard,isInstalled,mascotWelcome} from './launch.js?v=70';
 import {mountSeasonalPanorama} from './seasonal-panorama.js?v=73';
 import {mountDirectory} from './directory.js?v=78';
-import {reportStyles,rewardGain,rewardProgress} from './rewards.js?v=74';
+import {reportStyles,rewardGain,rewardProgress} from './rewards.js?v=81';
 import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,territoryDiameters,trackPointCount,validPosition} from './footprint.js?v=48';
 import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=48';
 import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=77';
@@ -135,6 +135,7 @@ let selectedDog=null, extraWalkDogs=[], choosingWalkDogs=false, savingWalk=false
 let demoPlayback=false, demoTimer=null;
 let gpsFix=null,gpsSignal='searching',gpsIssue,walkCompanion=null,walkPose,shownPositionStale=false;
 const plannedKey='woof-planned-outing';
+const shopGoalKey='woof-shop-goal';
 const nextPhotoWalkKey='woof-walk-photos-next';
 let temporaryPhotoWalk;
 const invitationKey='woof-invitation';
@@ -934,15 +935,15 @@ function adventurePage() {
   const expedition=getExpeditionProgress(me);
   if(!hosted) return renderAdventurePage(progress,expedition);
   const section=adventureSection();
-  if(!section) return '<nav class="adventure-menu" aria-label="Rubriques des aventures">'+
+  if(!section) return rewardOverview()+'<nav class="adventure-menu" aria-label="Rubriques des aventures">'+
     Object.entries(adventureSections).map(([id,[label,,description]])=>
       '<button class="adventure-menu-entry" type="button" data-action="adventure-section" data-id="'+id+'"><img class="menu-art" alt="" src="menu-art/'+id+'.webp">'+
       '<span><strong>'+label+'</strong><small>'+description+'</small></span><b aria-hidden="true">›</b></button>').join('')+'</nav>';
   const back='<button class="button outline adventure-back" type="button" data-action="adventure-back"><span aria-hidden="true">←</span> Retour à Aventures</button>';
-  if(section==='trophies') return back+trophyGallery(walkTrophies(me),me?.rewards?.awards);
+  if(section==='trophies') return back+rewardOverview(true)+trophyGallery(walkTrophies(me),me?.rewards?.awards);
   if(section==='shop') {
     const rewards=rewardProgress(me?.rewards);
-    return back+dogRewardCollection(rewards)+panoramaRewardCollection(rewards)+rewardCollection(rewards);
+    return back+rewardOverview()+dogRewardCollection(rewards)+panoramaRewardCollection(rewards)+rewardCollection(rewards);
   }
   if(section==='experiences') return back+refugeWalks();
   shownChallengeDate=new Date().toDateString();
@@ -970,6 +971,12 @@ function adventurePage() {
       '<section class="adventure-challenges"><h2>Woofies à valider</h2>'+list(dailyChallenges.filter(item=>!item.today&&item.ready&&!item.claimed))+'</section>':'')+
     '<section class="adventure-challenges"><h2>Les Woofies de la semaine</h2>'+list(challenges.filter(item=>item.weekly))+'</section>'+
     '<section class="adventure-challenges"><h2>Les Woofies du mois</h2>'+list(challenges.filter(item=>!item.weekly))+'</section>';
+}
+function trackedShopGoal() {
+  try {return localStorage.getItem(shopGoalKey);} catch {return null;}
+}
+function rewardOverview(showAll=false) {
+  return adventureRewardsPanel(rewardProgress(me?.rewards),trackedShopGoal(),{showAll});
 }
 function openAdventureSection(section) {
   const hash='#adventures'+(section?'/'+section:'');
@@ -1188,8 +1195,8 @@ function dailyGoalCard(goal) {
     '<span class="walk-daily-points">'+(goal.claimed?'Validé':'+'+goal.points+' pts')+'</span>'+
     (goal.ready&&!goal.claimed?
       '<button class="button primary" type="button" data-action="adventure-claim" data-id="'+goal.key+'">Récupérer mes '+goal.points+' points</button>':
-      '<div class="walk-daily-progress"><progress value="'+Number(goal.ready||goal.claimed)+'" max="1" aria-label="Balades GPS pour l’objectif du jour"></progress>'+
-      '<span>'+Number(goal.ready||goal.claimed)+' / 1</span></div>'+
+      (goal.claimed?action('adventure-home','Mes récompenses','outline walk-daily-rewards'):
+        '<div class="walk-daily-progress"><progress value="0" max="1" aria-label="Balades GPS pour l’objectif du jour"></progress><span>0 / 1</span></div>')+
       action('gps-week','Voir mes défis','outline'))+'</section>';
 }
 function walkHome() {
@@ -3341,7 +3348,7 @@ async function clearSession(remove) {
     homeCity=pilotCity;
     temporaryPhotoWalk=undefined;
     try {
-      for(const key of [cityPreferenceKey,invitationKey,ownResultKey,friendResultKey,nextPhotoWalkKey]) localStorage.removeItem(key);
+      for(const key of [cityPreferenceKey,invitationKey,ownResultKey,friendResultKey,nextPhotoWalkKey,shopGoalKey]) localStorage.removeItem(key);
     } catch {}
   }
   selectCity(homeCity??defaultCity);
@@ -3401,6 +3408,28 @@ function previewTransfer() {
     try {await navigator.share({files:[file]});}
     catch(error) {if(error.name!=='AbortError') status.textContent='Télécharge le fichier pour l’enregistrer.';}
   });
+}
+
+function openShopPreview(id) {
+  const item=shopItems.find(option=>option.id===id);
+  if(!me||!item) return;
+  const dog=me.dogs.find(dog=>dog.id===selectedDog)??me.dogs[0];
+  const {balance,owned}=rewardProgress(me.rewards);
+  const purchased=owned.has(item.id);
+  const tracked=trackedShopGoal()===item.id;
+  modal(escape(item.label),
+    (item.scene?'<img class="shop-panorama" src="'+item.image+'" alt="'+escape(item.label)+'">':dogShopPreview(dog,item))+
+    '<p class="shop-preview-price">'+(purchased?'Dans ta collection':item.points+' pts · '+balance+' pts disponibles')+'</p>'+
+    '<div class="actions">'+(purchased
+      ?(item.scene?'<button type="button" class="button primary" data-action="pick-walk-background" data-id="'+item.scene+
+        '">Appliquer le panorama</button>':dog?'<button type="button" class="button primary" data-action="shop-equip" data-id="'+item.id+
+        '" data-dog-id="'+dog.id+'">'+icon('circle-check')+' Équiper</button>':'')
+      :'<button type="button" class="button primary" data-action="shop-buy" data-id="'+item.id+'"'+
+        (balance<item.points?' disabled':'')+'>Acheter · '+item.points+' pts d’aventure</button>'+
+        '<button type="button" class="button outline" data-action="shop-track" data-id="'+item.id+'" aria-pressed="'+tracked+'">'+
+        (tracked?'Retirer mon objectif':'Suivre cette récompense')+'</button>')+
+    action('close','Fermer')+'</div>'+
+    (!purchased&&balance<item.points?'<p class="muted">Il te manque '+(item.points-balance)+' pts d’aventure.</p>':''));
 }
 
 const handlers={
@@ -3564,6 +3593,7 @@ const handlers={
     nav(button.dataset.destination==='settings'?'settings':'walk');
   },
   'adventure-section':button=>openAdventureSection(button.dataset.id),
+  'adventure-home':()=>openAdventureSection(),
   'adventure-back':()=>openAdventureSection(),
   'gps-week':()=>openAdventureSection('challenges'),
   trophies:()=>openAdventureSection('trophies'),
@@ -3642,31 +3672,26 @@ const handlers={
   },
   'portrait-camera':()=>$('#dog-portrait-camera').click(),
   'portrait-gallery':()=>$('#dog-portrait-gallery').click(),
-  'shop-preview':button=>{
-    if(!me) return;
-    const item=shopItems.find(option=>option.id===button.dataset.id);
-    if(!item) return;
-    const dog=me.dogs.find(dog=>dog.id===selectedDog)??me.dogs[0];
-    const {balance,owned}=rewardProgress(me.rewards);
-    const purchased=owned.has(item.id);
-    modal(escape(item.label),
-      (item.scene?'<img class="shop-panorama" src="'+item.image+'" alt="'+escape(item.label)+'">':dogShopPreview(dog,item))+'<p class="shop-preview-price">'+(purchased?'Dans ta collection':
-      item.points+' pts · '+balance+' pts disponibles')+'</p>'+
-      '<div class="actions">'+(purchased
-        ?(item.scene?'<button type="button" class="button primary" data-action="pick-walk-background" data-id="'+item.scene+
-          '">Appliquer le panorama</button>':dog?'<button type="button" class="button primary" data-action="shop-equip" data-id="'+item.id+
-          '" data-dog-id="'+dog.id+'">'+icon('circle-check')+' Équiper</button>':'')
-        :'<button type="button" class="button primary" data-action="shop-buy" data-id="'+item.id+'"'+
-          (balance<item.points?' disabled':'')+'>Acheter · '+item.points+' pts d’aventure</button>')+
-      action('close','Fermer')+'</div>'+
-      (!purchased&&balance<item.points?'<p class="muted">Il te manque '+(item.points-balance)+' pts d’aventure.</p>':''));
+  'shop-preview':button=>openShopPreview(button.dataset.id),
+  'shop-track':button=>{
+    const {id}=button.dataset;
+    if(!me||!shopItems.some(item=>item.id===id)||rewardProgress(me.rewards).owned.has(id)) return;
+    const tracked=trackedShopGoal()===id;
+    try {
+      if(tracked) localStorage.removeItem(shopGoalKey);
+      else localStorage.setItem(shopGoalKey,id);
+    } catch {throw new Error('Le navigateur ne peut pas enregistrer ton objectif.');}
+    render();
+    openShopPreview(id);
+    $('[data-action="shop-track"]')?.focus({preventScroll:true});
   },
   'shop-buy':async button=>{
     button.disabled=true;
     try {
       me=await api('rewards/shop','POST',{id:button.dataset.id});
+      if(trackedShopGoal()===button.dataset.id) try {localStorage.removeItem(shopGoalKey);} catch {}
       render();
-      handlers['shop-preview'](button);
+      openShopPreview(button.dataset.id);
       notice('Article ajouté à ta collection.');
     } finally {button.disabled=false;}
   },

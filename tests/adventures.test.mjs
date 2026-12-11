@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {cellCooldown, footprintStatus, recordedDistance} from '../dist/footprint.js';
-import {collectRewards, rewardProgress} from '../dist/rewards.js';
+import {collectRewards, nextAdventureMilestone, rewardProgress, rewardTarget} from '../dist/rewards.js';
 
 const monday = Date.parse('2026-03-16T12:00:00Z');
 const day = 86_400_000;
@@ -54,4 +54,26 @@ test('existing points still unlock high-tier styles',()=>{
   const ledger={awards:Array.from({length:140},(_,i)=>'gps-week@'+(monday+i*7*day))};
   assert.equal(rewardProgress(ledger).points,3500);
   assert.ok(rewardProgress(ledger).styles.some(style=>style.id==='moon-story'));
+});
+
+test('cumulative milestones continue past 3500 points in 500 point steps',()=>{
+  assert.deepEqual(nextAdventureMilestone(124),{next:125,previous:0});
+  assert.deepEqual(nextAdventureMilestone(125),{next:250,previous:125});
+  assert.deepEqual(nextAdventureMilestone(1000),{next:1500,previous:1000});
+  assert.deepEqual(nextAdventureMilestone(3500),{next:4000,previous:3500,level:1});
+  assert.deepEqual(nextAdventureMilestone(5125),{next:5500,previous:5000,level:4});
+});
+
+test('tracking a reward uses available points and excludes owned items',()=>{
+  const ledger={awards:['daily@1','daily@2']};
+  const earned=rewardProgress(ledger);
+  assert.equal(rewardTarget(earned).item.id,'trail');
+  assert.equal(rewardTarget(earned,'copper').missing,25);
+  const afterPurchase=rewardProgress({...ledger,purchases:['trail'],gifts:['pisseur']});
+  assert.equal(afterPurchase.points,earned.points);
+  assert.equal(afterPurchase.balance,20);
+  assert.equal(rewardTarget(afterPurchase,'copper').missing,55);
+  assert.equal(rewardTarget(afterPurchase,'copper').tracked,true);
+  assert.equal(rewardTarget(afterPurchase,'trail').item.id,'sniffer');
+  assert.equal(rewardTarget(afterPurchase,'trail').tracked,false);
 });

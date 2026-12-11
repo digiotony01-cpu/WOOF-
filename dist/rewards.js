@@ -82,6 +82,28 @@ export function rewardProgress(ledger) {
   return {points,unlocked,next,equipped,styles,owned,balance:Math.max(0,points-spent)};
 }
 
+export const adventureMilestones=[125,250,375,500,625,750,875,1000,1500,2000,2500,3000,3500];
+const grandStart=adventureMilestones.at(-1);
+const grandStep=500;
+
+export function nextAdventureMilestone(points) {
+  const next=adventureMilestones.find(threshold=>points<threshold);
+  if(next) {
+    return {next,previous:adventureMilestones[adventureMilestones.indexOf(next)-1]??0};
+  }
+  const level=Math.floor((points-grandStart)/grandStep)+1;
+  const previous=grandStart+(level-1)*grandStep;
+  return {next:previous+grandStep,previous,level};
+}
+
+const shopByPrice=[...shopItems].sort((a,b)=>a.points-b.points);
+export function rewardTarget({owned,balance},preferredId) {
+  const available=shopByPrice.filter(item=>!owned.has(item.id));
+  const tracked=available.find(item=>item.id===preferredId);
+  const item=tracked??available[0];
+  return item?{item,tracked:Boolean(tracked),missing:Math.max(0,item.points-balance)}:undefined;
+}
+
 export function collectRewards(profile,now=Date.now(),legacy=true) {
   const awards=awardKeys(profile.rewards?.awards);
   if(legacy) {
