@@ -1,6 +1,9 @@
 const panoramas={
   spring:'woof-panorama.webp',
-  summer:'panoramas/summer.webp',
+  summer:'panoramas/summer-dry.webp',
+  fireflies:'panoramas/fireflies.webp',
+  lanterns:'panoramas/lanterns.webp',
+  aurora:'panoramas/aurora.webp',
   autumn:'panoramas/autumn.webp',
   winter:'panoramas/winter.webp',
 };

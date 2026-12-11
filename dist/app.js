@@ -37,7 +37,7 @@ import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map
 import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=48';
 import {mountWalkReplay} from './walk-replay.js?v=48';
 import {bindInstallCard,isInstalled,mascotWelcome} from './launch.js?v=70';
-import {mountSeasonalPanorama} from './seasonal-panorama.js?v=72';
+import {mountSeasonalPanorama} from './seasonal-panorama.js?v=73';
 import {mountDirectory} from './directory.js?v=63';
 import {reportStyles,rewardGain,rewardProgress} from './rewards.js?v=67';
 import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,territoryDiameters,trackPointCount,validPosition} from './footprint.js?v=48';
@@ -1058,9 +1058,12 @@ const seasonalPanorama=mountSeasonalPanorama();
 const walkBackgrounds=[
   {id:'auto',name:'Automatique'},
   {id:'spring',name:'Printemps'},
-  {id:'summer',name:'Été'},
+  {id:'summer',name:'Été sec'},
   {id:'autumn',name:'Automne'},
   {id:'winter',name:'Hiver'},
+  {id:'fireflies',name:'Nuit des lucioles'},
+  {id:'lanterns',name:'Parc des lanternes'},
+  {id:'aurora',name:'Nuit des aurores'},
 ];
 let tabSwipe;
 document.addEventListener('touchstart',event=>{

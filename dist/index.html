@@ -91,7 +91,7 @@
           return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
         };
       }
-      await import('./app.js?v=72'+(retryStamp?'&woof-reload='+encodeURIComponent(retryStamp):''));
+      await import('./app.js?v=73'+(retryStamp?'&woof-reload='+encodeURIComponent(retryStamp):''));
     } catch(error) {
       console.error('Démarrage WOOF',error);
       showRecovery(error instanceof TypeError&&/fetch|import|MIME/i.test(error.message)?'FICHIERS':'APP');
