@@ -4,7 +4,7 @@ import {cleanDogCosmetics,dogShopItems,shopIds,shopItems} from './dog-cosmetics.
 import {collectRewards,rewardProgress} from './rewards.js?v=74';
 import {cleanFriend,dogProfile} from './dog-friends.js?v=74';
 import {footprintStatus,pointDistance,recordedDistance,territoryDiameters,validPosition} from './footprint.js?v=48';
-import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=77';
+import {canAutoResumeGps,gpsMode,resumeGps,simulationMode} from './gps-session.js?v=77';
 import {createBackup,mergeBackup} from './backup.js?v=74';
 import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=48';
 import {cleanWalkTitle} from './walk-history.js?v=48';
@@ -13,9 +13,8 @@ import {publicOutingId} from './walk-links.js?v=48';
 export const localProfileKey = 'woof-demo-v1';
 const key = localProfileKey;
 const day = 86_400_000;
-const defaultDog = (id=1) => ({id,name:'Shadow',breed:'',birth:null,avatar:'sun'});
 const seed = () => ({email:'demo@woof.invalid', demo:true,game:true,hasPrivateZone:false,
-  dogs:[defaultDog()],walks:[],claims:[],markLog:[],draft:null});
+  dogs:[],walks:[],claims:[],markLog:[],draft:null});
 const copy = value => structuredClone(value);
 
 
@@ -54,11 +53,11 @@ export function demoApi(path,method,data) {
     }
   }
   if(path==='backup/export'&&method==='GET') {
-    const profile=state??{...seed(),dogs:[]};
+    const profile=state??seed();
     return createBackup(profile,profile.savedOutings??readLocalFavorites());
   }
   if(path==='backup/import'&&method==='POST') {
-    state??={...seed(),dogs:[]};
+    state??=seed();
     state.markLog??=state.claims.map(({id,cell,kind,at})=>({id,cell,kind,at}));
     identifyDogs();
     const points=rewardProgress(state.rewards).points;
@@ -73,25 +72,6 @@ export function demoApi(path,method,data) {
   state.draft ??= null;
   delete state.active;
   if(path==='me'&&method==='GET') {
-    const wasEmpty=!state.dogs.length;
-    if(wasEmpty) {
-      // Older local profiles started empty and can already have an unassigned walk.
-      state.dogs.push(defaultDog());
-    }
-    const moka=state.demo&&state.dogs.find(dog=>dog.id===1&&/^mo[kc]a$/i.test(dog.name));
-    let removedMoka=false;
-    if(moka&&!state.archivedDogNames?.[moka.id]) {
-      const shadow=state.dogs.find(dog=>dog.name.toLowerCase()==='shadow');
-      if(shadow) {
-        state.archivedDogNames={...state.archivedDogNames,[moka.id]:moka.name};
-        state.dogs=state.dogs.filter(dog=>dog.id!==moka.id);
-        state.preferredDogId=shadow.id;
-      } else {
-        moka.name='Shadow';
-        state.preferredDogId=moka.id;
-      }
-      removedMoka=true;
-    }
     const updated=identifyDogs();
     const points=rewardProgress(state.rewards).points;
     const equipped=state.dogs.flatMap(dog=>Object.values(cleanDogCosmetics(dog.cosmetics)??{}));
@@ -100,7 +80,7 @@ export function demoApi(path,method,data) {
     const beforeGifts=shopIds(state.rewards?.gifts);
     const gifts=shopIds([...beforeGifts,...legacy.filter(id=>!purchases.includes(id))]);
     if(gifts.length>beforeGifts.length) state.rewards={...state.rewards,gifts};
-    return applyRewards()||updated||wasEmpty||removedMoka||gifts.length>beforeGifts.length?save():copy(state);
+    return applyRewards()||updated||gifts.length>beforeGifts.length?save():copy(state);
   }
   if(path==='export') return copy(state);
   if(path==='logout'||(path==='me'&&method==='DELETE')) {
@@ -200,7 +180,8 @@ export function demoApi(path,method,data) {
   }
   if(path==='walks/start') {
     if(state.draft && state.draft.id!==data.id) throw new Error('Une sortie est déjà en cours dans la démo.');
-    if(!state.draft&&(!state.dogs.some(dog=>dog.id===data?.dog)||
+    const shadowDemo=data?.mode===simulationMode&&data.dog===null;
+    if(!state.draft&&(!shadowDemo&&!state.dogs.some(dog=>dog.id===data?.dog)||
       data.dogIds?.some(dogId=>!state.dogs.some(dog=>dog.id===dogId)))) {
       throw new Error('Choisis un chien enregistré pour lancer la promenade.');
     }

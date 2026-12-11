@@ -742,6 +742,46 @@ body[data-walk-home] :is(#crumb, .top-actions [data-page="album"]) {
 .walk-home-controls:has(.walk-home-plan) {
   margin-top: max(42px,calc(57dvh - 330px));
 }
+.walk-first-visit .walk-home-controls {
+  margin-top: clamp(24px,8dvh,100px);
+  background: #fffaf0f2;
+}
+.walk-welcome-heading {
+  display: grid;
+  grid-template-columns: 56px minmax(0,1fr);
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+.walk-welcome-heading img { border-radius: 15px; }
+.walk-welcome-heading h1 {
+  margin: 0;
+  font: 800 clamp(1.35rem,5vw,2rem)/1.06 var(--display);
+}
+.walk-welcome-heading p, .walk-welcome-note {
+  margin: 5px 0 0;
+  color: #355648;
+  font-size: .88rem;
+  line-height: 1.4;
+}
+.walk-welcome-choices {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.walk-first-visit .button {
+  min-height: 44px;
+  gap: 5px;
+  padding: 6px 8px;
+  color: #17382c;
+  background: #fffaf0;
+  border-color: #829e88;
+  font-size: .87rem;
+}
+.walk-welcome-note { margin: 7px 0 12px; }
+.walk-first-visit .walk-home-actions .button { color: #fff; background: #112720d9; }
+.walk-demo-dog { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 750; }
 .walk-home-plan {
   display: flex;
   justify-content: space-between;

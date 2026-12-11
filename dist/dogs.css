@@ -518,3 +518,11 @@
 @media (max-width:380px) {
   .dog-profile-tools .icon-button { width:36px; min-width:36px; height:36px; }
 }
+.dog-form-more {
+  margin-block: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.dog-form-more summary { padding: 6px 0; font-weight: 750; cursor: pointer; }
+.dog-form-more[open] summary { margin-bottom: 8px; }

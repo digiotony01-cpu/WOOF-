@@ -39,7 +39,8 @@ test('a shop purchase spends points once and enables equipping the item',()=>{
   let stored;
   globalThis.localStorage={getItem:()=>stored??null,setItem:(key,value)=>{stored=value;}};
   try {
-    const profile=demoApi('auth/local','POST');
+    demoApi('auth/local','POST');
+    const profile=demoApi('dogs','POST',{name:'Tan',avatar:'sun'});
     assert.throws(()=>demoApi('dogs/1/cosmetics','PATCH',{title:'trail'}),/verrouillée/);
     const awards=['first-walk','walk-again'];
     globalThis.localStorage.setItem(localProfileKey,JSON.stringify({...profile,rewards:{awards}}));

@@ -39,6 +39,7 @@ test('a finished walk survives a failed archive and can be saved exactly once',(
   };
   try {
     demoApi('auth/local','POST');
+    demoApi('dogs','POST',{name:'Tan',avatar:'sun'});
     demoApi('walks/start','POST',base);
     const stopped={...base,ended:start+20_000,elapsed:20_000,title:'Tour des quais'};
     assert.throws(()=>demoApi('walks/finalize','POST',{walk:{...stopped,checkpointAt:start+1},recorder:'tab2'}),/autre onglet/);
@@ -82,8 +83,8 @@ test('a resumed local walk rejects stale writers and is saved once after recover
   try {
     let now=start+30_000;
     Date.now=()=>now;
-    let profile=demoApi('auth/local','POST');
-    assert.equal(profile.dogs[0].name,'Shadow');
+    demoApi('auth/local','POST');
+    let profile=demoApi('dogs','POST',{name:'Tan',avatar:'sun'});
     assert.throws(()=>demoApi('walks/start','POST',{...base,dog:null}),/chien enregistré/);
     const walk={...base,dog:profile.dogs[0].id};
     demoApi('walks/start','POST',walk);
@@ -131,21 +132,38 @@ test('an automatic GPS resume keeps the gap off the clock and requires the same 
   assert.equal(walkElapsed(afterManual,start+150_000),45_000);
 });
 
-test('an older demo removes Moka from the picker and keeps the original walk',()=>{
+test('opening an existing carnet preserves both dog names and their recorded walks',()=>{
   const originalStorage=globalThis.localStorage;
   let stored;
   globalThis.localStorage={getItem:()=>stored??null,setItem:(key,value)=>{stored=value;}};
   try {
-    const original=demoApi('auth/local','POST');
-    const shadow={...original.dogs[0],id:2};
-    const moka={...original.dogs[0],name:'Moka',breed:'Croisé',socialId:crypto.randomUUID()};
+    demoApi('auth/local','POST');
+    demoApi('dogs','POST',{name:'Moka',breed:'Croisé',avatar:'sun'});
+    const original=demoApi('dogs','POST',{name:'Shadow',avatar:'sun'});
     const walk={...base,ended:start+10_000};
-    globalThis.localStorage.setItem(localProfileKey,JSON.stringify({...original,dogs:[moka,shadow],walks:[walk]}));
+    globalThis.localStorage.setItem(localProfileKey,JSON.stringify({...original,walks:[walk],preferredDogId:2}));
     const profile=demoApi('me','GET');
-    assert.deepEqual(profile.dogs,[shadow]);
+    assert.deepEqual(profile.dogs,original.dogs);
     assert.deepEqual(profile.walks,[walk]);
-    assert.equal(profile.archivedDogNames[moka.id],'Moka');
-    assert.equal(profile.preferredDogId,shadow.id);
-    assert.deepEqual(demoApi('me','GET').dogs,[shadow]);
+    assert.equal(profile.preferredDogId,2);
+    assert.deepEqual(demoApi('me','GET').dogs,original.dogs);
+  } finally {globalThis.localStorage=originalStorage;}
+});
+
+test('an empty carnet can complete a simulation and still has no registered dog',()=>{
+  const originalStorage=globalThis.localStorage;
+  const records=new Map();
+  globalThis.localStorage={getItem:key=>records.get(key)??null,setItem:(key,value)=>records.set(key,value)};
+  try {
+    assert.deepEqual(demoApi('auth/local','POST').dogs,[]);
+    assert.deepEqual(demoApi('me','GET').dogs,[]);
+    assert.throws(()=>demoApi('walks/start','POST',base),/chien enregistré/);
+    const simulation={...base,dog:null,mode:simulationMode};
+    demoApi('walks/start','POST',simulation);
+    const profile=demoApi('walks','POST',{...simulation,ended:start+20_000});
+    assert.deepEqual(profile.dogs,[]);
+    assert.equal(profile.walks[0].mode,simulationMode);
+    assert.equal(rewardProgress(profile.rewards).points,0);
+    assert.deepEqual(demoApi('me','GET').dogs,[]);
   } finally {globalThis.localStorage=originalStorage;}
 });

@@ -185,7 +185,7 @@ export function renderDogs(profile, {selectedDogId,social=false,territoryArea=0}
     }).join('') + '</div></section>' + '</div>';
 }
 
-export function dogForm(dog,{social=false}={}) {
+export function dogForm(dog,{social=false,quick=false}={}) {
   const editing = Boolean(dog);
   const validBirth = /^\d{4}-\d{2}-\d{2}$/.test(dog?.birth ?? '') ? dog.birth : '';
   const today = new Date();
@@ -193,19 +193,23 @@ export function dogForm(dog,{social=false}={}) {
   const latestBirth = year + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
   const weight = Number.isFinite(dog?.weight) ? dog.weight : '';
 
-  return '<form class="dog-form" data-form="' + (editing ? 'dog-edit' : 'dog') + '">' +
-    (editing ? '<input type="hidden" name="id" value="' + escape(dog.id) + '">' : '') +
-    '<div class="dog-form-fields"><label>Prénom<input name="name" required maxlength="40" value="' +
-    escape(dog?.name) + '"></label><label>Race ou croisement<input name="breed" list="dog-breed-names" maxlength="60" value="' +
+  const name='<label>Prénom<input name="name" required maxlength="40"'+(quick?' autofocus':'')+' value="'+
+    escape(dog?.name)+'"></label>';
+  const details='<div class="dog-form-fields">'+(quick?'':name)+
+    '<label>Race ou croisement<input name="breed" list="dog-breed-names" maxlength="60" value="' +
     escape(dog?.breed) + '"></label><label>Date de naissance<input name="birth" type="date" max="' + latestBirth +
     '" value="' + validBirth + '"></label><label>Poids en kg<input name="weight" type="number" min="0.1" max="200" step="0.1" inputmode="decimal" value="' +
     escape(weight) + '"></label></div><datalist id="dog-breed-names">'+breedNames.map(name=>'<option value="'+escape(name)+'"></option>').join('')+'</datalist>' +
-    '<input type="hidden" name="avatar" value="sun"><label>À propos <span class="dog-form-hint">180 caractères maximum</span>' +
+    '<label>À propos <span class="dog-form-hint">180 caractères maximum</span>' +
     '<textarea name="bio" maxlength="180" rows="2" placeholder="Ce qui le rend unique…">' + escape(dog?.bio) + '</textarea></label>' +
     (social?'<fieldset class="dog-form-options"><legend>Faire connaissance</legend><div class="dog-form-fields">'+
       Object.entries(traits).map(([field,{label,options}])=>'<label>'+label+'<select name="'+field+'"><option value="">Non renseigné</option>'+
         Object.entries(options).map(([key,value])=>'<option value="'+key+'"'+(dog?.[field]===key?' selected':'')+'>'+value+'</option>').join('')+'</select></label>').join('')+
-      '</div><label>Conseils pour l’approcher<textarea name="meeting" maxlength="240" rows="3" placeholder="Ex. Le laisser venir de lui-même, sans se pencher.">'+escape(dog?.meeting)+'</textarea></label></fieldset>':'')+
+      '</div><label>Conseils pour l’approcher<textarea name="meeting" maxlength="240" rows="3" placeholder="Ex. Le laisser venir de lui-même, sans se pencher.">'+escape(dog?.meeting)+'</textarea></label></fieldset>':'');
+  return '<form class="dog-form" data-form="' + (editing ? 'dog-edit' : 'dog') + '">' +
+    (editing ? '<input type="hidden" name="id" value="' + escape(dog.id) + '">' : '') +
+    '<input type="hidden" name="avatar" value="sun">'+
+    (quick?name+'<details class="dog-form-more"><summary>Compléter sa fiche (facultatif)</summary>'+details+'</details>':details)+
     '<p class="form-error" role="alert"></p><button class="button primary dog-save" type="submit">' +
     (editing ? 'Sauvegarder les modifications' : 'Créer la fiche') + '</button></form>';
 }
