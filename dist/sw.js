@@ -1,11 +1,11 @@
-const cacheName='woof-demo-shell-0.77.0';
+const cacheName='woof-demo-shell-0.78.0';
 const shell=[
   '/menu-art/trophies.webp','/menu-art/challenges.webp','/menu-art/shop.webp','/menu-art/experiences.webp','/menu-art/map.webp','/menu-art/services.webp','/menu-art/buddies.webp','/menu-art/find.webp',
   "/woof-panorama.webp","/friend-network.js?v=72","/icons/woof-nose.svg",
   "/daily-adventures.js?v=67","/territory-map.js?v=62","/icons/brush.svg","/icons/share.svg","/challenge-art/waiting.webp","/challenge-art/ready.webp","/challenge-art/claimed.webp",
   '/dog-decor/dawn.webp','/dog-decor/forest.webp','/dog-decor/night.webp','/dog-decor/paws.webp','/dog-decor/stars.webp',
   '/dog-cosmetics.js?v=74','/walk-trophies.js?v=61','/trophies/distance.webp','/trophies/outing.webp','/trophies/rhythm.webp','/trophies/night.webp','/trophies/territory.webp','/trophies/friends.webp','/trophies/memories.webp',
-  '/','/app.js?v=77','/walk-park-open.webp','/walk-forest.webp','/walk-coast.webp','/walk-snow.webp','/walk-city.webp','/models/moka.webp','/demo.js?v=77','/vendor/h3.js','/places.js?v=62','/style.css?v=48',
+  '/','/app.js?v=78','/walk-park-open.webp','/walk-forest.webp','/walk-coast.webp','/walk-snow.webp','/walk-city.webp','/models/moka.webp','/demo.js?v=77','/vendor/h3.js','/places.js?v=62','/style.css?v=48',
   '/outings.js?v=48','/outing-panel.js?v=48','/outings.css?v=48','/walk.css?v=77','/share-walk.js?v=75','/share-studio.js?v=75','/story-map.js?v=75',
   '/woof-story-cover.webp?v=48','/woof-feed-cover.webp?v=48','/walk-replay.js?v=48',
   '/traced-outings.js?v=48','/footprint.js?v=48','/gps-session.js?v=48','/gps-session.js?v=77','/native-location.js?v=48','/data/outings/index.json?v=48',
@@ -18,7 +18,7 @@ const shell=[
   '/adventure-ui.js?v=74','/adventures.js?v=48','/adventures.css?v=76','/rewards.js?v=74','/play-feedback.css?v=48',
   '/dogs-ui.js?v=74','/dog-friends.js?v=74','/dogs.css?v=67','/help-ui.js?v=48','/sos-alerts.js?v=48','/help.css?v=48',
   '/photos.css?v=48','/photo-store.js?v=48','/photo-ui.js?v=65','/photo-camera.js?v=48','/icons/camera.svg',
-  '/directory.css?v=48','/directory.js?v=63','/data/lieux-utiles-france.json?v=48',
+  '/directory.css?v=78','/directory.js?v=78','/data/lieux-utiles-france.json?v=48',
   '/launch.css?v=69','/launch.js?v=70','/mascot-welcome.js?v=69','/seasonal-panorama.js?v=73',
   '/experience.css?v=48','/feedback.js?v=48','/sound-cues.js?v=48','/ambiance.mp3?v=48','/icons/volume-2.svg','/icons/volume-x.svg',
   '/map.css?v=48','/companion-map.js?v=56','/map-motion.js?v=48','/map-scenery.js?v=48',

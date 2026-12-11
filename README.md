@@ -32,6 +32,8 @@ Les tags `sites-v*` identifient les versions sauvegardées dans Sites. Le projet
 
 L’annuaire statique réunit les refuges, fourrières et vétérinaires de [Mission Museaux](https://missionmuseaux.fr/aide/sources-des-donnees) et les animaleries et toiletteurs du jeu de données [magOSM](https://www.data.gouv.fr/datasets/localisations-des-magasins-dans-openstreetmap). Le fichier `dist/data/lieux-utiles-france.json` conserve la provenance et les dates des extractions. Les données sont sous licence [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
+Dans « Explorer → Lieux utiles », choisis une commune ou « Autour de moi ». Les mêmes filtres s’appliquent à la carte et à la liste. Un repère ouvre sa fiche avec les coordonnées de la source, le trajet, le site et le téléphone quand ils sont connus. Les regroupements se détaillent en zoomant ou ouvrent la liste des lieux au même point. « Chercher dans cette zone » relance la recherche autour du centre de la carte.
+
 Pour le régénérer, télécharge le manifeste et les fichiers départementaux de Mission Museaux dans le même dossier. Extrais les types `pet` et `pet_grooming` du service WFS magOSM `magosm:shops_point` au format GeoJSON en EPSG:4326. Lance ensuite la commande suivante.
 
 ```bash

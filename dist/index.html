@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-mode="hosted" data-release="0.77.0">
+<html lang="fr" data-mode="hosted" data-release="0.78.0">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f9f6ec"><meta name="description" content="WOOF, la carte et le carnet de vos aventures avec votre chien.">
@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=48"><link rel="stylesheet" href="outings.css?v=48"><link rel="stylesheet" href="walk.css?v=77">
 <link rel="stylesheet" href="adventures.css?v=76"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=67"><link rel="stylesheet" href="help.css?v=48"><link rel="stylesheet" href="map.css?v=48">
 <link rel="stylesheet" href="photos.css?v=48"><link rel="stylesheet" href="experience.css?v=48">
-<link rel="stylesheet" href="launch.css?v=69"><link rel="stylesheet" href="directory.css?v=48">
+<link rel="stylesheet" href="launch.css?v=69"><link rel="stylesheet" href="directory.css?v=78">
 <link rel="stylesheet" href="experiences.css?v=48">
 <script src="launch.js?v=70" type="module"></script>
 
@@ -91,7 +91,7 @@
           return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
         };
       }
-      await import('./app.js?v=77'+(retryStamp?'&woof-reload='+encodeURIComponent(retryStamp):''));
+      await import('./app.js?v=78'+(retryStamp?'&woof-reload='+encodeURIComponent(retryStamp):''));
     } catch(error) {
       console.error('Démarrage WOOF',error);
       showRecovery(error instanceof TypeError&&/fetch|import|MIME/i.test(error.message)?'FICHIERS':'APP');
@@ -263,6 +263,7 @@
                 <button class="button primary" type="submit">Rechercher</button></div>
               </form>
               <ul class="directory-town-results" aria-label="Communes trouvées" hidden></ul>
+              <button class="button outline directory-locate" type="button" data-directory-locate><i data-icon="locate-fixed" aria-hidden="true"></i> Autour de moi</button>
               <div class="directory-options">
                 <label for="directory-radius">Rayon
                   <select id="directory-radius"><option value="15">15 km</option><option value="35" selected>35 km</option><option value="80">80 km</option></select>
@@ -314,9 +315,21 @@
                 </div>
               </div>
             </section>
-            <section id="directory-results" class="directory-results" aria-label="Liste des lieux utiles" hidden>
-              <ul class="directory-list"></ul>
-              <button class="button outline" type="button" data-directory-more hidden>Afficher plus de lieux</button>
+            <section id="directory-results" class="directory-results" aria-label="Résultats des lieux utiles" hidden>
+              <div class="directory-views" aria-label="Affichage des lieux utiles" role="group" hidden>
+                <button class="button outline" type="button" data-directory-view="map" aria-controls="directory-map-view" aria-pressed="true"><i data-icon="map" aria-hidden="true"></i> Carte</button>
+                <button class="button outline" type="button" data-directory-view="list" aria-controls="directory-list-view" aria-pressed="false">Liste</button>
+              </div>
+              <div id="directory-map-view" hidden>
+                <div id="directory-map" aria-label="Carte des lieux utiles" role="region"></div>
+                <button class="button outline directory-search-map" type="button" data-directory-search-map><i data-icon="search" aria-hidden="true"></i> Chercher dans cette zone</button>
+                <p class="directory-map-error" role="status" hidden>Fond de carte indisponible. Les repères et la liste restent utilisables.</p>
+              </div>
+              <div id="directory-selection" hidden></div>
+              <div id="directory-list-view" hidden>
+                <ul class="directory-list"></ul>
+                <button class="button outline" type="button" data-directory-more hidden>Afficher plus de lieux</button>
+              </div>
               <p class="directory-source" hidden><a href="https://missionmuseaux.fr/aide/sources-des-donnees" target="_blank" rel="noopener noreferrer">Mission Museaux</a>, <a href="https://www.data.gouv.fr/datasets/localisations-des-magasins-dans-openstreetmap" target="_blank" rel="noopener noreferrer">magOSM</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap et ses contributeurs</a>, Insee Sirene et Service-Public.fr (DILA). <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a> · <span class="directory-attribution-date"></span>. Couverture variable. Vérifie l’entrée et les horaires avant de partir.</p>
             </section>
             <div class="map-footer"><div><span class="map-status" id="map-status">Territoires</span><p id="map-location-status" class="map-location-status" hidden></p><p class="map-location-status" role="status" data-sense-map-status hidden></p></div><button class="map-rules-button" hidden data-action="map-rules" aria-haspopup="dialog">Règles du jeu</button></div>

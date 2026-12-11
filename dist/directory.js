@@ -17,7 +17,7 @@ const filters = [
   ['all','Tout afficher',Object.keys(landmarks)],
 ];
 const pageSize = 12;
-const mapLimit = 24;
+const pinCellSize = 48;
 const collate = new Intl.Collator('fr', {sensitivity:'base'});
 const number = new Intl.NumberFormat('fr', {maximumFractionDigits:1});
 
@@ -67,7 +67,7 @@ function directions(place) {
   const url = new URL('https://www.google.com/maps/dir/');
   url.searchParams.set('api','1');
   url.searchParams.set('destination',place.lat+','+place.lng);
-  return link('Itinéraire', url.href, 'button outline');
+  return link('Itinéraire', url.href, 'button primary');
 }
 
 export function placeWebsite(place) {
@@ -90,10 +90,6 @@ function contact(place) {
   const actions = dom('div','','directory-actions');
   const website=placeWebsite(place);
   actions.append(link(website.label,website.href,'button outline'));
-  const search=new URL('https://www.google.com/maps/search/');
-  search.searchParams.set('api','1');
-  search.searchParams.set('query',[place.name,place.address,place.town].filter(Boolean).join(' '));
-  actions.append(link('Fiche Google Maps',search.href,'button outline'));
   if (place.phone && /^\+?\d{6,15}$/.test(place.phone)) {
     actions.append(link('Appeler', 'tel:'+place.phone, 'button outline'));
   }
@@ -102,19 +98,20 @@ function contact(place) {
 
 function detail(place) {
   const body = dom('div','','directory-popup');
-  body.append(dom('span',landmarks[place.kind].label,'directory-popup-type'),dom('strong',place.name));
+  body.append(dom('span',landmarks[place.kind].label,'directory-popup-type'),dom('h4',place.name));
   const address = [place.address,place.town].filter(Boolean).join(', ');
   if (address) body.append(dom('span',address));
   if (place.approximate) {
     body.append(dom('span','Position indicative · vérifie l’adresse avant de partir.'));
   } else {
-    body.append(dom('span','Coordonnées · '+place.lat.toFixed(5)+', '+place.lng.toFixed(5),'directory-coordinate'));
+    body.append(dom('span','Coordonnées · '+place.lat+', '+place.lng,'directory-coordinate'));
   }
   if (place.phone && /^\+?\d{6,15}$/.test(place.phone)) {
     const display = /^0\d{9}$/.test(place.phone) ? place.phone.match(/\d{2}/g).join(' ') : place.phone;
     body.append(dom('span','Téléphone · '+display));
   }
   const actions=contact(place);
+  actions.prepend(directions(place));
   if (!place.approximate) {
     const panorama=new URL('https://www.google.com/maps/@');
     panorama.search=new URLSearchParams({api:'1',map_action:'pano',viewpoint:place.lat+','+place.lng});
@@ -133,7 +130,7 @@ function textDistance(km) {
   return km < 1 ? Math.max(10,Math.round(km*1000/10)*10)+' m' : number.format(km)+' km';
 }
 
-export function mountDirectory({map, leaflet, initialCity, listOnly=false, onClose}) {
+export function mountDirectory({leaflet, initialCity, onLocate, onClose}) {
   const panel = document.querySelector('#directory-panel');
   const results = document.querySelector('#directory-results');
   const trigger = document.querySelector('#directory-open');
@@ -144,10 +141,14 @@ export function mountDirectory({map, leaflet, initialCity, listOnly=false, onClo
   const filterGroup = panel.querySelector('.directory-filters');
   const retry = panel.querySelector('[data-directory-retry]');
   const attribution = results.querySelector('.directory-source');
-  const layer = leaflet.layerGroup().addTo(map);
-  const markers = new Map();
-  let origin = listOnly?null:initialCity, current = 'shelter';
+  const views = results.querySelector('.directory-views');
+  const mapView = results.querySelector('#directory-map-view');
+  const listView = results.querySelector('#directory-list-view');
+  const selection = results.querySelector('#directory-selection');
+  const mapError = results.querySelector('.directory-map-error');
+  let origin = initialCity, current = 'shelter', view = 'map';
   let index, load, records = [], visible = pageSize, revision = 0;
+  let map, layer, selected, focusedPin, needsFit;
 
   const categories=dom('select');
   categories.id='directory-category';
@@ -163,22 +164,26 @@ export function mountDirectory({map, leaflet, initialCity, listOnly=false, onClo
   categories.addEventListener('change',()=>{
     current=categories.value;
     playCue('select');
-    render(true);
+    render();
   });
   const townForm=panel.querySelector('.directory-town-form');
   const town=townForm.querySelector('input');
   const townResults=panel.querySelector('.directory-town-results');
+  const locate=panel.querySelector('[data-directory-locate]');
+  town.value=origin?.name??'';
   let townRequest;
   function setOrigin(next) {
+    townRequest?.abort();
     townResults.hidden=true;
     origin=next;
-    town.value=next.name;
-    return render(true);
+    town.value=next.id?next.name:'';
+    return render();
   }
   townForm.addEventListener('submit',async event=>{
     event.preventDefault();
     townRequest?.abort();
     const request=townRequest=new AbortController();
+    locate.disabled=false;
     townResults.hidden=true;
     townResults.replaceChildren();
     status.textContent='Recherche de la commune…';
@@ -201,29 +206,168 @@ export function mountDirectory({map, leaflet, initialCity, listOnly=false, onClo
       if(!request.signal.aborted) status.textContent=error.message;
     }
   });
+  locate.addEventListener('click',async()=>{
+    townRequest?.abort();
+    const request=townRequest=new AbortController();
+    townResults.hidden=true;
+    locate.disabled=true;
+    status.textContent='Recherche de ta position…';
+    try {
+      const position=await onLocate();
+      if(!request.signal.aborted) await setOrigin(position);
+    } catch {
+      if(!request.signal.aborted) status.textContent='Position indisponible. Recherche une commune ou un code postal.';
+    } finally {
+      if(townRequest===request) locate.disabled=false;
+    }
+  });
+
+  function bindPin(marker,label,action) {
+    const pin=marker.getElement();
+    pin.setAttribute('aria-label',label);
+    pin.addEventListener('keydown',event=>{
+      if(event.key!=='Enter'&&event.key!==' ') return;
+      event.preventDefault();
+      event.stopPropagation();
+      action();
+    });
+    marker.on('click',action);
+    return pin;
+  }
 
   function mark(place) {
-    const existing = markers.get(place.id);
-    if (existing) return existing;
     const kind = landmarks[place.kind];
     const icon = leaflet.divIcon({
-      className:'directory-marker directory-marker--'+place.kind+(place.approximate?' directory-marker--approximate':''),
-      html:glyph(place.kind),iconSize:[32,32],iconAnchor:[16,16],popupAnchor:[0,-15],
+      className:'directory-marker directory-marker--'+place.kind+(selected===place?' directory-marker--selected':''),
+      html:glyph(place.kind),iconSize:[36,36],iconAnchor:[18,18],
     });
-    const marker = leaflet.marker([place.lat,place.lng], {icon,title:place.name,alt:kind.label+' · '+place.name,riseOnHover:true})
-      .addTo(layer).bindPopup(detail(place),{maxWidth:280});
-    marker.getElement()?.setAttribute('aria-label',kind.label+' · '+place.name);
-    markers.set(place.id,marker);
-    return marker;
+    const marker = leaflet.marker([place.lat,place.lng], {icon,title:place.name,riseOnHover:true,autoPanOnFocus:false})
+      .addTo(layer);
+    const pin=bindPin(marker,kind.label+' · '+place.name,()=>selectPlace(place));
+    if(selected===place) {
+      pin.setAttribute('aria-current','true');
+      focusedPin=pin;
+    }
+  }
+
+  function showSelection(body) {
+    const dismiss=dom('button','Fermer','button outline');
+    dismiss.type='button';
+    dismiss.setAttribute('aria-label','Fermer la fiche du lieu');
+    dismiss.addEventListener('click',()=>{
+      const previousPin=focusedPin;
+      selection.hidden=true;
+      selected=undefined;
+      previousPin?.removeAttribute('aria-current');
+      previousPin?.classList.remove('directory-marker--selected');
+      (previousPin??views.querySelector('[aria-pressed="true"]')).focus({preventScroll:true});
+    });
+    selection.replaceChildren(body,dismiss);
+    selection.hidden=false;
+    const heading=body.querySelector('h4');
+    heading.tabIndex=-1;
+    heading.focus({preventScroll:true});
+    selection.scrollIntoView({block:'nearest',behavior:'instant'});
+  }
+
+  function selectPlace(place) {
+    selected=place;
+    drawPins();
+    showSelection(detail(place));
+  }
+
+  function groupPin(items) {
+    const points=items.map(({place})=>[place.lat,place.lng]);
+    const bounds=leaflet.latLngBounds(points);
+    const marker=leaflet.marker(bounds.getCenter(),{
+      icon:leaflet.divIcon({className:'directory-marker directory-cluster',html:dom('span',String(items.length)),iconSize:[38,38],iconAnchor:[19,19]}),
+      title:items.length+' lieux proches',autoPanOnFocus:false,
+    }).addTo(layer);
+    bindPin(marker,items.length+' lieux proches · agrandir la carte ou afficher les lieux',()=>{
+      const zoom=map.getZoom();
+      const next=Math.min(18,map.getBoundsZoom(bounds,false,[32,32]),zoom+2);
+      if(next>zoom) {
+        const keepFocus=document.activeElement===marker.getElement();
+        map.setView(bounds.getCenter(),next,{animate:false});
+        if(keepFocus) map.getContainer().focus({preventScroll:true});
+        return;
+      }
+      const group=dom('div','','directory-popup');
+      group.append(dom('h4',items.length+' lieux à cet endroit'));
+      for(const {place} of items) {
+        const button=dom('button',place.name,'button outline');
+        button.type='button';
+        button.addEventListener('click',()=>selectPlace(place));
+        group.append(button);
+      }
+      showSelection(group);
+    });
+  }
+
+  function drawPins() {
+    if(!map||mapView.hidden) return;
+    layer.clearLayers();
+    focusedPin=undefined;
+    const viewport=map.getBounds();
+    const clusters=new Map();
+    for(const entry of records) {
+      const {place}=entry;
+      if(place===selected||!viewport.contains([place.lat,place.lng])) continue;
+      const pixel=map.project([place.lat,place.lng]);
+      const key=Math.floor(pixel.x/pinCellSize)+','+Math.floor(pixel.y/pinCellSize);
+      const group=clusters.get(key);
+      if(group) group.push(entry);
+      else clusters.set(key,[entry]);
+    }
+    for(const group of clusters.values()) {
+      if(group.length>1) groupPin(group);
+      else mark(group[0].place);
+    }
+    if(selected&&viewport.contains([selected.lat,selected.lng])) mark(selected);
+  }
+
+  function alignMap() {
+    map.invalidateSize({pan:false});
+    const points=records.slice(0,pageSize).map(({place})=>[place.lat,place.lng]);
+    if(points.length===1) map.setView(points[0],15,{animate:false});
+    else map.fitBounds(points,{maxZoom:15,padding:[24,24],animate:false});
+    drawPins();
+  }
+
+  function openMap() {
+    if(!map) {
+      map=leaflet.map('directory-map',{scrollWheelZoom:false,maxZoom:18,zoomControl:false}).setView([origin.lat,origin.lng],12);
+      leaflet.control.zoom({zoomInTitle:'Agrandir la carte',zoomOutTitle:'Réduire la carte'}).addTo(map);
+      layer=leaflet.layerGroup().addTo(map);
+      leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+        maxZoom:18,
+        attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      }).on('tileerror',()=>{mapError.hidden=false;}).on('tileload',()=>{mapError.hidden=true;}).addTo(map);
+      map.on('moveend',drawPins);
+    }
+    if(needsFit) {
+      needsFit=false;
+      alignMap();
+    } else {
+      map.invalidateSize({pan:false});
+      drawPins();
+    }
+  }
+
+  function chooseView(next) {
+    view=next;
+    mapView.hidden=!records.length||view!=='map';
+    listView.hidden=!records.length||view!=='list';
+    for(const button of views.querySelectorAll('button')) {
+      button.setAttribute('aria-pressed',String(button.dataset.directoryView===view));
+    }
+    if(!mapView.hidden) openMap();
   }
 
   function revealPlace(place) {
-    map.invalidateSize({pan:false});
+    chooseView('map');
     map.setView([place.lat,place.lng],16,{animate:false});
-    const marker = mark(place);
-    marker.openPopup();
-    map.getContainer().scrollIntoView({block:'nearest',behavior:'instant'});
-    marker.getElement()?.focus({preventScroll:true});
+    selectPlace(place);
   }
 
   function result({place,km}) {
@@ -231,14 +375,14 @@ export function mountDirectory({map, leaflet, initialCity, listOnly=false, onClo
     const symbol = dom('span','','directory-icon');
     symbol.append(glyph(place.kind));
     const heading = dom('div','','directory-place');
-    const info = [landmarks[place.kind].label,place.town,textDistance(km),place.approximate?'Position indicative':''].filter(Boolean).join(' · ');
+    const info = [landmarks[place.kind].label,place.address,place.town,textDistance(km)].filter(Boolean).join(' · ');
     heading.append(dom('h4',place.name),dom('p',info));
     const view = dom('button','Voir sur la carte','button outline');
     view.type = 'button';
     view.setAttribute('aria-label','Voir sur la carte : '+place.name);
     view.addEventListener('click', () => revealPlace(place));
     const actions = contact(place);
-    if(!listOnly) actions.prepend(view);
+    actions.prepend(view);
     row.append(symbol,heading,actions);
     return row;
   }
@@ -246,13 +390,6 @@ export function mountDirectory({map, leaflet, initialCity, listOnly=false, onClo
   function appendResults(from = 0) {
     for (const row of records.slice(from,visible)) list.append(result(row));
     more.hidden = records.length <= visible;
-  }
-
-  function alignMap() {
-    map.invalidateSize({pan:false});
-    const points = records.slice(0,pageSize).map(({place}) => [place.lat,place.lng]);
-    if (!points.length) return;
-    map.fitBounds([[origin.lat,origin.lng],...points], {maxZoom:15,padding:[25,25],animate:false});
   }
 
   async function loadDirectory() {
@@ -268,15 +405,17 @@ export function mountDirectory({map, leaflet, initialCity, listOnly=false, onClo
     return load;
   }
 
-  async function render(fit = false) {
+  async function render() {
     if (panel.hidden) return;
     const request = ++revision;
     retry.hidden = true;
     more.hidden = true;
     attribution.hidden = true;
+    views.hidden=mapView.hidden=listView.hidden=selection.hidden=true;
     list.replaceChildren();
-    layer.clearLayers();
-    markers.clear();
+    layer?.clearLayers();
+    selected=focusedPin=undefined;
+    needsFit=true;
     records = [];
     visible = pageSize;
     if(!origin) {status.textContent='Saisis une commune ou un code postal pour afficher les résultats.';return;}
@@ -296,31 +435,35 @@ export function mountDirectory({map, leaflet, initialCity, listOnly=false, onClo
     records = nearbyPlaces(candidates,origin,kinds,Number(radius.value));
     const label = records.length===1?'1 lieu en France':number.format(records.length)+' lieux en France';
     status.textContent = records.length
-      ? label+' dans un rayon de '+radius.value+' km autour '+scope+' · à vol d’oiseau'
+      ? label+' dans un rayon de '+radius.value+' km autour '+scope+' · à vol d’oiseau'+
+        (Number.isFinite(origin.accuracy)&&origin.accuracy>100?' · GPS ± '+textDistance(origin.accuracy/1000):'')
       : 'Aucun lieu pour ce filtre à '+radius.value+' km autour '+scope+'. Élargis le rayon ou change de catégorie.';
     attribution.hidden = false;
     results.querySelector('.directory-attribution-date').textContent = snapshot.dateLabel;
-    if(!listOnly) for (const {place} of records.slice(0,mapLimit)) mark(place);
     appendResults();
-    if (fit&&!listOnly) alignMap();
+    views.hidden=!records.length;
+    chooseView(view);
   }
 
   function open(category) {
     if(category&&filters.some(([id])=>id===category)) current=categories.value=category;
     panel.hidden = results.hidden = false;
     trigger.setAttribute('aria-expanded','true');
-    render(true);
+    render();
     panel.scrollIntoView({block:'nearest',behavior:'instant'});
     panel.querySelector('#directory-title').focus({preventScroll:true});
   }
 
   function close() {
+    if(panel.hidden) return;
     revision++;
     townRequest?.abort();
+    locate.disabled=false;
     panel.hidden = results.hidden = true;
     trigger.setAttribute('aria-expanded','false');
-    layer.clearLayers();
-    markers.clear();
+    map?.remove();
+    map=layer=undefined;
+    mapError.hidden=true;
   }
 
   panel.querySelector('[data-directory-close]').addEventListener('click', () => {
@@ -334,15 +477,23 @@ export function mountDirectory({map, leaflet, initialCity, listOnly=false, onClo
     appendResults(previous);
     list.children[previous]?.querySelector('button')?.focus();
   });
-  radius.addEventListener('change', () => render(true));
-  retry.addEventListener('click', () => render(true));
+  radius.addEventListener('change', () => render());
+  retry.addEventListener('click', () => render());
+  for(const button of views.querySelectorAll('button')) {
+    button.addEventListener('click',()=>chooseView(button.dataset.directoryView));
+  }
+  const searchMap=mapView.querySelector('[data-directory-search-map]');
+  searchMap.addEventListener('click',async()=>{
+    const {lat,lng}=map.getCenter().wrap();
+    await setOrigin({lat,lng,name:'ce secteur'});
+    if(!mapView.hidden&&document.activeElement===document.body) searchMap.focus({preventScroll:true});
+  });
 
   return {
     open,close,
     toggle() { if (panel.hidden) open(); else close(); },
     setCity(next) {
-      if(listOnly&&panel.hidden) return;
-      townRequest?.abort();
+      if(panel.hidden) return;
       return setOrigin(next);
     },
   };

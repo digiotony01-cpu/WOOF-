@@ -38,7 +38,7 @@ import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabl
 import {mountWalkReplay} from './walk-replay.js?v=48';
 import {bindInstallCard,isInstalled,mascotWelcome} from './launch.js?v=70';
 import {mountSeasonalPanorama} from './seasonal-panorama.js?v=73';
-import {mountDirectory} from './directory.js?v=63';
+import {mountDirectory} from './directory.js?v=78';
 import {reportStyles,rewardGain,rewardProgress} from './rewards.js?v=74';
 import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,territoryDiameters,trackPointCount,validPosition} from './footprint.js?v=48';
 import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=48';
@@ -426,6 +426,7 @@ function render() {
   document.body.style.setProperty('--woof-pan-x',Math.max(0,panoramaIndex)*25+'%');
   $('#map-page').hidden=page!=='map';
   $('#detail-page').hidden=page==='map';
+  if(page!=='map') directory.close();
   if((page!=='map'||exploreSection()!=='territories')&&map.hasLayer(base)) base.remove();
   document.body.toggleAttribute('data-walk-active',page==='walk'&&!!draft);
   document.body.toggleAttribute('data-walk-home',page==='walk'&&hosted&&!draft&&chosenMode===gpsMode);
@@ -4217,8 +4218,13 @@ window.addEventListener('popstate',()=>{
 window.addEventListener('beforeunload',event=>{
   if(draft&&!hosted){event.preventDefault();event.returnValue='';}
 });
-const directory=mountDirectory({map,leaflet:L,initialCity:openingCity,
-  listOnly:hosted,onClose:()=>openExploreSection('menu')});
+const directory=mountDirectory({leaflet:L,initialCity:hosted?homeCity:openingCity,
+  onLocate:async()=>{
+    const position=fix(await oneFix());
+    if(!validPosition(position)) throw new Error('Position indisponible.');
+    return {...position,name:'ta position'};
+  },
+  onClose:()=>openExploreSection('menu')});
 const sensoryMap=mountSensoryMap({map,L,layer:sensoryLayers,modal,escape});
 const outingPanel=mountOutingPanel({getCity:()=>localOutingOrigin||selectedCity,onShow:outing=>{
   if(exploreSection()==='routes') void openPublicOuting(outing.id).catch(error=>notice(error.message));
