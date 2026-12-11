@@ -2,7 +2,7 @@ import {friendNetwork} from './friend-network.js?v=72';
 import {adventureCalendar} from './daily-adventures.js?v=67';
 import {bindRefugeWalks,refugeWalks} from './refuge-walks.js?v=48';
 import {ownershipOrder,personalTerritories,territoryMap} from './territory-map.js?v=62';
-import {dogCosmetics,dogShopItems} from './dog-cosmetics.js?v=65';
+import {dogCosmetics,dogShopItems,panoramaShopItems,shopItems} from './dog-cosmetics.js?v=74';
 import {markedArea,walkTrophies} from './walk-trophies.js?v=61';
 import {nativeLocation,publicWoofBase} from './native-location.js?v=48';
 import {mountLiveFriends} from './live-friends.js?v=58';
@@ -21,16 +21,16 @@ import {findOutings,getOuting,outingFilters} from './outings.js?v=48';
 import {outingAccessLabel,outingDirections,outingSourceLabel} from './outing-details.js?v=48';
 import {loadSavedTrace,outingTrack} from './traced-outings.js?v=48';
 import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=48';
-import {parseBackup} from './backup.js?v=67';
+import {parseBackup} from './backup.js?v=74';
 import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos.js?v=48';
 import {publicOutingId,readWalkLink,shortChallenge,shortWalkStats,walkLink} from './walk-links.js?v=48';
 import {cleanWalkTitle,filterWalkHistory,historyPeriods,walkTitleLimit} from './walk-history.js?v=48';
 import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=48';
 import {averageWalkSpeed,canShareData,duoReport,renderReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=63';
 import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=48';
-import {dogRewardCollection,renderAdventurePage,renderAdventureDetail,renderGpsWeek,rewardCollection,trophyGallery,updateAdventureCard} from './adventure-ui.js?v=67';
-import {dogForm as renderDogForm,dogShopPreview,compareDogCards,friendCard,publicDog,renderDogCard,renderDogs,renderFriends} from './dogs-ui.js?v=72';
-import {cleanFriend,dogTraits,friendFromHash,friendFromLink,friendLink,makeFriendPortrait} from './dog-friends.js?v=65';
+import {dogRewardCollection,panoramaRewardCollection,renderAdventurePage,renderAdventureDetail,renderGpsWeek,rewardCollection,trophyGallery,updateAdventureCard} from './adventure-ui.js?v=74';
+import {dogForm as renderDogForm,dogShopPreview,compareDogCards,friendCard,publicDog,renderDogCard,renderDogs,renderFriends} from './dogs-ui.js?v=74';
+import {cleanFriend,dogTraits,friendFromHash,friendFromLink,friendLink,makeFriendPortrait} from './dog-friends.js?v=74';
 import {renderHelp, bindHelp} from './help-ui.js?v=48';
 import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=56';
 import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map-motion.js?v=48';
@@ -39,14 +39,14 @@ import {mountWalkReplay} from './walk-replay.js?v=48';
 import {bindInstallCard,isInstalled,mascotWelcome} from './launch.js?v=70';
 import {mountSeasonalPanorama} from './seasonal-panorama.js?v=73';
 import {mountDirectory} from './directory.js?v=63';
-import {reportStyles,rewardGain,rewardProgress} from './rewards.js?v=67';
+import {reportStyles,rewardGain,rewardProgress} from './rewards.js?v=74';
 import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,territoryDiameters,trackPointCount,validPosition} from './footprint.js?v=48';
 import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=48';
 import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=57';
 import {renderSosAlerts,mountSosAlerts,openSosReport} from './sos-alerts.js?v=48';
 const hosted = document.documentElement.dataset.mode === 'hosted';
-const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=67') : {};
-const {localWalkApi} = hosted ? await import('./walk-storage.js?v=67') : {};
+const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=74') : {};
+const {localWalkApi} = hosted ? await import('./walk-storage.js?v=74') : {};
 const $ = selector => document.querySelector(selector);
 const L = window.L;
 const defaultCity = cityPresets[0];
@@ -392,6 +392,7 @@ function updateAdventureTeaser() {
 let disposePhotos, mountedWalkPhotos, disposeRecap, disposeHelp, historyVersion=0;
 let walkCompanionScene;
 function render() {
+  restorePanorama();
   const showCompanion=page==='test-3d';
   if(!showCompanion) {
     walkCompanionScene?.controller.abort();
@@ -893,7 +894,7 @@ function adventurePage() {
   if(section==='trophies') return back+trophyGallery(walkTrophies(me),me?.rewards?.awards);
   if(section==='shop') {
     const rewards=rewardProgress(me?.rewards);
-    return back+dogRewardCollection(rewards)+rewardCollection(rewards);
+    return back+dogRewardCollection(rewards)+panoramaRewardCollection(rewards)+rewardCollection(rewards);
   }
   if(section==='experiences') return back+refugeWalks();
   shownChallengeDate=new Date().toDateString();
@@ -1058,13 +1059,29 @@ const seasonalPanorama=mountSeasonalPanorama();
 const walkBackgrounds=[
   {id:'auto',name:'Automatique'},
   {id:'spring',name:'Printemps'},
-  {id:'summer',name:'Été sec'},
+  {id:'summer',name:'Été'},
   {id:'autumn',name:'Automne'},
   {id:'winter',name:'Hiver'},
-  {id:'fireflies',name:'Nuit des lucioles'},
-  {id:'lanterns',name:'Parc des lanternes'},
-  {id:'aurora',name:'Nuit des aurores'},
 ];
+const panoramaPreferenceKey='woof-panorama-selection';
+function ownedPanoramas() {
+  const {owned}=rewardProgress(me?.rewards);
+  return panoramaShopItems.filter(item=>owned.has(item.id));
+}
+function restorePanorama() {
+  if(!me||seasonalPanorama.override) return;
+  const id=localStorage.getItem(panoramaPreferenceKey);
+  const item=ownedPanoramas().find(option=>option.id===id);
+  if(item) seasonalPanorama.select(item.scene);
+}
+function availablePanoramas() {
+  return [...walkBackgrounds,...ownedPanoramas().map(item=>({id:item.scene,name:item.label,purchase:item.id}))];
+}
+function choosePanorama(choice) {
+  if(choice.purchase) localStorage.setItem(panoramaPreferenceKey,choice.purchase);
+  else localStorage.removeItem(panoramaPreferenceKey);
+  seasonalPanorama.select(choice.id==='auto'?null:choice.id);
+}
 let tabSwipe;
 document.addEventListener('touchstart',event=>{
   const index=panoramaPages.indexOf(page);
@@ -1105,7 +1122,7 @@ document.addEventListener('touchend',()=>{
 },{passive:true});
 function walkBackgroundPicker() {
   const selected=seasonalPanorama.override??'auto';
-  modal('Changer le fond','<div class="walk-background-options">'+walkBackgrounds.map(item=>
+  modal('Changer le fond','<div class="walk-background-options">'+availablePanoramas().map(item=>
     '<button class="walk-background-option" type="button" data-action="pick-walk-background" data-id="'+item.id+
     '" aria-pressed="'+(item.id===selected)+'"><img src="'+escape(seasonalPanorama.imageFor(item.id==='auto'?null:item.id))+
     '" alt=""><span>'+item.name+'</span></button>').join('')+'</div>');
@@ -3276,11 +3293,14 @@ function previewTransfer() {
 const handlers={
   'walk-backgrounds':walkBackgroundPicker,
   'pick-walk-background':button=>{
-    const choice=walkBackgrounds.find(item=>item.id===button.dataset.id);
+    const choice=availablePanoramas().find(item=>item.id===button.dataset.id);
     if(!choice) return;
-    seasonalPanorama.select(choice.id==='auto'?null:choice.id);
+    choosePanorama(choice);
     $('#dialog').close();
-    $('[data-action="walk-backgrounds"]')?.focus();
+    const opener=page==='walk'?'[data-action="walk-backgrounds"]':
+      '[data-action="shop-preview"][data-id="'+choice.purchase+'"]';
+    $(opener)?.focus();
+    if(choice.purchase) notice(choice.name+' appliqué.');
   },
   'sos-report':()=>openSosReport({dogs:me?.dogs??[],selectedDog,modal,escape,onPublished:alertId=>{
     history.replaceState(null,'','#sos='+alertId);
@@ -3498,16 +3518,17 @@ const handlers={
   'portrait-gallery':()=>$('#dog-portrait-gallery').click(),
   'shop-preview':button=>{
     if(!me) return;
-    const item=dogShopItems.find(option=>option.id===button.dataset.id);
+    const item=shopItems.find(option=>option.id===button.dataset.id);
     if(!item) return;
     const dog=me.dogs.find(dog=>dog.id===selectedDog)??me.dogs[0];
     const {balance,owned}=rewardProgress(me.rewards);
     const purchased=owned.has(item.id);
     modal(escape(item.label),
-      dogShopPreview(dog,item)+'<p class="shop-preview-price">'+(purchased?'Dans ta collection':
+      (item.scene?'<img class="shop-panorama" src="'+item.image+'" alt="'+escape(item.label)+'">':dogShopPreview(dog,item))+'<p class="shop-preview-price">'+(purchased?'Dans ta collection':
       item.points+' pts · '+balance+' pts disponibles')+'</p>'+
       '<div class="actions">'+(purchased
-        ?(dog?'<button type="button" class="button primary" data-action="shop-equip" data-id="'+item.id+
+        ?(item.scene?'<button type="button" class="button primary" data-action="pick-walk-background" data-id="'+item.scene+
+          '">Appliquer le panorama</button>':dog?'<button type="button" class="button primary" data-action="shop-equip" data-id="'+item.id+
           '" data-dog-id="'+dog.id+'">'+icon('circle-check')+' Équiper</button>':'')
         :'<button type="button" class="button primary" data-action="shop-buy" data-id="'+item.id+'"'+
           (balance<item.points?' disabled':'')+'>Acheter · '+item.points+' pts d’aventure</button>')+

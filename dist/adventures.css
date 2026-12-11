@@ -587,3 +587,5 @@ body[data-walk-fullscreen] .top,body[data-explore-view="territories"] .top { dis
 .adventure-challenge > div { min-width:0; flex:1; }
 .challenge-description { color:#284c3b; font-size:.86rem; line-height:1.35; margin:4px 0 7px; }
 @media(max-width:480px) { .adventure-challenge { align-items:flex-start; flex-direction:column; gap:5px; } .adventure-challenge > div { width:100%; } }
+
+.shop-panorama { display:block; width:100%; aspect-ratio:3/1; object-fit:cover; border-radius:12px; }

@@ -53,6 +53,13 @@ export function cleanDogCosmetics(input) {
 export const dogShopItems = Object.entries(dogCosmetics).flatMap(([kind,{items}])=>
   items.map(item=>({...item,kind})));
 
+export const panoramaShopItems=[
+  {id:'panorama-fireflies',label:'Nuit des lucioles',points:125,scene:'fireflies',image:'panoramas/fireflies.webp'},
+  {id:'panorama-lanterns',label:'Parc des lanternes',points:175,scene:'lanterns',image:'panoramas/lanterns.webp'},
+  {id:'panorama-aurora',label:'Nuit des aurores',points:225,scene:'aurora',image:'panoramas/aurora.webp'},
+];
+export const shopItems=[...dogShopItems,...panoramaShopItems];
+
 export function shopIds(value) {
-  return [...new Set((Array.isArray(value)?value:[]).filter(id=>dogShopItems.some(item=>item.id===id)))];
+  return [...new Set((Array.isArray(value)?value:[]).filter(id=>shopItems.some(item=>item.id===id)))];
 }

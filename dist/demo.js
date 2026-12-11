@@ -1,11 +1,11 @@
 import {adventureCalendar,mergeAdventureActivity} from './daily-adventures.js?v=67';
 import {walkTrophies} from './walk-trophies.js?v=61';
-import {cleanDogCosmetics,dogShopItems,shopIds} from './dog-cosmetics.js?v=65';
-import {collectRewards,rewardProgress} from './rewards.js?v=67';
-import {cleanFriend,dogProfile} from './dog-friends.js?v=65';
+import {cleanDogCosmetics,dogShopItems,shopIds,shopItems} from './dog-cosmetics.js?v=74';
+import {collectRewards,rewardProgress} from './rewards.js?v=74';
+import {cleanFriend,dogProfile} from './dog-friends.js?v=74';
 import {footprintStatus,pointDistance,recordedDistance,territoryDiameters,validPosition} from './footprint.js?v=48';
 import {canAutoResumeGps,gpsMode,resumeGps} from './gps-session.js?v=48';
-import {createBackup,mergeBackup} from './backup.js?v=67';
+import {createBackup,mergeBackup} from './backup.js?v=74';
 import {cleanFavorites,readLocalFavorites,savedOutingsKey,writeLocalFavorites} from './favorites.js?v=48';
 import {cleanWalkTitle} from './walk-history.js?v=48';
 import {publicOutingId} from './walk-links.js?v=48';
@@ -149,7 +149,7 @@ export function demoApi(path,method,data) {
     return save();
   }
   if(path==='rewards/shop'&&method==='POST') {
-    const item=dogShopItems.find(option=>option.id===data?.id);
+    const item=shopItems.find(option=>option.id===data?.id);
     if(!item) throw new Error('Cet article est introuvable.');
     applyRewards();
     const {balance,owned}=rewardProgress(state.rewards);

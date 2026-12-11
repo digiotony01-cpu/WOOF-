@@ -1,6 +1,6 @@
-import {dogCosmetics} from './dog-cosmetics.js?v=65';
+import {dogCosmetics,panoramaShopItems} from './dog-cosmetics.js?v=74';
 import {gpsWeekGoal} from './gps-week.js?v=48';
-import {missionPoints,reportStyles} from './rewards.js?v=67';
+import {missionPoints,reportStyles} from './rewards.js?v=74';
 
 const art = {
   'first-walk': {icon:'footprints',tone:'blue'},
@@ -85,6 +85,17 @@ export function dogRewardCollection(rewards) {
       '<p class="shop-price">'+(owned.has(item.id)?'Acheté · ':'')+shopPrice(item.points)+'</p>'+
       '<button class="button outline" type="button" data-action="shop-preview" data-id="'+item.id+'" aria-label="Aperçu de '+esc(item.label)+'">Aperçu</button></article>'
     ).join('')+'</div>').join('')+'</section>';
+}
+
+export function panoramaRewardCollection({owned}) {
+  return '<section class="reward-collection shop-collection" aria-labelledby="panorama-shop-title">'+
+    '<div class="reward-head"><h2 id="panorama-shop-title">Panoramas du parc</h2></div>'+
+    '<div class="reward-grid shop-grid">'+panoramaShopItems.map(item=>
+      '<article class="reward-card"><img class="shop-panorama" src="'+item.image+'" alt="" loading="lazy">'+
+      '<h3>'+esc(item.label)+'</h3><p class="shop-price">'+(owned.has(item.id)?'Acheté · ':'')+shopPrice(item.points)+'</p>'+
+      '<button class="button outline" type="button" data-action="shop-preview" data-id="'+item.id+'" aria-label="Aperçu de '+
+      esc(item.label)+'">Aperçu</button></article>'
+    ).join('')+'</div></section>';
 }
 
 export function rewardCollection(rewards) {

@@ -1,6 +1,6 @@
 import {bonusDefinitions,dailyPoints,trophyPoints} from './daily-adventures.js?v=67';
 import {trophyGroups} from './walk-trophies.js?v=61';
-import {dogShopItems,shopIds} from './dog-cosmetics.js?v=65';
+import {shopItems,shopIds} from './dog-cosmetics.js?v=74';
 import {fieldChallenges} from './field-challenges.js?v=48';
 import {gpsWeekProgress} from './gps-week.js?v=48';
 import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=48';
@@ -78,7 +78,7 @@ export function rewardProgress(ledger) {
   const styles=reportStyles.filter(style=>style.threshold<=points);
   const purchases=shopIds(ledger?.purchases);
   const owned=new Set([...purchases,...shopIds(ledger?.gifts)]);
-  const spent=dogShopItems.filter(item=>purchases.includes(item.id)).reduce((sum,item)=>sum+item.points,0);
+  const spent=shopItems.filter(item=>purchases.includes(item.id)).reduce((sum,item)=>sum+item.points,0);
   return {points,unlocked,next,equipped,styles,owned,balance:Math.max(0,points-spent)};
 }
 

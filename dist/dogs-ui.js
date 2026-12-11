@@ -1,5 +1,5 @@
-import {cleanDogCosmetics,dogCosmetics} from './dog-cosmetics.js?v=65';
-import {breedInfo,breedNames,cleanFriend,friendPortraitSrc,traits} from './dog-friends.js?v=65';
+import {cleanDogCosmetics,dogCosmetics} from './dog-cosmetics.js?v=74';
+import {breedInfo,breedNames,cleanFriend,friendPortraitSrc,traits} from './dog-friends.js?v=74';
 
 const colors = {
   coral: 'Corail',

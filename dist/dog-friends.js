@@ -1,4 +1,4 @@
-import {cleanDogCosmetics} from './dog-cosmetics.js?v=65';
+import {cleanDogCosmetics} from './dog-cosmetics.js?v=74';
 import {publicWoofBase} from './native-location.js?v=48';
 export const traits = {
   sex:{label:'Sexe',options:{female:'Femelle',male:'Mâle'}},
