@@ -575,6 +575,10 @@
 .story-controls {display:grid;gap:10px;overflow-wrap:anywhere}
 .story-formats,.story-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .story-actions {grid-template-columns:minmax(0,1fr)}
+.story-actions .button { min-height:44px; }
+.story-status { margin:0;font-size:.80rem;line-height:1.35; }
+.story-route-privacy .walk-screen-preference { margin-top:5px; }
+.story-route-privacy p {margin:4px 0 0 5px;font-size:.78rem;}
 .story-formats .chip,.story-cover-actions .chip {justify-content:center;min-height:44px}
 .story-formats [aria-pressed="true"],.story-cover-actions [aria-pressed="true"] {
   background:var(--soft);border-color:var(--forest);color:var(--forest)

@@ -1,4 +1,5 @@
 import {splitTrack} from './route-guide.js?v=48';
+import {createStoryTileLoader,storyMapViewport,trimStoryTrace} from './story-map.js?v=75';
 const number = new Intl.NumberFormat('fr-FR', {maximumFractionDigits:2});
 
 export function formatWalkDistance(meters) {
@@ -37,8 +38,10 @@ export function walkReport(walk,simulated) {
   const speed=!simulated&&averageWalkSpeed(walk);
   if(speed) metrics.push(['Vitesse moyenne',speed]);
   metrics.push(['Territoires marqués',number.format(walk.territoryPoints?.length??walk.marks??0)]);
+  const route=splitTrack(walk.points??[]).filter(segment=>
+    segment.some(([lat,lng])=>lat!==segment[0][0]||lng!==segment[0][1]));
   return {...report('Ma balade',metrics,simulated,'woof-ma-balade.png','walk'),
-    route:splitTrack(walk.points??[]).filter(segment=>segment.length>1)};
+    route,trimmedRoute:trimStoryTrace(route)};
 }
 
 export function progressReport(walks,rewards,simulated) {
@@ -126,32 +129,63 @@ function drawCover(ctx,image,x,y,width,height) {
   ctx.restore();
 }
 
-function drawStoryRoute(ctx,segments,x,y,w,h,accent) {
-  const all=segments.flat();
-  if(all.length<2) return;
-  const [lat0,lng0]=all[0];
-  const cos=Math.cos(lat0*Math.PI/180);
-  const projected=segments.map(segment=>segment.map(([lat,lng])=>[(((lng-lng0+540)%360)-180)*cos,lat0-lat]));
-  const points=projected.flat();
-  const xs=points.map(point=>point[0]),ys=points.map(point=>point[1]);
-  const minX=Math.min(...xs),minY=Math.min(...ys),width=Math.max(...xs)-minX,height=Math.max(...ys)-minY;
-  const scale=Math.min((w-85)/Math.max(width,.00001),(h-85)/Math.max(height,.00001));
-  if(!Number.isFinite(scale)) return;
-  roundBox(ctx,x,y,w,h,32,'#102623d9');
-  const dx=x+(w-width*scale)/2-minX*scale,dy=y+(h-height*scale)/2-minY*scale;
+async function drawStoryRoute(ctx,segments,x,y,w,h,accent,loadTile,simulated,masked) {
+  const frame=storyMapViewport(segments,w,h);
+  if(!frame) return false;
+  const images=frame.tiles.length?await Promise.all(frame.tiles.map(tile=>loadTile(tile.url))).catch(()=>[]):[];
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.beginPath();
+  ctx.roundRect(0,0,w,h,32);
+  ctx.clip();
+  ctx.fillStyle=images.length?'#e7eadf':'#193732';
+  ctx.fillRect(0,0,w,h);
+  if(images.length) {
+    for(const [index,tile] of frame.tiles.entries()) {
+      ctx.drawImage(images[index],tile.x,tile.y,frame.tileWidth+.5,frame.tileWidth+.5);
+    }
+    ctx.fillStyle='#fffbec29';
+    ctx.fillRect(0,0,w,h);
+  }
   ctx.lineCap=ctx.lineJoin='round';
-  for(const [color,thickness] of [['#172c29',18],[accent,11]]) {
+  for(const [color,thickness] of [['#20362f',15],[accent,8]]) {
     ctx.lineWidth=thickness;ctx.strokeStyle=color;
     ctx.beginPath();
-    for(const segment of projected) segment.forEach(([px,py],index)=>{
-      if(index) ctx.lineTo(dx+px*scale,dy+py*scale);
-      else ctx.moveTo(dx+px*scale,dy+py*scale);
+    for(const path of frame.paths) path.forEach(([px,py],index)=>{
+      if(index) ctx.lineTo(px,py);
+      else ctx.moveTo(px,py);
     });
     ctx.stroke();
   }
+  if(!masked) for(const [px,py] of [frame.paths[0][0],frame.paths.at(-1).at(-1)]) {
+    ctx.beginPath();
+    ctx.arc(px,py,8,0,Math.PI*2);
+    ctx.fillStyle='#fff9eb';
+    ctx.fill();
+    ctx.strokeStyle='#20362f';
+    ctx.lineWidth=4;
+    ctx.stroke();
+  }
+  const label=simulated?'PARCOURS SIMULÉ':images.length?'TRACÉ GPS':'TRACÉ GPS · SCHÉMA';
+  ctx.font='750 24px "DM Sans",system-ui,sans-serif';
+  roundBox(ctx,16,15,ctx.measureText(label).width+26,37,14,'#17372eea');
+  ctx.fillStyle='#fffaeb';
+  ctx.fillText(label,29,20);
+  if(images.length) {
+    const attribution='© OpenStreetMap contributors · openstreetmap.org/copyright';
+    ctx.font='650 20px "DM Sans",system-ui,sans-serif';
+    const width=ctx.measureText(attribution).width;
+    roundBox(ctx,w-width-28,h-42,width+20,32,12,'#fcf8eadf');
+    ctx.fillStyle='#20362f';
+    ctx.fillText(attribution,w-width-18,h-36);
+  }
+  ctx.restore();
+  return Boolean(images.length);
 }
 
-export async function renderReport(report,style,{format='story',cover,includeRoute=false}={}) {
+export async function renderReport(report,style,{
+  format='story',cover,includeRoute=false,hideEdges=false,loadMapTile,onMapRendered,
+}={}) {
   const frame=storyFormats[format];
   if(!frame) throw new Error('Choisis un format de carte.');
   const {height,top,photoY,footer}=frame;
@@ -180,7 +214,8 @@ export async function renderReport(report,style,{format='story',cover,includeRou
     await Promise.all([document.fonts?.load('800 90px Bricolage'),document.fonts?.load('700 36px "DM Sans"')]);
   } catch {}
   ctx.textBaseline='top';
-  const showRoute=includeRoute&&report.route?.length;
+  const route=hideEdges?(report.trimmedRoute?.segments??report.route):report.route;
+  const showRoute=includeRoute&&route?.length;
   const image=cover===null?undefined:await loadPicture(cover??frame.cover).catch(()=>{
     if(cover) throw new Error('Impossible de lire la photo sélectionnée.');
   });
@@ -195,15 +230,16 @@ export async function renderReport(report,style,{format='story',cover,includeRou
   ctx.fillText(report.simulated?'SIMULATION':report.scope==='progress'?'BILAN WOOF':'BALADE WOOF',1010,top+22,470);
   ctx.textAlign='left';
 
+  const imageHeight=showRoute&&image?Math.round(photoHeight*.45):photoHeight;
   roundBox(ctx,70,photoY,940,photoHeight,43,'#ffffff25');
   if(image) {
-    drawCover(ctx,image,70,photoY,940,photoHeight);
+    drawCover(ctx,image,70,photoY,940,imageHeight);
     if(!cover) {
       const label='Photo d’illustration';
       ctx.font='650 23px "DM Sans",system-ui,sans-serif';
-      roundBox(ctx,91,photoY+photoHeight-68,ctx.measureText(label).width+36,44,22,'#1c182fe8');
+      roundBox(ctx,91,photoY+imageHeight-68,ctx.measureText(label).width+36,44,22,'#1c182fe8');
       ctx.fillStyle='#fff';
-      ctx.fillText(label,109,photoY+photoHeight-58);
+      ctx.fillText(label,109,photoY+imageHeight-58);
     }
   } else if(!showRoute) {
     const centerY=photoY+photoHeight/2;
@@ -227,8 +263,10 @@ export async function renderReport(report,style,{format='story',cover,includeRou
   }
 
   if(showRoute) {
-    if(image) drawStoryRoute(ctx,report.route,588,photoY+photoHeight-265,392,235,highlight);
-    else drawStoryRoute(ctx,report.route,70,photoY,940,photoHeight,highlight);
+    const mapOffset=image?imageHeight+18:0;
+    const mapped=await drawStoryRoute(ctx,route,70,photoY+mapOffset,940,photoHeight-mapOffset,highlight,
+      loadMapTile??createStoryTileLoader(),report.simulated,hideEdges&&report.trimmedRoute?.hidden>0);
+    onMapRendered?.(mapped);
   }
   ctx.fillStyle='#fff';
   ctx.font='800 92px Bricolage,system-ui,sans-serif';

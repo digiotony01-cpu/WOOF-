@@ -12,7 +12,7 @@ import {clearExperiences,experiencesState} from './experience-data.js?v=48';
 import {mountSensoryMap} from './sensory-map.js?v=48';
 import {fieldChallenges} from './field-challenges.js?v=48';
 import {buildPilotReport,clearPilotMeasures,recordPilotMeasure} from './pilot.js?v=48';
-import {reportOptions,mountShareStudio} from './share-studio.js?v=67';
+import {reportOptions,mountShareStudio} from './share-studio.js?v=75';
 import {mountPhotos} from './photo-ui.js?v=65';
 import {addPhoto,createPhotoUrls,PHOTO_ACCEPT,photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=48';
 import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=62';
@@ -26,7 +26,7 @@ import {includeBackupPhotos,matchBackupPhotos,maxBackupMB} from './backup-photos
 import {publicOutingId,readWalkLink,shortChallenge,shortWalkStats,walkLink} from './walk-links.js?v=48';
 import {cleanWalkTitle,filterWalkHistory,historyPeriods,walkTitleLimit} from './walk-history.js?v=48';
 import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=48';
-import {averageWalkSpeed,canShareData,duoReport,renderReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=63';
+import {averageWalkSpeed,canShareData,duoReport,renderReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=75';
 import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=48';
 import {dogRewardCollection,panoramaRewardCollection,renderAdventurePage,renderAdventureDetail,renderGpsWeek,rewardCollection,trophyGallery,updateAdventureCard} from './adventure-ui.js?v=74';
 import {dogForm as renderDogForm,dogShopPreview,compareDogCards,friendCard,publicDog,renderDogCard,renderDogs,renderFriends} from './dogs-ui.js?v=74';
@@ -3164,8 +3164,15 @@ function openWalkStory(walk,initialPhoto) {
     onShared:()=>recordAdventureActivity([{kind:'story',id:walk.id,at:Date.now()}])}:undefined);
 }
 function storyForPhoto(photo) {
+  const account=me?.email;
   const walk=me?.walks.find(item=>item.id===photo.walkId);
-  return walk?()=>openWalkStory(walk,photo):undefined;
+  if(!walk) return;
+  return async()=>{
+    try {
+      const saved=walk.trackRef?await api('walks/'+encodeURIComponent(walk.id)):walk;
+      if(me?.email===account&&me.walks.some(item=>item.id===walk.id)) return await openWalkStory(saved,photo);
+    } catch(error) {notice(error.message);}
+  };
 }
 function openReport(report,photos) {
   const styles=hosted?rewardProgress(me?.rewards).styles:[];

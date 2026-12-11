@@ -1,12 +1,12 @@
-const cacheName='woof-demo-shell-0.74.0';
+const cacheName='woof-demo-shell-0.75.0';
 const shell=[
   '/menu-art/trophies.webp','/menu-art/challenges.webp','/menu-art/shop.webp','/menu-art/experiences.webp','/menu-art/map.webp','/menu-art/services.webp','/menu-art/buddies.webp','/menu-art/find.webp',
   "/woof-panorama.webp","/friend-network.js?v=72","/icons/woof-nose.svg",
   "/daily-adventures.js?v=67","/territory-map.js?v=62","/icons/brush.svg","/icons/share.svg","/challenge-art/waiting.webp","/challenge-art/ready.webp","/challenge-art/claimed.webp",
   '/dog-decor/dawn.webp','/dog-decor/forest.webp','/dog-decor/night.webp','/dog-decor/paws.webp','/dog-decor/stars.webp',
   '/dog-cosmetics.js?v=74','/walk-trophies.js?v=61','/trophies/distance.webp','/trophies/outing.webp','/trophies/rhythm.webp','/trophies/night.webp','/trophies/territory.webp','/trophies/friends.webp','/trophies/memories.webp',
-  '/','/app.js?v=74','/walk-park-open.webp','/walk-forest.webp','/walk-coast.webp','/walk-snow.webp','/walk-city.webp','/models/moka.webp','/demo.js?v=74','/vendor/h3.js','/places.js?v=62','/style.css?v=48',
-  '/outings.js?v=48','/outing-panel.js?v=48','/outings.css?v=48','/walk.css?v=72','/share-walk.js?v=63','/share-studio.js?v=67',
+  '/','/app.js?v=75','/walk-park-open.webp','/walk-forest.webp','/walk-coast.webp','/walk-snow.webp','/walk-city.webp','/models/moka.webp','/demo.js?v=74','/vendor/h3.js','/places.js?v=62','/style.css?v=48',
+  '/outings.js?v=48','/outing-panel.js?v=48','/outings.css?v=48','/walk.css?v=75','/share-walk.js?v=75','/share-studio.js?v=75','/story-map.js?v=75',
   '/woof-story-cover.webp?v=48','/woof-feed-cover.webp?v=48','/walk-replay.js?v=48',
   '/traced-outings.js?v=48','/footprint.js?v=48','/gps-session.js?v=48','/gps-session.js?v=57','/native-location.js?v=48','/data/outings/index.json?v=48',
   '/route-guide.js?v=48','/gpx.js?v=48','/gps-week.js?v=48','/field-challenges.js?v=48','/pilot.js?v=48',
