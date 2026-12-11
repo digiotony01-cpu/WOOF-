@@ -17,8 +17,8 @@ import {mountPhotos} from './photo-ui.js?v=65';
 import {addPhoto,createPhotoUrls,PHOTO_ACCEPT,photoAccountKey,clearPhotos,listPhotos,restorePhotos} from './photo-store.js?v=48';
 import {cityPresets, cityLandmarks, mountCitySearch} from './places.js?v=62';
 import {mountOutingPanel} from './outing-panel.js?v=48';
-import {findOutings,getOuting,outingFilters} from './outings.js?v=48';
-import {outingAccessLabel,outingDirections,outingSourceLabel} from './outing-details.js?v=48';
+import {findOutings,getOuting,outingFilters} from './outings.js?v=79';
+import {fetchOfficialOuting,outingAccessLabel,outingConditions,outingDirections,outingSourceLabel} from './outing-details.js?v=79';
 import {loadSavedTrace,outingTrack} from './traced-outings.js?v=48';
 import {downloadFile,downloadGpx,parseGpx} from './gpx.js?v=48';
 import {parseBackup} from './backup.js?v=74';
@@ -788,14 +788,20 @@ async function openPublicOuting(id,{shownOnMap=false}={}) {
   const details=[outing.city,outing.duration.label,outing.distanceKm?km(outing.distanceKm*1000):''].filter(Boolean).join(' · ');
   const directions=outingDirections(outing);
   const accessLabel=outingAccessLabel(outing);
+  const kind=path.length>1?'Tracé simplifié · durée estimée':outing.referencePoint?'Repère pour une balade libre':'Départ proposé · balade libre';
+  const conditions=outingConditions(outing).map(([label,value])=>'<div><dt>'+escape(label)+'</dt><dd>'+escape(value)+'</dd></div>').join('');
   modal(escape(outing.name),'<p class="home-outing-meta">'+escape(details)+'</p>'+
     '<section class="outing-access-detail" data-documented="'+Boolean(outing.dogAccessDocumented)+'">'+
     '<h3>'+escape(accessLabel)+'</h3><p>'+escape(outing.access)+'</p>'+
     '<a href="'+escape(source.url)+'" target="_blank" rel="noopener noreferrer">'+escape(outingSourceLabel(source))+'</a></section>'+
+    '<section class="outing-conditions" aria-label="Conditions sur place"><dl>'+conditions+'</dl>'+
+    (outing.caution?'<p>'+escape(outing.caution)+'</p>':'')+'</section>'+
+    '<section class="outing-route-info"><h3>'+kind+'</h3>'+
     (outing.start?'<p>'+escape(outing.start)+'</p>':'')+
-    (outing.referencePoint?'<p class="muted">Vérifie l’entrée et les horaires sur la fiche du lieu.</p>':'')+
-    (source.dataset?'<p class="muted">Tracé simplifié. Durée estimée.</p>':'')+'<p>'+escape(outing.summary||'')+'</p>'+
-    (outing.caution?'<p class="muted">'+escape(outing.caution)+'</p>':'')+
+    (outing.summary?'<p>'+escape(outing.summary)+'</p>':'')+
+    (source.routeUrl?'<div class="outing-official">'+button('official','Voir le tracé officiel complet')+
+    (outing.officialDuration?'<small>'+escape(outing.officialDuration.label)+'</small>':'')+
+    '<p role="status" data-official-status></p></div>':'')+'</section>'+
     '<div class="actions">'+(!draft&&(page!=='map'||exploreSection()==='routes')?button('prepare',path.length?'Préparer et garder le tracé':
       outing.referencePoint?'Préparer avec ce repère':'Préparer le départ','primary'):'')+
     (shownOnMap?'':button('map','Voir sur la carte'))+'<a class="button outline" href="'+escape(directions.href)+'" target="_blank" rel="noopener noreferrer">'+escape(directions.label)+'</a></div>'+
@@ -826,6 +832,29 @@ async function openPublicOuting(id,{shownOnMap=false}={}) {
   $('[data-public-action="map"]')?.addEventListener('click',()=>{
     $('#dialog').close();
     showOuting(outing,path);
+  });
+  const official=$('[data-public-action="official"]');
+  official?.addEventListener('click',async()=>{
+    const dialog=$('#dialog');
+    const status=$('[data-official-status]');
+    const request=new AbortController();
+    const cancel=()=>request.abort();
+    const timeout=setTimeout(cancel,6500);
+    dialog.addEventListener('close',cancel,{once:true});
+    official.disabled=true;
+    status.textContent='Chargement du GPX de l’office de tourisme…';
+    try {
+      const loaded=await fetchOfficialOuting(outing,request.signal);
+      if(!official.isConnected||!dialog.open) return;
+      dialog.close();
+      showOuting(loaded.outing,loaded.path);
+    } catch {
+      if(official.isConnected&&dialog.open) status.textContent='Le tracé officiel est indisponible. Tu peux toujours afficher le départ.';
+    } finally {
+      clearTimeout(timeout);
+      dialog.removeEventListener('close',cancel);
+      official.disabled=false;
+    }
   });
   $('[data-public-action="share"]').addEventListener('click',()=>{
     offerLink(outing.name,walkLink('sortie',id),'Ce lien ouvre la fiche publique du parcours.');
@@ -1710,11 +1739,13 @@ function showOuting(outing,path=outingTrack(outing)) {
   const title=document.createElement('strong');
   title.textContent=outing.name;
   const label=document.createElement('p');
-  label.textContent=[outing.duration.label,outing.summary?.length<60?outing.summary:''].filter(Boolean).join(' · ');
+  label.textContent=[outing.duration.label,outing.source.officialTrack?km(outing.distanceKm*1000):'',
+    outing.summary?.length<60?outing.summary:''].filter(Boolean).join(' · ');
   const start=document.createElement('a');
   const directions=outingDirections(outing);
   start.href=directions.href;
-  start.className='button '+(outing.source.imported?'outline':'primary');
+  const hasTrack=outing.source.imported||outing.source.officialTrack;
+  start.className='button '+(hasTrack?'outline':'primary');
   start.textContent=directions.label;
   start.target='_blank';
   start.rel='noopener noreferrer';
@@ -1732,7 +1763,7 @@ function showOuting(outing,path=outingTrack(outing)) {
       const share=document.createElement('button');
       share.type='button';
       share.className='button outline';
-      share.textContent='Partager le parcours';
+      share.textContent=outing.source.officialTrack?'Partager la fiche':'Partager le parcours';
       share.addEventListener('click',()=>offerLink(outing.name,walkLink('sortie',outing.id),'Ce lien ouvre la fiche publique du parcours.'));
       actions.append(share);
     }
@@ -1747,8 +1778,8 @@ function showOuting(outing,path=outingTrack(outing)) {
   if(hosted&&!draft) {
     const choose=document.createElement('button');
     choose.type='button';
-    choose.className='button '+(outing.source.imported?'primary':'outline');
-    choose.textContent='Préparer ma balade';
+    choose.className='button '+(hasTrack?'primary':'outline');
+    choose.textContent=outing.source.officialTrack?'Préparer ce tracé':'Préparer ma balade';
     choose.addEventListener('click',()=>{
       keepPlannedOuting(outingPlan(outing,path));
       prepareGps().catch(error=>notice(error.message));
@@ -1759,13 +1790,19 @@ function showOuting(outing,path=outingTrack(outing)) {
     L.polyline(path,{color:'#fff',weight:9,interactive:false}).addTo(outingMarkers);
     L.polyline(path,{color:'#2845c4',weight:5,interactive:false}).addTo(outingMarkers);
     map.fitBounds(path,{padding:[25,25],maxZoom:17,animate:false});
-    const gpx=document.createElement('button');
-    gpx.type='button';
+    const gpx=document.createElement(outing.source.officialTrack?'a':'button');
     gpx.className='button outline';
-    gpx.textContent='Télécharger GPX';
-    gpx.addEventListener('click',()=>downloadGpx(outing.name,'woof-parcours.gpx',[path],outing.source.imported?{}:{
-      description:outing.source.name+' · '+outing.source.checkedOn+' · Tracé simplifié',source:outing.source.url,
-    }));
+    gpx.textContent=outing.source.officialTrack?'GPX officiel':'Télécharger GPX';
+    if(outing.source.officialTrack) {
+      gpx.href=outing.source.routeUrl;
+      gpx.target='_blank';
+      gpx.rel='noopener noreferrer';
+    } else {
+      gpx.type='button';
+      gpx.addEventListener('click',()=>downloadGpx(outing.name,'woof-parcours.gpx',[path],outing.source.imported?{}:{
+        description:outing.source.name+' · '+outing.source.checkedOn+' · Tracé simplifié',source:outing.source.url,
+      }));
+    }
     actions.append(gpx);
   } else {
     map.setView(outing.center,16,{animate:false});
