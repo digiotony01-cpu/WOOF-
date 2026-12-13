@@ -653,9 +653,30 @@
 #active-walk-shortcut {
   margin: 8px 0;
 }
-body[data-walk-home] :is(#crumb, .top-actions [data-page="album"]) {
+body[data-walk-home] :is(#crumb, .top-actions [data-page="album"], .top-actions [data-action="sounds"]) {
   display: none;
 }
+
+.woof-home-shortcuts {
+  display: none;
+  position: relative;
+  z-index: 2;
+  width: min(calc(100% - 26px),580px);
+  margin: 10px auto 0;
+  gap: 8px;
+}
+body[data-walk-home] .woof-home-shortcuts {
+  display: flex;
+}
+.woof-home-shortcuts .button {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding-inline: 8px;
+  font-size: .9rem;
+  box-shadow: 0 4px 16px #0f251f30;
+}
+.woof-home-shortcuts .button span { overflow-wrap: anywhere; }
 
 .walk-home {
   box-sizing: border-box;

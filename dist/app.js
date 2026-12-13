@@ -645,6 +645,8 @@ function guest(message) {
   return '<section class="panel"><p>'+message+'</p><div class="actions">'+(hosted?'':action('account','Connexion','outline'))+action('demo','Essayer la démo','primary')+'</div></section>';
 }
 function syncSounds() {
+  const shortcut=$('.woof-home-shortcuts [data-action="open-sound-controls"]');
+  if(shortcut) shortcut.hidden=!soundAvailable;
   for(const button of document.querySelectorAll('[data-action="sounds"]')) {
     button.hidden=!soundAvailable;
     button.setAttribute('aria-pressed',String(soundsEnabled()));
@@ -656,12 +658,11 @@ function syncSounds() {
     button.setAttribute('aria-pressed',String(musicEnabled()));
     button.querySelector('.sound-state').textContent=musicEnabled()?'Activée':'Coupée';
   }
-  const slider=$('#sound-volume');
-  if(slider) {
+  for(const slider of document.querySelectorAll('[data-sound-volume]')) {
     const level=soundsVolume();
     slider.value=level;
     slider.setAttribute('aria-valuetext',level+' %');
-    $('#sound-volume-value').textContent=level+' %';
+    slider.closest('label').querySelector('output').textContent=level+' %';
   }
 }
 function showInstallGuide() {
@@ -688,23 +689,26 @@ function showInstallGuide() {
       '<p>Ouvre ce lien sur ton téléphone, puis touche le bouton WOOF sur l’accueil.</p>')+
     '</div>'+help+'</div>');
 }
-function settingsPage() {
-  const sounds=soundAvailable?'<section class="panel sound-settings" aria-labelledby="sound-title"><header class="sound-title">'+
-    '<span class="sound-emblem" aria-hidden="true">'+icon('volume-2')+'</span><div><h2 id="sound-title">Sons et ambiance</h2>'+
-    '<p class="muted">Règle les sons de WOOF et la musique séparément.</p></div></header>'+
-    '<div class="sound-controls"><div class="sound-channel">'+
+function renderSoundControls(volumeId='sound-volume') {
+  return '<div class="sound-controls"><div class="sound-channel">'+
     '<button type="button" class="button outline sound-toggle" data-action="sounds" aria-label="Sons de WOOF">'+
     '<span class="sound-glyph-on">'+icon('volume-2')+'</span><span class="sound-glyph-off">'+icon('volume-x')+'</span>'+
     '<span>Sons de WOOF</span><span class="sound-state" aria-hidden="true"></span></button>'+
-    '<label class="sound-volume" for="sound-volume"><span>Volume des sons</span><output id="sound-volume-value" for="sound-volume" aria-hidden="true"></output>'+
-    '<input type="range" id="sound-volume" min="0" max="100" step="5"></label>'+
+    '<label class="sound-volume" for="'+volumeId+'"><span>Volume des sons</span><output for="'+volumeId+'" aria-hidden="true"></output>'+
+    '<input type="range" id="'+volumeId+'" min="0" max="100" step="5" data-sound-volume></label>'+
     '<div class="sound-previews" role="group" aria-label="Écouter les sons">'+
     [['launch','Ouverture'],['select','Clic'],['ready','GPS prêt'],['badge','Trophée']].map(([cue,label])=>
       '<button type="button" class="button outline" data-action="preview-sound" data-sound-preview="'+cue+'" '+
       'aria-label="Écouter · '+label+'">'+label+'</button>').join('')+'</div></div>'+
     '<div class="sound-channel"><button type="button" class="button outline sound-toggle" data-action="music" aria-label="Musique d’ambiance">'+
     icon('volume-2')+' Musique <span class="sound-state" aria-hidden="true"></span></button>'+
-    '<p class="muted">L’ambiance s’efface sous les sons de confirmation et se met en pause quand tu quittes WOOF.</p></div></div></section>':'';
+    '<p class="muted">L’ambiance s’efface sous les sons de confirmation et se met en pause quand tu quittes WOOF.</p></div></div>';
+}
+function settingsPage() {
+  const sounds=soundAvailable?'<section class="panel sound-settings" aria-labelledby="sound-title"><header class="sound-title">'+
+    '<span class="sound-emblem" aria-hidden="true">'+icon('volume-2')+'</span><div><h2 id="sound-title">Sons et ambiance</h2>'+
+    '<p class="muted">Règle les sons de WOOF et la musique séparément.</p></div></header>'+
+    renderSoundControls()+'</section>':'';
   const install='<section class="panel install-card" data-woof-install>'+
     '<img src="woof-192.png?v=48" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
     '<p class="muted">Ouvre WOOF comme une application.</p></div>'+
@@ -4141,6 +4145,11 @@ const handlers={
   },
   'pilot-clear':()=>{clearPilotMeasures();notice('Compteurs de test effacés.');},
   'open-support':()=>nav('soutenir'),
+  'open-sound-controls':()=>{
+    if(!soundAvailable) return;
+    modal('Son et musique',renderSoundControls('sound-volume-quick'));
+    syncSounds();
+  },
   'release-check':()=>releaseCheck?.check(true),
   'release-apply':applyRelease,
   'install-help':async()=>{
@@ -4319,7 +4328,7 @@ document.addEventListener('change',event=>{
   document.getElementById(field.id)?.focus({preventScroll:true});
 });
 document.addEventListener('input',event=>{
-  if(event.target.id==='sound-volume') {
+  if(event.target.hasAttribute('data-sound-volume')) {
     setSoundsVolume(event.target.value);
     syncSounds();
     return;
