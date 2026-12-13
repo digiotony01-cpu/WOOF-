@@ -1,13 +1,13 @@
 import {loadReliefEngine,reliefStyleUrl,styleRelief} from './map-scenery.js?v=92';
-import {createReliefCompanion} from './relief-companion.js?v=92';
+import {createReliefCompanion} from './relief-companion.js?v=93';
 import {accuracyArea,followCameraOffset,walkCameraBias} from './map-motion.js?v=92';
-import {splitTrack} from './route-guide.js?v=48';
+import {plannedRouteColor,plannedRouteWaypoints,splitTrack} from './route-guide.js?v=93';
 
 const collection=features=>({type:'FeatureCollection',features});
 const line=path=>({type:'Feature',geometry:{type:'LineString',coordinates:path.map(([lat,lng])=>[lng,lat])},properties:{}});
 
 export function mountWalkRelief(root,{motionAllowed,planView,viewport,onReady,onUnavailable,onDrag,onMoveEnd}) {
-  let globe,companion,generation=0,timeout,position,settings,walk;
+  let globe,lib,companion,generation=0,timeout,position,settings,walk;
   let previousPath,previousTrack,previousCount,previousAccuracy,territories=[];
   const ready=()=>root.dataset.state==='ready';
   const view=()=>ready()&&globe?{center:globe.getCenter(),zoom:globe.getZoom()+1}:null;
@@ -34,11 +34,13 @@ export function mountWalkRelief(root,{motionAllowed,planView,viewport,onReady,on
       previousCount=walk.points.length;
     }
     if(previousPath!==walk.routePlan) {
-      const path=walk.routePlan?.path;
-      const center=walk.routePlan?.center;
-      const features=path?.length>1?[line(path)]:center?[{
-        type:'Feature',properties:{},geometry:{type:'Point',coordinates:[center[1],center[0]]},
-      }]:[];
+      const plan=walk.routePlan;
+      const features=plan?.path.length>1?[line(plan.path)]:[];
+      if(plan?.center) {
+        for(const {position:[lat,lng],kind} of plannedRouteWaypoints(plan)) {
+          features.push({type:'Feature',properties:{kind},geometry:{type:'Point',coordinates:[lng,lat]}});
+        }
+      }
       globe.getSource('woof-walk-guide').setData(collection(features));
       previousPath=walk.routePlan;
     }
@@ -76,7 +78,7 @@ export function mountWalkRelief(root,{motionAllowed,planView,viewport,onReady,on
     root.dataset.state='loading';
     timeout=setTimeout(fail,12_000);
     try {
-      const lib=await loadReliefEngine();
+      lib=await loadReliefEngine();
       if(attempt!==generation) return;
       const {center,zoom}=planView();
       globe=new lib.Map({container:root,center,zoom:zoom-1,pitch:55,bearing:-18,maxPitch:65,maxZoom:20,
@@ -103,14 +105,17 @@ export function mountWalkRelief(root,{motionAllowed,planView,viewport,onReady,on
             paint:{'fill-color':zoneColor,'fill-opacity':.26,'fill-outline-color':zoneColor}});
           globe.addLayer({id:'position-area',type:'fill',source:'woof-gps-accuracy',
             paint:{'fill-color':'#4e71cf','fill-opacity':.18,'fill-outline-color':'#4e71cf'}});
+          globe.addLayer({id:'scheduled-path-edge',type:'line',source:'woof-walk-guide',
+            paint:{'line-color':'#fffaf3','line-width':7,'line-opacity':.84}});
           globe.addLayer({id:'scheduled-path',type:'line',source:'woof-walk-guide',
-            paint:{'line-color':'#735481','line-width':4,'line-dasharray':[2,2]}});
-          globe.addLayer({id:'scheduled-start',type:'circle',source:'woof-walk-guide',
-            paint:{'circle-color':'#f8e6d3','circle-radius':8,'circle-stroke-width':3,'circle-stroke-color':'#735481'}});
+            paint:{'line-color':plannedRouteColor,'line-width':4,'line-dasharray':[2,1.5]}});
           for(const [id,color,width] of [['outline','#fffcf2',9],['path','#375aca',5]]) {
             globe.addLayer({id:'woof-live-'+id,type:'line',source:'woof-live-track',layout:{'line-cap':'round','line-join':'round'},
               paint:{'line-color':color,'line-width':width}});
           }
+          globe.addLayer({id:'scheduled-waypoints',type:'circle',source:'woof-walk-guide',filter:['==',['geometry-type'],'Point'],
+            paint:{'circle-color':['case',['==',['get','kind'],'finish'],'#fff','#ffedcd'],
+              'circle-radius':6.5,'circle-stroke-width':2.5,'circle-stroke-color':plannedRouteColor}});
           companion=createReliefCompanion(globe,lib,motionAllowed,'moka');
           clearTimeout(timeout);
           root.dataset.state='ready';
@@ -137,6 +142,18 @@ export function mountWalkRelief(root,{motionAllowed,planView,viewport,onReady,on
       settings=appearance;
       drawPosition();
       drawWalk();
+    },
+    fitPlan(plan,animate) {
+      if(!ready()) return;
+      const traced=plan.path.length>1;
+      const bounds=new lib.LngLatBounds();
+      for(const [lat,lng] of traced?plan.path:[plan.center]) bounds.extend([lng,lat]);
+      const {top,bottom}=viewport(root.clientHeight);
+      globe.fitBounds(bounds,{
+        padding:{top:top+24,bottom:root.clientHeight-bottom+24,left:24,right:24},
+        bearing:globe.getBearing(),pitch:globe.getPitch(),
+        maxZoom:traced?16:15,linear:true,duration:animate?420:0,
+      });
     },
     follow(point,force) {
       if(!ready()) return;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {createLiveTrack,followRoute,prepareRoute,reusableRoutes,splitTrack} from '../dist/route-guide.js';
+import {createLiveTrack,followRoute,plannedRouteWaypoints,prepareRoute,reusableRoutes,splitTrack} from '../dist/route-guide.js';
 import {buildGpx} from '../dist/gpx.js';
 import {averageWalkSpeed,walkReport,progressReport} from '../dist/share-walk.js';
 import {findOutings} from '../dist/outings.js';
@@ -8,6 +8,18 @@ import {findOutings} from '../dist/outings.js';
 const coordinate=metres=>metres/111_195;
 const at=(east,north=0,accuracy=10)=>({lat:coordinate(north),lng:coordinate(east),accuracy});
 const pair=(east,north)=>[coordinate(north),coordinate(east)];
+
+test('a planned trace marks its real endpoints and combines nearby endpoints on a loop',()=>{
+  const start=pair(0,0), middle=pair(80,0), finish=pair(130,20);
+  const center=pair(50,50);
+  assert.deepEqual(plannedRouteWaypoints({center,path:[start,middle,finish]}),[
+    {position:start,label:'Départ du tracé',kind:'start'},{position:finish,label:'Arrivée du tracé',kind:'finish'},
+  ]);
+  assert.deepEqual(plannedRouteWaypoints({center,path:[start,middle,pair(0,9)]}),[
+    {position:start,label:'Départ et arrivée',kind:'start'},
+  ]);
+  assert.deepEqual(plannedRouteWaypoints({center,path:[]}),[{position:center,label:'Repère de départ',kind:'start'}]);
+});
 
 test('an out-and-back waits for a verified departure and does not jump to the overlapping return leg',()=>{
   const route=prepareRoute([pair(0,0),pair(300,0),pair(640,0),pair(300,0),pair(0,0)]);

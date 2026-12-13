@@ -4,6 +4,18 @@ const metresPerDegree=111_195;
 const maxAccuracy=35;
 const longitudeDelta=(a,b)=>((a-b+540)%360)-180;
 
+export const plannedRouteColor='#6e4a8f';
+
+export function plannedRouteWaypoints(plan) {
+  const {path,center}=plan;
+  if(path.length<2) return [{position:center,label:'Repère de départ',kind:'start'}];
+  const start=path[0], end=path.at(-1);
+  const close=pointDistance({lat:start[0],lng:start[1]},{lat:end[0],lng:end[1]})<=18;
+  return close
+    ? [{position:start,label:'Départ et arrivée',kind:'start'}]
+    : [{position:start,label:'Départ du tracé',kind:'start'},{position:end,label:'Arrivée du tracé',kind:'finish'}];
+}
+
 export function prepareRoute(path) {
   if(!Array.isArray(path)||path.length<2||path.length>5000) return null;
   const points=path.map(pair=>({lat:pair?.[0],lng:pair?.[1]}));

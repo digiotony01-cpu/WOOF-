@@ -85,7 +85,7 @@ test('a resumed local walk rejects stale writers and is saved once after recover
     Date.now=()=>now;
     demoApi('auth/local','POST');
     let profile=demoApi('dogs','POST',{name:'Tan',avatar:'sun'});
-    assert.throws(()=>demoApi('walks/start','POST',{...base,dog:null}),/chien enregistré/);
+    assert.throws(()=>demoApi('walks/start','POST',{...base,dog:999}),/chien enregistré/);
     const walk={...base,dog:profile.dogs[0].id};
     demoApi('walks/start','POST',walk);
     const paused=pauseGps({...walk,points:[origin,{...origin,lat:46.2003,t:start+30_000}],meters:33},now);
@@ -150,7 +150,7 @@ test('opening an existing carnet preserves both dog names and their recorded wal
   } finally {globalThis.localStorage=originalStorage;}
 });
 
-test('an empty carnet can complete a simulation and still has no registered dog',()=>{
+test('a new carnet accepts a solo GPS walk and a simulation, but rejects an unknown dog',()=>{
   const originalStorage=globalThis.localStorage;
   const records=new Map();
   globalThis.localStorage={getItem:key=>records.get(key)??null,setItem:(key,value)=>records.set(key,value)};
@@ -164,6 +164,12 @@ test('an empty carnet can complete a simulation and still has no registered dog'
     assert.deepEqual(profile.dogs,[]);
     assert.equal(profile.walks[0].mode,simulationMode);
     assert.equal(rewardProgress(profile.rewards).points,0);
-    assert.deepEqual(demoApi('me','GET').dogs,[]);
+    const solo={...base,id:'solo-gps',dog:null,dogIds:[]};
+    assert.deepEqual(demoApi('walks/start','POST',solo).draft,solo);
+    const completed=demoApi('walks','POST',{...solo,ended:start+20_000});
+    assert.deepEqual(completed.dogs,[]);
+    assert.equal(completed.walks[0].dog,null);
+    assert.equal(completed.walks[0].mode,gpsMode);
+    assert.deepEqual(completed.walks[0].points,[origin]);
   } finally {globalThis.localStorage=originalStorage;}
 });

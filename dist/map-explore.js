@@ -1,5 +1,5 @@
 import {mountMapDiscovery} from './map-discovery.js?v=76';
-import {createReliefCompanion} from './relief-companion.js?v=92';
+import {createReliefCompanion} from './relief-companion.js?v=93';
 import {accuracyArea} from './map-motion.js?v=92';
 
 import {loadReliefEngine,reliefStyleUrl,styleRelief} from './map-scenery.js?v=92';
@@ -247,7 +247,7 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
           globe.addLayer({id:'woof-discovery-'+id,type:'line',source:'woof-discovery',
             layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':color,'line-width':width}});
         }
-        companion=createReliefCompanion(globe,lib,motionAllowed);
+        companion=createReliefCompanion(globe,lib,motionAllowed,'moka');
         ready=true;
         draw();
         drawCompanion();

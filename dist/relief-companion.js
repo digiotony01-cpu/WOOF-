@@ -1,4 +1,4 @@
-import {attachDogFigure} from './companion-map.js?v=92';
+import {attachDogFigure} from './companion-map.js?v=93';
 import {dogZoomScale,shortestTurn} from './map-motion.js?v=92';
 
 const radians=Math.PI/180;

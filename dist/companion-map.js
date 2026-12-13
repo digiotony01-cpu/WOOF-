@@ -44,7 +44,7 @@ export function attachDogFigure(host,color,reducedMotion,model='classic') {
   let figure, pose, destroyed=false;
   if(typeof WebGL2RenderingContext!=='undefined') {
     const load=model==='moka'?
-      import('./walk-companion.js?v=92').then(({mountMokaMarker})=>()=>mountMokaMarker(host,reducedMotion)):
+      import('./walk-companion.js?v=93').then(({mountMokaMarker})=>()=>mountMokaMarker(host,reducedMotion)):
       import('./dog-figure.js?v=92').then(({mountDogFigure})=>()=>mountDogFigure(host,{color,reducedMotion}));
     load.then(mount=>{
       if(destroyed||!host.isConnected) return;

@@ -180,8 +180,8 @@ export function demoApi(path,method,data) {
   }
   if(path==='walks/start') {
     if(state.draft && state.draft.id!==data.id) throw new Error('Une sortie est déjà en cours dans la démo.');
-    const shadowDemo=data?.mode===simulationMode&&data.dog===null;
-    if(!state.draft&&(!shadowDemo&&!state.dogs.some(dog=>dog.id===data?.dog)||
+    const withoutDog=data?.dog===null&&(data.mode===gpsMode||data.mode===simulationMode);
+    if(!state.draft&&(!withoutDog&&!state.dogs.some(dog=>dog.id===data?.dog)||
       data.dogIds?.some(dogId=>!state.dogs.some(dog=>dog.id===dogId)))) {
       throw new Error('Choisis un chien enregistré pour lancer la promenade.');
     }

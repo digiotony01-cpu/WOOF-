@@ -224,11 +224,9 @@ export function mountMokaMarker(host,reducedMotion) {
   camera.lookAt(0,.27,0);
   camera.updateMatrixWorld();
   const ground=50*(1+new Vector3().project(camera).y);
-  const light=new DirectionalLight(0xffe6be,2.15);
+  const light=new DirectionalLight(0xffeed2,2.4);
   light.position.set(-4,6,3);
-  const rim=new DirectionalLight(0xcbeee9,.95);
-  rim.position.set(3,3,-4);
-  scene.add(new HemisphereLight(0xfff9ef,0x8c8580,1.65),light,rim);
+  scene.add(new HemisphereLight(0xfff8ec,0x829790,1.8),light);
   const body=new Group();
   scene.add(body);
   const shadowCanvas=document.createElement('canvas');
