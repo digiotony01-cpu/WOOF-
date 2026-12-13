@@ -3,10 +3,10 @@
   gap:16px;
 }
 .solidarity-offer,.solidarity-tip {
-  padding:clamp(16px,4vw,32px);
+  padding:clamp(16px,4vw,26px);
 }
 .solidarity-offer {
-  background:linear-gradient(145deg,var(--soft),var(--panel) 62%);
+  border-top:3px solid var(--brand);
 }
 .solidarity-heading {
   display:flex;
@@ -28,17 +28,17 @@
 .solidarity-breakdown {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:8px;
-  margin:12px 0;
+  gap:0;
+  margin:13px 0;
+  padding:11px 0;
+  border-block:1px solid var(--line);
 }
 .solidarity-breakdown div {
   display:grid;
   gap:6px;
-  padding:12px;
-  border:1px solid var(--line);
-  border-radius:14px;
-  background:var(--panel);
+  padding-inline:0 12px;
 }
+.solidarity-breakdown div + div { border-inline-start:1px solid var(--line); padding-inline:12px 0; }
 .solidarity-breakdown dt {color:var(--muted);}
 .solidarity-breakdown dd {margin:0;font:800 1.35rem/1.1 var(--display);}
 .solidarity-form {
@@ -60,13 +60,21 @@
 .solidarity-form .button,.solidarity-tip .button {min-height:44px;}
 .solidarity-refuges {
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));
-  gap:8px;
+  gap:0;
   margin:12px 0 0;
   padding:0;
   list-style:none;
 }
-.solidarity-refuges .button {width:100%;height:100%;text-align:center;}
+.solidarity-refuges .button {
+  width:100%;
+  min-height:48px;
+  justify-content:flex-start;
+  text-align:left;
+  padding-inline:3px;
+  border:0;
+  border-radius:0;
+  border-top:1px solid var(--line);
+}
 .solidarity-portal {
   display:inline-flex;
   align-items:center;

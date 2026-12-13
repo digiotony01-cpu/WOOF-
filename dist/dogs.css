@@ -37,6 +37,14 @@
   transform: rotate(-29deg);
   pointer-events: none;
 }
+.dog-profile:not([data-dog-background],[data-dog-frame]) {
+  background:color-mix(in srgb,var(--dog-fill) 36%,var(--panel));
+  border-color:var(--line);
+  color:var(--ink);
+}
+.dog-profile:not([data-dog-background],[data-dog-frame])::after {
+  opacity:.45;
+}
 
 .dog-profile-head, .dog-companions-head {
   display: flex;
@@ -110,8 +118,8 @@
 .dog-profile-info h2 {
   margin: 0 0 8px;
   color: inherit;
-  font: 800 clamp(39px, 8vw, 80px)/.95 var(--display, system-ui, sans-serif);
-  letter-spacing: -.075em;
+  font: 800 clamp(32px, 7vw, 56px)/1 var(--display, system-ui, sans-serif);
+  letter-spacing: -.05em;
   overflow-wrap: anywhere;
 }
 

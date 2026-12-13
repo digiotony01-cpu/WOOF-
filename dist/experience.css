@@ -14,6 +14,48 @@
   display: grid;
   gap: 16px;
 }
+.settings-groups {
+  display: grid;
+  gap: 9px;
+  max-width: 760px;
+}
+.settings-group { padding: 0; border-radius: 17px; }
+.settings-group > summary {
+  display: grid;
+  grid-template-columns: 39px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 67px;
+  padding: 11px 14px;
+  border-radius: inherit;
+  list-style: none;
+  cursor: pointer;
+}
+.settings-group > summary::-webkit-details-marker { display: none; }
+.settings-group > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.settings-group > summary strong,.settings-group > summary small { display: block; }
+.settings-group > summary strong { font-size: 1rem; line-height: 1.24; }
+.settings-group > summary small { color: var(--muted); font-size: .875rem; line-height: 1.3; margin-top: 3px; }
+.settings-group-icon {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--soft);
+}
+.settings-group-chevron { display: grid; place-items: center; }
+.settings-group[open] .settings-group-chevron { transform: rotate(180deg); }
+.settings-group-content { display: grid; gap: 14px; padding: 0 15px 15px; }
+.settings-group-content > .panel {
+  padding: 14px 0 0;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  box-shadow: none;
+  background: transparent;
+}
+.settings-group-content > .panel h2 { font-size: 1.125rem; }
 .sound-title {
   display: flex;
   align-items: center;
@@ -94,7 +136,6 @@
 :is(.rail nav button,.top-actions button,.outings-choices button,.map-theme-switch button,.dog-choice):active:not(:disabled) {
   transform: scale(.96);
 }
-.rail nav .walk-nav:not([aria-current="page"]) { color: var(--lime); }
 .launch-hero .button { min-height: 46px; }
 .map-display-controls button[aria-pressed="true"] { box-shadow: 0 1px 3px #183a3026; }
 .expedition-card[data-complete] {
@@ -150,5 +191,4 @@
   .brand-mobile strong { font-size: 33px; }
 }
 @media (max-width: 900px) {
-  .rail nav .walk-nav:not([aria-current="page"]) { color:var(--forest); }
 }

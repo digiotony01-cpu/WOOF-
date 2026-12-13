@@ -32,7 +32,7 @@ import {adventureRewardsPanel,dogRewardCollection,panoramaRewardCollection,rende
 import {dogForm as renderDogForm,dogShopPreview,compareDogCards,friendCard,publicDog,renderDogCard,renderDogs,renderFriends} from './dogs-ui.js?v=82';
 import {cleanFriend,dogTraits,friendFromHash,friendFromLink,friendLink,makeFriendPortrait} from './dog-friends.js?v=74';
 import {renderHelp, bindHelp} from './help-ui.js?v=86';
-import {bindSupport,supportPage} from './support-ui.js?v=89';
+import {bindSupport,supportPage} from './support-ui.js?v=90';
 import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=56';
 import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map-motion.js?v=48';
 import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=48';
@@ -210,7 +210,7 @@ function tiles(target) {
 const base=tiles();
 function setTheme(theme) {
   document.documentElement.dataset.theme=theme;
-  $('meta[name="theme-color"]').content=theme==='dark'?'#0c252c':'#f9f6ec';
+  $('meta[name="theme-color"]').content=theme==='dark'?'#102722':'#f3f5ef';
   localStorage.setItem('woof-theme',theme);
   mapStatus();
 }
@@ -531,7 +531,7 @@ function render() {
     soutenir:()=>supportPage(Boolean(globalThis.Capacitor?.isNativePlatform?.())),
     community:()=>hosted?friendsPage():'<section class="panel"><h2>Les amis de ton chien</h2><p class="muted">Le carnet d’amis est disponible dans la démo.</p></section>',
     sos:()=>renderHelp(hosted?renderSosAlerts():''),mascotte:mascotPreviewPage};
-  const heading=page==='album'||page==='walk'&&hosted&&(!draft&&chosenMode===gpsMode||localGps())?'':'<div class="detail-head"><h1>'+(page==='adventures'&&adventureSection()?adventureSections[adventureSection()][0]:pages[page])+'<span>.</span></h1></div>';
+  const heading=page==='album'||page==='walk'&&hosted&&(!draft&&chosenMode===gpsMode||localGps())?'':'<div class="detail-head"><h1>'+(page==='adventures'&&adventureSection()?adventureSections[adventureSection()][0]:pages[page])+'</h1></div>';
   $('#detail-page').innerHTML=heading+'<div class="stack">'+renderers[page]()+'</div>';
   icons($('#detail-page'));
   mascotWelcome.mount($('[data-mascot-welcome]'));
@@ -721,6 +721,11 @@ function renderSoundControls(volumeId='sound-volume') {
     '<p class="muted">L’ambiance s’efface sous les sons de confirmation et se met en pause quand tu quittes WOOF.</p></div></div>';
 }
 function settingsPage() {
+  const opened=new Set([...document.querySelectorAll('details[data-settings-group][open]')].map(section=>section.dataset.settingsGroup));
+  const group=(id,title,subtitle,symbol,content)=>'<details class="panel settings-group" data-settings-group="'+id+'"'+
+    (opened.has(id)?' open':'')+'><summary><span class="settings-group-icon">'+icon(symbol)+'</span><span><strong>'+title+
+    '</strong><small>'+subtitle+'</small></span><span class="settings-group-chevron">'+icon('chevron-down')+'</span></summary>'+
+    '<div class="settings-group-content">'+content+'</div></details>';
   const sounds=soundAvailable?'<section class="panel sound-settings" aria-labelledby="sound-title"><header class="sound-title">'+
     '<span class="sound-emblem" aria-hidden="true">'+icon('volume-2')+'</span><div><h2 id="sound-title">Sons et ambiance</h2>'+
     '<p class="muted">Règle les sons de WOOF et la musique séparément.</p></div></header>'+
@@ -739,30 +744,40 @@ function settingsPage() {
     '<p class="muted">Tes balades et leurs photos restent dans ce navigateur. Tu peux les exporter ou effacer ton espace depuis ces paramètres.</p>'+
     '<details><summary>Crédits de la carte</summary><p>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">Les contributeurs OpenStreetMap</a> · Données sous licence ODbL.</p></details>'+
     '<p class="muted">La recherche d’une commune transmet le nom ou le code postal à l’API Géo. Le partage transmet le fichier au service que tu choisis.</p>'+
-    '</section><section class="panel"><h2>Aider à tester WOOF</h2><p class="muted">Le bilan regroupe des compteurs de préparation, de sortie et de reprise. Le fichier contient des totaux et peut être transmis à l’équipe de ton choix.</p>'+
+    '</section>':'';
+  const pilotTools=hosted?'<section class="panel"><h2>Aider à tester WOOF</h2><p class="muted">Consulte ou exporte les compteurs de test conservés sur cet appareil.</p>'+
     '<div class="actions">'+action('pilot-export','Télécharger mon bilan de test')+
     action('pilot-clear','Effacer les compteurs de test')+'</div></section>':'';
-  const walkOptions=hosted?'<section class="panel"><h2>Options de promenade</h2>'+
-    (!nativeLocation&&navigator.wakeLock?'<label class="walk-screen-preference"><input type="checkbox" id="prefer-screen-on"'+
-      (preferScreenOn?' checked':'')+'><span>Garder l’écran allumé pendant la balade</span></label>':'')+
-    '</section>':'';
+  const walkOptions=hosted&&!nativeLocation&&navigator.wakeLock?'<section class="panel"><h2>Options de promenade</h2>'+
+    '<label class="walk-screen-preference"><input type="checkbox" id="prefer-screen-on"'+
+    (preferScreenOn?' checked':'')+'><span>Garder l’écran allumé pendant la balade</span></label></section>':'';
+  const version=escape(document.documentElement.dataset.release);
   const release='<section class="panel release-settings"><h2>Version de WOOF</h2>'+
-    '<p class="muted settings-release">WOOF '+escape(document.documentElement.dataset.release)+'</p>'+
+    '<p class="muted settings-release">WOOF '+version+'</p>'+
     (releaseCheck?'<p class="muted" id="release-status" role="status"></p><div class="actions">'+
       '<button class="button outline" id="release-check" type="button" data-action="release-check">Vérifier les mises à jour</button>'+
       '<button class="button primary" id="release-apply" type="button" data-action="release-apply" hidden>Mettre à jour</button></div>':'')+
     '</section>';
-  return sounds+install+release+walkOptions+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
+  const appearance='<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '</div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '</div></section>';
+  const game=me?'<section class="panel"><h2>Jeu territorial</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les zones de pipi des balades GPS restent privées sur cet appareil.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
-    (me.hasPrivateZone?action('zone-clear','Effacer ma zone privée'):'')+'</div></section>'+
+    (me.hasPrivateZone?action('zone-clear','Effacer ma zone privée'):'')+'</div></section>':'';
+  const account=me?
     '<section class="panel"><h2>'+ (hosted?'Espace local':'Compte') +'</h2><p class="muted">'+escape(hosted?'Les données sont associées à ce navigateur.':me.demo?'Compte de démonstration':me.email)+'</p><div class="actions">'+
     (hosted?'':'<a class="button outline" href="api/export">Exporter mes données</a>')+
     (!hosted&&!me.demo?action('logout','Se déconnecter'):'')+
-    action('delete',hosted?'Effacer mon espace':me.demo?'Effacer ma démo':'Supprimer le compte','outline danger')+'</div></section>':guest(hosted?'Prépare une promenade pour créer ton espace sur cet appareil.':'Connectez-vous pour gérer votre compte et vos préférences de jeu.'));
+    action('delete',hosted?'Effacer mon espace':me.demo?'Effacer ma démo':'Supprimer le compte','outline danger')+'</div></section>':
+    guest(hosted?'Prépare une promenade pour créer ton espace sur cet appareil.':'Connectez-vous pour gérer votre compte et vos préférences de jeu.');
+  return '<div class="settings-groups">'+
+    group('appearance','Sons et apparence','Musique, volume et thème','volume-2',sounds+appearance)+
+    group('walk','Promenade et confidentialité','Écran, territoire et données','footprints',walkOptions+game+trust)+
+    group('backup','Carnet et compte','Sauvegarde et transfert','user-round',backup+account)+
+    group('version','Version et installation','WOOF '+version,'settings',release+install+pilotTools)+
+    '</div>';
 }
 function gpsWalkDock() {
   const territory='<button class="walk-territory-button" type="button" data-action="place-territory"'+
@@ -1028,10 +1043,10 @@ function adventurePage() {
   const expedition=getExpeditionProgress(me);
   if(!hosted) return renderAdventurePage(progress,expedition);
   const section=adventureSection();
-  if(!section) return rewardOverview()+'<nav class="adventure-menu" aria-label="Rubriques des aventures">'+
+  if(!section) return '<nav class="adventure-menu" aria-label="Rubriques des aventures">'+
     Object.entries(adventureSections).map(([id,[label,,description]])=>
       '<button class="adventure-menu-entry" type="button" data-action="adventure-section" data-id="'+id+'"><img class="menu-art" alt="" src="menu-art/'+id+'.webp">'+
-      '<span><strong>'+label+'</strong><small>'+description+'</small></span><b aria-hidden="true">›</b></button>').join('')+'</nav>';
+      '<span><strong>'+label+'</strong><small>'+description+'</small></span><b aria-hidden="true">›</b></button>').join('')+'</nav>'+rewardOverview();
   const back='<button class="button outline adventure-back" type="button" data-action="adventure-back"><span aria-hidden="true">←</span> Retour à Aventures</button>';
   if(section==='trophies') return back+rewardOverview(true)+trophyGallery(walkTrophies(me),me?.rewards?.awards);
   if(section==='shop') {
@@ -1288,9 +1303,7 @@ function dailyGoalCard(goal) {
     '<span class="walk-daily-points">'+(goal.claimed?'Validé':'+'+goal.points+' pts')+'</span>'+
     (goal.ready&&!goal.claimed?
       '<button class="button primary" type="button" data-action="adventure-claim" data-id="'+goal.key+'">Récupérer mes '+goal.points+' points</button>':
-      (goal.claimed?action('adventure-home','Mes récompenses','outline walk-daily-rewards'):
-        '<div class="walk-daily-progress"><progress value="0" max="1" aria-label="Balades GPS pour l’objectif du jour"></progress><span>0 / 1</span></div>')+
-      action('gps-week','Voir mes défis','outline'))+'</section>';
+      goal.claimed?action('adventure-home','Mes récompenses','outline'):action('gps-week','Voir mes défis','outline'))+'</section>';
 }
 function walkHome() {
   const dog=me?.dogs.find(item=>item.id===selectedDog)??me?.dogs[0];
@@ -1299,30 +1312,31 @@ function walkHome() {
   const plan=plannedOuting?'<aside class="walk-home-plan" aria-labelledby="walk-home-plan-name"><div><p>Parcours préparé</p>'+
     '<strong id="walk-home-plan-name">'+escape(plannedOuting.name)+'</strong><p>'+escape(plannedOuting.duration)+'</p></div>'+
     '<button class="button outline" type="button" data-action="walk-remove-plan" aria-label="Retirer le parcours préparé">'+icon('x')+'</button></aside>':'';
+  const tools='<div class="walk-home-actions">'+install+action('walk-backgrounds','Changer le fond','outline','sparkles')+'</div>';
+  const camera='<button class="button outline" type="button" data-action="walk-camera"'+(me?'':' disabled')+'>'+icon('camera')+' Prendre une photo</button>';
   if(!dog) return '<section class="walk-panel walk-home walk-first-visit" aria-labelledby="walk-home-title">'+
-    '<div class="walk-home-controls">'+plan+'<header class="walk-welcome-heading">'+
-    '<img src="woof-192.png?v=48" width="56" height="56" alt=""><div><h1 id="walk-home-title">Bienvenue dans WOOF</h1>'+
-    '<p>Prépare ta première balade et garde les souvenirs de ton chien.</p></div></header>'+
+    '<div class="walk-home-controls"><div class="walk-hero-scene"><img src="woof-run-mobile-900.webp?v=48" '+
+    'srcset="woof-run-mobile-480.webp?v=48 480w, woof-run-mobile-900.webp?v=48 900w" sizes="(max-width: 690px) calc(100vw - 26px), 580px" alt="" width="900" height="675"></div>'+
+    '<div class="walk-hero-body"><header class="walk-welcome-heading"><h1 id="walk-home-title">Bienvenue dans WOOF</h1>'+
+    '<p>Ajoute ton chien pour préparer ta première balade.</p></header>'+plan+
     '<button class="walk-start-button" type="button" data-action="add-local-dog">'+icon('dog-paw')+'<span>Ajouter mon chien</span></button>'+
     '<div class="walk-welcome-choices">'+
     '<button class="button outline" type="button" data-page="map">'+icon('compass')+' Explorer sans chien</button>'+
     action('demo','Essayer avec Shadow','outline','dog')+'</div>'+
-    '<p class="walk-welcome-note">La démo suit un trajet fictif, sans GPS.</p>'+
-    '<div class="walk-home-tools">'+install+
-    '<button class="button outline" type="button" data-action="walk-camera"'+(me?'':' disabled')+'>'+icon('camera')+' Prendre une photo</button></div>'+
-    '</div>'+
+    '<p class="walk-welcome-note">La démo suit un trajet fictif, sans GPS.</p></div></div>'+
+    '<div class="walk-home-tools">'+camera+'</div>'+
     (me?.walks.some(walk=>walk.mode===gpsMode)?'<div data-daily-goal="home">'+dailyGoalCard(dailyWalkGoal(me))+'</div>':'')+
-    '<div class="walk-home-actions">'+action('walk-backgrounds','Changer le fond','outline','sparkles')+'</div></section>';
-  return '<section class="walk-panel walk-home" aria-labelledby="walk-home-title"><h1 id="walk-home-title" class="visually-hidden">Balade</h1>'+
-    '<div class="walk-home-controls">'+plan+'<button class="walk-start-button" type="button" data-action="start"'+
-    (plan?' aria-describedby="walk-home-plan-name"':'')+
-    '>'+icon('dog-paw')+'<span>Lancer la promenade</span></button>'+
+    tools+'</section>';
+  return '<section class="walk-panel walk-home" aria-labelledby="walk-home-title"><div class="walk-home-controls">'+
+    '<div class="walk-hero-scene" aria-hidden="true"></div>'+
+    '<div class="walk-hero-body"><h1 id="walk-home-title">Ta prochaine balade</h1>'+plan+
     '<div class="walk-home-dogs">'+walkDogControls(false)+'</div>'+
-    '<div class="walk-home-tools">'+
-    '<button class="button outline" type="button" data-action="walk-camera"'+(me?'':' disabled')+'>'+icon('camera')+' Prendre une photo</button>'+
-    action('explore-routes','Idées de balade','outline','route')+'</div>'+install+'</div>'+
+    '<button class="walk-start-button" type="button" data-action="start"'+
+    (plan?' aria-describedby="walk-home-plan-name"':'')+
+    '>'+icon('dog-paw')+'<span>Lancer la promenade</span></button></div></div>'+
+    '<div class="walk-home-tools">'+camera+action('explore-routes','Idées de balade','outline','route')+'</div>'+
     '<div data-daily-goal="home">'+dailyGoalCard(me&&dailyWalkGoal(me))+'</div>'+
-    '<div class="walk-home-actions">'+action('walk-backgrounds','Changer le fond','outline','sparkles')+'</div></section>';
+    tools+'</section>';
 }
 function mascotPreviewPage() {
   return '<section class="panel mascot-preview"><div class="mascot-welcome" data-mascot-welcome></div>'+
@@ -1343,8 +1357,8 @@ function gpsWalkPage() {
     '<div class="actions">'+action('walk-gps-retry',deviceGps()?'Réessayer le GPS':'Autoriser ma position','primary')+
       action('walk-gps-help','Aide GPS')+'</div></div></section>'+
     '<div class="gps-walk-top">'+tabs+
-    '<div class="gps-walk-map-actions"><button class="button outline walk-test-zone" type="button" data-action="test-territory" aria-pressed="'+
-    Boolean(testTerritory?.walkId===draft.id)+'">Zone test</button>'+
+    '<div class="gps-walk-map-actions">'+(pilotCity?'<button class="button outline walk-test-zone" type="button" data-action="test-territory" aria-pressed="'+
+    Boolean(testTerritory?.walkId===draft.id)+'">Zone test</button>':'')+
     '<button class="button walk-sos" type="button" data-page="sos">SOS</button></div></div>'+
     '<div class="gps-walk-bottom">'+
     '<div class="gps-walk-location">'+

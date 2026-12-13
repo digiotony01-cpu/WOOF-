@@ -356,14 +356,17 @@
 .walk-trophy-card .trophy-art { min-height: 118px; }
 .walk-trophy-card .trophy-art img { max-width: min(112px, 100%); }
 
-.adventure-menu { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:12px; }
-.adventure-menu-entry { display:grid; grid-template-columns:42px minmax(0,1fr) auto; gap:12px; align-items:center;
-  text-align:left; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:17px; padding:16px; }
+.adventure-menu { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(248px,100%),1fr)); gap:6px;
+  padding:6px; border:1px solid var(--line); border-radius:21px; background:var(--panel); box-shadow:var(--shadow); }
+.adventure-menu-entry { display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:12px; align-items:center; min-height:71px;
+  text-align:left; color:var(--ink); background:transparent; border:0; border-radius:14px; padding:10px 12px; }
+.adventure-menu-entry:hover { background:var(--soft); }
 .adventure-menu-entry i { width:42px; height:42px; display:grid; place-items:center; background:#e1eee0; border-radius:12px; }
 .adventure-menu-entry i img { width:22px; height:22px; }
 .adventure-menu-entry strong,.adventure-menu-entry small { display:block; }
-.adventure-menu-entry small { color:var(--muted); margin-top:4px; }
-.adventure-menu-entry b { font-size:1.55rem; }
+.adventure-menu-entry strong { font-size:1rem; line-height:1.2; }
+.adventure-menu-entry small { color:var(--muted); margin-top:3px; font-size:.875rem; line-height:1.35; }
+.adventure-menu-entry b { color:var(--muted); font-size:1.38rem; font-weight:600; }
 .adventure-back { justify-self:start; gap:8px; }
 .dog-cosmetic-sample:is([data-dog-frame],[data-dog-background]) { min-height:78px; }
 .dog-cosmetic-sample[data-dog-title] { padding:5px; background:#eff5e9; }
@@ -492,7 +495,9 @@ body[data-explore-view="territories"] #map-page .map-explore-hint { bottom:calc(
 #directory-category,#directory-radius { width:100%; }
 
 body[data-panorama] { isolation:isolate; }
-body[data-panorama]::before { content:""; position:fixed; z-index:-1; inset:0; pointer-events:none; background:#254731 var(--woof-panorama-image,url("woof-panorama.webp")) var(--woof-pan-x,50%) center/cover no-repeat;
+body[data-panorama]::before { content:""; position:fixed; z-index:-1; inset:0; pointer-events:none;
+  background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent)),
+    var(--woof-panorama-image,url("woof-panorama.webp")) var(--woof-pan-x,50%) center/cover no-repeat;
   transition:background-position .28s ease-out; }
 body[data-panorama] #content::before { display:none; }
 body[data-tab-swipe]::before { transition:none; }
@@ -504,6 +509,7 @@ body[data-tab-swipe]::before { transition:none; }
   inset:0;
   overflow:hidden;
   pointer-events:none;
+  opacity:.45;
 }
 @media (prefers-reduced-motion:no-preference) {
   html:not([data-launching]) body[data-panorama]:not([data-season-paused],[data-explore-view="territories"]) #seasonal-atmosphere { display:block; }
@@ -554,26 +560,22 @@ body[data-tab-swipe]::before { transition:none; }
   0%,100% { opacity:0; transform:translate3d(0,13px,0); }
   48% { opacity:.62; transform:translate3d(10px,0,0); }
 }
-body[data-panorama] .top { background:#17382bee; border-radius:0 0 16px 16px; color:#fffbee; padding-inline:12px; }
-body[data-panorama] .top .brand-mobile { color:#fffbee; }
-body[data-panorama] .top .brand-mobile strong span { color:#fbbc6d; }
-body[data-panorama] .detail-head h1,body[data-panorama] #map-page .explore-menu-title h1 {
-  width:fit-content; max-width:100%; padding:5px 13px; border-radius:14px; color:#fffbee; background:#17382be8;
-}
-body[data-panorama] .detail-head h1 span { color:#f2bd78; }
-@media (max-width:900px) {
-  body[data-panorama] .top { display:grid; grid-template-columns:1fr auto; gap:0 6px; padding-block:4px; }
-  body[data-panorama] .top .brand-mobile { grid-area:1 / 1; }
-  body[data-panorama] #crumb { display:flex; grid-area:2 / 1; color:#fff2c9; font-size:.75rem; min-width:0; white-space:nowrap; }
-  body[data-panorama] #crumb i { display:none; }
-  body[data-panorama] .top-actions { grid-area:1 / 2 / span 2; }
-}
 body[data-walk-fullscreen] .top,body[data-explore-view="territories"] .top { display:none!important; }
 
 .adventure-menu-entry:has(.menu-art) {
-  grid-template-columns:58px minmax(0,1fr) auto; gap:12px; padding:11px 14px;
+  grid-template-columns:46px minmax(0,1fr) auto;
 }
-.menu-art { display:block; width:58px; height:58px; border-radius:13px; object-fit:contain; background:#fff8e5; }
+.menu-art { display:block; width:46px; height:46px; border-radius:12px; object-fit:contain; background:var(--soft); }
+.adventure-menu-entry .menu-art > i { height:100%;width:100%;background:transparent; }
+.menu-art img { max-width:100%; }
+@media (min-width:601px) {
+  .adventure-menu:has(> .adventure-menu-entry:nth-child(4)) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:600px) {
+  .adventure-menu { grid-template-columns:1fr; gap:0; padding:3px 12px; }
+  .adventure-menu-entry { padding-inline:2px; border-radius:0; }
+  .adventure-menu-entry + .adventure-menu-entry { border-top:1px solid var(--line); }
+}
 .friend-card-link { display:grid; grid-template-columns:42px minmax(0,1fr) auto; gap:11px; width:100%;
   background:var(--panel); text-align:left; color:var(--ink); }
 .friend-card-link span small { display:block; color:var(--muted); margin-top:3px; }
@@ -585,7 +587,6 @@ body[data-walk-fullscreen] .top,body[data-explore-view="territories"] .top { dis
 @media (max-width:460px) {
   .friend-own-card { grid-template-columns:auto minmax(0,1fr); align-items:center; }
   .friend-own-card .actions { grid-column:1 / -1; }
-  body[data-panorama] .top .top-actions { grid-area:1 / 2; }
 }
 
 .reward-collection.shop-collection {
@@ -597,9 +598,9 @@ body[data-walk-fullscreen] .top,body[data-explore-view="territories"] .top { dis
 .shop-collection .reward-head h2,.shop-collection .shop-category { color:#fff9e6; }
 .shop-collection .shop-category { margin:16px 0 7px; }
 .reward-journey {
-  background: #173c30;
-  color: #fff9e6;
-  border: 1px solid #2f604d;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
   border-radius: 20px;
   padding: clamp(12px,3vw,22px);
 }
@@ -613,12 +614,11 @@ body[data-walk-fullscreen] .top,body[data-explore-view="territories"] .top { dis
 .reward-journey dl > div {
   padding: 9px 11px;
   border-radius: 13px;
-  background: #244c3c;
+  background: var(--bg);
 }
-.reward-journey dt { color: #eeefe0; font-size: .82rem; font-weight: 700; }
-.reward-journey dd { margin: 4px 0 0; color: #fff6d8; font: 800 1.4rem/1 var(--display); }
-.reward-journey dl > div:last-child { color: #173c30; background: #dcecbc; }
-.reward-journey dl > div:last-child :is(dt,dd) { color: inherit; }
+.reward-journey dt { color: var(--muted); font-size: .875rem; font-weight: 700; }
+.reward-journey dd { margin: 4px 0 0; color: var(--ink); font: 800 1.4rem/1 var(--display); }
+.reward-journey dl > div:last-child { background: var(--soft); }
 .reward-journey-card {
   display: flex;
   flex-direction: column;
@@ -626,16 +626,17 @@ body[data-walk-fullscreen] .top,body[data-explore-view="territories"] .top { dis
   gap: 5px;
   border-radius: 14px;
   padding: 11px 12px;
-  color: #18382d;
-  background: #fffaf0;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--panel);
 }
 .reward-journey-card h3, .reward-journey-card p { margin: 0; }
 .reward-journey-card h3 { font: 800 1.12rem/1.19 var(--display); }
 .reward-journey-card p { font-size: .85rem; }
-.reward-journey-card > p:first-child, .reward-progress-text { color: #436052; }
+.reward-journey-card > p:first-child, .reward-progress-text { color: var(--muted); }
 .reward-journey-card progress { width: 100%; height: 9px; accent-color: #387758; }
 .reward-journey-card .button {
-  min-height: 44px; margin-top: auto; color: #17382c; background: #fffaf0; border-color: #829e88;
+  min-height: 44px; margin-top: auto; color: var(--ink); background: var(--panel); border-color: var(--line);
 }
 .reward-journey-card details { width: 100%; }
 .reward-journey-card summary { padding: 10px 0; font-weight: 750; cursor: pointer; }

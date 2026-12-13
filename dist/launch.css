@@ -96,22 +96,11 @@
 .install-card img,.install-guide img {border-radius:12px;}
 .install-card h2 {margin:0 0 4px;}
 [data-woof-installed] [data-woof-install] {display:none!important;}
-.walk-home-controls > .walk-install-button {
-  margin-top:12px;
-}
-.walk-home-controls .walk-install-button {
-  gap:8px;
-  min-height:44px;
-  border-color:#829e88;
-  color:#17382c;
-  background:#e2efd9;
-}
 .walk-install-button img {
   width:22px;
   height:22px;
   border-radius:6px;
 }
-.walk-first-visit .walk-home-tools {margin-top:0;}
 .install-guide {
   display:grid;
   grid-template-columns:auto minmax(0,1fr);
