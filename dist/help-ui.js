@@ -49,6 +49,16 @@ export function renderHelp(sos='') {
         </button><button type="button" class="button primary" data-action="refuge-programs">Voir les programmes de promenade</button></div>
       </section>
 
+      <section class="panel help-directory" aria-labelledby="help-donate-title">
+        <h2 id="help-donate-title">Faire un don à un refuge</h2>
+        <p>Ton don est versé au refuge ATPA – SPA de Toulouse via son site officiel.</p>
+        <div class="actions">
+          <a class="button outline" href="https://www.atpa-spa.fr/fr/je-donne/faire-un-don" target="_blank" rel="noopener noreferrer">
+            Faire un don au refuge <span class="help-link-hint">(nouvel onglet)</span>
+          </a>
+        </div>
+      </section>
+
       <section class="panel help-editor" aria-labelledby="help-editor-title">
         <div class="help-editor-heading">
           <h2 id="help-editor-title">Signaler un chien disparu</h2>
