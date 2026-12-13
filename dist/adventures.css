@@ -496,9 +496,23 @@ body[data-explore-view="territories"] #map-page .map-explore-hint { bottom:calc(
 
 body[data-panorama] { isolation:isolate; }
 body[data-panorama]::before { content:""; position:fixed; z-index:-1; inset:0; pointer-events:none;
-  background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent)),
+  background:linear-gradient(180deg,#193c2d17,transparent 36%,transparent 72%,#142f241f),
     var(--woof-panorama-image,url("woof-panorama.webp")) var(--woof-pan-x,50%) center/cover no-repeat;
   transition:background-position .28s ease-out; }
+[data-theme="dark"] body[data-panorama]::before {
+  background-image:linear-gradient(180deg,#10272048,#10272018 42%,#10272024),
+    var(--woof-panorama-image,url("woof-panorama.webp"));
+}
+body[data-panorama] :is(.detail-head,#map-page .explore-menu-title) h1 {
+  width:fit-content;
+  max-width:100%;
+  padding:7px 13px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--panel);
+  color:var(--ink);
+  box-shadow:0 3px 12px #182e281a;
+}
 body[data-panorama] #content::before { display:none; }
 body[data-tab-swipe]::before { transition:none; }
 @media(prefers-reduced-motion:reduce) {body[data-panorama]::before {transition:none;}}
@@ -509,7 +523,7 @@ body[data-tab-swipe]::before { transition:none; }
   inset:0;
   overflow:hidden;
   pointer-events:none;
-  opacity:.45;
+  opacity:.82;
 }
 @media (prefers-reduced-motion:no-preference) {
   html:not([data-launching]) body[data-panorama]:not([data-season-paused],[data-explore-view="territories"]) #seasonal-atmosphere { display:block; }

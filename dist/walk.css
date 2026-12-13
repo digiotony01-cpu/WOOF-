@@ -769,6 +769,12 @@ body[data-walk-home] .woof-home-shortcuts {
   object-fit: cover;
   object-position: center 43%;
 }
+.walk-home:not(.walk-first-visit) .walk-home-controls {
+  margin-top: clamp(74px, 16dvh, 142px);
+}
+.walk-home:has(.walk-home-plan) .walk-home-controls {
+  margin-top: min(74px, 10dvh);
+}
 .walk-hero-body {
   display: grid;
   gap: 13px;
@@ -948,8 +954,8 @@ body[data-walk-home] #active-walk-shortcut { position: relative; z-index: 4; }
   padding: 5px 8px;
   font-size: .875rem;
   color: var(--forest);
-  background: transparent;
-  border-color: transparent;
+  background: var(--panel);
+  border-color: var(--line);
 }
 @media (max-width:900px) {
   body[data-walk-home] #detail-page { padding-bottom: calc(73px + env(safe-area-inset-bottom)); }

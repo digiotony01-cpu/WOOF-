@@ -2,8 +2,23 @@
   display:grid;
   gap:16px;
 }
-.solidarity-offer,.solidarity-tip {
+.solidarity-location,.solidarity-offer,.solidarity-tip {
   padding:clamp(16px,4vw,26px);
+}
+.solidarity-location h2 {margin:0 0 6px;}
+.solidarity-location p {margin:0 0 12px;color:var(--muted);}
+.solidarity-location-actions {display:flex;flex-wrap:wrap;gap:8px;}
+.solidarity-location-actions .button {min-height:44px;}
+.solidarity-location-links {display:flex;flex-wrap:wrap;column-gap:18px;margin-top:4px;}
+.solidarity-location-links button {
+  min-height:44px;
+  padding-inline:0;
+  border:0;
+  background:none;
+  color:var(--forest);
+  text-align:left;
+  text-decoration:underline;
+  text-underline-offset:.18em;
 }
 .solidarity-offer {
   border-top:3px solid var(--brand);
@@ -65,16 +80,27 @@
   padding:0;
   list-style:none;
 }
-.solidarity-refuges .button {
-  width:100%;
-  min-height:48px;
-  justify-content:flex-start;
-  text-align:left;
-  padding-inline:3px;
-  border:0;
-  border-radius:0;
+.solidarity-refuges a {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:12px;
+  min-height:56px;
+  padding:10px 4px;
   border-top:1px solid var(--line);
+  color:var(--ink);
+  text-decoration:none;
 }
+.solidarity-refuges a:is(:hover,:focus-visible) strong {
+  text-decoration:underline;
+  text-underline-offset:.18em;
+}
+.solidarity-refuges a > span {color:var(--forest);}
+.solidarity-refuges strong,.solidarity-refuges div span {display:block;}
+.solidarity-refuges div span {color:var(--muted);font-size:.875rem;}
+.solidarity-tip [data-solidarity-more] {margin-top:8px;}
+.solidarity-tip .solidarity-attribution {font-size:.82rem;margin:14px 0 0;}
+#direct-donation-heading {scroll-margin-top:72px;}
 .solidarity-portal {
   display:inline-flex;
   align-items:center;

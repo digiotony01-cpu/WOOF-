@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
 import {billingRequest} from '../worker/billing.js';
-import {supportPage} from '../dist/support-ui.js';
+import {rankDonationShelters,supportPage} from '../dist/support-ui.js';
+import {woofShelter,woofShelters} from '../dist/solidarity.js';
 
 const origin='https://woof.test';
 const route=origin+'/api/billing/v1/';
@@ -49,6 +50,22 @@ test('preparation exposes refuge choice while checkout stays off without Stripe 
   const withoutApi={WOOF_STRIPE_ENABLED:'true',STRIPE_WOOF_SUPPORT_URL:'https://buy.stripe.com/liveExample'};
   const tips=await billingRequest(new Request(route+'status'),withoutApi);
   assert.equal((await tips.json()).support,withoutApi.STRIPE_WOOF_SUPPORT_URL);
+});
+
+test('local discovery ranks verified beneficiaries without removing distant options',()=>{
+  const paris=rankDonationShelters({lat:48.8566,lng:2.3522});
+  const marseille=rankDonationShelters({lat:43.2965,lng:5.3698});
+  assert.equal(paris[0].refuge.id,'chat-doc-paris');
+  assert.equal(marseille[0].refuge.id,'spa-marseille-provence');
+  assert.ok(marseille[0].meters<15_000);
+  assert.equal(paris.length,woofShelters.length);
+  assert.equal(new Set(paris.map(({refuge})=>refuge.id)).size,woofShelters.length);
+  for(const [index,{refuge,meters}] of paris.entries()) {
+    assert.deepEqual(woofShelter(refuge.id),refuge);
+    assert.equal(new URL(refuge.donation).protocol,'https:');
+    assert.ok(Number.isFinite(meters)&&(index===0||meters>=paris[index-1].meters));
+  }
+  assert.ok(rankDonationShelters({lat:91,lng:10}).every(({meters})=>meters===null));
 });
 
 test('Stripe receives the selected refuge only at the advertised monthly price',async t=>{

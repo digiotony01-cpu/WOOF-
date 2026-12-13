@@ -32,7 +32,7 @@ import {adventureRewardsPanel,dogRewardCollection,panoramaRewardCollection,rende
 import {dogForm as renderDogForm,dogShopPreview,compareDogCards,friendCard,publicDog,renderDogCard,renderDogs,renderFriends} from './dogs-ui.js?v=82';
 import {cleanFriend,dogTraits,friendFromHash,friendFromLink,friendLink,makeFriendPortrait} from './dog-friends.js?v=74';
 import {renderHelp, bindHelp} from './help-ui.js?v=86';
-import {bindSupport,supportPage} from './support-ui.js?v=90';
+import {bindSupport,supportCityPreferenceKey,supportPage} from './support-ui.js?v=91';
 import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=56';
 import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map-motion.js?v=48';
 import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=48';
@@ -631,7 +631,12 @@ function render() {
     const releaseSos=hosted?mountSosAlerts($('[data-sos-local]'),{modal}):undefined;
     disposeHelp=()=>{releaseHelp?.();releaseSos?.();};
   }
-  if(page==='soutenir') disposeSupport=bindSupport($('#detail-page'),{isNative:Boolean(globalThis.Capacitor?.isNativePlatform?.())});
+  if(page==='soutenir') disposeSupport=bindSupport($('#detail-page'),{
+    isNative:Boolean(globalThis.Capacitor?.isNativePlatform?.()),
+    city:homeCity,
+    locate:async()=>fix(await oneFix()),
+    openDirectory:openRefugeDirectory,
+  });
   if(page==='experiences'||page==='adventures'&&adventureSection()==='experiences') bindRefugeWalks($('#detail-page'));
   mountWalkMap();
   if(localGps()) refreshScreenHold();
@@ -1328,7 +1333,6 @@ function walkHome() {
     (me?.walks.some(walk=>walk.mode===gpsMode)?'<div data-daily-goal="home">'+dailyGoalCard(dailyWalkGoal(me))+'</div>':'')+
     tools+'</section>';
   return '<section class="walk-panel walk-home" aria-labelledby="walk-home-title"><div class="walk-home-controls">'+
-    '<div class="walk-hero-scene" aria-hidden="true"></div>'+
     '<div class="walk-hero-body"><h1 id="walk-home-title">Ta prochaine balade</h1>'+plan+
     '<div class="walk-home-dogs">'+walkDogControls(false)+'</div>'+
     '<button class="walk-start-button" type="button" data-action="start"'+
@@ -1795,6 +1799,12 @@ function openExploreSection(view) {
   window.scrollTo({top:0,behavior:'instant'});
   const heading=view==='menu'?$('.explore-menu-title h1'):$('#explore-view-title');
   heading?.focus({preventScroll:true});
+}
+function openRefugeDirectory(city) {
+  openExploreSection('services');
+  mapExplore.close();
+  directory.open('shelter');
+  if(city) directory.setCity(city);
 }
 function locateExplore() {
   const status=$('#explore-gps-status');
@@ -3474,7 +3484,7 @@ async function clearSession(remove) {
     homeCity=pilotCity;
     temporaryPhotoWalk=undefined;
     try {
-      for(const key of [cityPreferenceKey,invitationKey,ownResultKey,friendResultKey,nextPhotoWalkKey,shopGoalKey]) localStorage.removeItem(key);
+      for(const key of [cityPreferenceKey,supportCityPreferenceKey,invitationKey,ownResultKey,friendResultKey,nextPhotoWalkKey,shopGoalKey]) localStorage.removeItem(key);
     } catch {}
   }
   selectCity(homeCity??defaultCity);
@@ -3678,11 +3688,7 @@ const handlers={
   },
   'city-picker':()=>citySearch?.open(),
   'directory-toggle':()=>{mapExplore.close();directory.toggle();},
-  'directory-refuges':()=>{
-    openExploreSection('services');
-    mapExplore.close();
-    directory.open('shelter');
-  },
+  'directory-refuges':()=>openRefugeDirectory(),
   'map-style':button=>{
     mapExplore.close();
     if(mapStyle===button.dataset.style) return;
