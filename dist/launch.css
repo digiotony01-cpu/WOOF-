@@ -111,6 +111,19 @@
 .install-guide p {margin:0 0 10px;}
 .install-guide ol {margin:0;padding-inline-start:1.35rem;}
 .install-guide li + li {margin-top:8px;}
+.install-guide details {
+  grid-column:1/-1;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+.install-guide summary {
+  cursor:pointer;
+  font-weight:750;
+}
+.install-guide details[open] summary {margin-bottom:10px;}
+#install-copy-status {margin:8px 0 0;overflow-wrap:anywhere;}
+#install-copy-status:empty {display:none;}
 @keyframes woof-launch-exit {
   0%,82% {opacity:1;visibility:visible;}
   100% {opacity:0;visibility:hidden;}

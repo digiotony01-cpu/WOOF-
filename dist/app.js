@@ -49,6 +49,9 @@ const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=82') : {};
 const {localWalkApi} = hosted ? await import('./walk-storage.js?v=82') : {};
 const $ = selector => document.querySelector(selector);
 const L = window.L;
+const appleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent)||
+  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const installLabel=appleMobile?'Ajouter WOOF':'Installer WOOF';
 const defaultCity = cityPresets[0];
 const pilotCity=new URLSearchParams(location.search).get('pilote')==='paris'?
   cityPresets.find(city=>city.id==='75056'):undefined;
@@ -618,23 +621,28 @@ function syncSounds() {
   }
 }
 function showInstallGuide() {
-  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||
-    (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const chromeIos=appleMobile&&/CriOS\//i.test(navigator.userAgent);
   const android=/Android/i.test(navigator.userAgent);
-  const steps=ios?[
-    'Ouvre WOOF dans <strong>Safari</strong>.',
-    'Touche <strong>Partager</strong>, puis <strong>Sur l’écran d’accueil</strong>.',
-    'Active <strong>Ouvrir comme app web</strong> si l’option apparaît, puis touche <strong>Ajouter</strong>.',
+  const steps=appleMobile?[
+    chromeIos?'Dans <strong>Chrome</strong>, touche <strong>Partager</strong> à droite de la barre d’adresse.':
+      'Touche <strong>Partager</strong> dans la barre du navigateur. Dans Safari, ouvre le menu <strong>…</strong> si le bouton est masqué.',
+    'Fais défiler le menu et choisis <strong>'+(chromeIos?'Ajouter à l’écran d’accueil':'Sur l’écran d’accueil')+'</strong>.',
+    'Si tu vois <strong>Ouvrir comme app web</strong>, laisse cette option activée. Puis touche <strong>Ajouter</strong>.',
   ]:android?[
-    'Ouvre WOOF dans <strong>Chrome</strong>.',
-    'Touche le menu <strong>⋮</strong>, puis <strong>Installer</strong> ou <strong>Ajouter à l’écran d’accueil</strong>.',
+    'Dans <strong>Chrome</strong>, touche le menu <strong>⋮</strong> près de la barre d’adresse.',
+    'Choisis <strong>Installer</strong> ou <strong>Ajouter à l’écran d’accueil</strong>.',
     'Confirme l’ajout.',
   ]:null;
-  modal('Installer WOOF','<div class="install-guide"><img src="woof-192.png?v=48" width="56" height="56" alt="">'+
-    '<div><p>Ouvre WOOF depuis son logo sur ton écran d’accueil.</p>'+
+  const help=steps?'<details><summary>Je ne vois pas l’option</summary>'+
+    (appleMobile?'<p>Depuis une story ou une messagerie, copie le lien et ouvre-le dans Chrome ou Safari. Dans Safari, fais défiler le menu Partager jusqu’à <strong>Modifier les actions</strong> pour afficher <strong>Sur l’écran d’accueil</strong>.</p>':
+      '<p>Si tu es dans une story ou une messagerie, copie le lien et ouvre-le dans Chrome.</p>')+
+    '<button class="button outline" type="button" data-action="install-copy">Copier le lien</button><p id="install-copy-status" role="status"></p></details>':'';
+  modal(appleMobile?'Ajouter WOOF à l’écran d’accueil':'Installer WOOF',
+    '<div class="install-guide"><img src="woof-192.png?v=48" width="56" height="56" alt="">'+
+    '<div><p>Confirme l’ajout dans le menu de ton navigateur pour retrouver ce logo à côté de tes applis.</p>'+
     (steps?'<ol>'+steps.map(step=>'<li>'+step+'</li>').join('')+'</ol>':
-      '<p>Ouvre ce lien dans Safari sur ton iPhone ou dans Chrome sur ton Android, puis touche <strong>Installer WOOF</strong>.</p>')+
-    '</div></div>');
+      '<p>Ouvre ce lien sur ton téléphone, puis touche le bouton WOOF sur l’accueil.</p>')+
+    '</div>'+help+'</div>');
 }
 function settingsPage() {
   const sounds=soundAvailable?'<section class="panel sound-settings" aria-labelledby="sound-title"><header class="sound-title">'+
@@ -656,7 +664,7 @@ function settingsPage() {
   const install='<section class="panel install-card" data-woof-install>'+
     '<img src="woof-192.png?v=48" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
     '<p class="muted">Ouvre WOOF comme une application.</p></div>'+
-    '<button type="button" class="button primary" data-action="install-help" aria-haspopup="dialog">Installer WOOF</button></section>';
+    '<button type="button" class="button primary" data-action="install-help" aria-haspopup="dialog">'+installLabel+'</button></section>';
   const backup=hosted?'<section class="panel backup-settings"><h2>Sauvegarde du carnet</h2>'+
     '<p class="muted">Transfère tes chiens, tes balades terminées, tes amis, tes favoris et ta progression vers un autre navigateur. Tu peux inclure tes portraits et tes photos de balade.</p>'+
     '<div class="actions">'+action('transfer-backup','Transférer sur un autre appareil','primary')+
@@ -1217,7 +1225,7 @@ function dailyGoalCard(goal) {
 function walkHome() {
   const dog=me?.dogs.find(item=>item.id===selectedDog)??me?.dogs[0];
   const install='<button class="button outline walk-install-button" type="button" data-woof-install data-action="install-help" aria-haspopup="dialog">'+
-    '<img src="woof-192.png?v=48" width="22" height="22" alt=""> Installer WOOF</button>';
+    '<img src="woof-192.png?v=48" width="22" height="22" alt=""> '+installLabel+'</button>';
   const plan=plannedOuting?'<aside class="walk-home-plan" aria-labelledby="walk-home-plan-name"><div><p>Parcours préparé</p>'+
     '<strong id="walk-home-plan-name">'+escape(plannedOuting.name)+'</strong><p>'+escape(plannedOuting.duration)+'</p></div>'+
     '<button class="button outline" type="button" data-action="walk-remove-plan" aria-label="Retirer le parcours préparé">'+icon('x')+'</button></aside>':'';
@@ -3180,7 +3188,7 @@ function renderWalkRecap(walk,{earned=[],missions=[],rewards=null,challengeCompl
     me.walks.filter(item=>item.mode===gpsMode&&item.meters>=8&&trackPointCount(item)>=2).length===1;
   const install=hosted&&rewards&&firstGps&&!isInstalled()?
     '<aside class="walk-install-prompt" data-woof-install><p>Retrouve WOOF sur ton écran d’accueil.</p>'+
-    action('install-help','Installer WOOF','outline')+'</aside>':'';
+    action('install-help',installLabel,'outline')+'</aside>':'';
   const gap=real&&walk.backgroundMs>=1000?'<p class="walk-gap-note">Hors suivi pendant '+
     timer(walk.backgroundMs)+' · Cette durée est exclue du temps et de la distance.</p>':'';
   box.innerHTML='<header class="walk-recap-head"><div><h3 id="walk-recap-title" tabindex="-1">'+escape(walk.title||(walkDogNames(walk)?'Balade avec '+walkDogNames(walk):'Sortie enregistrée'))+'</h3><p>'+
@@ -4082,6 +4090,16 @@ const handlers={
   'pilot-clear':()=>{clearPilotMeasures();notice('Compteurs de test effacés.');},
   'install-help':async()=>{
     if(!await requestInstall()) showInstallGuide();
+  },
+  'install-copy':async()=>{
+    const url=new URL('/',location.href).href;
+    const status=$('#install-copy-status');
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent='Lien copié.';
+    } catch {
+      status.textContent=url;
+    }
   },
   music:()=>{setMusicEnabled(!musicEnabled());syncSounds();},
   theme:()=>{setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');render();},
