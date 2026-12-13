@@ -28,6 +28,33 @@ Les quatre programmes de refuge renvoient à leur organisation officielle. Les i
 
 Les tags `sites-v*` identifient les versions sauvegardées dans Sites. Le projet [WOOF sur téléphone](native/README.md) contient les versions de test Android et iOS pour le suivi GPS écran verrouillé.
 
+## Soutenir WOOF
+
+La page `/#soutenir` propose un soutien ponctuel de montant libre pour WOOF, un abonnement solidaire à 4,99 € par mois et un accès aux formulaires publics des refuges. WOOF collecte l’abonnement et effectue en son nom les versements aux refuges choisis. La part de solidarité est de 50 % du montant encaissé après remboursement, arrondie au centime supérieur. Sur une mensualité entière, cela donne 2,50 € avant les frais et les taxes supportés par WOOF. Le choix du refuge est conservé pour les renouvellements de ce même abonnement.
+
+### Activer Stripe
+
+1. Crée un tarif Stripe de **4,99 EUR par mois**, à montant fixe, avec un prix TTC. Active un portail client Stripe hébergé avec résiliation et reçus par e-mail. Pour le soutien ponctuel à WOOF, crée un Payment Link avec un montant choisi par le payeur.
+2. Crée un endpoint webhook Stripe vers `/api/billing/v1/webhook` sur le domaine de WOOF. Sélectionne `invoice.paid`, `charge.refunded` et `charge.dispute.created`. Le serveur lit l’état des factures et débits par l’API Stripe version `2024-06-20`.
+3. Configure les valeurs dans l’environnement de Sites. Stocke la clé API et la clé de signature comme secrets serveur. Le frontend ne reçoit que les URL publiques et l’état du service.
+
+| Variable | Valeur |
+|---|---|
+| `STRIPE_SECRET_KEY` | Clé serveur du compte WOOF avec les droits de lecture des tarifs, factures et débits, et de création des sessions Checkout |
+| `STRIPE_WEBHOOK_SECRET` | Clé de signature de l’endpoint de WOOF |
+| `STRIPE_WOOF_PRICE_ID` | Identifiant du tarif mensuel Stripe |
+| `STRIPE_WOOF_PORTAL_URL` | Lien public du portail Stripe activé |
+| `STRIPE_WOOF_SUPPORT_URL` | Lien public Stripe pour le soutien ponctuel |
+| `WOOF_STRIPE_ENABLED` | `true` pour ouvrir les options de paiement configurées |
+
+Teste avec les valeurs Stripe de test avant d’utiliser les valeurs de production. Vérifie le prix TTC en sortie de Checkout, la résiliation, une mensualité renouvelée et un remboursement. Le lien de soutien ponctuel peut être activé seul. La désactivation des nouveaux paiements conserve la réception des événements et l’accès à un portail déjà configuré.
+
+### Reverser les parts aux refuges
+
+`woof_solidarity_invoices` conserve les références Stripe et les montants confirmés, sans coordonnées de paiement. La vue `woof_solidarity_totals` regroupe le cumul dû et les sommes à vérifier par refuge et par environnement. Une facture est comptée une seule fois. Un remboursement réduit la part à reverser. Une contestation isole la ligne pour vérification manuelle, y compris si Stripe la clôture par la suite.
+
+À chaque échéance, rapproche les lignes de production (`is_test = 0`) avec Stripe, traite les contestations, puis déduis les dons déjà versés pour ce refuge du cumul retenu. Verse le nouveau solde via son formulaire officiel et garde le reçu avec la date, le montant, le refuge et la référence. Le calcul du montant et le paiement du don sont deux opérations distinctes.
+
 ## Données des lieux utiles
 
 L’annuaire statique réunit les refuges, fourrières et vétérinaires de [Mission Museaux](https://missionmuseaux.fr/aide/sources-des-donnees) et les animaleries et toiletteurs du jeu de données [magOSM](https://www.data.gouv.fr/datasets/localisations-des-magasins-dans-openstreetmap). Le fichier `dist/data/lieux-utiles-france.json` conserve la provenance et les dates des extractions. Les données sont sous licence [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).

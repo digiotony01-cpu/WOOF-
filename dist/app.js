@@ -31,7 +31,8 @@ import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=48';
 import {adventureRewardsPanel,dogRewardCollection,panoramaRewardCollection,renderAdventurePage,renderAdventureDetail,renderGpsWeek,rewardCollection,trophyGallery,updateAdventureCard} from './adventure-ui.js?v=81';
 import {dogForm as renderDogForm,dogShopPreview,compareDogCards,friendCard,publicDog,renderDogCard,renderDogs,renderFriends} from './dogs-ui.js?v=82';
 import {cleanFriend,dogTraits,friendFromHash,friendFromLink,friendLink,makeFriendPortrait} from './dog-friends.js?v=74';
-import {renderHelp, bindHelp} from './help-ui.js?v=85';
+import {renderHelp, bindHelp} from './help-ui.js?v=86';
+import {bindSupport,supportPage} from './support-ui.js?v=86';
 import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=56';
 import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map-motion.js?v=48';
 import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=48';
@@ -73,7 +74,7 @@ const examples = [
   [46.2127,6.1551,'contested'],[46.2106,6.1537,'other'],[46.2085,6.1524,'other'],
   [46.2061,6.1617,'other'],[46.2082,6.1627,'other'],[46.2017,6.1373,'owned']
 ];
-const pages={'walk-recap':'Récapitulatif de la balade',map:'Explorer',adventures:'Aventures',album:'Album',community:'Amis',walk:'Balade',sos:'SOS et entraide',dogs:'Mon chien',settings:'Paramètres',experiences:'Expériences','test-3d':'Test 3D',mascotte:'Aperçu de l’accueil'};
+const pages={'walk-recap':'Récapitulatif de la balade',map:'Explorer',adventures:'Aventures',album:'Album',community:'Amis',walk:'Balade',sos:'SOS et entraide',dogs:'Mon chien',settings:'Paramètres',soutenir:'Soutenir WOOF',experiences:'Expériences','test-3d':'Test 3D',mascotte:'Aperçu de l’accueil'};
 const icon = name => '<i data-icon="'+name+'" aria-hidden="true"></i>';
 function icons(node=document) {
   for (const el of node.querySelectorAll('i[data-icon]:empty')) {
@@ -394,7 +395,7 @@ function updateAdventureTeaser() {
   $('#adventure-total').hidden=false;
   updateAdventureCard(getExpeditionProgress(me),dog);
 }
-let disposePhotos, mountedWalkPhotos, disposeRecap, disposeHelp, historyVersion=0;
+let disposePhotos, mountedWalkPhotos, disposeRecap, disposeHelp, disposeSupport, historyVersion=0;
 let walkCompanionScene;
 function render() {
   restorePanorama();
@@ -415,6 +416,8 @@ function render() {
   }
   disposeHelp?.();
   disposeHelp=null;
+  disposeSupport?.();
+  disposeSupport=null;
   clearRecap();
   if(page==='map') {
     mascotWelcome.mount(null);
@@ -473,6 +476,7 @@ function render() {
     (scope?'<section class="panel photo-panel" id="photos-album"></section>':guest('Ouvre ta démo ou ton compte pour créer ton album.')),walk:walkPage,'walk-recap':()=>'<section id="walk-detail" class="panel walk-summary standalone-recap" aria-labelledby="walk-recap-title"></section>',dogs:dogsPage,settings:settingsPage,'test-3d':walkCompanionPreview,
     adventures:adventurePage,
     experiences:refugeWalks,
+    soutenir:()=>supportPage(Boolean(globalThis.Capacitor?.isNativePlatform?.())),
     community:()=>hosted?friendsPage():'<section class="panel"><h2>Les amis de ton chien</h2><p class="muted">Le carnet d’amis est disponible dans la démo.</p></section>',
     sos:()=>renderHelp(hosted?renderSosAlerts():''),mascotte:mascotPreviewPage};
   const heading=page==='album'||page==='walk'&&hosted&&(!draft&&chosenMode===gpsMode||localGps())?'':'<div class="detail-head"><h1>'+(page==='adventures'&&adventureSection()?adventureSections[adventureSection()][0]:pages[page])+'<span>.</span></h1></div>';
@@ -572,6 +576,7 @@ function render() {
     const releaseSos=hosted?mountSosAlerts($('[data-sos-local]'),{modal}):undefined;
     disposeHelp=()=>{releaseHelp?.();releaseSos?.();};
   }
+  if(page==='soutenir') disposeSupport=bindSupport($('#detail-page'),{isNative:Boolean(globalThis.Capacitor?.isNativePlatform?.())});
   if(page==='experiences'||page==='adventures'&&adventureSection()==='experiences') bindRefugeWalks($('#detail-page'));
   mountWalkMap();
   if(localGps()) refreshScreenHold();
@@ -682,7 +687,9 @@ function settingsPage() {
     (!nativeLocation&&navigator.wakeLock?'<label class="walk-screen-preference"><input type="checkbox" id="prefer-screen-on"'+
       (preferScreenOn?' checked':'')+'><span>Garder l’écran allumé pendant la balade</span></label>':'')+
     '</section>':'';
-  return sounds+install+walkOptions+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
+  const support=hosted?'<section class="panel"><h2>Soutenir WOOF</h2><div class="actions">'+
+    action('open-support','Voir l’abonnement solidaire','outline','heart-handshake')+'</div></section>':'';
+  return sounds+install+walkOptions+support+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
     '<p class="muted settings-release">WOOF '+escape(document.documentElement.dataset.release)+'</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les zones de pipi des balades GPS restent privées sur cet appareil.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
@@ -4088,6 +4095,7 @@ const handlers={
     downloadFile('woof-bilan-de-test.json',file);
   },
   'pilot-clear':()=>{clearPilotMeasures();notice('Compteurs de test effacés.');},
+  'open-support':()=>nav('soutenir'),
   'install-help':async()=>{
     if(!await requestInstall()) showInstallGuide();
   },

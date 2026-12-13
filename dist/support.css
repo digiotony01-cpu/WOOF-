@@ -1,0 +1,68 @@
+.support-page {
+  display:grid;
+  gap:16px;
+}
+.solidarity-offer,.solidarity-tip {
+  padding:clamp(16px,4vw,32px);
+}
+.solidarity-offer {
+  background:linear-gradient(145deg,var(--soft),var(--panel) 62%);
+}
+.solidarity-heading {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+.solidarity-heading h2,.solidarity-tip h2 {margin:0 0 6px;}
+.solidarity-heading p,.solidarity-tip p {margin:0 0 10px;}
+.solidarity-heading .solidarity-price {
+  flex:none;
+  display:grid;
+  justify-items:end;
+  gap:4px;
+  color:var(--forest);
+}
+.solidarity-price strong {font:800 clamp(24px,6vw,42px)/1 var(--display);white-space:nowrap;}
+.solidarity-price span {font-size:.875rem;}
+.solidarity-breakdown {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin:12px 0;
+}
+.solidarity-breakdown div {
+  display:grid;
+  gap:6px;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--panel);
+}
+.solidarity-breakdown dt {color:var(--muted);}
+.solidarity-breakdown dd {margin:0;font:800 1.35rem/1.1 var(--display);}
+.solidarity-form {
+  display:grid;
+  gap:10px;
+  margin-top:18px;
+}
+.solidarity-form label {font-weight:750;}
+.solidarity-form select {
+  width:100%;
+  min-height:46px;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--panel);
+}
+.solidarity-form p {margin:0;}
+.solidarity-form [role="status"],.solidarity-form [data-solidarity-preview] {color:var(--muted);}
+.solidarity-form .button,.solidarity-tip .button {min-height:44px;}
+.solidarity-portal {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  margin-top:8px;
+  font-weight:750;
+  text-underline-offset:.18em;
+}

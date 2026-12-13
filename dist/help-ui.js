@@ -56,6 +56,7 @@ export function renderHelp(sos='') {
           <a class="button outline" href="https://www.atpa-spa.fr/fr/je-donne/faire-un-don" target="_blank" rel="noopener noreferrer">
             Faire un don au refuge <span class="help-link-hint">(nouvel onglet)</span>
           </a>
+          <a class="button outline" href="#soutenir">Voir l’abonnement solidaire</a>
         </div>
       </section>
 
