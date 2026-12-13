@@ -112,26 +112,37 @@ body:has(#explore-map-surface[data-fullscreen]) {overflow:hidden;overscroll-beha
 .map-wrap.has-explore-map #map {visibility:hidden;height:clamp(410px,63dvh,670px)}
 .map-explore {
   position:absolute;z-index:3;inset:0;isolation:isolate;overflow:hidden;
-  background:#23545a;
+  background:#295962;
 }
 .map-explore .map-explore-scene {position:absolute;inset:0;color:#103631}
-.map-explore[data-state="loading"] {
-  background:radial-gradient(ellipse at 60% 70%,#38906d,transparent 58%),linear-gradient(170deg,#13383d,#23545a 66%);
-}
-.map-explore[data-state="loading"] :is(.map-explore-actions,.map-explore-hint,.map-explore-discover) {visibility:hidden}
-.map-explore[data-state="loading"] .map-explore-scene {opacity:0}
+.map-explore[data-state="loading"] {visibility:hidden;pointer-events:none}
 .map-explore-actions {
   position:absolute;right:11px;top:11px;display:grid;gap:6px;z-index:2;
 }
 .map-explore-actions button {
-  display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:13px;
-  border:1px solid #d5f6e8aa;background:#103331;color:#fff;box-shadow:0 6px 14px #081e2470;
+  display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:15px;
+  border:1px solid #bee6d467;background:#143d37;color:#fff;box-shadow:0 5px 13px #122e4559;
   padding:0;font:750 22px/1 var(--display);
 }
 .map-explore-actions button:hover {background:#0b6655}
 .map-explore-actions button i {width:23px;height:23px}
 .map-explore-actions [data-explore-north] i {transform:rotate(var(--bearing,18deg))}
 .map-explore-actions img {filter:brightness(0) invert(1)}
+body[data-explore-view="territories"] #map-page :is(.explore-inner-head button,.map-locate,.map-explore-button) {
+  border:1px solid #bee6d467;
+  border-radius:15px;
+  box-shadow:0 5px 13px #122e4559;
+}
+body[data-explore-view="territories"] #map-page :is(.explore-inner-head button,.map-locate) {
+  background:#143d37;color:#fff8e6;
+}
+body[data-explore-view="territories"] #map-page :is(.explore-inner-head button,.map-locate) img {
+  filter:brightness(0) invert(1);
+}
+body[data-explore-view="territories"] #map-page :is(.explore-inner-head button,.map-locate,.map-explore-button):focus-visible {
+  outline-color:#ffc97f;
+}
+body[data-explore-view="territories"] #map-page .map-explore-button[aria-pressed="false"] img {filter:none}
 .map-explore-hint {
   position:absolute;left:11px;bottom:94px;z-index:1;pointer-events:none;
   max-width:min(215px,calc(100% - 65px));padding:6px 10px;border-radius:8px;
@@ -139,7 +150,7 @@ body:has(#explore-map-surface[data-fullscreen]) {overflow:hidden;overscroll-beha
 }
 .map-explore-discover {
   position:absolute;left:11px;bottom:43px;z-index:1;color:#12302c;
-  background:#ffcb81;border-color:#714c23;box-shadow:0 6px 16px #0e263566;
+  background:#faf3e6;border-color:#babe9b;box-shadow:0 6px 16px #0e263550;
 }
 .map-explore-discover i img {filter:none}
 .map-wrap.has-explore-map .map-legend {top:61px;bottom:auto;z-index:4}
@@ -158,8 +169,8 @@ body:has(#explore-map-surface[data-fullscreen]) {overflow:hidden;overscroll-beha
 }
 .explore-pin-badge {
   display:grid;place-items:center;position:relative;width:35px;height:36px;border-radius:11px;
-  background:#b9f4d0;border:2px solid #123639;color:#092b30;
-  box-shadow:0 4px 0 #123639,0 6px 11px #0e263566;
+  background:linear-gradient(150deg,#e3f7d8,#a0dcbd);border:2px solid #215144;color:#092b30;
+  box-shadow:0 3px 0 #173e35,0 6px 12px #0e263551;
 }
 .explore-pin-badge::after {
   content:"";position:absolute;width:3px;height:13px;bottom:-15px;background:#123639;border-radius:2px;
@@ -228,7 +239,7 @@ body:has(#explore-map-surface[data-fullscreen]) {overflow:hidden;overscroll-beha
 }
 
 :is(.map-wrap, #live-walk-map)[data-map-style="terrain"] .leaflet-tile-pane {
-  filter: saturate(.85) contrast(.97);
+  filter: saturate(1.13) contrast(.98);
 }
 
 :is(.map-wrap, #live-walk-map)[data-map-style="plan"] .leaflet-tile-pane {
@@ -240,7 +251,7 @@ body:has(#explore-map-surface[data-fullscreen]) {overflow:hidden;overscroll-beha
 }
 
 :root[data-theme="dark"] :is(.map-wrap, #live-walk-map)[data-map-style="terrain"] .leaflet-tile-pane {
-  filter: invert(.87) hue-rotate(164deg) saturate(.82) contrast(.91);
+  filter: invert(.88) hue-rotate(178deg) saturate(.93) contrast(.94);
 }
 
 :root[data-theme="dark"] :is(.map-wrap, #live-walk-map)[data-map-style="plan"] .leaflet-tile-pane {
@@ -248,16 +259,20 @@ body:has(#explore-map-surface[data-fullscreen]) {overflow:hidden;overscroll-beha
 }
 
 .map-wrap .leaflet-container .leaflet-control-zoom {
-  border-color: #273c6750;
-  border-radius: 13px;
-  overflow: visible;
+  border-color:#547a6ac9;
+  border-radius:15px;
+  overflow:hidden;
 }
 
 .map-wrap .leaflet-container .leaflet-control-zoom a {
   width: 44px;
   height: 44px;
   line-height: 44px;
+  background:#143d37;
+  color:#fff9eb;
+  border-bottom-color:#547a6a;
 }
+.map-wrap .leaflet-container .leaflet-control-zoom a.leaflet-disabled {color:#b4ccc1}
 
 .map-wrap .leaflet-control-zoom-in { border-radius: 12px 12px 0 0; }
 .map-wrap .leaflet-control-zoom-out { border-radius: 0 0 12px 12px; }
@@ -434,12 +449,14 @@ body:has(#explore-map-surface[data-fullscreen]) {overflow:hidden;overscroll-beha
 .map-dog-model[data-ready] {display:block}
 .map-dog-model canvas {
   display:block;width:100%;height:100%;
-  filter:drop-shadow(0 2px 2px #122c2e75);
 }
 .companion-pin:has(.map-dog-model[data-ready]) .companion-pin-body,
 .explore-pin--companion:has(.map-dog-model[data-ready])::after {
-  width:37px;height:14px;border:2px solid #fff9e6;border-radius:50%;
-  background:#f6cb7470;box-shadow:0 0 0 2px #1e514eab,0 1px 5px #143c394b;
+  width:41px;height:16px;border:1.5px solid #f4ffedeb;border-radius:50%;
+  background:#327f7250;box-shadow:0 0 0 1.5px #184c45c2,0 3px 7px #143c393d;
+}
+.companion-pin--simulated:has(.map-dog-model[data-ready]) .companion-pin-body {
+  border-color:#fff1cf;background:#f7ca7040;box-shadow:0 0 0 1.5px #7f572ac4;
 }
 .companion-pin:has(.map-dog-model[data-ready]) .companion-pin-avatar,
 .explore-pin--companion:has(.map-dog-model[data-ready]) .explore-pin-badge {visibility:hidden}

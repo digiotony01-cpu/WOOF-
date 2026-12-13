@@ -1,4 +1,4 @@
-import {dogZoomScale} from './map-motion.js?v=48';
+import {dogZoomScale} from './map-motion.js?v=92';
 
 const avatars = Object.freeze({sun:'dog',moss:'paw-print',lilac:'sparkles'});
 const colors = new Set(['sun','moss','lilac','coral','blue']);
@@ -44,8 +44,8 @@ export function attachDogFigure(host,color,reducedMotion,model='classic') {
   let figure, pose, destroyed=false;
   if(typeof WebGL2RenderingContext!=='undefined') {
     const load=model==='moka'?
-      import('./walk-companion.js?v=54').then(({mountMokaMarker})=>()=>mountMokaMarker(host,reducedMotion)):
-      import('./dog-figure.js?v=48').then(({mountDogFigure})=>()=>mountDogFigure(host,{color,reducedMotion}));
+      import('./walk-companion.js?v=92').then(({mountMokaMarker})=>()=>mountMokaMarker(host,reducedMotion)):
+      import('./dog-figure.js?v=92').then(({mountDogFigure})=>()=>mountDogFigure(host,{color,reducedMotion}));
     load.then(mount=>{
       if(destroyed||!host.isConnected) return;
       figure=mount();
@@ -176,7 +176,7 @@ export function createMapCompanion(map,{
         move(position);
         return;
       }
-      const fraction=1-(1-progress)**3;
+      const fraction=progress*progress*(3-2*progress);
       move([from.lat+(position[0]-from.lat)*fraction,from.lng+(position[1]-from.lng)*fraction]);
       frame=requestFrame(step);
     }
@@ -194,14 +194,15 @@ export function createMapCompanion(map,{
     setAppearance(next,position);
     const markerEl=marker.getElement();
     const host=model?markerEl?.querySelector('.map-dog-model'):null;
-    if(host!==figureHost) {
+    const newFigure=host!==figureHost;
+    if(newFigure) {
       figure?.destroy();
       figure=host?attachDogFigure(host,next.color,reducedMotion,figureModel):undefined;
       figureHost=host;
     }
     if(markerEl) markerEl.dataset.stale=String(stale);
     const freshMovement=point.t!==prior?.t&&!stale;
-    if(freshMovement||!animate||stale) figure?.update(point.heading,freshMovement?point.pace:0,animate&&!stale);
+    if(newFigure||freshMovement||!animate||stale) figure?.update(point.heading,freshMovement?point.pace??0:0,animate&&!stale);
     setAccuracy(simulated ? undefined : point.accuracy);
     previous={lat:point.lat,lng:point.lng,t:point.t};
 
@@ -211,10 +212,14 @@ export function createMapCompanion(map,{
     if (canSlide && prior.lat===point.lat && prior.lng===point.lng) return;
     cancelSlide();
     const from=marker.getLatLng();
-    if (canSlide && Math.abs(point.lng-from.lng)<180 &&
-      map.distance([from.lat,from.lng],position)<=maxSlideMeters) {
-      slide(from,position,simulated?440:320);
-    } else move(position);
+    if (canSlide && Math.abs(point.lng-from.lng)<180) {
+      const distance=map.distance([from.lat,from.lng],position);
+      if(distance<=maxSlideMeters) {
+        slide(from,position,simulated?490:420+Math.min(distance,25)*8);
+        return;
+      }
+    }
+    move(position);
   }
 
   map.on('unload',destroy);

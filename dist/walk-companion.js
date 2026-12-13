@@ -1,9 +1,10 @@
 import {
-  AnimationMixer, Box3, CircleGeometry, CylinderGeometry, DirectionalLight, Group, HemisphereLight,
+  AnimationMixer, Box3, CanvasTexture, CircleGeometry, CylinderGeometry, DirectionalLight, Group, HemisphereLight,
   IcosahedronGeometry, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, OrthographicCamera,
-  Scene, Vector3, WebGLRenderer,
+  PlaneGeometry, Scene, Vector3, WebGLRenderer,
 } from './vendor/three/three.module.min.js';
 import {GLTFLoader} from './vendor/three/GLTFLoader.js';
+import {shortestTurn} from './map-motion.js?v=92';
 
 const defaultAngle = -.95;
 const modelUrl = new URL('./models/moka-companion.glb', import.meta.url);
@@ -215,7 +216,7 @@ export function mountMokaMarker(host,reducedMotion) {
   const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
   if(!context) return;
   const renderer=new WebGLRenderer({canvas,context,alpha:true,antialias:true});
-  renderer.setSize(160,160,false);
+  renderer.setSize(224,224,false);
   renderer.setClearColor(0,0);
   const scene=new Scene();
   const camera=new OrthographicCamera(-.63,.63,.63,-.63,.1,15);
@@ -223,55 +224,119 @@ export function mountMokaMarker(host,reducedMotion) {
   camera.lookAt(0,.27,0);
   camera.updateMatrixWorld();
   const ground=50*(1+new Vector3().project(camera).y);
-  const light=new DirectionalLight(0xffeed2,2.4);
+  const light=new DirectionalLight(0xffe6be,2.15);
   light.position.set(-4,6,3);
-  scene.add(new HemisphereLight(0xfff8ec,0x829790,1.8),light);
+  const rim=new DirectionalLight(0xcbeee9,.95);
+  rim.position.set(3,3,-4);
+  scene.add(new HemisphereLight(0xfff9ef,0x8c8580,1.65),light,rim);
   const body=new Group();
   scene.add(body);
-  let frame=0, mixer, walk, heading, pace=0, until=0, before;
+  const shadowCanvas=document.createElement('canvas');
+  shadowCanvas.width=shadowCanvas.height=48;
+  const shadowContext=shadowCanvas.getContext('2d');
+  if(shadowContext) {
+    const gradient=shadowContext.createRadialGradient(24,24,1,24,24,24);
+    gradient.addColorStop(0,'rgba(24,35,27,.56)');
+    gradient.addColorStop(.55,'rgba(24,35,27,.22)');
+    gradient.addColorStop(1,'rgba(24,35,27,0)');
+    shadowContext.fillStyle=gradient;
+    shadowContext.fillRect(0,0,48,48);
+    const shadow=new Mesh(new PlaneGeometry(.89,.49),new MeshBasicMaterial({
+      map:new CanvasTexture(shadowCanvas),transparent:true,depthWrite:false,
+    }));
+    shadow.rotation.x=-Math.PI/2;
+    body.add(shadow);
+  }
+  let frame=0,mixer,walk,tail,head,baseTail,baseHead,allowMotion=true;
+  let heading=-.52,target=heading,pace=0,walkUntil=0,reactUntil=0,weight=0,nextPaint;
+
   function paint() {
+    body.rotation.y=heading;
     renderer.render(scene,camera);
+  }
+  function rest() {
+    walk?.stop();
+    weight=0;
+    if(tail) tail.rotation.y=baseTail;
+    if(head) head.rotation.z=baseHead;
+  }
+  function schedule() {
+    if(!frame) frame=requestAnimationFrame(tick);
   }
   function tick(now) {
     frame=0;
-    if(document.hidden||life.signal.aborted) {before=undefined;return;}
-    if(now>=until||reducedMotion()) {
-      if(walk?.isRunning()) {walk.stop();mixer.update(0);}
-      before=undefined;
-      paint();
+    if(document.hidden||life.signal.aborted) {nextPaint=undefined;return;}
+    if(reducedMotion()) {
+      cleanPose();
       return;
     }
-    const dt=before===undefined?0:Math.min(.045,(now-before)/1000);
-    before=now;
-    mixer.update(dt);
-    paint();
-    frame=requestAnimationFrame(tick);
+    if(nextPaint!==undefined&&now-nextPaint<24) {schedule();return;}
+    const dt=nextPaint===undefined?.028:Math.min(.064,(now-nextPaint)/1000);
+    nextPaint=now;
+    const turn=shortestTurn(heading,target);
+    heading+=turn*(1-Math.exp(-11*dt));
+    const moving=now<walkUntil;
+    weight=MathUtils.damp(weight,moving?1:0,moving?13:15,dt);
+    if(walk.isRunning()) {
+      walk.setEffectiveWeight(weight);
+      mixer.update(dt);
+    }
+    const greeting=Math.max(0,Math.min(1,(reactUntil-now)/420));
+    if(!moving&&weight<.025) {
+      rest();
+      if(tail) tail.rotation.y=baseTail+greeting*Math.sin(now/135)*.15;
+      if(head) head.rotation.z=baseHead+greeting*Math.sin(now/330)*.023;
+    }
+    if(moving||weight>=.025||greeting>0||Math.abs(turn)>.006) {
+      paint();
+      schedule();
+    } else {
+      cleanPose();
+    }
+  }
+  function cleanPose() {
+    cancelAnimationFrame(frame);
+    frame=0;
+    nextPaint=undefined;
+    walkUntil=reactUntil=0;
+    heading=target;
+    rest();
+    if(walk) paint();
   }
   function pose(bearing,speed,animate=true) {
-    if(Number.isFinite(bearing)) heading=bearing;
-    pace=animate&&Number.isFinite(speed)?speed:0;
+    if(Number.isFinite(bearing)) target=-MathUtils.degToRad(bearing+90);
+    allowMotion=animate;
+    if(speed!==undefined) pace=animate&&Number.isFinite(speed)?speed:0;
+    if(life.signal.aborted) return;
     if(!walk) return;
-    body.rotation.y=heading===undefined?-.49:-MathUtils.degToRad(heading+90);
-    if(pace>.24&&!reducedMotion()&&!document.hidden) {
-      until=performance.now()+MathUtils.clamp(460+pace*145,500,850);
-      walk.timeScale=MathUtils.clamp(pace,.7,1.85);
-      if(!walk.isRunning()) walk.reset().play();
-      if(!frame) frame=requestAnimationFrame(tick);
-    } else {
-      until=0;
-      walk.stop();
-      mixer.update(0);
+    if(!animate||reducedMotion()||document.hidden) {
+      cleanPose();
+      return;
     }
-    paint();
+    if(speed===undefined) {
+      if(Math.abs(shortestTurn(heading,target))>.006) schedule();
+      return;
+    }
+    const now=performance.now();
+    if(pace>.24) {
+      walkUntil=now+MathUtils.clamp(410+pace*95,470,720);
+      reactUntil=walkUntil+440;
+      walk.timeScale=MathUtils.clamp(.56+pace*.49,.64,1.9);
+      if(!walk.isRunning()) walk.reset().setEffectiveWeight(weight).play();
+      schedule();
+    } else {
+      walkUntil=0;
+      if(weight>0||Math.abs(shortestTurn(heading,target))>.006) schedule();
+    }
   }
-  function destroy() {
+  function destroy(release=true) {
     if(life.signal.aborted) return;
     life.abort();
     cancelAnimationFrame(frame);
     mixer?.stopAllAction();
     freeScene(scene);
     renderer.dispose();
-    renderer.forceContextLoss();
+    if(release) renderer.forceContextLoss();
     canvas.remove();
     delete host.dataset.ready;
   }
@@ -286,11 +351,23 @@ export function mountMokaMarker(host,reducedMotion) {
     body.add(dog);
     mixer=new AnimationMixer(dog);
     walk=mixer.clipAction(clip);
+    tail=dog.getObjectByName('Tail_base');
+    head=dog.getObjectByName('Head');
+    baseTail=tail?.rotation.y;
+    baseHead=head?.rotation.z;
     host.style.setProperty('--dog-ground',ground+'%');
+    heading=target;
+    paint();
     host.append(canvas);
     host.dataset.ready='';
-    pose(heading,pace);
-  }).catch(destroy);
-  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();destroy();},{signal:life.signal});
+    if(pace>.24) pose(undefined,pace,allowMotion);
+    else if(allowMotion&&!reducedMotion()&&!document.hidden) {
+      reactUntil=performance.now()+1_100;
+      schedule();
+    }
+  }).catch(()=>destroy());
+  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();destroy(false);},{signal:life.signal});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) cleanPose();},{signal:life.signal});
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>{if(reducedMotion()) cleanPose();},{signal:life.signal});
   return {pose,destroy};
 }

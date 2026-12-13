@@ -8,6 +8,11 @@ export function dogZoomScale(zoom) {
 }
 const radians=Math.PI/180;
 
+export function shortestTurn(from,to) {
+  const difference=to-from;
+  return Math.atan2(Math.sin(difference),Math.cos(difference));
+}
+
 function direction(from,to) {
   const a=from.lat*radians,b=to.lat*radians,d=(to.lng-from.lng)*radians;
   const y=Math.sin(d)*Math.cos(b);

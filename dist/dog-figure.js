@@ -1,7 +1,8 @@
 import {
-  AmbientLight,DirectionalLight,ExtrudeGeometry,Group,HemisphereLight,Mesh,MeshBasicMaterial,
+  AmbientLight,DirectionalLight,ExtrudeGeometry,Group,HemisphereLight,MathUtils,Mesh,MeshBasicMaterial,
   MeshStandardMaterial,OrthographicCamera,Scene,Shape,SphereGeometry,Vector3,WebGLRenderer,
 } from './vendor/three/three.module.min.js';
+import {shortestTurn} from './map-motion.js?v=92';
 
 const coats={
   sun:['#c6834c','#8f5134','#fff0d6'],
@@ -19,7 +20,7 @@ export function mountDogFigure(container,{color='sun',reducedMotion}={}) {
   if(!context) return;
   const renderer=new WebGLRenderer({canvas,context,alpha:true,antialias:true});
   renderer.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));
-  renderer.setSize(192,192,false);
+  renderer.setSize(160,160,false);
   renderer.setClearColor(0,0);
   const scene=new Scene();
   const camera=new OrthographicCamera(-1.45,1.45,1.45,-1.45,.1,30);
@@ -28,11 +29,11 @@ export function mountDogFigure(container,{color='sun',reducedMotion}={}) {
   camera.updateMatrixWorld();
   const ground=50*(1+new Vector3().project(camera).y);
   container.style.setProperty('--dog-ground',ground+'%');
-  scene.add(new HemisphereLight('#fff8e4','#726b88',1.8),new AmbientLight('#f8ebdd',.18));
-  const sun=new DirectionalLight('#fff3d4',2.25);
+  scene.add(new HemisphereLight('#fff7e2','#857080',1.65),new AmbientLight('#f8ebdd',.15));
+  const sun=new DirectionalLight('#fff3d4',2.35);
   sun.position.set(-4,7,5);
   scene.add(sun);
-  const rim=new DirectionalLight('#c3f5eb',1.15);
+  const rim=new DirectionalLight('#c5f3ed',1.28);
   rim.position.set(3,3,-4);
   scene.add(rim);
 
@@ -46,7 +47,7 @@ export function mountDogFigure(container,{color='sun',reducedMotion}={}) {
   const [main,trim,muzzle]=coats[color]??coats.sun;
   const coat=material(main),ears=material(trim),cream=material(muzzle);
   const nose=material('#332329',.48),eyes=material('#251f2b',.36),glint=material('#fff3df',.25);
-  const collar=material('#27695d',.72),tag=material('#efb04e',.44);
+  const collar=material('#1d6360',.7),tag=material('#efb04e',.4);
   function part(parent,surface,position,scale) {
     const mesh=new Mesh(geometry,surface);
     mesh.position.set(...position);
@@ -84,11 +85,13 @@ export function mountDogFigure(container,{color='sun',reducedMotion}={}) {
   neckerchief.rotation.x=.24;
   neckerchief.scale.set(1.05,1,1);
   head.add(neckerchief);
-  part(neckerchief,tag,[0,-.147,.026],[.052,.052,.014]);
-  const floppy=[];
+  part(neckerchief,tag,[0,-.147,.026],[.06,.06,.02]);
+  part(neckerchief,cream,[0,-.147,.045],[.017,.017,.007]);
+  const floppy=[],eyeParts=[];
   for(const side of [-1,1]) {
-    part(head,eyes,[side*.244,.09,.375],[.087,.098,.073]);
-    part(head,glint,[side*.244-.017,.121,.437],[.023,.025,.013]);
+    const eye=part(head,eyes,[side*.247,.095,.379],[.09,.106,.074]);
+    const sparkle=part(head,glint,[side*.247-.02,.13,.443],[.025,.027,.014]);
+    eyeParts.push({eye,sparkle});
     const ear=joint(head,side*.468,.185,-.005);
     part(ear,ears,[side*.093,-.208,.005],[.171,.339,.188]);
     floppy.push(ear);
@@ -110,63 +113,89 @@ export function mountDogFigure(container,{color='sun',reducedMotion}={}) {
     part(root,shadow,[0,.015,-.03],[scale,.016,scale*1.48]);
   }
 
-  let heading=-.62,target=heading,started=0,until=0,pace=0,frame,lastPaint=0,destroyed=false;
+  let heading=-.62,target=heading,until=0,reactUntil=0,pace=0,strength=0,phase=0,frame,lastPaint,destroyed=false;
   const draw=()=>{
     root.rotation.y=heading;
     renderer.render(scene,camera);
   };
+  function position(step,stride,energy,now) {
+    legs.forEach((leg,index)=>{
+      const direction=index===0||index===3?1:-1;
+      leg.rotation.x=step*stride*direction*.57;
+      leg.position.y=-.23+Math.max(0,step*direction)*stride*.037;
+    });
+    body.position.y=.92+Math.abs(step)*.049*stride;
+    body.rotation.z=Math.sin(phase*.5)*.032*stride;
+    head.rotation.x=-step*.053*stride-energy*.036;
+    head.rotation.z=energy*Math.sin(now/290)*.1;
+    tail.rotation.y=Math.sin(now/121)*Math.max(.39*stride,.22*energy);
+    floppy.forEach((ear,index)=>{
+      const direction=index?1:-1;
+      ear.rotation.z=direction*(.18+.13*Math.abs(step)*stride+.032*energy);
+      ear.rotation.x=Math.sin(phase-.9)*stride*.105;
+    });
+    const blink=energy&&Math.max(0,1-Math.abs(reactUntil-now-330)/74);
+    for(const {eye,sparkle} of eyeParts) {
+      eye.scale.y=.106*(1-.82*blink);
+      sparkle.visible=blink<.5;
+    }
+  }
+  function rest() {
+    if(frame!==undefined) cancelAnimationFrame(frame);
+    frame=undefined;
+    lastPaint=undefined;
+    until=reactUntil=strength=phase=0;
+    heading=target;
+    position(0,0,0,0);
+    draw();
+  }
+  function schedule() {
+    if(frame===undefined) frame=requestAnimationFrame(animate);
+  }
   function animate(now) {
     frame=undefined;
     if(destroyed) return;
-    const delta=target-heading;
-    if(now-lastPaint>=24) {
-      lastPaint=now;
-      heading+=Math.atan2(Math.sin(delta),Math.cos(delta))*.25;
-      const step=Math.sin((now-started)*(7+pace*3.2)/1000);
-      const strength=Math.min(1,Math.max(0,(until-now)/190))*Math.min(1,.4+pace*.46);
-      legs.forEach((leg,index)=>{leg.rotation.x=step*strength*(index===0||index===3 ? .62 : -.62);});
-      body.position.y=.92+Math.abs(step)*.047*strength;
-      head.rotation.x=-step*.053*strength;
-      tail.rotation.y=Math.sin(now/111)*.36*strength;
-      floppy.forEach((ear,index)=>{ear.rotation.z=(index?1:-1)*(.18+.11*Math.abs(step)*strength);});
+    if(reducedMotion?.()||document.hidden) {rest();return;}
+    if(lastPaint!==undefined&&now-lastPaint<24) {schedule();return;}
+    const dt=lastPaint===undefined?.028:Math.min(.064,(now-lastPaint)/1000);
+    lastPaint=now;
+    const turn=shortestTurn(heading,target);
+    const moving=now<until;
+    heading+=turn*(1-Math.exp(-11*dt));
+    strength=MathUtils.damp(strength,moving?Math.min(1,.44+pace*.39):0,moving?13:15,dt);
+    phase+=dt*(6.6+pace*3);
+    const energy=Math.max(0,Math.min(1,(reactUntil-now)/390));
+    if(moving||strength>.02||energy>0||Math.abs(turn)>.006) {
+      position(Math.sin(phase),strength,energy,now);
       draw();
-    }
-    if(now<until||Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)))>.035) {
-      frame=requestAnimationFrame(animate);
+      schedule();
     } else {
-      heading=target;
-      draw();
+      rest();
     }
   }
-  function pose(bearing,speed=0,animateMotion=true) {
+  function pose(bearing,speed,animateMotion=true) {
     if(destroyed) return;
     if(Number.isFinite(bearing)) target=Math.PI-bearing*tau/360;
     if(reducedMotion?.()||!animateMotion||document.hidden) {
-      if(frame!==undefined) cancelAnimationFrame(frame);
-      frame=undefined;
-      started=until=0;
-      heading=target;
-      body.position.y=.92;
-      head.rotation.x=tail.rotation.y=0;
-      legs.forEach(leg=>{leg.rotation.x=0;});
-      draw();
+      rest();
       return;
     }
-    if(speed>0) {
+    if(speed>.24) {
       const now=performance.now();
-      if(now>=until) started=now;
       pace=speed;
-      until=now+1200;
+      until=now+MathUtils.clamp(430+pace*115,500,800);
+      reactUntil=until+430;
+    } else if(speed!==undefined) {
+      until=0;
     }
-    if(frame===undefined&&(speed>0||Math.abs(Math.atan2(Math.sin(target-heading),Math.cos(target-heading)))>.035)) {
-      frame=requestAnimationFrame(animate);
-    }
+    if(speed>.24||strength>0||Math.abs(shortestTurn(heading,target))>.006) schedule();
   }
+  const life=new AbortController();
   function destroy(release=true) {
     if(destroyed) return;
     destroyed=true;
+    life.abort();
     if(frame!==undefined) cancelAnimationFrame(frame);
-    canvas.removeEventListener('webglcontextlost',lost);
     geometry.dispose();
     scarfGeometry.dispose();
     materials.forEach(surface=>surface.dispose());
@@ -176,10 +205,16 @@ export function mountDogFigure(container,{color='sun',reducedMotion}={}) {
     delete container.dataset.ready;
   }
   const lost=()=>destroy(false);
-  floppy.forEach((ear,index)=>{ear.rotation.z=(index?1:-1)*.18;});
-  canvas.addEventListener('webglcontextlost',lost,{once:true});
+  position(0,0,0,0);
+  canvas.addEventListener('webglcontextlost',lost,{signal:life.signal});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) rest();},{signal:life.signal});
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>{if(reducedMotion?.()) rest();},{signal:life.signal});
   draw();
   container.append(canvas);
   container.dataset.ready='';
+  if(!reducedMotion?.()&&!document.hidden) {
+    reactUntil=performance.now()+1_050;
+    schedule();
+  }
   return {pose,destroy};
 }

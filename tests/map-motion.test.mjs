@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {pointDistance} from '../dist/footprint.js';
-import {accuracyArea,dogZoomScale,followCameraOffset,mapPose} from '../dist/map-motion.js';
+import {accuracyArea,dogZoomScale,followCameraOffset,mapPose,shortestTurn} from '../dist/map-motion.js';
 import {classifyFix} from '../dist/gps-session.js';
 
 const start=1_800_000_000_000;
@@ -14,6 +14,12 @@ test('the dog shrinks a little at every zoom step and stays legible at the extre
   assert.ok(dogZoomScale(14)<dogZoomScale(16));
   assert.equal(dogZoomScale(1),.27);
   assert.equal(dogZoomScale(23),1.48);
+});
+
+test('the dog takes the short turn when a bearing crosses north',()=>{
+  const radians=Math.PI/180;
+  assert.ok(Math.abs(shortestTurn(350*radians,6*radians)-16*radians)<1e-10);
+  assert.ok(Math.abs(shortestTurn(6*radians,350*radians)+16*radians)<1e-10);
 });
 
 test('the origin stays still through GPS jitter while the circle contains the latest fix uncertainty',()=>{

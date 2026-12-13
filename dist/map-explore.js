@@ -1,11 +1,11 @@
 import {mountMapDiscovery} from './map-discovery.js?v=76';
-import {createReliefCompanion} from './relief-companion.js?v=48';
-import {accuracyArea} from './map-motion.js?v=48';
+import {createReliefCompanion} from './relief-companion.js?v=92';
+import {accuracyArea} from './map-motion.js?v=92';
 
-import {loadReliefEngine,reliefStyleUrl,styleRelief} from './map-scenery.js?v=48';
+import {loadReliefEngine,reliefStyleUrl,styleRelief} from './map-scenery.js?v=92';
 
-const cameraPitch=55;
-const exploreZoom=15.15;
+const cameraPitch=57;
+const exploreZoom=15.55;
 const emptyCollection=()=>({type:'FeatureCollection',features:[]});
 
 function pinElement(icon,title,kind,action) {
@@ -50,6 +50,7 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
   const north=section.querySelector('[data-explore-north]');
   const centerPosition=section.querySelector('[data-explore-center]');
   const toggle=document.querySelector('[data-explore-toggle]');
+  const viewLabel=toggle.querySelector('[data-explore-view-label]');
   const status=document.querySelector('[data-explore-status]');
   const hint=section.querySelector('[data-explore-hint]');
   const planar=map.getContainer();
@@ -87,6 +88,8 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
     section.hidden=true;
     planar.inert=false;
     section.parentElement.classList.remove('has-explore-map');
+    toggle.removeAttribute('aria-busy');
+    viewLabel.textContent='Vue 3D';
     if(center) map.setView([center.lat,center.lng],Math.min(map.getMaxZoom(),zoom),{animate:false});
     onMode(false);
     message(note);
@@ -186,27 +189,28 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
   map.on('moveend',syncPlanCamera);
 
   async function open() {
+    if(!section.hidden) return;
     const attempt=++generation;
     const handleError=()=>{
       if(attempt!==generation) return;
-      close({keepCenter:false,note:'La vue 3D est indisponible sur cet appareil ou cette connexion. Le plan reste accessible.'});
+      close({keepCenter:false,note:'Vue 3D indisponible. Tu peux continuer sur le plan.'});
     };
     section.hidden=false;
     section.dataset.state='loading';
-    planar.inert=true;
-    section.parentElement.classList.add('has-explore-map');
-    onMode(true);
-    message('Chargement de la vue 3D…');
+    toggle.setAttribute('aria-busy','true');
+    viewLabel.textContent='Annuler la 3D';
+    message('Ouverture du relief…');
     timeout=setTimeout(handleError,14_000);
     try {
       lib=await loadReliefEngine();
       if(attempt!==generation) return;
       const zoom=map.getZoom()-1;
+      const planCenter=map.getCenter();
       const point=position?.point;
       const focus=zoom<exploreZoom&&point&&map.getBounds().contains([point.lat,point.lng]);
-      const {lng,lat}=focus?point:map.getCenter();
+      const {lng,lat}=focus?point:planCenter;
       globe=new lib.Map({container:scene,center:[lng,lat],zoom:Math.max(exploreZoom,zoom),
-        pitch:cameraPitch,bearing:-18,maxPitch:70,maxZoom:18,scrollZoom:false,canvasContextAttributes:{antialias:true}});
+        pitch:cameraPitch,bearing:-22,maxPitch:68,maxZoom:19,scrollZoom:false,canvasContextAttributes:{antialias:true}});
       globe.setStyle(reliefStyleUrl,{transformStyle:styleRelief});
       globe.getCanvas().setAttribute('aria-label','Carte 3D interactive');
       globe.getCanvas().addEventListener('webglcontextlost',handleError,{once:true});
@@ -219,6 +223,11 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
         if(attempt!==generation) return;
         const source=globe.getSource('openmaptiles');
         if(!source || (typeof source.loaded==='function'&&!source.loaded())) {handleError();return;}
+        const latestCenter=map.getCenter();
+        const latestZoom=map.getZoom()-1;
+        if(!latestCenter.equals(planCenter)||latestZoom!==zoom) {
+          globe.jumpTo({center:[latestCenter.lng,latestCenter.lat],zoom:Math.max(exploreZoom,latestZoom)});
+        }
         clearTimeout(timeout);
         globe.addSource('woof-exploration',{type:'geojson',data:emptyCollection()});
         globe.addSource('woof-discovery',{type:'geojson',data:emptyCollection()});
@@ -230,9 +239,11 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
           paint:{'line-color':'#75c6ff','line-width':2,'line-dasharray':[2,2]}});
         globe.addLayer({id:'woof-territories',type:'fill',source:'woof-exploration',filter:['in',['get','kind'],['literal',['zone','friend']]],
           paint:{'fill-color':['get','color'],'fill-opacity':0.26,'fill-outline-color':['get','color']}});
-        globe.addLayer({id:'woof-paths',type:'line',source:'woof-exploration',filter:['==',['get','kind'],'outing'],
-          layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','color'],'line-width':['get','weight']}});
-        for(const [id,color,width] of [['outline','#102f34',9],['path','#ffd082',5]]) {
+        const pathLayer={type:'line',source:'woof-exploration',filter:['==',['get','kind'],'outing'],
+          layout:{'line-cap':'round','line-join':'round'}};
+        globe.addLayer({...pathLayer,id:'woof-paths-edge',paint:{'line-color':'#163b38','line-width':['+',['get','weight'],3],'line-opacity':.82}});
+        globe.addLayer({...pathLayer,id:'woof-paths',paint:{'line-color':['get','color'],'line-width':['get','weight']}});
+        for(const [id,color,width] of [['outline','#183d3d',9],['path','#ffd382',5]]) {
           globe.addLayer({id:'woof-discovery-'+id,type:'line',source:'woof-discovery',
             layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':color,'line-width':width}});
         }
@@ -241,6 +252,11 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
         draw();
         drawCompanion();
         section.dataset.state='ready';
+        planar.inert=true;
+        section.parentElement.classList.add('has-explore-map');
+        toggle.removeAttribute('aria-busy');
+        viewLabel.textContent='Plan 2D';
+        onMode(true);
         message();
         discovery.refresh();
       });
@@ -266,7 +282,7 @@ export function mountMapExplore({map,groups,motionAllowed,playCue,onMode,onOutin
   });
 
   return {
-    close,
+    open,close,
     resize(){globe?.resize();},
     updateCompanion(point,settings) {position={point,...settings};drawCompanion();},
   };

@@ -1,5 +1,7 @@
-import {attachDogFigure} from './companion-map.js?v=54';
-import {dogZoomScale} from './map-motion.js?v=48';
+import {attachDogFigure} from './companion-map.js?v=92';
+import {dogZoomScale,shortestTurn} from './map-motion.js?v=92';
+
+const radians=Math.PI/180;
 
 export function createReliefCompanion(map,leaflet,motionAllowed,figureModel='classic') {
   let marker,figure,key,lastPose,lastBearing,frame;
@@ -11,14 +13,14 @@ export function createReliefCompanion(map,leaflet,motionAllowed,figureModel='cla
     marker=figure=key=lastPose=lastBearing=undefined;
   }
 
-  function orient(point,speed=0,animate=true) {
+  function orient(point,speed,animate=true) {
     const bearing=map.getBearing();
     lastBearing=bearing;
     figure?.update(Number.isFinite(point.heading)?point.heading-bearing:undefined,speed,animate);
   }
 
   function rotate() {
-    if(lastPose&&Math.abs(map.getBearing()-lastBearing)>3) orient(lastPose);
+    if(lastPose&&Math.abs(shortestTurn(lastBearing*radians,map.getBearing()*radians))>2*radians) orient(lastPose);
   }
   function resizeDog() {
     const element=marker?.getElement();
@@ -67,13 +69,14 @@ export function createReliefCompanion(map,leaflet,motionAllowed,figureModel='cla
       let start;
       function move(now) {
         start??=now;
-        const fraction=1-(1-Math.min(1,(now-start)/280))**3;
+        const progress=Math.min(1,(now-start)/460);
+        const fraction=progress*progress*(3-2*progress);
         marker.setLngLat([from.lng+(point.lng-from.lng)*fraction,from.lat+(point.lat-from.lat)*fraction]);
         if(fraction<1) frame=requestAnimationFrame(move);
       }
       frame=requestAnimationFrame(move);
     } else marker.setLngLat(next);
-    orient(point,freshMovement?point.pace:0,animate&&!stale);
+    orient(point,freshMovement?point.pace??0:0,animate&&!stale);
     lastPose=point;
   }
 

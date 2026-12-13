@@ -6,7 +6,7 @@ import {dogCosmetics,dogShopItems,panoramaShopItems,shopItems} from './dog-cosme
 import {markedArea,walkTrophies} from './walk-trophies.js?v=61';
 import {nativeLocation,publicWoofBase} from './native-location.js?v=48';
 import {mountLiveFriends} from './live-friends.js?v=58';
-import {mountMapExplore} from './map-explore.js?v=76';
+import {mountMapExplore} from './map-explore.js?v=92';
 import {mountExploreFullscreen} from './explore-fullscreen.js?v=48';
 import {clearExperiences,experiencesState} from './experience-data.js?v=48';
 import {mountSensoryMap} from './sensory-map.js?v=48';
@@ -33,10 +33,11 @@ import {dogForm as renderDogForm,dogShopPreview,compareDogCards,friendCard,publi
 import {cleanFriend,dogTraits,friendFromHash,friendFromLink,friendLink,makeFriendPortrait} from './dog-friends.js?v=74';
 import {renderHelp, bindHelp} from './help-ui.js?v=86';
 import {bindSupport,supportCityPreferenceKey,supportPage} from './support-ui.js?v=91';
-import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=56';
-import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map-motion.js?v=48';
+import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=92';
+import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map-motion.js?v=92';
 import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=48';
 import {mountWalkReplay} from './walk-replay.js?v=48';
+import {mountWalkRelief} from './walk-relief.js?v=92';
 import {isInstalled,mascotWelcome,requestInstall} from './launch.js?v=83';
 import {createAutomaticRelease,createReleaseCheck,releaseReloadUrl} from './release-update.js?v=89';
 import {mountSeasonalPanorama} from './seasonal-panorama.js?v=73';
@@ -146,7 +147,7 @@ const scheduleAutomaticRelease=releaseCheck?createAutomaticRelease({
 }):()=>false;
 let releaseReloading=false;
 let demoPlayback=false, demoTimer=null;
-let gpsFix=null,gpsSignal='searching',gpsIssue,walkCompanion=null,walkPose,shownPositionStale=false;
+let gpsFix=null,gpsSignal='searching',gpsIssue,walkCompanion=null,walkRelief,walkPose,shownPositionStale=false;
 const plannedKey='woof-planned-outing';
 const shopGoalKey='woof-shop-goal';
 const nextPhotoWalkKey='woof-walk-photos-next';
@@ -492,6 +493,8 @@ function render() {
   document.body.toggleAttribute('data-walk-fullscreen',page==='walk'&&localGps());
   if(page!=='walk') stopDemoPlayback();
   if(activeMap) {
+    walkRelief?.close();
+    walkRelief=undefined;
     cancelTerritory();
     walkCompanion?.destroy();
     activeMap.remove();
@@ -559,7 +562,7 @@ function render() {
   else if(companionHost) {
     const controller=new AbortController();
     walkCompanionScene={host:companionHost,controller};
-    import('./walk-companion.js?v=54').then(({mountWalkCompanion})=>
+    import('./walk-companion.js?v=92').then(({mountWalkCompanion})=>
       mountWalkCompanion(companionHost,controller.signal)).catch(()=>{});
   }
   if(page==='community') void refreshFriendNetwork();
@@ -1353,7 +1356,8 @@ function gpsWalkPage() {
       '<button class="button outline" type="button" data-page="'+tab+'">'+pages[tab]+'</button>').join('')+'</nav></details>';
   return '<section class="walk-panel walk-session gps-walk" data-walk-state="'+walkState()+'" aria-label="Promenade GPS">'+
     '<h2 class="visually-hidden">'+walkTitle()+'</h2><div id="live-walk-map" class="walk-map" aria-label="Carte de la promenade"></div>'+
-    '<p id="walk-map-tiles-status" role="status" hidden></p>'+
+    '<div id="live-walk-relief" data-state="off" inert></div>'+
+    '<p id="walk-map-tiles-status" role="status" hidden></p><p id="walk-relief-status" class="visually-hidden" role="status"></p>'+
     '<section id="walk-gps-waiting" aria-labelledby="walk-gps-waiting-title" hidden>'+
     '<div class="walk-gps-waiting-card">'+
     '<h3 id="walk-gps-waiting-title" role="status">Recherche de ta position…</h3>'+
@@ -1361,7 +1365,9 @@ function gpsWalkPage() {
     '<div class="actions">'+action('walk-gps-retry',deviceGps()?'Réessayer le GPS':'Autoriser ma position','primary')+
       action('walk-gps-help','Aide GPS')+'</div></div></section>'+
     '<div class="gps-walk-top">'+tabs+
-    '<div class="gps-walk-map-actions">'+(pilotCity?'<button class="button outline walk-test-zone" type="button" data-action="test-territory" aria-pressed="'+
+    '<div class="gps-walk-map-actions"><button class="button outline walk-relief-toggle" type="button" data-action="walk-relief"'+
+    ' aria-pressed="false" aria-controls="live-walk-relief" disabled>Relief 3D</button>'+
+    (pilotCity?'<button class="button outline walk-test-zone" type="button" data-action="test-territory" aria-pressed="'+
     Boolean(testTerritory?.walkId===draft.id)+'">Zone test</button>':'')+
     '<button class="button walk-sos" type="button" data-page="sos">SOS</button></div></div>'+
     '<div class="gps-walk-bottom">'+
@@ -1744,6 +1750,8 @@ function oneFix() {
 const fix = p => ({lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy,t:Math.round(p.timestamp)});
 function updateArea(name) {
   $('#area').textContent=name;
+  const demoPrefix='Secteur de démo · ';
+  $('#explore-area').textContent=name.startsWith(demoPrefix)?name.slice(demoPrefix.length)+' · Démo':name;
   $('.map-heading [data-action="city-picker"]')?.setAttribute('aria-label','Choisir une ville. Secteur affiché : '+name);
 }
 function cityView(city) {
@@ -1770,7 +1778,13 @@ function chooseHomeCity(city) {
   homeCity=city;
   try {localStorage.setItem(cityPreferenceKey,JSON.stringify({id:city.id,name:city.name,lat:city.lat,lng:city.lng}));} catch {}
   if(page==='map'&&exploreSection()==='services') directory.setCity(city);
-  else selectCity(city);
+  else {
+    selectCity(city);
+    if(page==='map'&&exploreSection()==='territories') {
+      exploreGpsHidden=true;
+      $('#explore-gps-permission').hidden=true;
+    }
+  }
 }
 async function locateHome() {
   if(homePositionRequest) return homePositionRequest;
@@ -1800,6 +1814,13 @@ function openExploreSection(view) {
   const heading=view==='menu'?$('.explore-menu-title h1'):$('#explore-view-title');
   heading?.focus({preventScroll:true});
 }
+function openExploreMap() {
+  openExploreSection('territories');
+  if(navigator.connection?.saveData) return;
+  requestAnimationFrame(()=>{
+    if(page==='map'&&exploreSection()==='territories') mapExplore.open();
+  });
+}
 function openRefugeDirectory(city) {
   openExploreSection('services');
   mapExplore.close();
@@ -1813,19 +1834,22 @@ function locateExplore() {
   exploreGpsHidden=false;
   panel.hidden=false;
   if(exploreGpsRequest) return exploreGpsRequest;
+  const requestedCity=homeCity;
   if(unlock) unlock.hidden=true;
   status.textContent='Autorise l’accès si ton navigateur te le demande…';
   exploreGpsRequest=oneFix().then(raw=>{
-    if(exploreGpsHidden||page!=='map'||exploreSection()!=='territories') return;
+    if(exploreGpsHidden||homeCity!==requestedCity||page!=='map'||exploreSection()!=='territories') return;
     const position=fix(raw);
     if(!validPosition(position)) throw new Error('Position indisponible.');
-    updateArea('Autour de toi');
+    homeFix=mapPose(undefined,position);
+    updateArea('Ta position');
     map.setView([position.lat,position.lng],16,{animate:false});
+    updateCompanions(false);
     exploreGpsHidden=true;
     panel.hidden=true;
     territories();
   }).catch(error=>{
-    if(exploreGpsHidden||page!=='map'||exploreSection()!=='territories') return;
+    if(exploreGpsHidden||homeCity!==requestedCity||page!=='map'||exploreSection()!=='territories') return;
     const blocked=browserGpsIssue(error.cause)==='denied';
     status.textContent=blocked?'Le navigateur a refusé la demande de localisation.':error.message;
     if(unlock) unlock.hidden=!blocked;
@@ -2095,7 +2119,9 @@ function updateCompanions(animate=true) {
     mapExplore.updateCompanion(point,settings);
   }
   else if(page==='walk') {
-    walkCompanion?.update(draft?point:null,settings);
+    if(!walkRelief?.ready) walkCompanion?.update(draft?point:null,settings);
+    walkRelief?.update(draft,point,settings);
+    syncWalkReliefControls();
   }
   const status=$(page==='map'?'#map-location-status':'#walk-location-status');
   const accuracy=point&&!simulation?companionAccuracyText(point.sensorAccuracy??point.accuracy):'';
@@ -2122,9 +2148,38 @@ function walkCameraViewport(height) {
   const bottom=Math.min(height,($('.gps-walk-bottom')?.getBoundingClientRect().top??mapTop+height)-mapTop);
   return bottom-top>=64?{top,bottom}:{top:0,bottom:height};
 }
+function syncWalkReliefControls() {
+  const toggle=$('[data-action="walk-relief"]');
+  if(!toggle||!walkRelief) return;
+  toggle.disabled=!walkRelief.active&&(!(gpsFix??walkApproximate)||Boolean(pendingTerritory||draft?.ended||savingWalk));
+  toggle.dataset.state=walkRelief.state;
+  toggle.setAttribute('aria-pressed',String(walkRelief.ready));
+}
+function showWalkPlan(view,message) {
+  const plan=activeMap.getContainer();
+  plan.inert=!walkHasLocation&&!walkApproximate;
+  if(view) activeMap.setView(view.center,Math.min(activeMap.getMaxZoom(),view.zoom),{animate:false});
+  updateCompanions(false);
+  $('#walk-relief-status').textContent=message;
+}
+function closeWalkRelief() {
+  if(!walkRelief?.active) return;
+  const focusWasOnRelief=$('#live-walk-relief').contains(document.activeElement);
+  showWalkPlan(walkRelief.close(),'Plan 2D affiché.');
+  if(focusWasOnRelief) $('[data-action="walk-relief"]')?.focus({preventScroll:true});
+}
+function toggleWalkRelief() {
+  if(!walkRelief||pendingTerritory) return;
+  if(walkRelief.active) {closeWalkRelief();return;}
+  if(!(gpsFix??walkApproximate)) return;
+  $('#walk-relief-status').textContent='Chargement du relief 3D. Touche Relief 3D pour annuler.';
+  void walkRelief.open();
+  syncWalkReliefControls();
+}
 function followWalkPosition(force=false) {
   const point=walkPose??last??walkApproximate;
   if(!activeMap||!followWalkCamera||!point||(!force&&mapPositionStale(point)&&!isSimulation(draft))) return;
+  if(walkRelief?.ready) {walkRelief.follow(point,force);return;}
   const position=[point.lat,point.lng];
   if(!localGps()) {
     if(force||!activeMap.getBounds().pad(-.2).contains(position)) activeMap.panTo(position,{animate:false});
@@ -2178,6 +2233,7 @@ function setWalkTileLayer() {
   layer.addTo(activeMap);
 }
 let publishingTerritory=false, nearbyWalkSample;
+let walkTerritoryRequest=0;
 function publicTerritoryRequest(position,mark) {
   const url=new URL('/api/territories/v1/marks',publicWoofBase());
   const headers={};
@@ -2220,15 +2276,19 @@ function drawTestTerritory() {
   if(!walkTerritories||!draft) return;
   const test=testTerritory?.walkId===draft.id?testTerritory:undefined;
   const local=personalTerritories([...(me?.walks??[]),draft]);
-  walkTerritories.update(ownershipOrder(local,sharedWalkMarks,test));
+  const marks=ownershipOrder(local,sharedWalkMarks,test);
+  walkTerritories.update(marks);
+  walkRelief?.setTerritories(marks);
 }
 function refreshWalkTerritories() {
   if(!activeMap||!localGps()||!me?.game||!gpsFix) return;
   const current=activeMap;
-  const {lat,lng}=current.getCenter();
-  if(current.getZoom()<14) return;
+  const {center,zoom}=walkRelief?.view??{center:current.getCenter(),zoom:current.getZoom()};
+  const request=++walkTerritoryRequest;
+  if(zoom<14) return;
+  const {lat,lng}=center;
   void publicTerritoryRequest({lat,lng}).then(result=>{
-    if(activeMap!==current) return;
+    if(activeMap!==current||request!==walkTerritoryRequest) return;
     sharedWalkMarks=result.marks;
     drawTestTerritory();
   }).catch(()=>{});
@@ -2237,6 +2297,7 @@ function beginTerritory() {
   if(pendingTerritory) return;
   if(!localGps()||draft.paused||draft.ended||!activeMap) return;
   if(!gpsFix||Date.now()-gpsFix.t>30_000) throw new Error('Attends une position GPS récente pour placer la zone.');
+  closeWalkRelief();
   const wasFollowing=followWalkCamera;
   setWalkFollow(false);
   const position=[gpsFix.lat,gpsFix.lng];
@@ -2257,6 +2318,7 @@ function beginTerritory() {
   marker.on('move',event=>circle.setLatLng(event.latlng));
   activeMap.on('click',move);
   pendingTerritory={circle,marker,move,wasFollowing,boundary,id:crypto.randomUUID()};
+  syncWalkReliefControls();
   const publish=$('#walk-territory-public');
   publish.checked=false;
   publish.disabled=!me?.game;
@@ -2273,6 +2335,7 @@ function cancelTerritory() {
   boundary.remove();
   marker.remove();
   pendingTerritory=undefined;
+  syncWalkReliefControls();
   const editor=$('#walk-territory-editor');
   if(editor) editor.hidden=true;
 }
@@ -2329,6 +2392,33 @@ function mountWalkMap() {
   activeMap.on('dragstart',()=>setWalkFollow(false));
   walkTrace=createLiveTrack(L.layerGroup().addTo(activeMap),L);
   walkCompanion=createMapCompanion(activeMap,{leaflet:L,figureModel:localGps()?'moka':'classic'});
+  const relief=$('#live-walk-relief');
+  if(relief) {
+    walkRelief=mountWalkRelief(relief,{
+      motionAllowed,
+      planView:()=>({center:activeMap.getCenter(),zoom:activeMap.getZoom()}),
+      viewport:walkCameraViewport,
+      onDrag:()=>setWalkFollow(false),
+      onMoveEnd:refreshWalkTerritories,
+      onReady() {
+        el.inert=true;
+        walkCompanion.clear();
+        syncWalkReliefControls();
+        $('#walk-relief-status').textContent='Relief 3D affiché.';
+        followWalkPosition();
+      },
+      onUnavailable(view,hadFocus) {
+        showWalkPlan(view,'');
+        if(hadFocus) $('[data-action="walk-relief"]')?.focus({preventScroll:true});
+        notice('Relief 3D indisponible. Le plan 2D reste affiché.');
+      },
+    });
+    relief.addEventListener('keydown',event=>{
+      if(event.key!=='Escape'||!walkRelief?.active) return;
+      event.preventDefault();
+      closeWalkRelief();
+    });
+  }
   walkTiles=undefined;
   walkTerritories=territoryMap(activeMap,L);
   sharedWalkMarks=[];
@@ -2339,7 +2429,7 @@ function mountWalkMap() {
     const alignScale=()=>{
       const center=dock.querySelector('[data-action="center-walk-map"]');
       const bottom=el.getBoundingClientRect().bottom-center.getBoundingClientRect().bottom;
-      el.style.setProperty('--walk-scale-bottom',Math.max(3,Math.round(bottom-6))+'px');
+      el.closest('.gps-walk').style.setProperty('--walk-scale-bottom',Math.max(3,Math.round(bottom-6))+'px');
     };
     const observer=new ResizeObserver(alignScale);
     observer.observe(dock);
@@ -2409,7 +2499,7 @@ function showWalkEstimate() {
   if(!activeMap||!walkApproximate||walkHasLocation) return;
   const {lat,lng,accuracy}=walkApproximate;
   activeMap.fitBounds(L.latLng(lat,lng).toBounds(Math.max(1,accuracy)*2),{maxZoom:17,padding:[42,42],animate:false});
-  activeMap.getContainer().inert=false;
+  activeMap.getContainer().inert=Boolean(walkRelief?.ready);
   setWalkTileLayer();
   updateCompanions(false);
   const waiting=$('#walk-gps-waiting');
@@ -2457,7 +2547,7 @@ function addPoint(p,batch=false) {
     if(localGps()&&activeMap&&!walkHasLocation) {
       walkHasLocation=true;
       activeMap.setView([p.lat,p.lng],18,{animate:false});
-      activeMap.getContainer().inert=false;
+      activeMap.getContainer().inert=Boolean(walkRelief?.ready);
       setWalkTileLayer();
     }
   }
@@ -3652,7 +3742,7 @@ const handlers={
     sync();
     openDogForm();
   },
-  'explore-territories':()=>openExploreSection('territories'),
+  'explore-territories':openExploreMap,
   'explore-routes':()=>openExploreSection('routes'),
   'walk-remove-plan':()=>{
     keepPlannedOuting(undefined);
@@ -4024,6 +4114,7 @@ const handlers={
     if(!localGps()||!activeMap||!gpsFix||Date.now()-gpsFix.t>30_000) {
       throw new Error('Attends une position GPS récente pour créer la zone test.');
     }
+    closeWalkRelief();
     testTerritory=testTerritory?.walkId===draft.id?undefined:{
       walkId:draft.id,diameter:walkTerritoryDiameter,at:Date.now(),lat:gpsFix.lat,lng:gpsFix.lng+.45*walkTerritoryDiameter/
         (111_195*Math.max(.01,Math.cos(gpsFix.lat*Math.PI/180))),
@@ -4051,6 +4142,7 @@ const handlers={
     setWalkFollow(true);
     followWalkPosition(true);
   },
+  'walk-relief':toggleWalkRelief,
   'walk-gps-help':openGpsHelp,
   'mascot-replay':()=>mascotWelcome.replay(),
   'walk-gps-retry':async()=>{
