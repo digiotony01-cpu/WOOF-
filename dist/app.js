@@ -36,7 +36,7 @@ import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=56'
 import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map-motion.js?v=48';
 import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=48';
 import {mountWalkReplay} from './walk-replay.js?v=48';
-import {bindInstallCard,isInstalled,mascotWelcome} from './launch.js?v=70';
+import {isInstalled,mascotWelcome,requestInstall} from './launch.js?v=83';
 import {mountSeasonalPanorama} from './seasonal-panorama.js?v=73';
 import {mountDirectory} from './directory.js?v=78';
 import {reportStyles,rewardGain,rewardProgress} from './rewards.js?v=81';
@@ -504,10 +504,7 @@ function render() {
       mountWalkCompanion(companionHost,controller.signal)).catch(()=>{});
   }
   if(page==='community') void refreshFriendNetwork();
-  if(page==='settings') {
-    syncSounds();
-    bindInstallCard($('#install-card'));
-  }
+  if(page==='settings') syncSounds();
   if(page==='album'&&scope) disposePhotos=mountPhotos($('#photos-album'),{scope,album:true,storyForPhoto});
   if(page==='dogs'&&me&&!fullHistory()&&!dogAlbumId()) {
     const dog=me.dogs.find(d=>d.id===selectedDog)||me.dogs[0];
@@ -620,6 +617,25 @@ function syncSounds() {
     $('#sound-volume-value').textContent=level+' %';
   }
 }
+function showInstallGuide() {
+  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||
+    (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const android=/Android/i.test(navigator.userAgent);
+  const steps=ios?[
+    'Ouvre WOOF dans <strong>Safari</strong>.',
+    'Touche <strong>Partager</strong>, puis <strong>Sur l’écran d’accueil</strong>.',
+    'Active <strong>Ouvrir comme app web</strong> si l’option apparaît, puis touche <strong>Ajouter</strong>.',
+  ]:android?[
+    'Ouvre WOOF dans <strong>Chrome</strong>.',
+    'Touche le menu <strong>⋮</strong>, puis <strong>Installer</strong> ou <strong>Ajouter à l’écran d’accueil</strong>.',
+    'Confirme l’ajout.',
+  ]:null;
+  modal('Installer WOOF','<div class="install-guide"><img src="woof-192.png?v=48" width="56" height="56" alt="">'+
+    '<div><p>Ouvre WOOF depuis son logo sur ton écran d’accueil.</p>'+
+    (steps?'<ol>'+steps.map(step=>'<li>'+step+'</li>').join('')+'</ol>':
+      '<p>Ouvre ce lien dans Safari sur ton iPhone ou dans Chrome sur ton Android, puis touche <strong>Installer WOOF</strong>.</p>')+
+    '</div></div>');
+}
 function settingsPage() {
   const sounds=soundAvailable?'<section class="panel sound-settings" aria-labelledby="sound-title"><header class="sound-title">'+
     '<span class="sound-emblem" aria-hidden="true">'+icon('volume-2')+'</span><div><h2 id="sound-title">Sons et ambiance</h2>'+
@@ -637,11 +653,10 @@ function settingsPage() {
     '<div class="sound-channel"><button type="button" class="button outline sound-toggle" data-action="music" aria-label="Musique d’ambiance">'+
     icon('volume-2')+' Musique <span class="sound-state" aria-hidden="true"></span></button>'+
     '<p class="muted">L’ambiance s’efface sous les sons de confirmation et se met en pause quand tu quittes WOOF.</p></div></div></section>':'';
-  const install='<section class="panel install-card" id="install-card" hidden>'+
+  const install='<section class="panel install-card" data-woof-install>'+
     '<img src="woof-192.png?v=48" width="44" height="44" alt=""><div><h2>Sur ton écran d’accueil</h2>'+
     '<p class="muted">Ouvre WOOF comme une application.</p></div>'+
-    '<button type="button" class="button primary" data-install hidden>Installer WOOF</button>'+
-    '<p class="muted install-instructions">Dans le menu du navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p></section>';
+    '<button type="button" class="button primary" data-action="install-help" aria-haspopup="dialog">Installer WOOF</button></section>';
   const backup=hosted?'<section class="panel backup-settings"><h2>Sauvegarde du carnet</h2>'+
     '<p class="muted">Transfère tes chiens, tes balades terminées, tes amis, tes favoris et ta progression vers un autre navigateur. Tu peux inclure tes portraits et tes photos de balade.</p>'+
     '<div class="actions">'+action('transfer-backup','Transférer sur un autre appareil','primary')+
@@ -1201,6 +1216,8 @@ function dailyGoalCard(goal) {
 }
 function walkHome() {
   const dog=me?.dogs.find(item=>item.id===selectedDog)??me?.dogs[0];
+  const install='<button class="button outline walk-install-button" type="button" data-woof-install data-action="install-help" aria-haspopup="dialog">'+
+    '<img src="woof-192.png?v=48" width="22" height="22" alt=""> Installer WOOF</button>';
   const plan=plannedOuting?'<aside class="walk-home-plan" aria-labelledby="walk-home-plan-name"><div><p>Parcours préparé</p>'+
     '<strong id="walk-home-plan-name">'+escape(plannedOuting.name)+'</strong><p>'+escape(plannedOuting.duration)+'</p></div>'+
     '<button class="button outline" type="button" data-action="walk-remove-plan" aria-label="Retirer le parcours préparé">'+icon('x')+'</button></aside>':'';
@@ -1213,7 +1230,8 @@ function walkHome() {
     '<button class="button outline" type="button" data-page="map">'+icon('compass')+' Explorer sans chien</button>'+
     action('demo','Essayer avec Shadow','outline','dog')+'</div>'+
     '<p class="walk-welcome-note">La démo suit un trajet fictif, sans GPS.</p>'+
-    '<button class="button outline" type="button" data-action="walk-camera"'+(me?'':' disabled')+'>'+icon('camera')+' Prendre une photo</button>'+
+    '<div class="walk-home-tools">'+install+
+    '<button class="button outline" type="button" data-action="walk-camera"'+(me?'':' disabled')+'>'+icon('camera')+' Prendre une photo</button></div>'+
     '</div>'+
     (me?.walks.some(walk=>walk.mode===gpsMode)?'<div data-daily-goal="home">'+dailyGoalCard(dailyWalkGoal(me))+'</div>':'')+
     '<div class="walk-home-actions">'+action('walk-backgrounds','Changer le fond','outline','sparkles')+'</div></section>';
@@ -1224,7 +1242,7 @@ function walkHome() {
     '<div class="walk-home-dogs">'+walkDogControls(false)+'</div>'+
     '<div class="walk-home-tools">'+
     '<button class="button outline" type="button" data-action="walk-camera"'+(me?'':' disabled')+'>'+icon('camera')+' Prendre une photo</button>'+
-    action('explore-routes','Idées de balade','outline','route')+'</div></div>'+
+    action('explore-routes','Idées de balade','outline','route')+'</div>'+install+'</div>'+
     '<div data-daily-goal="home">'+dailyGoalCard(me&&dailyWalkGoal(me))+'</div>'+
     '<div class="walk-home-actions">'+action('walk-backgrounds','Changer le fond','outline','sparkles')+'</div></section>';
 }
@@ -3161,7 +3179,7 @@ function renderWalkRecap(walk,{earned=[],missions=[],rewards=null,challengeCompl
   const firstGps=real&&walk.meters>=8&&trackPointCount(walk)>=2&&
     me.walks.filter(item=>item.mode===gpsMode&&item.meters>=8&&trackPointCount(item)>=2).length===1;
   const install=hosted&&rewards&&firstGps&&!isInstalled()?
-    '<aside class="walk-install-prompt"><p>Retrouve WOOF sur ton écran d’accueil.</p>'+
+    '<aside class="walk-install-prompt" data-woof-install><p>Retrouve WOOF sur ton écran d’accueil.</p>'+
     action('install-help','Installer WOOF','outline')+'</aside>':'';
   const gap=real&&walk.backgroundMs>=1000?'<p class="walk-gap-note">Hors suivi pendant '+
     timer(walk.backgroundMs)+' · Cette durée est exclue du temps et de la distance.</p>':'';
@@ -4062,12 +4080,8 @@ const handlers={
     downloadFile('woof-bilan-de-test.json',file);
   },
   'pilot-clear':()=>{clearPilotMeasures();notice('Compteurs de test effacés.');},
-  'install-help':()=>{
-    nav('settings');
-    const card=$('#install-card');
-    const title=card?.querySelector('h2');
-    card?.scrollIntoView({block:'center'});
-    if(title) {title.tabIndex=-1;title.focus({preventScroll:true});}
+  'install-help':async()=>{
+    if(!await requestInstall()) showInstallGuide();
   },
   music:()=>{setMusicEnabled(!musicEnabled());syncSounds();},
   theme:()=>{setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');render();},

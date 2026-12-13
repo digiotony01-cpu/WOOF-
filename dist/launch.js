@@ -49,46 +49,38 @@ window.addEventListener('woof:mascot-return',()=>{
 });
 
 let prompt;
-const standalone = matchMedia('(display-mode: standalone)');
-let installed = Boolean(globalThis.Capacitor?.isNativePlatform?.() || standalone.matches || navigator.standalone === true);
+let installing = false;
+let installed = Boolean(globalThis.Capacitor?.isNativePlatform?.() ||
+  matchMedia('(display-mode: standalone)').matches || navigator.standalone === true);
 export const isInstalled=()=>installed;
 
-function refreshInstallCard() {
-  const card = document.querySelector('#install-card');
-  if (!card) return;
-  card.hidden = installed;
-  card.querySelector('[data-install]').hidden = !prompt;
-  card.querySelector('.install-instructions').hidden = Boolean(prompt);
-}
-window.addEventListener('beforeinstallprompt', event => {
-  event.preventDefault();
-  prompt = event;
-  refreshInstallCard();
-});
-window.addEventListener('appinstalled', () => {
+function markInstalled() {
   installed = true;
   prompt = null;
-  refreshInstallCard();
-});
+  root.setAttribute('data-woof-installed','');
+}
 
-export function bindInstallCard(card) {
-  if (!card) return;
-  const button = card.querySelector('[data-install]');
-  button.addEventListener('click', async () => {
-    const pending = prompt;
-    if (!pending) return;
-    button.disabled = true;
-    try {
-      await pending.prompt();
-      const {outcome} = await pending.userChoice;
-      if (outcome === 'accepted') installed = true;
-    } catch {
-      // The browser's install menu remains available if the prompt expires.
-    } finally {
-      if (prompt === pending) prompt = null;
-      button.disabled = false;
-      refreshInstallCard();
-    }
-  });
-  refreshInstallCard();
+if(installed) markInstalled();
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  if(!installed) prompt = event;
+});
+window.addEventListener('appinstalled',markInstalled);
+
+export async function requestInstall() {
+  if(installed||installing) return true;
+  if(!prompt) return false;
+  const pending = prompt;
+  prompt = null;
+  installing = true;
+  try {
+    await pending.prompt();
+    const {outcome} = await pending.userChoice;
+    if(outcome==='accepted') markInstalled();
+    return true;
+  } catch {
+    return installed;
+  } finally {
+    installing = false;
+  }
 }
