@@ -32,13 +32,13 @@ import {adventureRewardsPanel,dogRewardCollection,panoramaRewardCollection,rende
 import {dogForm as renderDogForm,dogShopPreview,compareDogCards,friendCard,publicDog,renderDogCard,renderDogs,renderFriends} from './dogs-ui.js?v=82';
 import {cleanFriend,dogTraits,friendFromHash,friendFromLink,friendLink,makeFriendPortrait} from './dog-friends.js?v=74';
 import {renderHelp, bindHelp} from './help-ui.js?v=86';
-import {bindSupport,supportPage} from './support-ui.js?v=86';
+import {bindSupport,supportPage} from './support-ui.js?v=89';
 import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=56';
 import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map-motion.js?v=48';
 import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=48';
 import {mountWalkReplay} from './walk-replay.js?v=48';
 import {isInstalled,mascotWelcome,requestInstall} from './launch.js?v=83';
-import {createReleaseCheck,releaseReloadUrl} from './release-update.js?v=87';
+import {createAutomaticRelease,createReleaseCheck,releaseReloadUrl} from './release-update.js?v=89';
 import {mountSeasonalPanorama} from './seasonal-panorama.js?v=73';
 import {mountDirectory} from './directory.js?v=78';
 import {reportStyles,rewardGain,rewardProgress} from './rewards.js?v=81';
@@ -75,7 +75,7 @@ const examples = [
   [46.2127,6.1551,'contested'],[46.2106,6.1537,'other'],[46.2085,6.1524,'other'],
   [46.2061,6.1617,'other'],[46.2082,6.1627,'other'],[46.2017,6.1373,'owned']
 ];
-const pages={'walk-recap':'Récapitulatif de la balade',map:'Explorer',adventures:'Aventures',album:'Album',community:'Amis',walk:'Balade',sos:'SOS et entraide',dogs:'Mon chien',settings:'Paramètres',soutenir:'Soutenir WOOF',experiences:'Expériences','test-3d':'Test 3D',mascotte:'Aperçu de l’accueil'};
+const pages={'walk-recap':'Récapitulatif de la balade',map:'Explorer',adventures:'Aventures',album:'Album',community:'Amis',walk:'Balade',sos:'SOS et entraide',dogs:'Mon chien',settings:'Paramètres',soutenir:'Dons et abonnements',experiences:'Expériences','test-3d':'Test 3D',mascotte:'Aperçu de l’accueil'};
 const icon = name => '<i data-icon="'+name+'" aria-hidden="true"></i>';
 function icons(node=document) {
   for (const el of node.querySelectorAll('i[data-icon]:empty')) {
@@ -138,7 +138,13 @@ let homeDuration='', homeQuiet=false, homeChoice, homePositionRequest;
 let selectedRoute=routeCity(localStorage.getItem('woof-walk-city')).id;
 let selectedDog=null, extraWalkDogs=[], choosingWalkDogs=false, savingWalk=false, currentRecap=null, lastCelebratedMark=null;
 const releaseCheck=hosted&&!globalThis.Capacitor?.isNativePlatform?.()
-  ?createReleaseCheck(document.documentElement.dataset.release,{onChange:renderReleasePrompt}):null;
+  ?createReleaseCheck(document.documentElement.dataset.build??document.documentElement.dataset.release,{onChange:renderReleasePrompt}):null;
+const scheduleAutomaticRelease=releaseCheck?createAutomaticRelease({
+  current:document.documentElement.dataset.build??document.documentElement.dataset.release,state:()=>releaseCheck.state,
+  canApply:automaticReleaseAllowed,reload:reloadRelease,
+  startedFromUpdate:new URLSearchParams(location.search).has('woof-reload'),
+}):()=>false;
+let releaseReloading=false;
 let demoPlayback=false, demoTimer=null;
 let gpsFix=null,gpsSignal='searching',gpsIssue,walkCompanion=null,walkPose,shownPositionStale=false;
 const plannedKey='woof-planned-outing';
@@ -329,14 +335,24 @@ function notice(text,feedback) {
   noticeTimer=setTimeout(()=>container.replaceChildren(),6500);
 }
 const action=(name,label,kind='outline',symbol='')=>'<button class="button '+kind+'" data-action="'+name+'">'+(symbol?icon(symbol):'')+label+'</button>';
+function automaticReleaseAllowed() {
+  return Boolean(me&&!document.hidden&&page==='walk'&&chosenMode===gpsMode&&!draft&&!savingWalk&&!currentRecap&&
+    !choosingWalkDogs&&!$('dialog[open], [data-photo-saving], #live-banner:not([hidden])'));
+}
+function reloadRelease() {
+  if(releaseReloading) return;
+  releaseReloading=true;
+  location.replace(releaseReloadUrl(location.href));
+}
 function renderReleasePrompt() {
   if(!releaseCheck) return;
   const {phase,available}=releaseCheck.state;
   const walkInProgress=Boolean(draft||savingWalk);
+  const scheduled=scheduleAutomaticRelease();
   const banner=$('#release-banner');
-  const message='WOOF '+available+' est disponible.';
+  const message='Une mise à jour de WOOF est disponible.';
   if(banner) {
-    banner.hidden=!available||walkInProgress||['settings','sos','walk-recap'].includes(page);
+    banner.hidden=scheduled||!available||walkInProgress||['settings','sos','walk-recap'].includes(page);
     if(available&&banner.firstElementChild.textContent!==message) banner.firstElementChild.textContent=message;
   }
   const status=$('#release-status');
@@ -359,7 +375,7 @@ async function applyRelease() {
     notice('La connexion est nécessaire pour mettre WOOF à jour.');
     return;
   }
-  if(available&&!draft&&!savingWalk&&!$('dialog[open]')) location.replace(releaseReloadUrl(location.href));
+  if(available&&!draft&&!savingWalk&&!$('dialog[open]')) reloadRelease();
 }
 function sync() {
   $('#account-label').textContent=hosted?'Mon espace':me?.demo?'Démo':me?'Mon compte':'Connexion';
@@ -730,15 +746,13 @@ function settingsPage() {
     (!nativeLocation&&navigator.wakeLock?'<label class="walk-screen-preference"><input type="checkbox" id="prefer-screen-on"'+
       (preferScreenOn?' checked':'')+'><span>Garder l’écran allumé pendant la balade</span></label>':'')+
     '</section>':'';
-  const support=hosted?'<section class="panel"><h2>Soutenir WOOF</h2><div class="actions">'+
-    action('open-support','Voir l’abonnement solidaire','outline','heart-handshake')+'</div></section>':'';
   const release='<section class="panel release-settings"><h2>Version de WOOF</h2>'+
     '<p class="muted settings-release">WOOF '+escape(document.documentElement.dataset.release)+'</p>'+
     (releaseCheck?'<p class="muted" id="release-status" role="status"></p><div class="actions">'+
       '<button class="button outline" id="release-check" type="button" data-action="release-check">Vérifier les mises à jour</button>'+
       '<button class="button primary" id="release-apply" type="button" data-action="release-apply" hidden>Mettre à jour</button></div>':'')+
     '</section>';
-  return sounds+install+release+walkOptions+support+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
+  return sounds+install+release+walkOptions+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
     '</div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les zones de pipi des balades GPS restent privées sur cet appareil.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
@@ -3191,6 +3205,7 @@ function closeRecap(restoreFocus=true) {
   clearRecap();
   box.hidden=true;
   box.replaceChildren();
+  renderReleasePrompt();
   row?.setAttribute('aria-expanded','false');
   if(restoreFocus) requestAnimationFrame(()=>{
     if(box.hidden&&row?.isConnected) row.focus();
@@ -4211,7 +4226,7 @@ function leaveForeground() {
 }
 function returnToForeground() {
   if(document.hidden) return;
-  void releaseCheck?.check();
+  if(!draft&&!savingWalk) void releaseCheck?.check(true);
   if(!localGps()) return;
   if(deviceGps()) {
     if(!draft.paused&&!draft.ended) mountNativeGps();
@@ -4226,6 +4241,15 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pagehide',leaveForeground);
 window.addEventListener('pageshow',returnToForeground);
+if(releaseCheck) {
+  for(const name of ['pointerdown','keydown','scroll']) {
+    document.addEventListener(name,scheduleAutomaticRelease,{passive:true});
+  }
+  document.addEventListener('close',renderReleasePrompt,true);
+  setInterval(()=>{
+    if(!document.hidden&&!draft&&!savingWalk) void releaseCheck.check();
+  },60_000);
+}
 function loadGpsDraft(snapshot) {
   stopWatch();
   gpsSignal='searching';
@@ -4502,6 +4526,7 @@ api('me').catch(error=>{
     drawRoute();
   }
   sync();
+  if(!document.hidden&&!draft) void releaseCheck?.check();
 }).catch(error=>{
   if(error.message!=='Connexion requise.') notice(error.message);
 }).finally(openIncomingWalkLink);

@@ -328,7 +328,7 @@ select{padding-inline-end:31px}
   .mobile-nav-label{display:inline}
   .brand-mobile strong{font-size:36px}
   .brand-mobile strong span{color:var(--forest)}
-  .rail nav{margin:0 auto;width:min(100%,600px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .rail nav{margin:0 auto;width:min(100%,600px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
   .rail nav button{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:0 2px;font-size:clamp(11px,3vw,13px);min-height:53px;text-align:center;color:var(--muted);border-radius:13px}
   .rail nav button[aria-current=page]{color:var(--forest);background:var(--soft);font-weight:800}
   .rail nav button[aria-current=page]::before{display:none}

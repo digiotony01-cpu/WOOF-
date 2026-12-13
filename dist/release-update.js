@@ -5,16 +5,23 @@ export function releaseReloadUrl(href,now=Date.now()) {
 }
 
 export async function publishedRelease() {
-  const requestUrl=releaseReloadUrl(new URL('/',location.href));
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),6000);
   try {
-    const result=await fetch(requestUrl,{cache:'no-store',signal:controller.signal});
+    const options={cache:'no-store',signal:controller.signal};
+    const versionResult=await fetch(releaseReloadUrl(new URL('/release.json',location.href)),options);
+    if(versionResult.ok) {
+      const release=await versionResult.json();
+      if(/^\d+\.\d+\.\d+$/.test(release.version??'')&&/^[a-f0-9]{16}$/.test(release.build??'')) return release;
+      throw new Error('Version illisible.');
+    }
+    if(versionResult.status!==404) throw new Error('Version indisponible.');
+    const result=await fetch(releaseReloadUrl(new URL('/',location.href)),options);
     if(!result.ok) throw new Error('Version indisponible.');
     const html=await result.text();
-    const release=html.match(/<html\b[^>]*\bdata-release="(\d+\.\d+\.\d+)"/i)?.[1];
-    if(!release) throw new Error('Version illisible.');
-    return release;
+    const version=html.match(/<html\b[^>]*\bdata-release="(\d+\.\d+\.\d+)"/i)?.[1];
+    if(!version) throw new Error('Version illisible.');
+    return {version,build:version};
   } finally {
     clearTimeout(timeout);
   }
@@ -33,10 +40,39 @@ export function createReleaseCheck(current,{load=publishedRelease,onChange=()=>{
     if(!force&&now()-lastCheck<interval) return Promise.resolve(state);
     lastCheck=now();
     pending=Promise.resolve().then(load).then(release=>{
-      show(release===current?'current':'available',release===current?null:release);
+      show(release.build===current?'current':'available',release.build===current?null:release);
     },()=>show('unavailable')).then(()=>state).finally(()=>{pending=null;});
     show('checking');
     return pending;
   }
   return {check,get state(){return state;}};
+}
+
+export function createAutomaticRelease({current,state,canApply,reload,storage=()=>sessionStorage,startedFromUpdate=false}) {
+  const attemptKey='woof:automatic-release';
+  const retryAfter=5*60_000;
+  let timer,reloading=false;
+  function alreadyTried(target) {
+    try {
+      const previous=JSON.parse(storage().getItem(attemptKey)??'null');
+      return previous?.from===current&&previous.to===target&&Date.now()-previous.at<retryAfter;
+    } catch {return startedFromUpdate;}
+  }
+  function ready() {
+    const {phase,available}=state();
+    const target=available?.build;
+    return !reloading&&phase==='available'&&target&&canApply()&&!alreadyTried(target)?target:null;
+  }
+  return function schedule() {
+    clearTimeout(timer);
+    const target=ready();
+    if(!target) return false;
+    timer=setTimeout(()=>{
+      if(ready()!==target) return;
+      reloading=true;
+      try {storage().setItem(attemptKey,JSON.stringify({from:current,to:target,at:Date.now()}));} catch {}
+      reload();
+    },900);
+    return true;
+  };
 }

@@ -1,4 +1,5 @@
-import {cp,mkdir,readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {cp,mkdir,readFile,readdir,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -25,6 +26,25 @@ const bundle=[live,outings,experiences,sos,territories,friends,solidarity,billin
   .replace(/^import .*;$/gm,'')
   .replace(/^export \{.*\};$/gm,'')
   .replace(/^export (?!default)/gm,'')).join('\n');
+const client=resolve(dist,'client');
+const files=(await readdir(client,{recursive:true,withFileTypes:true})).filter(file=>file.isFile())
+  .map(file=>resolve(file.parentPath,file.name)).sort();
+const revision=createHash('sha256').update(bundle);
+for(const file of files) {
+  revision.update(file.slice(client.length)).update('\0').update(await readFile(file));
+}
+const build=revision.digest('hex').slice(0,16);
+const html=await readFile(resolve(client,'index.html'),'utf8');
+const version=html.match(/\bdata-release="(\d+\.\d+\.\d+)"/)?.[1];
+if(!version) throw new Error('Version WOOF introuvable dans dist/index.html.');
+for(const file of files.filter(file=>!file.startsWith(resolve(client,'vendor')+'/')&&/\.(?:html|css|js|webmanifest)$/.test(file))) {
+  const original=await readFile(file,'utf8');
+  let content=original.replace(/(\.(?:css|js|png|jpe?g|webp|mp3|webmanifest|json|svg|woff2)\?v=\d+)\b/g,'$1&rev='+build);
+  if(file===resolve(client,'index.html')) content=content.replace('data-release="'+version+'"','data-release="'+version+'" data-build="'+build+'"');
+  if(file===resolve(client,'sw.js')) content=content.replace('woof-demo-shell-'+version,'woof-demo-shell-'+version+'-'+build);
+  if(content!==original) await writeFile(file,content);
+}
+await writeFile(resolve(client,'release.json'),JSON.stringify({version,build})+'\n');
 await writeFile(resolve(dist,'server/index.js'),bundle);
 await writeFile(resolve(dist,'server/wrangler.json'),JSON.stringify({
   name:'woof',main:'index.js',compatibility_date:'2026-03-01',

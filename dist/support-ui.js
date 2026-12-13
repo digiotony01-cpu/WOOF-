@@ -27,11 +27,17 @@ export function supportPage(isNative=false) {
         <p data-solidarity-preview hidden>WOOF reversera la part de cet abonnement à ce refuge à chaque mensualité payée.</p>
         <div class="actions">
           <button type="submit" class="button primary" disabled>S’abonner · ${supportMoney(woofMonthlyCents)}</button>
-          <a class="button outline" data-solidarity-direct hidden target="_blank" rel="noopener noreferrer">Donner directement au refuge</a>
         </div>
         <p data-solidarity-status role="status">${isNative?'Ouvre la version web de WOOF pour voir les options de paiement.':'Vérification des paiements…'}</p>
       </form>
       <a class="solidarity-portal" data-solidarity-portal hidden target="_blank" rel="noopener noreferrer">Gérer ou résilier mon abonnement</a>
+    </section>
+    <section class="panel solidarity-tip" aria-labelledby="direct-donation-heading">
+      <h2 id="direct-donation-heading">Faire un don à un refuge</h2>
+      <p>Choisis un refuge pour lui faire un don via son formulaire officiel.</p>
+      <ul class="solidarity-refuges">
+        ${woofShelters.map(refuge=>`<li><a class="button outline" href="${refuge.donation}" target="_blank" rel="noopener noreferrer">${refuge.name}</a></li>`).join('')}
+      </ul>
     </section>
     <section class="panel solidarity-tip" aria-labelledby="solidarity-tip-heading">
       <div><h2 id="solidarity-tip-heading">Un coup de pouce à WOOF</h2>
@@ -49,7 +55,6 @@ export function bindSupport(root,{isNative=false}={}) {
   const select=form.elements.refuge;
   const button=form.querySelector('button');
   const status=form.querySelector('[data-solidarity-status]');
-  const direct=form.querySelector('[data-solidarity-direct]');
   const preview=form.querySelector('[data-solidarity-preview]');
   const portal=root.querySelector('[data-solidarity-portal]');
   const tip=root.querySelector('[data-solidarity-tip]');
@@ -57,10 +62,7 @@ export function bindSupport(root,{isNative=false}={}) {
   let subscription=false,busy=false,attempt;
   const refresh=()=>{
     const refuge=woofShelter(select.value);
-    direct.hidden=!refuge;
     preview.hidden=!refuge;
-    if(refuge) direct.href=refuge.donation;
-    else direct.removeAttribute('href');
     button.disabled=busy||!subscription||!refuge;
   };
   select.addEventListener('change',()=>{
