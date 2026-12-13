@@ -1,12 +1,12 @@
-const cacheName='woof-demo-shell-0.93.0';
+const cacheName='woof-demo-shell-0.94.0';
 const shell=[
   '/menu-art/trophies.webp','/menu-art/challenges.webp','/menu-art/shop.webp','/menu-art/experiences.webp','/menu-art/map.webp','/menu-art/services.webp','/menu-art/buddies.webp','/menu-art/find.webp',
   "/woof-panorama.webp","/friend-network.js?v=72","/icons/woof-nose.svg",
   "/daily-adventures.js?v=67","/daily-adventures.js?v=80","/territory-map.js?v=62","/icons/brush.svg","/icons/share.svg","/challenge-art/waiting.webp","/challenge-art/ready.webp","/challenge-art/claimed.webp",
   '/dog-decor/highlands.webp','/dog-decor/dawn.webp','/dog-decor/forest.webp','/dog-decor/night.webp','/dog-decor/paws.webp','/dog-decor/stars.webp',
   '/dog-cosmetics.js?v=74','/walk-trophies.js?v=61','/trophies/distance.webp','/trophies/outing.webp','/trophies/rhythm.webp','/trophies/night.webp','/trophies/territory.webp','/trophies/friends.webp','/trophies/memories.webp',
-  '/','/app.js?v=93','/walk-park-open.webp','/walk-forest.webp','/walk-coast.webp','/walk-snow.webp','/walk-city.webp','/models/moka.webp','/demo.js?v=93','/vendor/h3.js','/places.js?v=62','/style.css?v=92',
-  '/outings.js?v=48','/outings.js?v=79','/outing-panel.js?v=48','/outings.css?v=79','/walk.css?v=93','/share-walk.js?v=75','/share-studio.js?v=75','/story-map.js?v=75',
+  '/','/app.js?v=94','/walk-park-open.webp','/walk-forest.webp','/walk-coast.webp','/walk-snow.webp','/walk-city.webp','/models/moka.webp','/demo.js?v=93','/vendor/h3.js','/places.js?v=62','/style.css?v=94',
+  '/outings.js?v=48','/outings.js?v=79','/outing-panel.js?v=48','/outings.css?v=79','/walk.css?v=94','/share-walk.js?v=75','/share-studio.js?v=75','/story-map.js?v=75',
   '/woof-story-cover.webp?v=48','/woof-feed-cover.webp?v=48','/walk-replay.js?v=48',
   '/traced-outings.js?v=48','/footprint.js?v=48','/gps-session.js?v=48','/gps-session.js?v=77','/native-location.js?v=48','/data/outings/index.json?v=48',
   '/route-guide.js?v=48','/route-guide.js?v=93','/gpx.js?v=48','/gps-week.js?v=48','/field-challenges.js?v=48','/pilot.js?v=48',
@@ -15,7 +15,7 @@ const shell=[
   '/experiences-ui.js?v=48','/experience-data.js?v=48','/experience-cards.js?v=48','/sensory-map.js?v=48',
   '/relay-ui.js?v=48','/refuge-walks.js?v=48','/experiences.css?v=48',
   '/backup.js?v=74','/backup-photos.js?v=48','/walk-history.js?v=48','/favorites.js?v=48',
-  '/adventure-ui.js?v=81','/adventures.js?v=48','/adventures.css?v=92','/rewards.js?v=74','/rewards.js?v=81','/play-feedback.css?v=48',
+  '/adventure-ui.js?v=94','/adventures.js?v=48','/adventures.css?v=92','/rewards.js?v=74','/rewards.js?v=81','/play-feedback.css?v=48',
   '/dogs-ui.js?v=82','/dog-friends.js?v=74','/dogs.css?v=90','/help-ui.js?v=86','/sos-alerts.js?v=48','/help.css?v=90',
   '/support-ui.js?v=91','/support.css?v=91','/solidarity.js?v=91',
   '/photos.css?v=48','/photo-store.js?v=48','/photo-ui.js?v=65','/photo-camera.js?v=48','/icons/camera.svg',

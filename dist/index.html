@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-mode="hosted" data-release="0.93.0">
+<html lang="fr" data-mode="hosted" data-release="0.94.0">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3f5ef"><meta name="description" content="WOOF, la carte et le carnet de vos aventures avec votre chien.">
@@ -16,7 +16,7 @@
 })();
 </script>
 <link rel="icon" href="woof-192.png?v=48"><link rel="apple-touch-icon" href="woof-192.png?v=48"><link rel="manifest" href="manifest.webmanifest?v=48">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=92"><link rel="stylesheet" href="outings.css?v=79"><link rel="stylesheet" href="walk.css?v=93">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=94"><link rel="stylesheet" href="outings.css?v=79"><link rel="stylesheet" href="walk.css?v=94">
 <link rel="stylesheet" href="adventures.css?v=92"><link rel="stylesheet" href="play-feedback.css?v=48"><link rel="stylesheet" href="dogs.css?v=90"><link rel="stylesheet" href="help.css?v=90"><link rel="stylesheet" href="map.css?v=92">
 <link rel="stylesheet" href="photos.css?v=48"><link rel="stylesheet" href="experience.css?v=90">
 <link rel="stylesheet" href="launch.css?v=90"><link rel="stylesheet" href="directory.css?v=78">
@@ -93,7 +93,7 @@
           return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
         };
       }
-      await import('./app.js?v=93'+(retryStamp?'&woof-reload='+encodeURIComponent(retryStamp):''));
+      await import('./app.js?v=94'+(retryStamp?'&woof-reload='+encodeURIComponent(retryStamp):''));
     } catch(error) {
       console.error('Démarrage WOOF',error);
       showRecovery(error instanceof TypeError&&/fetch|import|MIME/i.test(error.message)?'FICHIERS':'APP');
@@ -151,7 +151,6 @@
       <button class="desktop-help" data-page="sos"><i data-icon="heart-handshake" aria-hidden="true"></i><span>Entraide</span></button>
       <button data-page="dogs"><i data-icon="dog" aria-hidden="true"></i><span>Mon chien</span></button>
       <button data-page="community"><i data-icon="users-round" aria-hidden="true"></i><span>Amis</span></button>
-      <button data-page="soutenir"><i data-icon="heart-handshake" aria-hidden="true"></i><span class="desktop-nav-label">Dons et abonnements</span><span class="mobile-nav-label">Soutenir</span></button>
     </nav>
     <div class="rail-bottom">
       <button class="rail-settings" data-page="settings"><i data-icon="settings" aria-hidden="true"></i><span>Paramètres</span></button>
@@ -160,16 +159,14 @@
   <main id="content">
     <header class="top">
       <button class="brand brand-mobile" data-page="map" aria-label="WOOF, explorer la carte"><img src="woof-192.png?v=48" alt="" width="35" height="35"><strong>woof<span>.</span></strong></button>
-      <div class="top-actions"><button class="icon-button sound-toggle" data-action="sounds" aria-label="Sons de WOOF" aria-pressed="false" title="Sons coupés" hidden><span class="sound-glyph-on"><i data-icon="volume-2" aria-hidden="true"></i></span><span class="sound-glyph-off"><i data-icon="volume-x" aria-hidden="true"></i></span></button><button class="icon-button mobile-help" data-page="sos" aria-label="SOS et entraide"><span aria-hidden="true">SOS</span></button><button class="icon-button mobile-settings" data-page="settings" aria-label="Paramètres"><i data-icon="settings" aria-hidden="true"></i></button><button class="account" data-action="account" aria-label="Mon espace"><i data-icon="user-round" aria-hidden="true"></i><span id="account-label">Mon espace</span></button></div>
+      <div class="top-actions">
+        <button class="icon-button mobile-help" data-page="sos" aria-label="SOS et entraide"><span aria-hidden="true">SOS</span></button>
+        <button class="icon-button top-support" data-page="soutenir" aria-label="Dons et abonnements" title="Dons et abonnements"><i data-icon="heart-paw" aria-hidden="true"></i></button>
+        <button class="icon-button top-background" data-action="walk-backgrounds" aria-label="Changer le fond" title="Changer le fond" aria-haspopup="dialog"><i data-icon="brush" aria-hidden="true"></i></button>
+        <button class="icon-button mobile-settings" data-page="settings" aria-label="Paramètres"><i data-icon="settings" aria-hidden="true"></i></button>
+        <button class="account" data-action="account" aria-label="Mon espace"><i data-icon="user-round" aria-hidden="true"></i><span id="account-label">Mon espace</span></button>
+      </div>
     </header>
-    <div class="woof-home-shortcuts" role="group" aria-label="Raccourcis de l’accueil">
-      <button class="button bright" type="button" data-action="open-support">
-        <i data-icon="heart-handshake" aria-hidden="true"></i> <span>Dons et abonnements</span>
-      </button>
-      <button class="button outline" type="button" data-action="open-sound-controls" aria-haspopup="dialog" hidden>
-        <i data-icon="volume-2" aria-hidden="true"></i> <span>Son et musique</span>
-      </button>
-    </div>
     <aside id="release-banner" class="live-banner release-banner" aria-label="Mise à jour de WOOF" hidden>
       <p role="status"></p>
       <button class="button outline" type="button" data-action="release-apply">Mettre à jour</button>
@@ -187,8 +184,8 @@
           <span><strong>Explorer la carte</strong><small>Repère les chemins et les territoires en 3D.</small></span>
           <span class="explore-scene-arrow" aria-hidden="true"><i data-icon="compass"></i></span>
         </button>
-        <button class="adventure-menu-entry" type="button" data-action="explore-routes"><span class="menu-art explore-route-icon" aria-hidden="true"><i data-icon="route"></i></span><span><strong>Idées de balade</strong><small>Des parcours de 15 minutes à 2 heures.</small></span><b aria-hidden="true">›</b></button>
         <button class="adventure-menu-entry" type="button" data-action="explore-services"><img class="menu-art" alt="" src="menu-art/services.webp"><span><strong>Lieux utiles</strong><small>Refuges, vétérinaires et services près de toi.</small></span><b aria-hidden="true">›</b></button>
+        <button class="adventure-menu-entry" type="button" data-page="soutenir"><span class="menu-art explore-support-icon" aria-hidden="true"><i data-icon="heart-paw"></i></span><span><strong>Soutenir</strong><small>Dons et abonnements.</small></span><b aria-hidden="true">›</b></button>
       </nav>
       <div class="explore-inner-head">
         <button class="button outline" type="button" data-action="explore-back" aria-label="Retour à Explorer"><span aria-hidden="true">‹</span> Retour</button>

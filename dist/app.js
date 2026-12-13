@@ -28,7 +28,7 @@ import {cleanWalkTitle,filterWalkHistory,historyPeriods,walkTitleLimit} from './
 import {createLiveTrack,followRoute,plannedRouteColor,plannedRouteWaypoints,prepareRoute,reusableRoutes,splitTrack} from './route-guide.js?v=93';
 import {averageWalkSpeed,canShareData,duoReport,renderReport,formatWalkDistance as km,progressReport,walkReport} from './share-walk.js?v=75';
 import {getAdventureProgress,getExpeditionProgress} from './adventures.js?v=48';
-import {adventureRewardsPanel,dogRewardCollection,panoramaRewardCollection,renderAdventurePage,renderAdventureDetail,renderGpsWeek,rewardCollection,trophyGallery,updateAdventureCard} from './adventure-ui.js?v=81';
+import {adventureRewardsPanel,dogRewardCollection,panoramaRewardCollection,renderAdventurePage,renderAdventureDetail,renderGpsWeek,rewardCollection,trophyGallery,updateAdventureCard} from './adventure-ui.js?v=94';
 import {dogForm as renderDogForm,dogShopPreview,compareDogCards,friendCard,publicDog,renderDogCard,renderDogs,renderFriends} from './dogs-ui.js?v=82';
 import {cleanFriend,dogTraits,friendFromHash,friendFromLink,friendLink,makeFriendPortrait} from './dog-friends.js?v=74';
 import {renderHelp, bindHelp} from './help-ui.js?v=86';
@@ -54,7 +54,7 @@ const $ = selector => document.querySelector(selector);
 const L = window.L;
 const appleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent)||
   (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const installLabel=appleMobile?'Ajouter WOOF':'Installer WOOF';
+const installLabel='Ajouter WOOF sur mon téléphone';
 const defaultCity = cityPresets[0];
 const pilotCity=new URLSearchParams(location.search).get('pilote')==='paris'?
   cityPresets.find(city=>city.id==='75056'):undefined;
@@ -669,8 +669,6 @@ function guest(message) {
   return '<section class="panel"><p>'+message+'</p><div class="actions">'+(hosted?'':action('account','Connexion','outline'))+action('demo','Essayer la démo','primary')+'</div></section>';
 }
 function syncSounds() {
-  const shortcut=$('.woof-home-shortcuts [data-action="open-sound-controls"]');
-  if(shortcut) shortcut.hidden=!soundAvailable;
   for(const button of document.querySelectorAll('[data-action="sounds"]')) {
     button.hidden=!soundAvailable;
     button.setAttribute('aria-pressed',String(soundsEnabled()));
@@ -1060,10 +1058,10 @@ function adventurePage() {
       '<button class="adventure-menu-entry" type="button" data-action="adventure-section" data-id="'+id+'"><img class="menu-art" alt="" src="menu-art/'+id+'.webp">'+
       '<span><strong>'+label+'</strong><small>'+description+'</small></span><b aria-hidden="true">›</b></button>').join('')+'</nav>'+rewardOverview();
   const back='<button class="button outline adventure-back" type="button" data-action="adventure-back"><span aria-hidden="true">←</span> Retour à Aventures</button>';
-  if(section==='trophies') return back+rewardOverview(true)+trophyGallery(walkTrophies(me),me?.rewards?.awards);
+  if(section==='trophies') return back+trophyGallery(walkTrophies(me),me?.rewards?.awards);
   if(section==='shop') {
     const rewards=rewardProgress(me?.rewards);
-    return back+rewardOverview()+dogRewardCollection(rewards)+panoramaRewardCollection(rewards)+rewardCollection(rewards);
+    return back+dogRewardCollection(rewards)+panoramaRewardCollection(rewards)+rewardCollection(rewards);
   }
   if(section==='experiences') return back+refugeWalks();
   shownChallengeDate=new Date().toDateString();
@@ -1095,8 +1093,8 @@ function adventurePage() {
 function trackedShopGoal() {
   try {return localStorage.getItem(shopGoalKey);} catch {return null;}
 }
-function rewardOverview(showAll=false) {
-  return adventureRewardsPanel(rewardProgress(me?.rewards),trackedShopGoal(),{showAll});
+function rewardOverview() {
+  return adventureRewardsPanel(rewardProgress(me?.rewards));
 }
 function openAdventureSection(section) {
   const hash='#adventures'+(section?'/'+section:'');
@@ -1317,41 +1315,20 @@ function dailyGoalCard(goal) {
       '<button class="button primary" type="button" data-action="adventure-claim" data-id="'+goal.key+'">Récupérer mes '+goal.points+' points</button>':
       goal.claimed?action('adventure-home','Mes récompenses','outline'):action('gps-week','Voir mes défis','outline'))+'</section>';
 }
-function lastWalkLink() {
-  const walk=me?.walks.find(item=>item.mode===gpsMode);
-  if(!walk) return '';
-  const details=[walk.title||walk.routeName,km(walk.meters),timer(walk.elapsed??walk.ended-walk.started)].filter(Boolean);
-  return '<a class="walk-last-link" href="#walk-recap/'+encodeURIComponent(walk.id)+'">'+
-    '<span class="walk-last-icon">'+icon('camera')+'</span><span class="walk-last-copy"><strong>Dernière balade</strong><small>'+
-    escape(details.join(' · '))+'</small></span>'+
-    '<i data-icon="chevron-down" class="walk-last-arrow" aria-hidden="true"></i></a>';
-}
 function walkHome() {
   const dog=me?.dogs.find(item=>item.id===selectedDog)??me?.dogs[0];
-  const install='<button class="button outline walk-install-button" type="button" data-woof-install data-action="install-help" aria-haspopup="dialog">'+
-    '<img src="woof-192.png?v=48" width="22" height="22" alt=""> '+installLabel+'</button>';
+  const install=isInstalled()?'':'<div class="walk-home-actions"><button class="button outline walk-install-button" type="button" data-woof-install data-action="install-help" aria-haspopup="dialog">'+
+    '<img src="woof-192.png?v=48" width="22" height="22" alt=""> '+installLabel+'</button></div>';
   const plan=plannedOuting?'<aside class="walk-home-plan" aria-labelledby="walk-home-plan-name"><div><p>Parcours préparé</p>'+
     '<strong id="walk-home-plan-name">'+escape(plannedOuting.name)+'</strong><p>'+escape(plannedOuting.duration)+'</p></div>'+
     '<button class="button outline" type="button" data-action="walk-remove-plan" aria-label="Retirer le parcours préparé">'+icon('x')+'</button></aside>':'';
-  const tools='<div class="walk-home-actions">'+install+action('walk-backgrounds','Changer le fond','outline','sparkles')+'</div>';
-  const camera='<button class="button outline" type="button" data-action="walk-camera"'+(me?'':' disabled')+'>'+icon('camera')+' Prendre une photo</button>';
   const startButton='<button class="walk-start-button" type="button" data-action="start"'+
     (plan?' aria-describedby="walk-home-plan-name"':'')+'>'+icon(plan?'route':'dog-paw')+
     '<span>'+(plan?'Lancer ce parcours':'Lancer la promenade')+'</span></button>';
-  const latest=lastWalkLink();
-  const welcome=!dog&&!latest&&!plan;
-  const photo=welcome?'<div class="walk-hero-scene"><img src="woof-run-mobile-900.webp?v=48" '+
-    'srcset="woof-run-mobile-480.webp?v=48 480w, woof-run-mobile-900.webp?v=48 900w" sizes="(max-width: 690px) calc(100vw - 26px), 580px" alt="" width="900" height="675"></div>':'';
-  const heading=welcome?'<header class="walk-welcome-heading"><h1 id="walk-home-title">Bienvenue dans WOOF</h1>'+
-    '<p>Pars en balade, avec ou sans chien.</p></header>':'<h1 id="walk-home-title">Ta prochaine balade</h1>';
-  const dogChoices=dog?'<div class="walk-home-dogs">'+walkDogControls(false)+'</div>':'';
-  const welcomeChoices=dog?'':'<div class="walk-welcome-choices">'+action('add-local-dog','Ajouter mon chien','outline','dog')+
-    action('demo','Essayer la démo','outline','footprints')+'</div>';
-  const quickTools='<div class="walk-home-tools">'+camera+action('explore-routes','Idées de balade','outline','route')+'</div>';
-  const goal=dog||latest?'<div data-daily-goal="home">'+dailyGoalCard(dailyWalkGoal(me))+'</div>':'';
-  return '<section class="walk-panel walk-home'+(welcome?' walk-first-visit':'')+'" aria-labelledby="walk-home-title">'+
-    '<div class="walk-home-controls">'+photo+'<div class="walk-hero-body">'+heading+plan+dogChoices+startButton+welcomeChoices+
-    '</div></div>'+quickTools+goal+latest+tools+'</section>';
+  const dogChoices=dog?'<div class="walk-home-dogs">'+walkDogControls(false)+'</div>':
+    '<div class="walk-welcome-choices">'+action('add-local-dog','Ajouter mon chien','outline','dog')+'</div>';
+  return '<section class="walk-panel walk-home" aria-label="Lancer la promenade">'+
+    '<div class="walk-home-controls"><div class="walk-hero-body">'+plan+startButton+dogChoices+'</div></div>'+install+'</section>';
 }
 function mascotPreviewPage() {
   return '<section class="panel mascot-preview"><div class="mascot-welcome" data-mascot-welcome></div>'+
@@ -3790,7 +3767,6 @@ const handlers={
     openDogForm();
   },
   'explore-territories':openExploreMap,
-  'explore-routes':()=>openExploreSection('routes'),
   'walk-remove-plan':()=>{
     keepPlannedOuting(undefined);
     render();
@@ -4317,12 +4293,6 @@ const handlers={
     downloadFile('woof-bilan-de-test.json',file);
   },
   'pilot-clear':()=>{clearPilotMeasures();notice('Compteurs de test effacés.');},
-  'open-support':()=>nav('soutenir'),
-  'open-sound-controls':()=>{
-    if(!soundAvailable) return;
-    modal('Son et musique',renderSoundControls('sound-volume-quick'));
-    syncSounds();
-  },
   'release-check':()=>releaseCheck?.check(true),
   'release-apply':applyRelease,
   'install-help':async()=>{

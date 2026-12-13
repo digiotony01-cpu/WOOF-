@@ -1,6 +1,6 @@
 import {dogCosmetics,panoramaShopItems} from './dog-cosmetics.js?v=74';
 import {gpsWeekGoal} from './gps-week.js?v=48';
-import {adventureMilestones,missionPoints,nextAdventureMilestone,reportStyles,rewardTarget} from './rewards.js?v=81';
+import {missionPoints,reportStyles} from './rewards.js?v=81';
 
 const art = {
   'first-walk': {icon:'footprints',tone:'blue'},
@@ -67,35 +67,12 @@ function weeklyCard(mission,index,showReward) {
 function shopPrice(value) {
   return points.format(value)+' pts d’aventure';
 }
-const pointAmount=value=>points.format(value)+' point'+(value===1?'':'s');
 
-function milestoneCard(total,showAll) {
-  const {previous,next,level}=nextAdventureMilestone(total);
-  const label=level?'Grand Sentier · niveau '+level:pointAmount(next);
-  return '<div class="reward-journey-card reward-milestone"><p>Prochain palier</p><h3>'+label+'</h3>'+
-    '<p>Encore '+pointAmount(next-total)+' à gagner.</p>'+
-    '<progress value="'+(total-previous)+'" max="'+(next-previous)+'" aria-label="Progression vers le prochain palier"></progress>'+
-    '<p class="reward-progress-text">'+points.format(total)+' / '+points.format(next)+' points cumulés</p>'+
-    (showAll?'<details><summary>Tous les paliers</summary><ol class="reward-milestone-list">'+
-      adventureMilestones.map(threshold=>'<li'+(threshold<=total?' data-reached':'')+'>'+
-      '<strong>'+points.format(threshold)+' pts</strong><span>'+(threshold<=total?'Atteint':'À venir')+'</span></li>').join('')+
-      '</ol><p>Après 3 500 points, le Grand Sentier avance par paliers de 500 points.</p></details>':
-      '<button type="button" class="button outline" data-action="trophies">Voir les paliers</button>')+'</div>';
-}
-
-export function adventureRewardsPanel(rewards,preferredId,{showAll=false}={}) {
-  const {points:total,balance}=rewards;
-  const target=rewardTarget(rewards,preferredId);
+export function adventureRewardsPanel({points:total,balance}) {
   return '<section class="reward-journey" aria-labelledby="reward-journey-title">'+
     '<h2 id="reward-journey-title">Tes points d’aventure</h2>'+
     '<dl><div><dt>Points cumulés</dt><dd>'+points.format(total)+'</dd></div>'+
-    '<div><dt>Disponibles en boutique</dt><dd>'+points.format(balance)+'</dd></div></dl>'+
-    '<div class="reward-journey-grid">'+milestoneCard(total,showAll)+
-    (target?'<div class="reward-journey-card reward-target"><p>'+(target.tracked?'Objectif boutique':'À découvrir en boutique')+'</p>'+
-      '<h3>'+esc(target.item.label)+'</h3><p>'+(target.missing?'Il te manque '+pointAmount(target.missing)+'.':'Ton solde permet cet achat.')+'</p>'+
-      '<progress value="'+Math.min(balance,target.item.points)+'" max="'+target.item.points+'" aria-label="Progression vers l’objectif boutique"></progress>'+
-      '<button type="button" class="button outline" data-action="shop-preview" data-id="'+target.item.id+'">Voir la récompense</button></div>':'')+
-    '</div></section>';
+    '<div><dt>Disponibles en boutique</dt><dd>'+points.format(balance)+'</dd></div></dl></section>';
 }
 
 function shopItemStatus(item,{balance,owned}) {
