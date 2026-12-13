@@ -78,6 +78,15 @@
   font-weight:750;
 }
 .launch-skip:focus-visible {outline-color:var(--lime);}
+.release-banner {
+  position:relative;
+  z-index:2;
+  color:var(--ink);
+  background:var(--soft);
+}
+.release-banner .button {background:var(--panel);}
+.release-settings .actions {margin-top:10px;}
+.release-settings [role="status"]:empty {display:none;}
 .install-card {
   display:grid;
   grid-template-columns:auto minmax(0,1fr) auto;

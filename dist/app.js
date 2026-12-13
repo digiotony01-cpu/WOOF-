@@ -38,6 +38,7 @@ import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map
 import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=48';
 import {mountWalkReplay} from './walk-replay.js?v=48';
 import {isInstalled,mascotWelcome,requestInstall} from './launch.js?v=83';
+import {createReleaseCheck,releaseReloadUrl} from './release-update.js?v=87';
 import {mountSeasonalPanorama} from './seasonal-panorama.js?v=73';
 import {mountDirectory} from './directory.js?v=78';
 import {reportStyles,rewardGain,rewardProgress} from './rewards.js?v=81';
@@ -136,6 +137,8 @@ let localOutingOrigin=null,homeFix=null;
 let homeDuration='', homeQuiet=false, homeChoice, homePositionRequest;
 let selectedRoute=routeCity(localStorage.getItem('woof-walk-city')).id;
 let selectedDog=null, extraWalkDogs=[], choosingWalkDogs=false, savingWalk=false, currentRecap=null, lastCelebratedMark=null;
+const releaseCheck=hosted&&!globalThis.Capacitor?.isNativePlatform?.()
+  ?createReleaseCheck(document.documentElement.dataset.release,{onChange:renderReleasePrompt}):null;
 let demoPlayback=false, demoTimer=null;
 let gpsFix=null,gpsSignal='searching',gpsIssue,walkCompanion=null,walkPose,shownPositionStale=false;
 const plannedKey='woof-planned-outing';
@@ -326,6 +329,38 @@ function notice(text,feedback) {
   noticeTimer=setTimeout(()=>container.replaceChildren(),6500);
 }
 const action=(name,label,kind='outline',symbol='')=>'<button class="button '+kind+'" data-action="'+name+'">'+(symbol?icon(symbol):'')+label+'</button>';
+function renderReleasePrompt() {
+  if(!releaseCheck) return;
+  const {phase,available}=releaseCheck.state;
+  const walkInProgress=Boolean(draft||savingWalk);
+  const banner=$('#release-banner');
+  const message='WOOF '+available+' est disponible.';
+  if(banner) {
+    banner.hidden=!available||walkInProgress||['settings','sos','walk-recap'].includes(page);
+    if(available&&banner.firstElementChild.textContent!==message) banner.firstElementChild.textContent=message;
+  }
+  const status=$('#release-status');
+  if(!status) return;
+  const statuses={
+    checking:'Vérification en cours…',
+    current:'WOOF est à jour.',
+    unavailable:'Vérification indisponible. Réessaie avec une connexion.',
+    available:walkInProgress?'Termine et sauvegarde ta balade pour mettre WOOF à jour.':message,
+  };
+  status.textContent=statuses[phase]??'';
+  $('#release-check').disabled=phase==='checking';
+  $('#release-apply').hidden=!available;
+  $('#release-apply').disabled=phase==='checking'||walkInProgress;
+}
+async function applyRelease() {
+  if(!releaseCheck?.state.available||draft||savingWalk||$('dialog[open]')) return;
+  const {phase,available}=await releaseCheck.check(true);
+  if(phase==='unavailable') {
+    notice('La connexion est nécessaire pour mettre WOOF à jour.');
+    return;
+  }
+  if(available&&!draft&&!savingWalk&&!$('dialog[open]')) location.replace(releaseReloadUrl(location.href));
+}
 function sync() {
   $('#account-label').textContent=hosted?'Mon espace':me?.demo?'Démo':me?'Mon compte':'Connexion';
   $('#walk-count').textContent=me?.adventureStats?.walkCount??me?.walks.length??0;
@@ -399,6 +434,7 @@ let disposePhotos, mountedWalkPhotos, disposeRecap, disposeHelp, disposeSupport,
 let walkCompanionScene;
 function render() {
   restorePanorama();
+  renderReleasePrompt();
   const showCompanion=page==='test-3d';
   if(!showCompanion) {
     walkCompanionScene?.controller.abort();
@@ -511,7 +547,10 @@ function render() {
       mountWalkCompanion(companionHost,controller.signal)).catch(()=>{});
   }
   if(page==='community') void refreshFriendNetwork();
-  if(page==='settings') syncSounds();
+  if(page==='settings') {
+    syncSounds();
+    renderReleasePrompt();
+  }
   if(page==='album'&&scope) disposePhotos=mountPhotos($('#photos-album'),{scope,album:true,storyForPhoto});
   if(page==='dogs'&&me&&!fullHistory()&&!dogAlbumId()) {
     const dog=me.dogs.find(d=>d.id===selectedDog)||me.dogs[0];
@@ -689,9 +728,15 @@ function settingsPage() {
     '</section>':'';
   const support=hosted?'<section class="panel"><h2>Soutenir WOOF</h2><div class="actions">'+
     action('open-support','Voir l’abonnement solidaire','outline','heart-handshake')+'</div></section>':'';
-  return sounds+install+walkOptions+support+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
+  const release='<section class="panel release-settings"><h2>Version de WOOF</h2>'+
+    '<p class="muted settings-release">WOOF '+escape(document.documentElement.dataset.release)+'</p>'+
+    (releaseCheck?'<p class="muted" id="release-status" role="status"></p><div class="actions">'+
+      '<button class="button outline" id="release-check" type="button" data-action="release-check">Vérifier les mises à jour</button>'+
+      '<button class="button primary" id="release-apply" type="button" data-action="release-apply" hidden>Mettre à jour</button></div>':'')+
+    '</section>';
+  return sounds+install+release+walkOptions+support+trust+'<section class="panel"><h2>Apparence</h2><div class="actions">'+
     action('theme',document.documentElement.dataset.theme==='dark'?'Passer en mode clair':'Passer en mode sombre','outline','moon')+
-    '<p class="muted settings-release">WOOF '+escape(document.documentElement.dataset.release)+'</p></div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
+    '</div></section>'+backup+(me?'<section class="panel"><h2>Jeu et confidentialité</h2><p class="muted">'+
     (hosted?'Les trajets GPS sont conservés dans ce navigateur. Les zones de pipi des balades GPS restent privées sur cet appareil.':me.demo?'Compte de démonstration isolé.':'Les traces GPS restent privées. Le jeu partage des cellules approximatives et des scores, sans nom de chien ni heure de passage.')+
     '</p><div class="actions">'+action('game',me.game?'Désactiver le jeu territorial':'Activer le jeu territorial','outline','hexagon')+
     (!me.demo?action('zone',me.hasPrivateZone?'Modifier ma zone privée':'Définir ma zone privée','outline','shield'):'')+
@@ -4096,6 +4141,8 @@ const handlers={
   },
   'pilot-clear':()=>{clearPilotMeasures();notice('Compteurs de test effacés.');},
   'open-support':()=>nav('soutenir'),
+  'release-check':()=>releaseCheck?.check(true),
+  'release-apply':applyRelease,
   'install-help':async()=>{
     if(!await requestInstall()) showInstallGuide();
   },
@@ -4154,7 +4201,9 @@ function leaveForeground() {
   suspendGps('GPS suspendu jusqu’au retour à l’écran.',false,'background');
 }
 function returnToForeground() {
-  if(document.hidden||!localGps()) return;
+  if(document.hidden) return;
+  void releaseCheck?.check();
+  if(!localGps()) return;
   if(deviceGps()) {
     if(!draft.paused&&!draft.ended) mountNativeGps();
     updateWalkControls();
