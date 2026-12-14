@@ -50,6 +50,16 @@ test('confirmed movement turns the dog, with no stride across interruptions',()=
   assert.equal(gap.gap,true);
 });
 
+test('a much sharper fix can correct the anchor without animating a false walk',()=>{
+  const rough={...fix,accuracy:20};
+  const old=mapPose(undefined,rough);
+  const precise={...fix,lat:fix.lat+.00012,t:start+4_000};
+  const pose=mapPose(old,precise);
+  assert.equal(pose.lat,precise.lat);
+  assert.equal(pose.accuracy,precise.accuracy);
+  assert.equal(pose.pace,0);
+});
+
 test('the camera ignores small movement and centers in the visible area above controls',()=>{
   const size={x:390,y:780}, viewport={top:70,bottom:590};
   assert.equal(followCameraOffset(size,{x:205,y:331},viewport),null);

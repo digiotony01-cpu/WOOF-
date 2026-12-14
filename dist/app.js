@@ -34,7 +34,7 @@ import {cleanFriend,dogTraits,friendFromHash,friendFromLink,friendLink,makeFrien
 import {renderHelp, bindHelp} from './help-ui.js?v=86';
 import {bindSupport,supportCityPreferenceKey,supportPage} from './support-ui.js?v=91';
 import {createMapCompanion,companionAccuracyText} from './companion-map.js?v=93';
-import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map-motion.js?v=92';
+import {followCameraOffset,locationFreshness,mapPose,walkCameraBias} from './map-motion.js?v=95';
 import {motionAllowed,musicEnabled,playCue,reveal,setMusicEnabled,setSoundsEnabled,setSoundsVolume,soundAvailable,soundsEnabled,soundsVolume} from './feedback.js?v=48';
 import {mountWalkReplay} from './walk-replay.js?v=48';
 import {mountWalkRelief} from './walk-relief.js?v=93';
@@ -45,7 +45,7 @@ import {mountDirectory} from './directory.js?v=78';
 import {reportStyles,rewardGain,rewardProgress} from './rewards.js?v=81';
 import {footprintStatus,minSpacingMeters,minWalkMeters,pointDistance as meters,territoryDiameters,trackPointCount,validPosition} from './footprint.js?v=48';
 import {gpsWeekGoal,gpsWeekProgress} from './gps-week.js?v=48';
-import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=77';
+import {canAutoResumeGps,classifyFix,gpsMode,isSimulatedWalk,pauseGps,recoverGps,simulationMode,walkElapsed} from './gps-session.js?v=95';
 import {renderSosAlerts,mountSosAlerts,openSosReport} from './sos-alerts.js?v=48';
 const hosted = document.documentElement.dataset.mode === 'hosted';
 const {demoApi,localProfileKey} = hosted ? await import('./demo.js?v=93') : {};
@@ -164,7 +164,7 @@ let chosenMode=gpsMode, plannedOuting=hosted?readPlannedOuting():undefined, chec
 const checkpointInterval=4000;
 let walkTiles,walkTerritories,pendingTerritory,testTerritory,walkApproximate,walkHasLocation;
 let guidePlan, guideGeometry, guideHint, followWalkCamera=true;
-let keepScreenOn=false, screenLock, screenRequest, gpsResumeTask, nativeTimer, nativeReadTask;
+let keepScreenOn=false, screenLock, screenRequest, screenHoldFailed=false, gpsResumeTask, nativeTimer, nativeReadTask;
 const screenPreferenceKey='woof-screen-hold';
 let preferScreenOn=localStorage.getItem(screenPreferenceKey)==='yes';
 const recorderId=hosted?id():undefined;
@@ -754,7 +754,7 @@ function settingsPage() {
   const pilotTools=hosted?'<section class="panel"><h2>Aider à tester WOOF</h2><p class="muted">Consulte ou exporte les compteurs de test conservés sur cet appareil.</p>'+
     '<div class="actions">'+action('pilot-export','Télécharger mon bilan de test')+
     action('pilot-clear','Effacer les compteurs de test')+'</div></section>':'';
-  const walkOptions=hosted&&!nativeLocation&&navigator.wakeLock?'<section class="panel"><h2>Options de promenade</h2>'+
+  const walkOptions=hosted&&!nativeLocation&&canKeepScreenLit()?'<section class="panel"><h2>Options de promenade</h2>'+
     '<label class="walk-screen-preference"><input type="checkbox" id="prefer-screen-on"'+
     (preferScreenOn?' checked':'')+'><span>Garder l’écran allumé pendant la balade</span></label></section>':'';
   const version=escape(document.documentElement.dataset.release);
@@ -1335,6 +1335,13 @@ function mascotPreviewPage() {
     '<div class="actions">'+(motionAllowed()?action('mascot-replay','Rejouer les retrouvailles','primary'):'')+
     '<a class="button outline" href="./#walk">Revenir à Balade</a></div></section>';
 }
+function walkScreenControls() {
+  if(deviceGps()) return '';
+  return '<div class="gps-screen-tools" data-walk-screen>'+
+    (canKeepScreenLit()?'<button type="button" class="button outline" data-action="wake-screen" aria-pressed="'+keepScreenOn+
+      '" aria-describedby="wake-status">Écran allumé</button>':'')+
+    '<p id="wake-status" role="status">Le GPS se met en pause au verrouillage.</p></div>';
+}
 function gpsWalkPage() {
   const tabs='<details class="gps-walk-tabs"><summary>Onglets</summary><nav aria-label="Changer d’onglet pendant la promenade">'+
     ['settings','map','adventures','dogs','community','album'].map(tab=>
@@ -1365,7 +1372,9 @@ function gpsWalkPage() {
     action('confirm-territory','Valider la zone','primary')+action('cancel-territory','Annuler')+'</div></div>'+
     '<div class="gps-walk-console"><div class="gps-walk-metrics"><div class="walk-signal compact-signal"><span class="walk-signal-dot" aria-hidden="true"></span>'+
     '<p id="gps-status" role="status"></p><span id="gps-accuracy" class="walk-signal-accuracy" hidden></span></div><span><strong id="clock"></strong><small>Durée</small></span>'+
-    '<span><strong id="meters"></strong><small>Distance</small></span></div>'+walkDock()+'</div></div></section>';
+    '<span><strong id="meters"></strong><small>Distance</small></span></div>'+
+    '<p id="walk-interruption" class="gps-walk-interruption" role="status" hidden></p>'+
+    walkScreenControls()+walkDock()+'</div></div></section>';
 }
 function walkPage() {
   if(localGps()) return gpsWalkPage();
@@ -1711,10 +1720,14 @@ function openGpsHelp() {
     unavailable:'Vérifie que la localisation est activée sur ton appareil. Si elle est déjà active, essaie dans un endroit dégagé.',
     timeout:'Le téléphone cherche encore ta position. Garde WOOF à l’écran et essaie dans un endroit dégagé.',
   }[gpsIssue]??(gpsSignal==='weak'?
-    'Le signal est encore trop imprécis. Garde WOOF à l’écran et essaie dans un endroit dégagé. Active la position précise si ton téléphone propose cette option.':
+    'Essaie dans un endroit dégagé et attends une position plus fiable avant de partir.':
     'Si ton téléphone te demande une autorisation, choisis « Autoriser » ou « Pendant l’utilisation ».');
-  modal('Localisation de la balade','<p>WOOF utilise le GPS pour placer ton chien, dessiner le trajet et calculer la distance.</p>'+
-    '<p>'+escape(reason)+'</p><div class="actions walk-confirm-actions">'+
+  const precise=appleMobile?
+    'Sur iPhone, ouvre Réglages → Confidentialité et sécurité → Service de localisation, puis active « Position exacte » pour WOOF ou le navigateur utilisé.':
+    'Vérifie que la position précise est autorisée pour WOOF ou pour le navigateur utilisé.';
+  const screen=deviceGps()?'':'<p>Sur le web, le suivi se met en pause lorsque l’écran est verrouillé. '+
+    (canKeepScreenLit()?'Touche « Écran allumé » sur la carte pour limiter la mise en veille.':'Garde WOOF ouvert à l’écran pendant la balade.')+'</p>';
+  modal('Localisation de la balade','<p>'+escape(reason)+'</p><p>'+escape(precise)+'</p>'+screen+'<div class="actions walk-confirm-actions">'+
     (gpsIssue?action('walk-gps-retry',deviceGps()?'Réessayer le GPS':'Autoriser ma position','primary'):'')+
     action('close','Fermer')+'</div>');
 }
@@ -1725,15 +1738,18 @@ function openGpsBrowserHelp() {
     '<p>Si le réglage du site est introuvable, ouvre cette même adresse directement dans Safari ou dans un autre navigateur.</p>'+
     '<label>Adresse à copier<input dir="ltr" readonly value="'+escape(location.href)+'"></label>');
 }
-function oneFix() {
+function oneFix(options=gpsOptions) {
   if(!navigator.geolocation) return Promise.reject(new Error('Ouvre WOOF dans ton navigateur pour utiliser la localisation.'));
   return new Promise((resolve,reject)=>{
     const fail=error=>reject(new Error(gpsError(error),{cause:error}));
-    try {navigator.geolocation.getCurrentPosition(resolve,fail,gpsOptions);}
+    try {navigator.geolocation.getCurrentPosition(resolve,fail,options);}
     catch(error) {fail(error);}
   });
 }
 const fix = p => ({lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy,t:Math.round(p.timestamp)});
+function locationZoom(accuracy,maxZoom=18) {
+  return Number.isFinite(accuracy)?Math.max(10,Math.min(maxZoom,Math.floor(23-Math.log2(Math.max(8,accuracy))))):15;
+}
 function updateArea(name) {
   $('#area').textContent=name;
   const demoPrefix='Secteur de démo · ';
@@ -1782,8 +1798,7 @@ async function locateHome() {
     homeFix=mapPose(undefined,position);
     localOutingOrigin={name:'Ta position',lat:position.lat,lng:position.lng};
     updateArea('Ta position');
-    const zoom=Number.isFinite(position.accuracy)?Math.max(10,Math.min(18,Math.floor(23-Math.log2(Math.max(8,position.accuracy))))):15;
-    map.setView([position.lat,position.lng],zoom,{animate:false});
+    map.setView([position.lat,position.lng],locationZoom(position.accuracy),{animate:false});
     updateCompanions(false);
     directory.setCity(localOutingOrigin);
     outingPanel.cityChanged();
@@ -1821,21 +1836,33 @@ function locateExplore() {
   panel.hidden=false;
   if(exploreGpsRequest) return exploreGpsRequest;
   const requestedCity=homeCity;
+  const isCurrent=()=>!exploreGpsHidden&&homeCity===requestedCity&&page==='map'&&exploreSection()==='territories'&&!document.hidden;
   if(unlock) unlock.hidden=true;
   status.textContent='Autorise l’accès si ton navigateur te le demande…';
-  exploreGpsRequest=oneFix().then(raw=>{
-    if(exploreGpsHidden||homeCity!==requestedCity||page!=='map'||exploreSection()!=='territories') return;
-    const position=fix(raw);
-    if(!validPosition(position)) throw new Error('Position indisponible.');
+  function centerPosition(position) {
     homeFix=mapPose(undefined,position);
     updateArea('Ta position');
-    map.setView([position.lat,position.lng],16,{animate:false});
+    const precision=companionAccuracyText(position.accuracy);
+    if(position.accuracy>10&&precision) $('#explore-area').textContent='Ta position · '+precision;
+    map.setView([position.lat,position.lng],locationZoom(position.accuracy,16),{animate:false});
     updateCompanions(false);
+    territories();
+  }
+  exploreGpsRequest=oneFix().then(async raw=>{
+    if(!isCurrent()) return;
+    const position=fix(raw);
+    if(!validPosition(position)) throw new Error('Position indisponible.');
+    centerPosition(position);
+    if(position.accuracy>20&&!draft) {
+      status.textContent='Position estimée. Recherche d’un signal plus précis…';
+      const refined=await oneFix({...gpsOptions,timeout:6000}).then(fix).catch(()=>null);
+      if(!isCurrent()) return;
+      if(validPosition(refined)&&refined.t>=position.t&&refined.accuracy>=0&&refined.accuracy<position.accuracy) centerPosition(refined);
+    }
     exploreGpsHidden=true;
     panel.hidden=true;
-    territories();
   }).catch(error=>{
-    if(exploreGpsHidden||homeCity!==requestedCity||page!=='map'||exploreSection()!=='territories') return;
+    if(!isCurrent()) return;
     const blocked=browserGpsIssue(error.cause)==='denied';
     status.textContent=blocked?'Le navigateur a refusé la demande de localisation.':error.message;
     if(unlock) unlock.hidden=!blocked;
@@ -2088,7 +2115,7 @@ function simulatedStart() {
   return point?{lat:point[0],lng:point[1]}:null;
 }
 function mapPositionStale(point) {
-  return Boolean(point&&((draft&&(draft.paused||draft.ended))||Date.now()-point.t>locationFreshness));
+  return Boolean(point&&((draft&&(draft.paused||draft.ended||gpsFix&&gpsSignal==='weak'))||Date.now()-point.t>locationFreshness));
 }
 function updateCompanions(animate=true) {
   const live=draft?(walkPose??gpsFix??(page==='walk'&&localGps()?walkApproximate:undefined)):(homeFix??gpsFix);
@@ -2112,7 +2139,7 @@ function updateCompanions(animate=true) {
     syncWalkReliefControls();
   }
   const status=$(page==='map'?'#map-location-status':'#walk-location-status');
-  const accuracy=point&&!simulation?companionAccuracyText(point.sensorAccuracy??point.accuracy):'';
+  const accuracy=point&&!simulation?companionAccuracyText(point.accuracy):'';
   const gps=accuracy?(stale?'Dernière position connue · GPS ':'Position estimée · GPS ')+accuracy:'Précision GPS indisponible';
   const label=point?(simulation?(preview?'Aperçu simulé · départ':'Position simulée'):gps):'';
   if(status) {
@@ -2275,7 +2302,7 @@ function noteWooferNearby(point,updated,session) {
   }
 }
 function nearbyMark(point) {
-  return validPosition(point)&&gpsFix&&Date.now()-gpsFix.t<=30_000&&meters(point,gpsFix)<=maxMarkDistance;
+  return validPosition(point)&&gpsSignal==='tracking'&&gpsFix&&Date.now()-gpsFix.t<=locationFreshness&&meters(point,gpsFix)<=maxMarkDistance;
 }
 function drawTestTerritory() {
   if(!walkTerritories||!draft) return;
@@ -2301,7 +2328,9 @@ function refreshWalkTerritories() {
 function beginTerritory() {
   if(pendingTerritory) return;
   if(!localGps()||draft.paused||draft.ended||!activeMap) return;
-  if(!gpsFix||Date.now()-gpsFix.t>30_000) throw new Error('Attends une position GPS récente pour placer la zone.');
+  if(gpsSignal!=='tracking'||!gpsFix||Date.now()-gpsFix.t>locationFreshness) {
+    throw new Error('Attends que le signal GPS soit revenu pour placer la zone.');
+  }
   closeWalkRelief();
   const wasFollowing=followWalkCamera;
   setWalkFollow(false);
@@ -2535,11 +2564,13 @@ function addPoint(p,batch=false) {
   if(result.kind==='ignore') return;
   if(!demo) gpsIssue=undefined;
   if(result.kind==='weak') {
-    if(localGps()&&gpsFix&&p.t-gpsFix.t<locationFreshness&&gpsSignal==='tracking') return;
     acceptWalkEstimate(p);
     gpsSignal='weak';
     draft.status=walkApproximate?'Position approximative · Recherche d’un GPS plus précis.':'Précision GPS faible. En attente d’une meilleure position.';
-    updateRouteGuide(p);
+    if(draft.routePlan) {
+      guideHint={phase:'weak'};
+      if(draft.routeGuide) draft.routeGuide.away=0;
+    }
     if(!batch) tick();
     return;
   }
@@ -2600,7 +2631,7 @@ function stopWatch() {
 }
 function refreshBrowserGps(now=Date.now()) {
   if(!localGps()||deviceGps()||watch===null||draft.paused||draft.ended||savingWalk||document.hidden||
-    now<nextGpsProbe||gpsFix&&now-gpsFix.t<locationFreshness) return;
+    now<nextGpsProbe||gpsSignal==='tracking'&&gpsFix&&now-gpsFix.t<locationFreshness) return;
   nextGpsProbe=now+gpsProbeInterval;
   const generation=watchGeneration;
   navigator.geolocation.getCurrentPosition(raw=>{
@@ -2642,12 +2673,11 @@ function watchGPS() {
   }
   if(localGps()) {
     checkpointTimer=setInterval(checkpointGps,12_000);
-    refreshBrowserGps();
+    nextGpsProbe=Date.now()+gpsProbeInterval;
     navigator.geolocation.getCurrentPosition(raw=>{
       if(generation!==watchGeneration||!draft||draft.paused||draft.ended||gpsFix) return;
       const point=fix(raw);
-      if(point.t>=draft.started&&point.accuracy<=50) addPoint(point);
-      else if(acceptWalkEstimate(point)) {
+      if(acceptWalkEstimate(point)) {
         gpsIssue=undefined;
         gpsSignal='weak';
         draft.status='Position approximative · Recherche d’un GPS plus précis.';
@@ -2747,30 +2777,60 @@ function suspendGps(status,refresh=true,reason='manual',at=Date.now()) {
   if(refresh) updateWalkControls();
 }
 
-function screenHoldStatus(text) {
-  const status=$('#wake-status');
-  if(status) status.textContent=text;
+function canKeepScreenLit() {
+  return typeof navigator.wakeLock?.request==='function';
+}
+function wantsScreenHold() {
+  return keepScreenOn&&localGps()&&!deviceGps()&&!draft.paused&&!draft.ended&&!savingWalk&&
+    watch!==null&&!document.hidden;
+}
+function paintScreenHold() {
+  const section=$('[data-walk-screen]');
+  if(!section) return;
+  section.hidden=Boolean(draft?.ended||savingWalk);
+  const button=section.querySelector('[data-action="wake-screen"]');
+  const active=Boolean(screenLock&&!screenLock.released);
+  button?.setAttribute('aria-pressed',String(keepScreenOn));
+  section.dataset.active=String(active);
+  const text=active?'Maintien actif pendant la balade.':
+    !canKeepScreenLit()?'Garde WOOF à l’écran pour enregistrer.':
+    !keepScreenOn?'Le GPS se met en pause au verrouillage.':
+    screenHoldFailed?'Le maintien de l’écran est indisponible.':
+    screenRequest?'Activation du maintien…':'Le maintien s’active à la reprise du GPS.';
+  const status=section.querySelector('#wake-status');
+  if(status.textContent!==text) status.textContent=text;
 }
 function refreshScreenHold() {
-  const desired=()=>keepScreenOn&&localGps()&&watch!==null&&!document.hidden;
-  if(!desired()) {
-    screenLock?.release().catch(()=>{});
+  if(!wantsScreenHold()) {
+    const lock=screenLock;
     screenLock=undefined;
-    screenHoldStatus('');
+    screenHoldFailed=false;
+    void lock?.release().catch(()=>{});
+    paintScreenHold();
     return;
   }
-  if(screenLock&&!screenLock.released) {screenHoldStatus('Écran maintenu allumé');return;}
-  if(!navigator.wakeLock||screenRequest) return;
-  screenRequest=navigator.wakeLock.request('screen').then(lock=>{
-    if(!desired()) {lock.release().catch(()=>{});return;}
-    screenLock=lock;
-    screenHoldStatus('Écran maintenu allumé');
-    lock.addEventListener('release',()=>{
-      if(screenLock!==lock) return;
-      screenLock=undefined;
-      screenHoldStatus('Maintien de l’écran interrompu.');
-    },{once:true});
-  }).catch(()=>screenHoldStatus('Maintien de l’écran indisponible.')).finally(()=>{screenRequest=undefined;});
+  if(canKeepScreenLit()&&!screenRequest&&!screenHoldFailed&&(!screenLock||screenLock.released)) {
+    screenRequest=Promise.resolve().then(()=>navigator.wakeLock.request('screen')).then(lock=>{
+      if(!wantsScreenHold()) {void lock.release().catch(()=>{});return;}
+      if(lock.released) {screenHoldFailed=true;return;}
+      screenLock=lock;
+      lock.addEventListener('release',()=>{
+        if(screenLock!==lock) return;
+        screenLock=undefined;
+        screenHoldFailed=wantsScreenHold();
+        paintScreenHold();
+      },{once:true});
+    }).catch(()=>{screenHoldFailed=wantsScreenHold();}).finally(()=>{
+      screenRequest=undefined;
+      paintScreenHold();
+    });
+  }
+  paintScreenHold();
+}
+function setScreenPreference(enabled) {
+  keepScreenOn=preferScreenOn=enabled;
+  try {localStorage.setItem(screenPreferenceKey,enabled?'yes':'no');} catch {}
+  refreshScreenHold();
 }
 async function saveProgress() {
   if(hosted&&me?.demo) me=await api('walks/progress','PATCH',draft);
@@ -2920,6 +2980,7 @@ function updateWalkControls(focus=false) {
   session.querySelector('h2').textContent=walkTitle();
   session.querySelector('.walk-dock').outerHTML=walkDock();
   icons(session.querySelector('.walk-dock'));
+  paintScreenHold();
   tick();
   if(focus) $('[data-action="pause"]')?.focus({preventScroll:true});
 }
@@ -3046,16 +3107,25 @@ function tick() {
   const accuracy=$('#gps-accuracy');
   const gpsHelp=$('.gps-walk-location [data-action="walk-gps-help"]');
   if(gpsHelp) gpsHelp.hidden=Boolean(waiting&&!waiting.hidden||savingWalk||draft.ended||phase==='tracking'||phase==='paused'&&!gpsIssue);
-  const precision=simulation?'':companionAccuracyText(gpsFix?.accuracy??walkApproximate?.accuracy);
+  const visibleAccuracy=(walkPose??gpsFix??walkApproximate)?.accuracy;
+  const showAccuracy=phase==='tracking'||phase==='weak'&&!gpsFix&&walkApproximate;
+  const precision=!simulation&&showAccuracy?companionAccuracyText(visibleAccuracy):'';
   if(accuracy.textContent!==precision) accuracy.textContent=precision;
   accuracy.hidden=!precision;
+  const interruption=$('#walk-interruption');
+  if(interruption) {
+    const message=draft.backgroundMs>=1000?'Hors suivi · '+timer(draft.backgroundMs):'';
+    interruption.hidden=!message;
+    if(interruption.textContent!==message) interruption.textContent=message;
+  }
   const items={
     '#clock':timer(activeElapsed()),
     '#meters':localGps()&&draft.meters<1000?Math.round(draft.meters)+' m':km(draft.meters),
     '#fix-count':String(draft.marks||0),
     '#gps-status':savingWalk?'Sauvegarde en cours…':draft.ended?'Sauvegarde à reprendre.':
       localGps()&&gpsIssue?gpsMessages[gpsIssue]:phase==='searching'?(stale?'Dernière position connue':'Recherche du signal GPS…'):
-      localGps()&&phase==='tracking'?(last.accuracy<=10?'GPS précis':'GPS estimé'):draft.status||'',
+      localGps()&&phase==='weak'?(gpsFix?'GPS peu précis':'Position approximative'):
+      localGps()&&phase==='tracking'?(visibleAccuracy<=10?'GPS précis':'GPS estimé'):draft.status||'',
   };
   for(const [selector,value] of Object.entries(items)) {
     const el=$(selector);
@@ -4198,12 +4268,9 @@ const handlers={
     setWalkFollow(false);
     fitWalkPlan();
   },
-  'wake-screen':button=>{
-    if(!localGps()) return;
-    keepScreenOn=!keepScreenOn;
-    button.setAttribute('aria-pressed',String(keepScreenOn));
-    refreshScreenHold();
-    if(keepScreenOn&&draft.paused) screenHoldStatus('S’active à la reprise de la balade.');
+  'wake-screen':()=>{
+    if(!localGps()||deviceGps()||!canKeepScreenLit()) return;
+    setScreenPreference(!keepScreenOn);
   },
   'recovery-gpx':()=>{
     if(!localGps()) return;
@@ -4367,6 +4434,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden) leaveForeground();
   else returnToForeground();
 });
+document.addEventListener('freeze',leaveForeground);
 window.addEventListener('pagehide',leaveForeground);
 window.addEventListener('pageshow',returnToForeground);
 if(releaseCheck) {
@@ -4444,8 +4512,7 @@ document.addEventListener('change',event=>{
     return;
   }
   if(field.id==='prefer-screen-on') {
-    preferScreenOn=field.checked;
-    localStorage.setItem(screenPreferenceKey,preferScreenOn?'yes':'no');
+    setScreenPreference(field.checked);
     return;
   }
   if(field.id==='extra-walk-dog') {

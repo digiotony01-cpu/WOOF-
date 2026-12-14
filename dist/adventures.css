@@ -578,7 +578,7 @@ body[data-explore-view="territories"] #map-page .map-explore-hint { bottom:calc(
 #explore-gps-permission .actions { margin-top:7px; display:flex; flex-wrap:wrap; gap:5px; }
 #explore-gps-permission .button { min-height:42px; padding:4px 10px; font-size:.82rem; }
 #explore-gps-permission .button.primary { background:#126250; color:#fff; }
-#explore-gps-permission .button.outline { background:transparent; color:#204633; border-color:#20463355; }
+#explore-gps-permission .button.outline { background:var(--panel); color:var(--ink); border-color:var(--line); }
 .directory-filters,.directory-town-form,.directory-options { display:grid; gap:5px; }
 .directory-town-form>div { display:flex; gap:8px; }
 .directory-town-form input { min-width:0; flex:1; }

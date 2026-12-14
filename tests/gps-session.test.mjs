@@ -76,6 +76,23 @@ test('a web walk resumes a lost signal in a new segment without adding distance'
   assert.equal(classifyFix(base,recovered,origin).kind,'jump');
 });
 
+test('a rough first or resumed fix can show the area but cannot anchor the trace',()=>{
+  const rough={...origin,accuracy:24,t:start+7_000};
+  assert.equal(classifyFix({...base,points:[]},rough).kind,'weak');
+  assert.equal(classifyFix({...base,gap:true},rough).kind,'weak');
+  assert.equal(classifyFix(base,{...rough,accuracy:37}).kind,'weak');
+  const precise={...rough,accuracy:7,t:start+9_000};
+  assert.deepEqual(classifyFix({...base,gap:true},precise),{kind:'record',gap:true,meters:0});
+});
+
+test('an isolated jump is rejected even when the last recorded trail point is old',()=>{
+  const recent={...origin,lat:46.200018,accuracy:5,t:start+31_000};
+  const jumped={...recent,lat:46.20045,t:start+32_000};
+  assert.equal(classifyFix(base,jumped,recent).kind,'jump');
+  const nearby={...recent,lat:46.200052,t:start+35_000};
+  assert.notEqual(classifyFix(base,nearby,recent).kind,'jump');
+});
+
 test('a resumed local walk rejects stale writers and is saved once after recovery',()=>{
   const records=new Map();
   globalThis.localStorage={getItem:key=>records.get(key)??null,setItem:(key,value)=>records.set(key,value)};

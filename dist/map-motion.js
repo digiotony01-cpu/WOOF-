@@ -26,14 +26,20 @@ export function mapPose(previous,point,{simulated=false}={}) {
   if(!validPosition(point)||!Number.isFinite(point.t)) return previous;
   if(previous&&point.t<=previous.t) return previous;
   const accuracy=!simulated&&Number.isFinite(point.accuracy)&&point.accuracy>=0?point.accuracy:undefined;
-  const base={lat:point.lat,lng:point.lng,t:point.t,accuracy,sensorAccuracy:accuracy,pace:0,heading:previous?.heading,gap:Boolean(point.gap)};
+  const base={lat:point.lat,lng:point.lng,t:point.t,accuracy,sensorAccuracy:accuracy,anchorAccuracy:accuracy,
+    pace:0,heading:previous?.heading,gap:Boolean(point.gap)};
   if(!previous||point.gap||!simulated&&point.t-previous.t>=locationFreshness) {
     return {...base,heading:undefined,anchorT:point.t,gap:true};
   }
   const distance=pointDistance(previous,point);
+  const anchorAccuracy=previous.anchorAccuracy??previous.sensorAccuracy;
+  if(accuracy!==undefined&&anchorAccuracy!==undefined&&accuracy<=12&&anchorAccuracy-accuracy>=7&&
+    accuracy<=anchorAccuracy*.6&&distance<=anchorAccuracy+accuracy) {
+    return {...base,anchorT:point.t};
+  }
   const floor=simulated?1:Math.max(3,Math.min(34,.65*((accuracy??0)+(previous.sensorAccuracy??accuracy??0))));
   if(distance<floor) {
-    return {...base,lat:previous.lat,lng:previous.lng,anchorT:previous.anchorT,
+    return {...base,lat:previous.lat,lng:previous.lng,anchorT:previous.anchorT,anchorAccuracy,
       accuracy:accuracy===undefined?undefined:accuracy+distance};
   }
   const seconds=Math.max(.5,(point.t-previous.anchorT)/1000);
